@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: lityfied-web-render
+    runtime: node
+    plan: free
+    region: ohio
+    repo: https://github.com/LitGnosis/Lityfied
+    branch: migration/railway-full-lityfied-readonly-20261121
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start -- --hostname 0.0.0.0 --port $PORT
+    autoDeployTrigger: 'off'
+    domains:
+      - lityfied.com
