@@ -17,18 +17,20 @@ def concat(paths,out):
     lst=out.with_suffix(".ffconcat")
     lst.write_text("ffconcat version 1.0\n"+"".join("file '"+str(p).replace("'","'\\''")+"'\n" for p in paths))
     tmp=out.with_suffix(".tmp.mp4")
-    run(["ffmpeg","-y","-hide_banner","-loglevel","error","-safe","0","-f","concat","-i",str(lst),"-map","0:v:0","-c:v","copy","-an","-movflags","+faststart",str(tmp)])
+    run(["ffmpeg","-y","-hide_banner","-loglevel","error","-safe","0","-f","concat","-i",str(lst),"-map","0:v:0","-map","0:a:0","-c","copy","-movflags","+faststart",str(tmp)])
     tmp.replace(out)
 def stitch(manifest,media_root,out_dir,width,height,fps=24,preset="veryfast",crf=22,reel_sec=120,dry_run=False):
     clips=manifest.get("clips",[])
     if not 1<=len(clips)<=1500 or not 24<=fps<=60 or width%2 or height%2 or not 320<=width<=3840 or not 180<=height<=2160:raise ValueError("Invalid timeline parameters")
     root=pathlib.Path(media_root).resolve();out=pathlib.Path(out_dir).resolve()
-    norm=out/"normalized";reeldir=out/"reels";norm.mkdir(parents=True,exist_ok=True);reeldir.mkdir(parents=True,exist_ok=True)
+    norm=out/"normalized_av_v1";reeldir=out/"reels_av_v1";norm.mkdir(parents=True,exist_ok=True);reeldir.mkdir(parents=True,exist_ok=True)
     totalframes=0;groups=[];group=[];groupframes=0
     for i,item in enumerate(clips):
         p=local(item["path"],root);frames=round(float(item["durationSeconds"])*fps)
         if not 1<=frames<=600*fps:raise ValueError("Invalid scene length")
         observed=probe(p)
+        streams=json.loads(run(["ffprobe","-v","error","-show_streams","-of","json",str(p)]))["streams"]
+        if not any(x.get("codec_type")=="audio" for x in streams):raise ValueError("Source clip missing audio; regenerate with sound or supply an audio-enabled clip")
         if abs(observed-frames/fps)>max(0.5,2/fps):raise ValueError("Scene duration mismatch")
         totalframes+=frames
         if totalframes>7200*fps:raise ValueError("Film exceeds 120 minutes")
@@ -37,7 +39,7 @@ def stitch(manifest,media_root,out_dir,width,height,fps=24,preset="veryfast",crf
         if not normalized.exists() and not dry_run:
             temp=normalized.with_suffix(".tmp.mp4")
             vf=f"fps={fps},scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p"
-            run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(p),"-vf",vf,"-frames:v",str(frames),"-an","-c:v","libx264","-preset",preset,"-crf",str(crf),"-pix_fmt","yuv420p","-video_track_timescale",str(fps*1000),str(temp)])
+            run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(p),"-vf",vf,"-map","0:v:0","-map","0:a:0","-af",f"aresample=48000,apad,atrim=0:{frames/fps:.6f},asetpts=N/SR/TB","-c:a","aac","-ar","48000","-ac","2","-b:a","192k","-t",str(frames/fps),"-frames:v",str(frames),"-c:v","libx264","-preset",preset,"-crf",str(crf),"-pix_fmt","yuv420p","-video_track_timescale",str(fps*1000),str(temp)])
             temp.replace(normalized)
         group.append(normalized);groupframes+=frames
         if groupframes>=reel_sec*fps:groups.append(group);group=[];groupframes=0
@@ -49,12 +51,12 @@ def stitch(manifest,media_root,out_dir,width,height,fps=24,preset="veryfast",crf
         reel=reeldir/f"{i:04d}.mp4"
         if not reel.exists():concat(part,reel)
         reels.append(reel)
-    silent=out/"picture_only.mp4"
+    silent=out/"picture_and_sound_v1.mp4"
     if not silent.exists():concat(reels,silent)
     stems=manifest.get("stems",[])
     if not isinstance(stems,list) or len(stems)>30:raise ValueError("Invalid number of audio stems")
     cmd=["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(silent)]
-    filters=[]
+    filters=["[0:a:0]aresample=48000,apad,atrim=0:"+str(total)+"[baseaudio]"]
     for i,stem in enumerate(stems):
         path=local(stem["path"],root);gain=float(stem.get("gain",1));offset=float(stem.get("offsetSeconds",0))
         if not math.isfinite(gain) or not 0<=gain<=4 or not math.isfinite(offset) or not 0<=offset<=total:raise ValueError("Audio gain/offset invalid")
@@ -62,10 +64,10 @@ def stitch(manifest,media_root,out_dir,width,height,fps=24,preset="veryfast",crf
         ms=round(offset*1000)
         filters.append(f"[{i+1}:a:0]aresample=48000:async=1:first_pts=0,volume={gain},adelay={ms}|{ms},atrim=0:{total:.6f},asetpts=N/SR/TB[a{i}]")
     if stems:
-        filters.append("".join(f"[a{i}]" for i in range(len(stems)))+f"amix=inputs={len(stems)}:duration=longest:dropout_transition=0,alimiter=limit=0.95[outa]")
+        filters.append("[baseaudio]"+"".join(f"[a{i}]" for i in range(len(stems)))+f"amix=inputs={len(stems)+1}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[outa]")
         cmd+=["-filter_complex",";".join(filters),"-map","0:v:0","-map","[outa]"]
     else:
-        cmd+=["-f","lavfi","-t",str(total),"-i","anullsrc=r=48000:cl=stereo","-map","0:v:0","-map","1:a:0"]
+        cmd+=["-map","0:v:0","-map","0:a:0"]
     final=out/("master_4k.mp4" if width==3840 and height==2160 else "master_preview.mp4")
     temp=out/"master_in_progress.mp4"
     cmd+=["-c:v","copy","-c:a","aac","-ar","48000","-ac","2","-b:a","256k","-t",str(total),"-movflags","+faststart",str(temp)]
