@@ -11,11 +11,6 @@ const nextConfig: NextConfig = {
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
-  rewrites: async () => ({
-    beforeFiles: [{ source: '/', destination: '/creator-lab/index.html' }],
-    afterFiles: [],
-    fallback: [],
-  }),
   redirects: async () => [
     { source: '/products/:path*', destination: '/', permanent: false },
     { source: '/cart', destination: '/', permanent: false },
