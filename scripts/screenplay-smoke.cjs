@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');const {planScript}=require('../public/creator-lab/screenplay-core.js');
+const script='INT. HOUSE - DAY\n\nALEX\nHello.\n\nEXT. STREET - NIGHT\n\nAlex walks.\n';
+for(const minutes of [1,30,120]){const p=planScript(script,minutes,{quality:'4K'});assert.equal(p.scenes.map(s=>s.source).join(''),script);assert.equal(p.scenes.reduce((n,s)=>n+s.durationSeconds,0),minutes*60);assert.equal(p.sceneCount,2);let last=0;for(const s of p.scenes)for(const slot of s.shotSlots){assert.equal(slot.startSeconds,last);assert.ok(slot.durationSeconds>0&&slot.durationSeconds<=10);last+=slot.durationSeconds}assert.equal(last,minutes*60)}
+assert.throws(()=>planScript(script,121));assert.throws(()=>planScript('',1));assert.equal(planScript('Unformatted screenplay',1).sceneCount,1);console.log('Screenplay planning: 120-minute timeline, source fidelity, chunk boundaries and limits passed.');
