@@ -12,7 +12,7 @@ from pydantic import BaseModel,Field
 from psycopg.rows import dict_row
 import httpx
 from store import db,init_db,bucket,bucket_name,sanitize_image,put_image,presign,safe_key,exists,get_bytes
-from provider import build,submit as provider_submit,poll as provider_poll,price_for
+from grok_provider import build,submit as provider_submit,poll as provider_poll,price_for
 from budget import reserve,CAP,LIB_CAP,PROJECT_CAP
 
 app=FastAPI(title='Lityfied Railway Phase 4 Continuity Preview',version='0.4.1',docs_url=None,redoc_url=None,openapi_url=None)
@@ -82,7 +82,7 @@ def fetch_anchors(library,project,ids):
 
 @app.get('/health')
 def health():
-    return {'ok':True,'service':'Lityfied Phase4 Railway continuity preview','mode':'railway-only','paidRender':os.getenv('PROVIDER_SUBMISSIONS_ENABLED','false')=='true','previewProtected':True,'projectDailyCap':PROJECT_CAP,'libraryDailyCap':LIB_CAP,'dailyBudgetUsd':str(CAP),'providerReady':bool(os.getenv('ALIBABA_API_KEY')),'referenceModes':['character','start_frame','text']}
+    return {'ok':True,'service':'Lityfied Phase4 Railway continuity preview','mode':'railway-only','paidRender':os.getenv('PROVIDER_SUBMISSIONS_ENABLED','false')=='true','previewProtected':True,'projectDailyCap':PROJECT_CAP,'libraryDailyCap':LIB_CAP,'dailyBudgetUsd':str(CAP),'providerReady':bool(os.getenv('XAI_API_KEY') and os.getenv('XAI_ALLOWED_MEDIA_HOSTS')),'referenceModes':['character','start_frame','text']}
 
 class RecoveryBody(BaseModel):key:str|None=None
 @app.post('/v1/recovery/create')
@@ -214,13 +214,13 @@ class RenderBody(BaseModel):projectId:uuid.UUID;sceneId:uuid.UUID
 @app.post('/v1/renders/prepare')
 def render_prepare(request:Request,b:RenderBody):
     lid=owner(request);spec,anchors,scene=scene_spec(lid,b.projectId,b.sceneId)
-    return {'ok':True,'mode':spec.mode,'model':spec.model,'estimatedUsd':str(spec.price),'providerReferenceCount':len(spec.payload['input'].get('reference_urls',[]))+(1 if 'img_url' in spec.payload['input'] else 0),'locationStyleAssetsPreservedButNotProviderVisualInputs':sum(a['kind'] in ('location','style') for a in anchors),'providerSubmissionsEnabled':os.getenv('PROVIDER_SUBMISSIONS_ENABLED','false')=='true'}
+    return {'ok':True,'mode':spec.mode,'model':spec.model,'estimatedUsd':str(spec.price),'providerReferenceCount':(1 if 'image' in spec.payload else 0),'locationStyleAssetsPreservedButNotProviderVisualInputs':sum(a['kind'] in ('location','style') for a in anchors),'providerSubmissionsEnabled':os.getenv('PROVIDER_SUBMISSIONS_ENABLED','false')=='true'}
 
 @app.post('/v1/renders/submit')
 async def render_submit(request:Request,b:RenderBody):
     lid=owner(request)
     if os.getenv('PROVIDER_SUBMISSIONS_ENABLED','false')!='true':raise HTTPException(503,'Paid generation is disabled in this Railway preview')
-    if not os.getenv('ALIBABA_API_KEY'):raise HTTPException(503,'No direct-provider API key connected')
+    if not os.getenv('XAI_API_KEY') or not os.getenv('XAI_ALLOWED_MEDIA_HOSTS'):raise HTTPException(503,'Grok API key and verified media hosts must be configured')
     spec,anchors,scene=scene_spec(lid,b.projectId,b.sceneId)
     digest=hashlib.sha256((str(lid)+str(b.sceneId)+json.dumps(spec.payload,sort_keys=True)).encode()).hexdigest()
     try:record=reserve(lid,b.projectId,b.sceneId,digest,spec.price,spec.mode,spec.model)
@@ -238,7 +238,7 @@ async def render_submit(request:Request,b:RenderBody):
 async def ingest_video(url,key):
     parsed=urlparse(url)
     host=(parsed.hostname or '').lower()
-    if parsed.scheme!='https' or not any(host==h or host.endswith('.'+h) for h in ('aliyuncs.com','alibabacloud.com','alibabausercontent.com')):raise ValueError('Provider media host not approved')
+    if parsed.scheme!='https' or not any(host==h or host.endswith('.'+h) for h in tuple(h.strip().lower() for h in os.getenv('XAI_ALLOWED_MEDIA_HOSTS','').split(',') if h.strip())):raise ValueError('Provider media host not approved')
     async with httpx.AsyncClient(timeout=httpx.Timeout(15,read=100),follow_redirects=False) as client:
         async with client.stream('GET',url) as response:
             response.raise_for_status()
