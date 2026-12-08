@@ -20,6 +20,14 @@ def main():
     with TestClient(app) as client:
         assert client.get('/healthz').status_code==200
         assert client.get('/unified').status_code==200
+        assert client.get('/office').status_code==200
+        data={'title':'QA','sections':[{'heading':'Test','body':'Real file export'}],'columns':['Value'],'rows':[['42']]}
+        with patch('app.clip.origin',return_value='https://studio.example.com'),patch('app.free_office.permitted',return_value=True):
+            for fmt in ('docx','xlsx','pptx','pdf'):
+                result=client.post('/v1/free-office/export',json={'format':fmt,'content':data},headers={'Origin':'https://studio.example.com'})
+                assert result.status_code==200 and result.content.startswith(b'%PDF' if fmt=='pdf' else b'PK')
+            assert client.post('/v1/free-office/export',json={'format':'docx','content':data},headers={'Origin':'https://wrong.example.com'}).status_code==403
+        print('PASS: free office HTTP exports in four formats and origin protection',flush=True)
         assert client.post('/v1/unified/membership/'+str(uuid4())+'/expire',json={}).status_code==401
         assert client.post('/v1/unified/credits/'+str(uuid4())+'/expire',json={}).status_code==401
         assert client.get('/omni').status_code==200

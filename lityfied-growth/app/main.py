@@ -27,6 +27,7 @@ async def headers(request,call_next):
     except ValueError: return JSONResponse({'detail':'Invalid length'},400)
     limit=2100*1024 if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') else (1280*1024 if request.url.path in ('/v1/films','/v1/films/preflight') else 128*1024)
     if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') and request.method=='POST' and 'content-length' not in request.headers: return JSONResponse({'detail':'Content length required'},411)
+    if request.url.path=='/v1/free-office/export' and request.method=='POST' and 'content-length' not in request.headers:return JSONResponse({'detail':'Content length required'},411)
     if request.url.path=='/v1/manuscripts' and request.method=='POST':
         if 'content-length' not in request.headers:return JSONResponse({'detail':'Content length required'},411)
         limit=8*1024*1024
@@ -376,3 +377,6 @@ app.include_router(manuscripts_router)
 
 @app.get('/manuscripts',response_class=HTMLResponse)
 def manuscript_page():return Path('web/manuscripts.html').read_text()
+
+from app.free_office import router as free_office_router
+app.include_router(free_office_router)
