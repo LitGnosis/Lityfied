@@ -1,7 +1,7 @@
 """Bounded end-to-end workflow; each external step has a durable checkpoint.
 No automatic replay of ambiguous paid requests. One 5-second shot per video stage.
 """
-import ast,json,logging,re,tempfile
+import ast,json,logging,re,tempfile,base64
 from pathlib import Path
 from decimal import Decimal
 from psycopg.types.json import Jsonb
@@ -11,6 +11,7 @@ from app.creative import moderate
 from app.creative_worker import speech
 from app.director_styles import style_text
 from app.unified import ready
+from app.project_contract import citation_urls
 
 MUSIC='elevenlabs/music/v2.5'
 def root(j):return f"unified/{j['workspace_id']}/{j['id']}/"
@@ -64,9 +65,38 @@ def video_plan(p):
     if p['narration'] and (not out['voiceover'].strip() or len(out['voiceover'].split())>p['seconds']*2):raise ValueError('Voiceover does not fit')
     return {'script':out['script'][:10000],'voiceover':out['voiceover'][:600],'caption':out['caption'][:90],'music_prompt':out['music_prompt'][:1000],'shots':[{'image':s['image'][:1800],'motion':s['motion'][:950]} for s in out['shots']]}
 
+def research(j,p):
+    # Explicit research sends only the user's question, not the private project library, to web search.
+    data=provider.openai('responses',{'model':env('OPENAI_MODEL'),'store':False,'instructions':'Research the explicit question using public sources. Do not send private data in search queries. Clearly distinguish source facts from inference. Cite all sourced claims.','input':p['prompt'],'tools':[{'type':'web_search','search_context_size':'low'}],'max_tool_calls':2,'max_output_tokens':2500})
+    if data.get('status')!='completed':raise ValueError('Research incomplete')
+    text='\n'.join(x.get('text','') for i in data.get('output',[]) for x in i.get('content',[]) if x.get('type')=='output_text')
+    sources=citation_urls(data)
+    if not text.strip() or not sources:raise ValueError('No cited research output')
+    moderate(text);finish(j,{'text':text,'sources':sources,'assets':[]})
+
+def source_bytes(j,p):
+    if p.get('source_image_id'):
+        with db() as c:r=c.execute('SELECT jpeg FROM unified_project_images WHERE id=%s AND workspace_id=%s AND project_id=%s',(p['source_image_id'],j['workspace_id'],j['project_id'])).fetchone()
+        if not r:raise ValueError('Source image unavailable')
+        raw=bytes(r['jpeg'])
+    elif p.get('source_job_id'):
+        with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id=%s AND state='complete' AND kind IN ('photo','photo_edit')",(p['source_job_id'],j['workspace_id'],j['project_id'])).fetchone()
+        if not r or 'photo.jpg' not in (r['result'] or {}).get('assets',[]):raise ValueError('Source image unavailable')
+        raw=storage.get_bytes(f"unified/{j['workspace_id']}/{p['source_job_id']}/photo.jpg")
+    else:return None
+    if not raw.startswith(b'\xff\xd8') or len(raw)>12_000_000:raise ValueError('Invalid source image')
+    return raw
+
+def edit_image(raw,prompt):
+    if not raw:raise ValueError('Source required')
+    d=provider.request('POST','https://api.openai.com/v1/images/edits',{'Authorization':'Bearer '+env('OPENAI_API_KEY')},data={'model':env('OPENAI_IMAGE_MODEL'),'prompt':prompt[:3000],'size':'1536x1024','quality':env('FILM_IMAGE_QUALITY','low'),'n':'1','output_format':'jpeg','moderation':'auto'},files=[('image[]',('source.jpg',raw,'image/jpeg'))]).json()
+    result=base64.b64decode(d['data'][0]['b64_json'],validate=True)
+    if not result.startswith(b'\xff\xd8') or len(result)>20_000_000:raise ValueError('Invalid edited image')
+    return result
+
 def text_job(j,p):
     kind=j['kind'];instructions={'chat':'Be a helpful conversational assistant. Answer accurately, reason, draft or explain; do not claim web research, tools, or actions you did not perform.','script':'Write the requested original script, book section, advertisement or captions. Follow requested format. Long books require additional turns.','code':'Generate one complete practical source file for the requested task, with dependencies and usage comments inside the file. Return plain source, no markdown fences. Do not claim execution or successful tests.'}[kind]
-    text=llm(instructions,{'prompt':p['prompt'],'history':history(j) if kind=='chat' else []},6000)
+    text=llm(instructions,{'prompt':p['prompt'],'history':history(j) if kind=='chat' else [],'project_context':j.get('project_context',{})},6000)
     # Display and allow local download without requiring object storage for text.
     syntax='not executed'
     if kind=='code':
@@ -75,12 +105,15 @@ def text_job(j,p):
     finish(j,{'text':text,'validation':syntax,'assets':[]})
 def image(j,p,cp):
     style=style_text('',p['visual_style'])
-    if j['kind']=='photo':prompt=p['prompt'][:1800]
+    kind=j['kind']
+    if kind in ('photo','photo_edit'):prompt=p['prompt'][:1800]
     else:prompt=cp['plan']['shots'][cp['index']]['image']
-    raw=provider.image({'style':style},{'plan':{'image':prompt}})
-    name='photo.jpg' if j['kind']=='photo' else f'frame-{cp["index"]:02}.jpg'
+    if kind=='photo_edit':raw=edit_image(source_bytes(j,p),style+'\n'+prompt)
+    elif kind=='video' and cp['index']==0 and (p.get('source_image_id') or p.get('source_job_id')):raw=source_bytes(j,p)
+    else:raw=provider.image({'style':style},{'plan':{'image':prompt}})
+    name='photo.jpg' if kind in ('photo','photo_edit') else f'frame-{cp["index"]:02}.jpg'
     storage.put_bytes(root(j)+name,raw,'image/jpeg')
-    if j['kind']=='photo':finish(j,{'assets':['photo.jpg']})
+    if kind in ('photo','photo_edit'):finish(j,{'assets':['photo.jpg']})
     else:save(j,'video_submit',cp)
 def save_audio(j,url,name,expected):
     with tempfile.TemporaryDirectory() as d:
@@ -127,12 +160,13 @@ def step(j):
     if stage=='plan':
         moderate(p['prompt'])
         if kind in ('chat','script','code'):text_job(j,p);return
-        if kind=='photo':save(j,'image',cp);return
+        if kind=='research':research(j,p);return
+        if kind in ('photo','photo_edit'):save(j,'image',cp);return
         if kind=='voice':save(j,'voice',cp);return
         if kind=='music':save(j,'music_submit',cp);return
         provider.check_fal_price('heygen')
         if p['music']:music_price()
-        cp={'plan':video_plan(p),'index':0}
+        cp={'plan':video_plan(dict(p,project_context=j.get('project_context',{}))),'index':0}
         save(j,'voice' if p['narration'] else 'image',cp);return
     if stage=='voice':
         text=p['prompt'] if kind=='voice' else cp['plan']['voiceover']

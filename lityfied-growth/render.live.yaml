@@ -157,3 +157,7 @@ envVarGroups:
         value: '15'
       - key: MEMBERSHIP_SALES_ENABLED
         value: 'false'
+      - key: UNIFIED_IMAGE_EDIT_ENABLED
+        value: 'false'
+      - key: UNIFIED_RESEARCH_ENABLED
+        value: 'false'

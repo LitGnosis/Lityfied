@@ -12,6 +12,8 @@ from app.billing import debit,balance
 from app.queue_signal import wake
 from app.unified_contract import Brief,units,keys
 from app.film_storage import signed
+from app.projects import own
+from app.project_contract import context_snapshot
 
 router=APIRouter()
 def enabled():
@@ -21,6 +23,8 @@ def limits():
 def ready(p):
     if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
     k=p['kind'];required=list(keys(k))
+    if k=='research' and not flag('UNIFIED_RESEARCH_ENABLED'):raise HTTPException(503,'Research mode not activated')
+    if k=='photo_edit' and not flag('UNIFIED_IMAGE_EDIT_ENABLED'):raise HTTPException(503,'AI image editing not activated')
     if k in limits() and p['seconds']>limits()[k]:raise HTTPException(422,'Duration exceeds verified release limit')
     if k=='video' and p['music'] and p['seconds']>limits()['music']:raise HTTPException(422,'Soundtrack exceeds verified music release limit')
     if k=='video' and p['narration']:required+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
@@ -33,7 +37,7 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'code_execution':False}
+    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'code_execution':False,'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
@@ -60,13 +64,24 @@ def create(body:Brief,request:Request,w=Depends(session)):
         if total+n>int(env('UNIFIED_DAILY_GLOBAL_CREDITS','30')):raise HTTPException(429,'Daily production cap reached')
         if c.execute("SELECT 1 FROM unified_jobs WHERE workspace_id=%s AND state IN ('queued','running','uncertain') LIMIT 1",(wid,)).fetchone():raise HTTPException(409,'A production is running or requires review')
         if body.parent_id and not c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='chat' AND state='complete'",(body.parent_id,wid)).fetchone():raise HTTPException(404,'Previous conversation turn not found')
+        ctx={}
+        if body.project_id:
+            project=own(c,body.project_id,wid,True)
+            if project['revision']!=body.project_revision:raise HTTPException(409,'Project changed; reload and approve a new quote')
+            recent=c.execute("SELECT kind,result FROM unified_jobs WHERE workspace_id=%s AND project_id=%s AND state='complete' AND kind IN ('chat','script','research') ORDER BY created_at DESC LIMIT 4",(wid,body.project_id)).fetchall()
+            ctx=context_snapshot(project,recent)
+            if body.source_image_id and not c.execute('SELECT 1 FROM unified_project_images WHERE id=%s AND workspace_id=%s AND project_id=%s',(body.source_image_id,wid,body.project_id)).fetchone():raise HTTPException(404,'Source image not found')
+            if body.source_job_id:
+                source=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id=%s AND state='complete' AND kind IN ('photo','photo_edit')",(body.source_job_id,wid,body.project_id)).fetchone()
+                if not source or 'photo.jpg' not in (source['result'] or {}).get('assets',[]):raise HTTPException(404,'Source image not found')
+            if body.parent_id and not c.execute('SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id=%s',(body.parent_id,wid,body.project_id)).fetchone():raise HTTPException(409,'Conversation belongs to another project')
         jid=uuid4();debit(c,wid,'unified:'+str(jid),n,cinema=True)
-        c.execute('INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,parent_id,credits) VALUES(%s,%s,%s,%s,%s,%s,%s)',(jid,wid,body.request_id,body.kind,Jsonb(p),body.parent_id,n))
+        c.execute('INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,parent_id,credits,project_id,project_context) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)',(jid,wid,body.request_id,body.kind,Jsonb(p),body.parent_id,n,body.project_id,Jsonb(ctx)))
     wake('media');return {'id':jid,'state':'queued','credits':n}
 @router.get('/v1/unified/jobs')
 def jobs(w=Depends(session)):
     with db() as c:
-        rows=c.execute("SELECT id,kind,payload->>'title' AS title,state,stage,credits,result,error,created_at,completed_at FROM unified_jobs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 30",(w['id'],)).fetchall()
+        rows=c.execute("SELECT id,project_id,kind,payload->>'title' AS title,state,stage,credits,result,error,created_at,completed_at FROM unified_jobs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 30",(w['id'],)).fetchall()
         return {'jobs':rows,'credits':balance(c,w['id'],True)}
 @router.get('/v1/unified/jobs/{jid}/download/{asset}')
 def download(jid:UUID,asset:str,w=Depends(session)):

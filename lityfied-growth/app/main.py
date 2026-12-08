@@ -25,7 +25,8 @@ async def headers(request,call_next):
     # Limit known body lengths; reverse proxy must also cap chunked requests.
     try: size=int(request.headers.get('content-length','0'))
     except ValueError: return JSONResponse({'detail':'Invalid length'},400)
-    limit=1280*1024 if request.url.path in ('/v1/films','/v1/films/preflight') else 128*1024
+    limit=2100*1024 if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') else (1280*1024 if request.url.path in ('/v1/films','/v1/films/preflight') else 128*1024)
+    if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') and request.method=='POST' and 'content-length' not in request.headers: return JSONResponse({'detail':'Content length required'},411)
     if size>limit: return JSONResponse({'detail':'Request too large'},413)
     r=await call_next(request)
     r.headers.setdefault('Cache-Control','no-store')
@@ -79,7 +80,9 @@ def ready():
             c.execute('SELECT 1 FROM film_director_commands LIMIT 1')
             c.execute('SELECT director_paused,director_revision FROM films LIMIT 1')
             c.execute('SELECT director_snapshot FROM film_shots LIMIT 1')
-            c.execute('SELECT 1 FROM unified_jobs LIMIT 1')
+            c.execute('SELECT project_id,project_context FROM unified_jobs LIMIT 1')
+            c.execute('SELECT 1 FROM unified_projects LIMIT 1')
+            c.execute('SELECT 1 FROM unified_project_images LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
@@ -347,3 +350,6 @@ app.include_router(director_router)
 
 from app.unified import router as unified_router
 app.include_router(unified_router)
+
+from app.projects import router as projects_router
+app.include_router(projects_router)
