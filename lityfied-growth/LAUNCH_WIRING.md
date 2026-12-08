@@ -1,0 +1,1 @@
+Independent account login, membership and credit checkout gates; task readiness quote; 1–10 cinema credits at existing $1 per unit; exact quantity and amount reconciliation; pending credit checkout expiry. Keep checkout disabled until Stripe test lifecycle and live webhook verification. No new schema changes. No real provider tests yet.

@@ -1,0 +1,8 @@
+'use strict';
+(()=>{const $=s=>document.querySelector(s);let bitmap=null,serial=0;
+const state=s=>$('#photoStatus').textContent=s;
+function draw(){if(!bitmap)return;const r=$('#photoRatio').value==='original'?bitmap.width/bitmap.height:Number($('#photoRatio').value);const w=Math.min(bitmap.width,bitmap.height*r),h=w/r;const scale=Math.min(1,2048/Math.max(w,h));const c=$('#photoCanvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));const x=c.getContext('2d');if(!('filter' in x)){state('This browser does not support canvas color adjustments. Crop only.')}else x.filter='brightness('+$('#brightness').value+'%) contrast('+$('#contrast').value+'%) saturate('+$('#saturation').value+'%)';x.drawImage(bitmap,(bitmap.width-w)/2,(bitmap.height-h)/2,w,h,0,0,c.width,c.height)}
+$('#localPhoto').onchange=async e=>{const f=e.target.files[0],id=++serial;e.target.value='';if(!f)return;try{if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12000000)throw Error('Use JPEG, PNG or WebP up to 12 MB');const b=await createImageBitmap(f);if(id!==serial){b.close();return}if(b.width*b.height>24000000){b.close();throw Error('Image exceeds 24 megapixels')}if(bitmap)bitmap.close();bitmap=b;state('Image loaded locally. No upload.');draw();$('#savePhoto').disabled=false}catch(e){if(id===serial)state(e.message||'Could not open image')}};
+for(const id of ['photoRatio','brightness','contrast','saturation'])$('#'+id).oninput=draw;
+$('#savePhoto').onclick=()=>$('#photoCanvas').toBlob(b=>{if(!b)return state('Export failed');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='lityfied-photo.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)},'image/png');
+})();

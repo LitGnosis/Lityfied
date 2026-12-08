@@ -1,0 +1,179 @@
+"""One authenticated workspace: quote, reserve, queue, inspect and download."""
+from uuid import UUID,uuid4
+from pathlib import Path
+from pydantic import BaseModel,Field
+from fastapi import APIRouter,Depends,HTTPException,Request
+from fastapi.responses import HTMLResponse,Response
+from psycopg.types.json import Jsonb
+from app.core import db,env,flag,rate
+from app.clip import session,require_origin
+from app import billing
+from app.billing import debit,balance
+from app.queue_signal import wake
+from app.unified_contract import Brief,units,keys
+from app.film_storage import signed
+from app.projects import own
+from app.project_contract import context_snapshot
+from app.voice_profiles import voice_for
+from app.code_bundle import zip_bundle
+from app.office import export as office_export
+from app.release_readiness import configured
+
+router=APIRouter()
+def enabled():
+    return flag('UNIFIED_ENABLED')
+def limits():
+    return {'video':max(5,min(30,int(env('UNIFIED_MAX_VIDEO_SECONDS','5')),int(env('FILM_MAX_SECONDS','5')))), 'music':max(15,min(180,int(env('UNIFIED_MAX_MUSIC_SECONDS','15'))))}
+def ready(p):
+    if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
+    k=p['kind'];required=list(keys(k))
+    if p.get('auto_captions') and not flag('UNIFIED_CAPTIONS_ENABLED'):raise HTTPException(503,'Automatic captions not activated')
+    if k=='office' and not flag('UNIFIED_OFFICE_ENABLED'):raise HTTPException(503,'Office generation not activated')
+    if k=='research' and not flag('UNIFIED_RESEARCH_ENABLED'):raise HTTPException(503,'Research mode not activated')
+    if k=='photo_edit' and not flag('UNIFIED_IMAGE_EDIT_ENABLED'):raise HTTPException(503,'AI image editing not activated')
+    if k in limits() and p['seconds']>limits()[k]:raise HTTPException(422,'Duration exceeds verified release limit')
+    if k=='video' and p['music'] and p['seconds']>limits()['music']:raise HTTPException(422,'Soundtrack exceeds verified music release limit')
+    if k=='video' and p['narration']:required+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
+    if k=='music' or (k=='video' and p['music']):
+        if not flag('UNIFIED_MUSIC_ENABLED'):raise HTTPException(503,'AI music has not been activated')
+    if p.get('voice_profile_id'):
+        if not flag('UNIFIED_CUSTOM_VOICE_ENABLED'):raise HTTPException(503,'Custom voice disabled')
+        required=[k for k in required if k!='CREATIVE_STOCK_VOICE_ID']
+    if any(not env(x) for x in required):raise HTTPException(503,'Provider configuration incomplete')
+    if k=='video' and not flag('FILM_ENABLED'):raise HTTPException(503,'Video generation disabled')
+
+@router.get('/unified',response_class=HTMLResponse)
+def page():return Path('web/unified.html').read_text()
+@router.get('/v1/unified/config')
+def config():
+    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+@router.post('/v1/unified/quote')
+def quote(body:Brief,request:Request):
+    require_origin(request)
+    n=units(body.model_dump(mode='json'))
+    p=body.model_dump(mode='json');k=p['kind'];allowed=(k not in limits() or p['seconds']<=limits()[k]) and (not p['music'] or p['seconds']<=limits()['music'])
+    try:
+        ready(p);usable=True
+    except HTTPException:usable=False
+    return {'credits':n,'within_pilot_wallet':n<=10,'within_release_limit':allowed,'generation_enabled':usable,'note':'Provisional retail credits, not a provider invoice or permission to generate.'}
+@router.post('/v1/unified/jobs',status_code=202)
+def create(body:Brief,request:Request,w=Depends(session)):
+    require_origin(request)
+    p=body.model_dump(mode='json',exclude={'request_id','max_credits'})
+    ready(p)
+    n=units(p);wid=w['id']
+    if n>body.max_credits or n>10:raise HTTPException(409,'Quote exceeds approved credits')
+    with db() as c:
+        member=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(wid,)).fetchone()
+        if not billing.active(member):raise HTTPException(402,'An active membership is required for unified AI production')
+        old=c.execute('SELECT id,state,credits,payload FROM unified_jobs WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
+        if old:
+            if {k:v for k,v in old['payload'].items() if v is not None}!={k:v for k,v in p.items() if v is not None}:raise HTTPException(409,'Request ID reused')
+            return {'id':old['id'],'state':old['state'],'credits':old['credits']}
+        c.execute('SELECT pg_advisory_xact_lock(761725346)')
+        if not rate(c,'unified:'+str(wid),5,86400):raise HTTPException(429,'Daily workflow limit')
+        total=c.execute("SELECT coalesce(sum(credits),0) AS n FROM unified_jobs WHERE created_at>=now()-interval '24 hours'").fetchone()['n']
+        if total+n>int(env('UNIFIED_DAILY_GLOBAL_CREDITS','30')):raise HTTPException(429,'Daily production cap reached')
+        if c.execute("SELECT 1 FROM unified_jobs WHERE workspace_id=%s AND state IN ('queued','running','uncertain') LIMIT 1",(wid,)).fetchone():raise HTTPException(409,'A production is running or requires review')
+        if body.parent_id and not c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id IS NOT DISTINCT FROM %s AND kind='chat' AND state='complete'",(body.parent_id,wid,body.project_id)).fetchone():raise HTTPException(404,'Previous conversation turn not found')
+        if body.voice_profile_id:voice_for(c,wid,body.voice_profile_id)
+        ctx={}
+        if body.project_id:
+            project=own(c,body.project_id,wid,True)
+            if project['revision']!=body.project_revision:raise HTTPException(409,'Project changed; reload and approve a new quote')
+            recent=c.execute("SELECT kind,result FROM unified_jobs WHERE workspace_id=%s AND project_id=%s AND state='complete' AND kind IN ('chat','script','research') ORDER BY created_at DESC LIMIT 4",(wid,body.project_id)).fetchall()
+            ctx=context_snapshot(project,recent)
+            if body.source_image_id and not c.execute('SELECT 1 FROM unified_project_images WHERE id=%s AND workspace_id=%s AND project_id=%s',(body.source_image_id,wid,body.project_id)).fetchone():raise HTTPException(404,'Source image not found')
+            if body.source_job_id:
+                source=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id=%s AND state='complete' AND kind IN ('photo','photo_edit')",(body.source_job_id,wid,body.project_id)).fetchone()
+                if not source or 'photo.jpg' not in (source['result'] or {}).get('assets',[]):raise HTTPException(404,'Source image not found')
+            if body.parent_id and not c.execute('SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id=%s',(body.parent_id,wid,body.project_id)).fetchone():raise HTTPException(409,'Conversation belongs to another project')
+        jid=uuid4();debit(c,wid,'unified:'+str(jid),n,cinema=True)
+        c.execute('INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,parent_id,credits,project_id,project_context) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)',(jid,wid,body.request_id,body.kind,Jsonb(p),body.parent_id,n,body.project_id,Jsonb(ctx)))
+    wake('media');return {'id':jid,'state':'queued','credits':n}
+@router.get('/v1/unified/jobs')
+def jobs(w=Depends(session)):
+    with db() as c:
+        rows=c.execute("SELECT id,project_id,omni_run_id,depends_on,kind,payload->>'title' AS title,state,stage,credits,result,error,created_at,completed_at FROM unified_jobs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 30",(w['id'],)).fetchall()
+        return {'jobs':rows,'credits':balance(c,w['id'],True)}
+@router.get('/v1/unified/jobs/{jid}/download/{asset}')
+def download(jid:UUID,asset:str,w=Depends(session)):
+    # Only server-generated file names and tenant-scoped completed jobs.
+    with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND state='complete'",(jid,w['id'])).fetchone()
+    if not r or asset not in (r['result'] or {}).get('assets',[]):raise HTTPException(404,'Asset unavailable')
+    if asset not in ('final.mp4','track.mp3','voice.mp3','photo.jpg','script.txt','code.txt','answer.txt','captions.srt'):raise HTTPException(404,'Asset unavailable')
+    return {'url':signed(f'unified/{w["id"]}/{jid}/{asset}')}
+
+class MembershipPurchase(BaseModel):
+    request_id:UUID
+
+@router.get('/v1/unified/membership')
+def membership(w=Depends(session)):
+    result=billing.status(w)
+    with db() as c:
+        pending=c.execute("SELECT id FROM billing_orders WHERE workspace_id=%s AND sku='monthly' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
+        credit_order=c.execute("SELECT id,units FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
+        current=c.execute('SELECT stripe_customer FROM workspaces WHERE id=%s',(w['id'],)).fetchone()
+    return {**result,'monthly_price_cents':2000,'sales_enabled':flag('MEMBERSHIP_SALES_ENABLED'),'pending_order':pending['id'] if pending else None,'has_customer':bool(current['stripe_customer']),'pending_credit_order':credit_order}
+
+@router.post('/v1/unified/membership/checkout')
+def membership_checkout(body:MembershipPurchase,request:Request,w=Depends(session)):
+    require_origin(request)
+    return billing.checkout(w,body.request_id,'monthly')
+
+@router.post('/v1/unified/membership/{order_id}/expire')
+def expire_membership_checkout(order_id:UUID,request:Request,w=Depends(session)):
+    require_origin(request)
+    with db() as c:
+        order=c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND id=%s AND sku='monthly'",(w['id'],order_id)).fetchone()
+    if not order:raise HTTPException(404,'Membership order not found')
+    return billing.expire_order(w,order_id)
+
+@router.post('/v1/unified/membership/portal')
+def membership_portal(request:Request,w=Depends(session)):
+    require_origin(request)
+    return {'url':billing.portal(w)}
+
+@router.get('/v1/unified/jobs/{jid}/code.zip')
+def code_zip(jid:UUID,w=Depends(session)):
+    with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='code' AND state='complete'",(jid,w['id'])).fetchone()
+    if not r or not (r['result'] or {}).get('files'):raise HTTPException(404,'Code package not available')
+    return Response(zip_bundle(r['result']['files']),media_type='application/zip',headers={'Content-Disposition':'attachment; filename="lityfied-code.zip"'})
+
+@router.get('/v1/unified/jobs/{jid}/office-file')
+def office_file(jid:UUID,w=Depends(session)):
+    with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='office' AND state='complete'",(jid,w['id'])).fetchone()
+    if not r or not r['result']:raise HTTPException(404,'Office file not available')
+    result=r['result'];fmt=result['format']
+    types={'docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf':'application/pdf'}
+    if fmt not in types:raise HTTPException(404,'Unknown office format')
+    return Response(office_export(result['content'],fmt),media_type=types[fmt],headers={'Content-Disposition':'attachment; filename="lityfied-output.'+fmt+'"'})
+
+class CreditPurchase(BaseModel):
+    request_id:UUID
+    quantity:int=Field(ge=1,le=10,strict=True)
+
+@router.post('/v1/unified/credits/checkout')
+def credit_checkout(body:CreditPurchase,request:Request,w=Depends(session)):
+    require_origin(request)
+    if not billing.active(w):raise HTTPException(402,'Active membership required')
+    return billing.checkout(w,body.request_id,'cinema_clip',body.quantity)
+
+@router.post('/v1/unified/credits/{order_id}/expire')
+def expire_credit_checkout(order_id:UUID,request:Request,w=Depends(session)):
+    require_origin(request)
+    with db() as c:
+        order=c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND id=%s AND sku='cinema_clip'",(w['id'],order_id)).fetchone()
+    if not order:raise HTTPException(404,'Credit order not found')
+    return billing.expire_order(w,order_id)
+
+@router.get('/v1/unified/provider-status')
+def provider_status():
+    return {'configured':configured(),'note':'Configuration presence only. No provider authentication or generation test performed.'}
+
+@router.post('/v1/unified/billing/{order_id}/reconcile')
+def reconcile_checkout(order_id:UUID,request:Request,w=Depends(session)):
+    require_origin(request)
+    with db() as c:allowed=rate(c,'billing-return:'+str(w['id']),12,60)
+    if not allowed:raise HTTPException(429,'Try again shortly')
+    return billing.reconcile_order(w,order_id)

@@ -1,0 +1,11 @@
+from html import escape
+from pathlib import Path
+CSS=Path('web/critical.css').read_text()
+
+def render_page(slug,p,consent):
+    e=lambda x: escape(str(x),quote=True)
+    m=p.get('media',{}); image=e(m.get('image','')); video=e(m.get('video',''))
+    visual=f'<img class="visual" src="{image}" alt="{e(m.get("alt",""))}" width="960" height="540" loading="lazy" decoding="async">' if image else ''
+    preview=f'<div class="preview"><button type="button" data-video="{video}">Play promotional preview</button></div>' if video else ''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(p['headline'])} | {e(p['business'])}</title><meta name="description" content="{e(p['description'][:160])}"><style>{CSS}</style><script src="/assets/page-v1.js" defer></script></head>
+<body><main><header><strong>{e(p['business'])}</strong></header><section class="hero"><div><h1>{e(p['headline'])}</h1><p class="intro">{e(p['description'])}</p><a class="primary" href="#contact">{e(p['cta'])}</a></div><form id="contact" data-endpoint="/v1/public/{e(slug)}/leads"><h2>Get in touch</h2><label>Name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label><label>Phone (optional, international format)<input name="phone" type="tel" placeholder="+1..." autocomplete="tel" maxlength="16"></label><label>How can we help?<textarea name="message" maxlength="2000" rows="3"></textarea></label><div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><label class="check"><input type="checkbox" name="email_opt_in"> Receive marketing emails from {e(p['business'])}.</label><label class="check"><input type="checkbox" name="sms_opt_in"> Receive marketing texts from {e(p['business'])}.</label><small>{e(consent)} <a href="{e(p['privacy_url'])}" rel="noreferrer">Privacy policy</a></small><button class="primary" type="submit">{e(p['cta'])}</button><p id="result" role="status" aria-live="polite"></p><noscript>Please enable JavaScript to submit the form.</noscript></form></section><section class="media">{visual}{preview}</section><footer>Powered by Lityfied</footer></main></body></html>'''
