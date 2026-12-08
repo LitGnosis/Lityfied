@@ -58,6 +58,8 @@ def dispatch_hook(j,event,data):
     with db() as c:
         hook=c.execute('SELECT * FROM webhooks WHERE id=%s AND workspace_id=%s AND active',(j['payload']['hook_id'],j['workspace_id'])).fetchone()
     if not hook: return
+    if hook.get('page_id') is not None:
+        if not flag('LEADDESK_PHASE1_ENABLED') or event!='lead.created' or str(hook['page_id'])!=str(data.get('page_id')):return
     url=allowed_url(hook['url'],'WEBHOOK_HOSTS')
     timestamp=str(int(time.time()))
     body=json.dumps({'id':str(j['id']),'type':event,'data':data},separators=(',',':'),sort_keys=True,default=str).encode()

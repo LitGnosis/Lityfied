@@ -159,9 +159,13 @@ def capture(slug:str,lead:Lead,request:Request):
           (w,p['id'],lead.request_id,lead.name.strip(),str(lead.email).lower(),lead.phone or None,lead.message,lead.email_opt_in,lead.sms_opt_in,CONSENT+' Business: '+p['published']['business']+' Privacy: '+p['published']['privacy_url'])).fetchone()
         if row:
             lid=str(row['id']); payload={'lead_id':lid}
-            for kind in ('owner_email','reply_email','owner_sms','reply_sms'): enqueue(c,w,kind,payload,lid+':'+kind)
-            for hook in c.execute('SELECT id FROM webhooks WHERE workspace_id=%s AND active',(w,)).fetchall():
-                hid=str(hook['id']); enqueue(c,w,'webhook',dict(payload,hook_id=hid),lid+':hook:'+hid)
+            if flag('LEADDESK_PHASE1_ENABLED'):
+                from app.leaddesk import queue_lead
+                queue_lead(c,w,p['id'],lid)
+            else:
+                for kind in ('owner_email','reply_email','owner_sms','reply_sms'): enqueue(c,w,kind,payload,lid+':'+kind)
+                for hook in c.execute('SELECT id FROM webhooks WHERE workspace_id=%s AND active',(w,)).fetchall():
+                    hid=str(hook['id']); enqueue(c,w,'webhook',dict(payload,hook_id=hid),lid+':hook:'+hid)
             if p['followup_campaign_id']:
                 from app.communications import enroll_approved
                 enroll_approved(c,w,p['followup_campaign_id'],row['id'])
@@ -380,3 +384,20 @@ def manuscript_page():return Path('web/manuscripts.html').read_text()
 
 from app.free_office import router as free_office_router
 app.include_router(free_office_router)
+
+from app.leaddesk import build_router as leaddesk_router
+from app.clip import session as clip_session,require_origin as clip_origin
+
+def leaddesk_auth(request:Request,authorization:str=Header(default=''),x_lityfied_identity:str=Header(default='')):
+    if authorization:return workspace(authorization,x_lityfied_identity)
+    if request.method not in ('GET','HEAD'):clip_origin(request)
+    return clip_session(request)
+
+app.include_router(leaddesk_router(leaddesk_auth))
+
+@app.get('/health')
+def full_health():
+    # Infrastructure probe, not an expensive generation request or a claim of authenticated provider access.
+    from app.release_readiness import configured
+    ready()
+    return {'database':'ready','redis':'ready','provider_configuration':configured(),'external_provider_authentication':'not tested by health endpoint'}

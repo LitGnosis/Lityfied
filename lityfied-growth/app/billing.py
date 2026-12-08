@@ -279,3 +279,16 @@ def expire_order(w,request_id):
         if s['status']!='expired': raise HTTPException(409,'Session is already complete; await reconciliation')
         c.execute("UPDATE billing_orders SET state='expired' WHERE id=%s",(request_id,))
         return {'state':'expired'}
+
+def reconcile_order(w,request_id):
+    """Authenticated return-path reconciliation using canonical Stripe state; same ledger as webhook."""
+    with db() as c:
+        current=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(w['id'],)).fetchone()
+        order=c.execute('SELECT * FROM billing_orders WHERE workspace_id=%s AND id=%s FOR UPDATE',(w['id'],request_id)).fetchone()
+        if not order:raise HTTPException(404,'Order not found')
+        if order['session_id'] and order['state']=='open':
+            s=stripe_call('GET','checkout/sessions/'+order['session_id'])
+            apply_session(c,current,s)
+        updated=c.execute('SELECT state FROM billing_orders WHERE id=%s',(request_id,)).fetchone()
+        current=c.execute('SELECT * FROM workspaces WHERE id=%s',(w['id'],)).fetchone()
+        return {'state':updated['state'],'subscription_active':active(current),'cinema_credits':balance(c,w['id'],True)}

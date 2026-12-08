@@ -170,3 +170,10 @@ def expire_credit_checkout(order_id:UUID,request:Request,w=Depends(session)):
 @router.get('/v1/unified/provider-status')
 def provider_status():
     return {'configured':configured(),'note':'Configuration presence only. No provider authentication or generation test performed.'}
+
+@router.post('/v1/unified/billing/{order_id}/reconcile')
+def reconcile_checkout(order_id:UUID,request:Request,w=Depends(session)):
+    require_origin(request)
+    with db() as c:allowed=rate(c,'billing-return:'+str(w['id']),12,60)
+    if not allowed:raise HTTPException(429,'Try again shortly')
+    return billing.reconcile_order(w,order_id)

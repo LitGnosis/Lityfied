@@ -55,8 +55,15 @@ def execute(j):
             return mail(w['owner_email'],'Your Lityfied film is ready',f"Your film {film['title']} is ready. Download: {completion_link(film)}\nLink expires seven days after completion.",j)
         return dispatch_hook(j,'render.completed',{'film_id':str(film['id']),'title':film['title'],'state':'complete'})
     if not lead: return
-    if kind=='owner_email': return mail(w['owner_email'],'New Lityfied inquiry','A new inquiry was captured. Open your dashboard to respond.',j)
-    if kind=='reply_email': return mail(lead['email'],f"Inquiry received by {w['name']}",f"Thank you for contacting {w['name']}. Your inquiry has been received.",j)
+    if p.get('leaddesk_phase1') and kind in ('owner_email','reply_email','owner_sms','reply_sms'):
+        from app.leaddesk import verified
+        if not flag('LEADDESK_PHASE1_ENABLED') or not verified(w) or p.get('verified_email')!=w.get('verified_owner_email'):raise RuntimeError('Owner verification changed or delivery disabled')
+    if kind in ('owner_email','reply_email'):
+        to=w['owner_email'] if kind=='owner_email' else lead['email']
+        with db() as c:
+            if c.execute("SELECT 1 FROM suppressions WHERE workspace_id=%s AND channel='email' AND destination=%s",(wid,to)).fetchone():return
+        if kind=='owner_email':return mail(to,'New Lityfied inquiry','A new inquiry was captured. Open your dashboard to respond.',j)
+        return mail(to,p.get('subject',f"Inquiry received by {w['name']}"),p.get('body',f"Thank you for contacting {w['name']}. Your inquiry has been received."),j)
     with db() as c:
         stopped=bool(lead['phone'] and c.execute('SELECT 1 FROM sms_stops WHERE phone=%s',(lead['phone'],)).fetchone())
         email_stopped=bool(c.execute("SELECT 1 FROM suppressions WHERE workspace_id=%s AND channel='email' AND destination=%s",(wid,lead['email'])).fetchone())
@@ -68,7 +75,7 @@ def execute(j):
         if lead['sms_opt_in'] and lead['phone'] and not stopped: return sms(lead['phone'],f"{w['name']}: Your inquiry was received. Reply STOP to opt out.",j)
         return
     if kind=='webhook':
-        return dispatch_hook(j,'lead.created',{k:str(lead[k]) if lead[k] is not None else None for k in ('id','name','email','phone','message','created_at')})
+        return dispatch_hook(j,'lead.created',{k:str(lead[k]) if lead[k] is not None else None for k in ('id','page_id','name','email','phone','message','created_at')})
     if kind.startswith('marketing_'):
         if not flag('MARKETING_ENABLED') or not w['postal_address'] or lead['status'] in ('won','lost'): return
         if w['billing_hold'] or (flag('BILLING_REQUIRED') and not active(w)): return
