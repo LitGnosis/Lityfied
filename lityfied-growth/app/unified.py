@@ -3,7 +3,7 @@ from uuid import UUID,uuid4
 from pathlib import Path
 from pydantic import BaseModel
 from fastapi import APIRouter,Depends,HTTPException,Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse,Response
 from psycopg.types.json import Jsonb
 from app.core import db,env,flag,rate
 from app.clip import session,require_origin
@@ -14,6 +14,8 @@ from app.unified_contract import Brief,units,keys
 from app.film_storage import signed
 from app.projects import own
 from app.project_contract import context_snapshot
+from app.voice_profiles import voice_for
+from app.code_bundle import zip_bundle
 
 router=APIRouter()
 def enabled():
@@ -30,6 +32,9 @@ def ready(p):
     if k=='video' and p['narration']:required+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
     if k=='music' or (k=='video' and p['music']):
         if not flag('UNIFIED_MUSIC_ENABLED'):raise HTTPException(503,'AI music has not been activated')
+    if p.get('voice_profile_id'):
+        if not flag('UNIFIED_CUSTOM_VOICE_ENABLED'):raise HTTPException(503,'Custom voice disabled')
+        required=[k for k in required if k!='CREATIVE_STOCK_VOICE_ID']
     if any(not env(x) for x in required):raise HTTPException(503,'Provider configuration incomplete')
     if k=='video' and not flag('FILM_ENABLED'):raise HTTPException(503,'Video generation disabled')
 
@@ -37,7 +42,7 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'code_execution':False,'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
@@ -64,6 +69,7 @@ def create(body:Brief,request:Request,w=Depends(session)):
         if total+n>int(env('UNIFIED_DAILY_GLOBAL_CREDITS','30')):raise HTTPException(429,'Daily production cap reached')
         if c.execute("SELECT 1 FROM unified_jobs WHERE workspace_id=%s AND state IN ('queued','running','uncertain') LIMIT 1",(wid,)).fetchone():raise HTTPException(409,'A production is running or requires review')
         if body.parent_id and not c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='chat' AND state='complete'",(body.parent_id,wid)).fetchone():raise HTTPException(404,'Previous conversation turn not found')
+        if body.voice_profile_id:voice_for(c,wid,body.voice_profile_id)
         ctx={}
         if body.project_id:
             project=own(c,body.project_id,wid,True)
@@ -111,3 +117,9 @@ def membership_checkout(body:MembershipPurchase,request:Request,w=Depends(sessio
 def membership_portal(request:Request,w=Depends(session)):
     require_origin(request)
     return {'url':billing.portal(w)}
+
+@router.get('/v1/unified/jobs/{jid}/code.zip')
+def code_zip(jid:UUID,w=Depends(session)):
+    with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='code' AND state='complete'",(jid,w['id'])).fetchone()
+    if not r or not (r['result'] or {}).get('files'):raise HTTPException(404,'Code package not available')
+    return Response(zip_bundle(r['result']['files']),media_type='application/zip',headers={'Content-Disposition':'attachment; filename="lityfied-code.zip"'})

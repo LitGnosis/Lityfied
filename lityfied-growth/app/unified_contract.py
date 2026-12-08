@@ -20,11 +20,13 @@ class Brief(BaseModel):
     project_revision:int|None=Field(default=None,ge=1)
     source_image_id:UUID|None=None
     source_job_id:UUID|None=None
+    voice_profile_id:UUID|None=None
     max_credits:int=Field(ge=1,le=10)
     rights:Literal[True]
     @model_validator(mode='after')
     def valid(self):
         if (self.project_id is None)!=(self.project_revision is None):raise ValueError('Project revision required')
+        if self.voice_profile_id and not (self.kind=='voice' or (self.kind=='video' and self.narration)):raise ValueError('Custom voice requires narration')
         if self.source_image_id and self.source_job_id:raise ValueError('Select one source image')
         if self.source_image_id or self.source_job_id:
             if not self.project_id or self.kind not in ('photo_edit','video'):raise ValueError('Source image requires project and image edit or video')

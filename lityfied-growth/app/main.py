@@ -83,6 +83,7 @@ def ready():
             c.execute('SELECT project_id,project_context FROM unified_jobs LIMIT 1')
             c.execute('SELECT 1 FROM unified_projects LIMIT 1')
             c.execute('SELECT 1 FROM unified_project_images LIMIT 1')
+            c.execute('SELECT 1 FROM unified_voice_profiles LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
@@ -353,3 +354,6 @@ app.include_router(unified_router)
 
 from app.projects import router as projects_router
 app.include_router(projects_router)
+
+from app.voice_profiles import router as voice_router
+app.include_router(voice_router)

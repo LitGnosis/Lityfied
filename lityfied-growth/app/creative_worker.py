@@ -27,9 +27,9 @@ def answer(p):
     moderate(json.dumps(out))
     return out
 
-def speech(text):
+def speech(text,approved_voice=None):
     # Operator-selected licensed stock voice only. No customer-supplied voice IDs or cloning.
-    voice=env('CREATIVE_STOCK_VOICE_ID')
+    voice=approved_voice or env('CREATIVE_STOCK_VOICE_ID')
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',voice):raise ValueError('Stock voice unavailable')
     r=request('POST','https://api.elevenlabs.io/v1/text-to-speech/'+voice,{'xi-api-key':env('ELEVENLABS_API_KEY')},params={'output_format':'mp3_44100_128'},json={'text':text,'model_id':'eleven_multilingual_v2'})
     if not r.content or len(r.content)>30_000_000:raise ValueError('Invalid narration')

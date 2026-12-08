@@ -12,6 +12,8 @@ from app.creative_worker import speech
 from app.director_styles import style_text
 from app.unified import ready
 from app.project_contract import citation_urls
+from app.voice_profiles import voice_for
+from app.code_bundle import validate_bundle
 
 MUSIC='elevenlabs/music/v2.5'
 def root(j):return f"unified/{j['workspace_id']}/{j['id']}/"
@@ -95,7 +97,12 @@ def edit_image(raw,prompt):
     return result
 
 def text_job(j,p):
-    kind=j['kind'];instructions={'chat':'Be a helpful conversational assistant. Answer accurately, reason, draft or explain; do not claim web research, tools, or actions you did not perform.','script':'Write the requested original script, book section, advertisement or captions. Follow requested format. Long books require additional turns.','code':'Generate one complete practical source file for the requested task, with dependencies and usage comments inside the file. Return plain source, no markdown fences. Do not claim execution or successful tests.'}[kind]
+    kind=j['kind']
+    if kind=='code':
+        schema={'type':'object','properties':{'files':{'type':'array','items':{'type':'object','properties':{'path':{'type':'string'},'content':{'type':'string'}},'required':['path','content'],'additionalProperties':False}},'instructions':{'type':'string'}},'required':['files','instructions'],'additionalProperties':False}
+        d=llm('Generate a small complete source-code project with 1 to 12 files and a README or usage instructions. Use relative safe paths. Include tests when practical. Do not claim execution or passed runtime tests. No secrets.',{'prompt':p['prompt'],'project_context':j.get('project_context',{})},6000,schema)
+        files=validate_bundle(d['files']);finish(j,{'files':files,'text':d['instructions'][:4000],'validation':'Static syntax checks only; no execution','assets':[]});return
+    instructions={'chat':'Be a helpful conversational assistant. Answer accurately, reason, draft or explain; do not claim web research, tools, or actions you did not perform.','script':'Write the requested original script, book section, advertisement or captions. Follow requested format. Long books require additional turns.','code':'Generate one complete practical source file for the requested task, with dependencies and usage comments inside the file. Return plain source, no markdown fences. Do not claim execution or successful tests.'}[kind]
     text=llm(instructions,{'prompt':p['prompt'],'history':history(j) if kind=='chat' else [],'project_context':j.get('project_context',{})},6000)
     # Display and allow local download without requiring object storage for text.
     syntax='not executed'
@@ -170,7 +177,10 @@ def step(j):
         save(j,'voice' if p['narration'] else 'image',cp);return
     if stage=='voice':
         text=p['prompt'] if kind=='voice' else cp['plan']['voiceover']
-        storage.put_bytes(root(j)+'voice.mp3',speech(text),'audio/mpeg')
+        voice=None
+        if p.get('voice_profile_id'):
+            with db() as c:voice=voice_for(c,j['workspace_id'],p['voice_profile_id'])
+        storage.put_bytes(root(j)+'voice.mp3',speech(text,voice),'audio/mpeg')
         if kind=='voice':finish(j,{'assets':['voice.mp3']})
         else:save(j,'image',cp)
         return
