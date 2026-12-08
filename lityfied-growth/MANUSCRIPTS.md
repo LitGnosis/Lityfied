@@ -1,0 +1,2 @@
+# Novel intake foundation
+Authenticated private plain-text ingestion supports up to 150,000 words and 1.8 million characters, with lossless segmentation, SHA-256 retry verification, project ownership, PostgreSQL full-text search and an exact runtime plan. This is deterministic source coverage, not a screenplay adaptation. DOCX and PDF must be converted to text first. The actual hierarchical adaptation engine, generated dialogue, character identity assets, provider generation and long-film mastering still require separate development and validation. No paid calls.

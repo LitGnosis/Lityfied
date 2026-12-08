@@ -13,12 +13,15 @@ from app.unified_contract import Brief,units
 from app.director_styles import snapshot
 from app.omni_contract import RunBrief,quote_plan
 from app.office import export as office_export
+from app.manuscript_contract import split_source,plan_timeline
 
 def main():
     with TestClient(app) as client:
         assert client.get('/healthz').status_code==200
         assert client.get('/unified').status_code==200
         assert client.get('/omni').status_code==200
+        assert client.get('/manuscripts').status_code==200
+        assert client.get('/v1/manuscripts').status_code==401
         assert client.get('/v1/omni/runs').status_code==401
         assert client.get('/v1/unified/config').json()['monthly_price_cents']==2000
         for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
@@ -41,6 +44,11 @@ def main():
     from openpyxl import load_workbook
     sheet=load_workbook(io.BytesIO(office_export(office,'xlsx'))).active
     assert sheet['A2'].data_type=='s' and sheet['A3'].value==42
+    source='Chapter 1\n'+('word '*74999)+'\nChapter 2\n'+('word '*74995)
+    chunks,words=split_source(source);assert words==149998 and ''.join(c['source_text'] for c in chunks)==source
+    timeline=plan_timeline(chunks,120,15);assert timeline['runtime_seconds']==7200 and len(timeline['shots'])==480
+    assert all(s['start_seconds']==i*15 for i,s in enumerate(timeline['shots']))
+    print('PASS: 149,998-word lossless manuscript ingestion and 480-shot / 120-minute timing plan',flush=True)
     print('PASS: editable DOCX, XLSX, PPTX and PDF exports; formula injection neutralized',flush=True)
     print('PASS: Omni production recipe, dependency chain and bounded credit budget',flush=True)
     print('PASS: unified routes, image ingestion, project context, code ZIP, quote, director scope',flush=True)

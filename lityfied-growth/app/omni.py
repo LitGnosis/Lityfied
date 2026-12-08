@@ -20,6 +20,9 @@ def quote(body:RunBrief,request:Request):
     q=quote_plan(body)
     q['within_budget']=q['credits']<=body.max_credits
     q['enabled']=flag('OMNI_ENABLED') and enabled()
+    try:
+        for t in recipe_plan(body):ready(t['payload'])
+    except HTTPException:q['enabled']=False
     return q
 
 @router.post('/runs',status_code=202)

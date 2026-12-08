@@ -27,7 +27,10 @@ async def headers(request,call_next):
     except ValueError: return JSONResponse({'detail':'Invalid length'},400)
     limit=2100*1024 if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') else (1280*1024 if request.url.path in ('/v1/films','/v1/films/preflight') else 128*1024)
     if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') and request.method=='POST' and 'content-length' not in request.headers: return JSONResponse({'detail':'Content length required'},411)
-    if size>limit: return JSONResponse({'detail':'Request too large'},413)
+    if request.url.path=='/v1/manuscripts' and request.method=='POST':
+        if 'content-length' not in request.headers:return JSONResponse({'detail':'Content length required'},411)
+        limit=8*1024*1024
+    if size<0 or size>limit: return JSONResponse({'detail':'Request too large'},413)
     r=await call_next(request)
     r.headers.setdefault('Cache-Control','no-store')
     if request.url.path=='/assets/page-v1.js' and r.status_code==200: r.headers['Cache-Control']='public, max-age=31536000, immutable'
@@ -86,6 +89,8 @@ def ready():
             c.execute('SELECT 1 FROM unified_voice_profiles LIMIT 1')
             c.execute('SELECT 1 FROM omni_runs LIMIT 1')
             c.execute('SELECT omni_run_id,depends_on FROM unified_jobs LIMIT 1')
+            c.execute('SELECT 1 FROM cinema_manuscripts LIMIT 1')
+            c.execute('SELECT 1 FROM cinema_manuscript_chunks LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
@@ -365,3 +370,9 @@ app.include_router(omni_router)
 
 @app.get('/omni',response_class=HTMLResponse)
 def omni_page():return Path('web/omni.html').read_text()
+
+from app.manuscripts import router as manuscripts_router
+app.include_router(manuscripts_router)
+
+@app.get('/manuscripts',response_class=HTMLResponse)
+def manuscript_page():return Path('web/manuscripts.html').read_text()
