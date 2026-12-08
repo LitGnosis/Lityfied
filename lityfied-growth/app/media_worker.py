@@ -162,6 +162,9 @@ def run():
         try:
             from app.creative_worker import work_one
             creative_done=work_one()
+            from app.unified_worker import work_one as unified_work
+            unified_done=unified_work()
+            creative_done=creative_done or unified_done
             if not flag('FILM_ENABLED'):
                 if not creative_done: wait('media')
                 continue

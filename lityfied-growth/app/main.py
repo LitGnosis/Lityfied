@@ -79,6 +79,7 @@ def ready():
             c.execute('SELECT 1 FROM film_director_commands LIMIT 1')
             c.execute('SELECT director_paused,director_revision FROM films LIMIT 1')
             c.execute('SELECT director_snapshot FROM film_shots LIMIT 1')
+            c.execute('SELECT 1 FROM unified_jobs LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
@@ -343,3 +344,6 @@ app.include_router(creative_router)
 
 from app.director import router as director_router
 app.include_router(director_router)
+
+from app.unified import router as unified_router
+app.include_router(unified_router)

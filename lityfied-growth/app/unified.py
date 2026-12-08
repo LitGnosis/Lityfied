@@ -1,0 +1,69 @@
+"""One authenticated workspace: quote, reserve, queue, inspect and download."""
+from uuid import UUID,uuid4
+from pathlib import Path
+from fastapi import APIRouter,Depends,HTTPException,Request
+from fastapi.responses import HTMLResponse
+from psycopg.types.json import Jsonb
+from app.core import db,env,flag,rate
+from app.clip import session,require_origin
+from app.billing import debit,balance
+from app.queue_signal import wake
+from app.unified_contract import Brief,units,keys
+from app.film_storage import signed
+
+router=APIRouter()
+def enabled():
+    return flag('UNIFIED_ENABLED') and flag('CLIP_SALES_ENABLED')
+def ready(p):
+    if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
+    k=p['kind'];required=list(keys(k))
+    if k=='video' and p['narration']:required+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
+    if k=='music' or (k=='video' and p['music']):
+        if not flag('UNIFIED_MUSIC_ENABLED'):raise HTTPException(503,'AI music has not been activated')
+    if any(not env(x) for x in required):raise HTTPException(503,'Provider configuration incomplete')
+    if k=='video' and not flag('FILM_ENABLED'):raise HTTPException(503,'Video generation disabled')
+
+@router.get('/unified',response_class=HTMLResponse)
+def page():return Path('web/unified.html').read_text()
+@router.get('/v1/unified/config')
+def config():
+    return {'enabled':enabled(),'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':30,'max_music_seconds':180,'voice_cloning':False,'code_execution':False}
+@router.post('/v1/unified/quote')
+def quote(body:Brief,request:Request):
+    require_origin(request)
+    n=units(body.model_dump(mode='json'))
+    return {'credits':n,'within_pilot_wallet':n<=10,'generation_enabled':enabled(),'note':'Provisional retail credits, not a provider invoice or permission to generate.'}
+@router.post('/v1/unified/jobs',status_code=202)
+def create(body:Brief,request:Request,w=Depends(session)):
+    require_origin(request)
+    p=body.model_dump(mode='json',exclude={'request_id','max_credits'})
+    ready(p)
+    n=units(p);wid=w['id']
+    if n>body.max_credits or n>10:raise HTTPException(409,'Quote exceeds approved credits')
+    with db() as c:
+        c.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(wid,))
+        old=c.execute('SELECT id,state,credits,payload FROM unified_jobs WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
+        if old:
+            if old['payload']!=p:raise HTTPException(409,'Request ID reused')
+            return {'id':old['id'],'state':old['state'],'credits':old['credits']}
+        c.execute('SELECT pg_advisory_xact_lock(761725346)')
+        if not rate(c,'unified:'+str(wid),5,86400):raise HTTPException(429,'Daily workflow limit')
+        total=c.execute("SELECT coalesce(sum(credits),0) AS n FROM unified_jobs WHERE created_at>=now()-interval '24 hours'").fetchone()['n']
+        if total+n>int(env('UNIFIED_DAILY_GLOBAL_CREDITS','30')):raise HTTPException(429,'Daily production cap reached')
+        if c.execute("SELECT 1 FROM unified_jobs WHERE workspace_id=%s AND state IN ('queued','running','uncertain') LIMIT 1",(wid,)).fetchone():raise HTTPException(409,'A production is running or requires review')
+        if body.parent_id and not c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='chat' AND state='complete'",(body.parent_id,wid)).fetchone():raise HTTPException(404,'Previous conversation turn not found')
+        jid=uuid4();debit(c,wid,'unified:'+str(jid),n,cinema=True)
+        c.execute('INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,parent_id,credits) VALUES(%s,%s,%s,%s,%s,%s,%s)',(jid,wid,body.request_id,body.kind,Jsonb(p),body.parent_id,n))
+    wake('media');return {'id':jid,'state':'queued','credits':n}
+@router.get('/v1/unified/jobs')
+def jobs(w=Depends(session)):
+    with db() as c:
+        rows=c.execute("SELECT id,kind,payload->>'title' AS title,state,stage,credits,result,error,created_at,completed_at FROM unified_jobs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 30",(w['id'],)).fetchall()
+        return {'jobs':rows,'credits':balance(c,w['id'],True)}
+@router.get('/v1/unified/jobs/{jid}/download/{asset}')
+def download(jid:UUID,asset:str,w=Depends(session)):
+    # Only server-generated file names and tenant-scoped completed jobs.
+    with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND state='complete'",(jid,w['id'])).fetchone()
+    if not r or asset not in (r['result'] or {}).get('assets',[]):raise HTTPException(404,'Asset unavailable')
+    if asset not in ('final.mp4','track.mp3','voice.mp3','photo.jpg','script.txt','code.txt','answer.txt'):raise HTTPException(404,'Asset unavailable')
+    return {'url':signed(f'unified/{w["id"]}/{jid}/{asset}')}

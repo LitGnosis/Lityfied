@@ -145,3 +145,9 @@ envVarGroups:
         value: '30'
       - key: GALLERY_ENABLED
         value: 'false'
+      - key: UNIFIED_ENABLED
+        value: 'false'
+      - key: UNIFIED_MUSIC_ENABLED
+        value: 'false'
+      - key: UNIFIED_DAILY_GLOBAL_CREDITS
+        value: '30'
