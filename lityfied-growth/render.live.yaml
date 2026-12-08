@@ -24,7 +24,8 @@ services:
     rootDir: lityfied-growth
     dockerfilePath: ./Dockerfile
     # Existing production service: retain legacy predeploy until restored-backup QA passes.
-    # Final staged command: python -m app.cli migrate && python -m alembic -c alembic.ini upgrade head
+    # After a restored-backup migration passes, set preDeployCommand to:
+    # python -m app.cli migrate && python -m alembic -c alembic.ini upgrade head
     preDeployCommand: python -m app.cli migrate
     healthCheckPath: /readyz
     autoDeployTrigger: 'off'
@@ -102,6 +103,12 @@ services:
 envVarGroups:
   - name: lityfied-growth-live-shared
     envVars:
+      - key: CREATOR_CLOUD_ENABLED
+        value: 'false'
+      - key: CREATOR_AI_PLAN_ENABLED
+        value: 'false'
+      - key: CREATOR_AI_DAILY_GLOBAL_LIMIT
+        value: '20'
       - key: TOKEN_PEPPER
         generateValue: true
       - key: IP_HASH_KEY

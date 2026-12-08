@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], STORAGE='lityfied.creatorlab.v2';
 let store={projects:[],current:null},activeView='home',renderAbort=false,rendering=false,previewTimer=0,posterJob=0,musicFile=null;
 let cloudActive=false, cloudTimer=0, cloudSaving=false, cloudPending=false, cloudPaused=false;
-const CLOUD_FLAG='lityfied.creator.cloud.enabled.v1';
+const CLOUD_FLAG='lityfied.creator.cloud.enabled.v2';
 const rnd=()=>crypto.randomUUID?crypto.randomUUID():'p-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clean=s=>String(s||'').trim(), byId=id=>store.projects.find(p=>p.id===id),current=()=>byId(store.current),safeText=(s,max=2000)=>clean(s).slice(0,max);
 function safeGet(){try{const data=JSON.parse(localStorage.getItem(STORAGE)||'null');if(data&&Array.isArray(data.projects)){store.projects=data.projects.filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.shots)).slice(0,40);store.current=data.current;}else store={projects:[],current:null}}catch(_){store={projects:[],current:null}}}
@@ -25,7 +25,7 @@ function openNew(){$('#projectModal').classList.remove('hidden');setTimeout(()=>
 function makeField(label,input){const wrap=document.createElement('label');wrap.className='label';wrap.textContent=label;wrap.append(input);return wrap}
 function renderShots(){const p=current(),box=$('#shotBoard');box.replaceChildren();$('#storyStatus').replaceChildren();if(!p){box.innerHTML='<div class="empty">No project selected.</div>';return}const summary=document.createElement('div');summary.className='panel';summary.style.marginBottom='15px';const title=document.createElement('strong');title.textContent=p.title+' · '+p.type;const desc=document.createElement('p');desc.style.cssText='color:#9eb0c8;line-height:1.7;margin:12px 0';desc.textContent=p.concept;const total=document.createElement('span');total.className='pill';total.textContent=p.shots.length+' shots · '+p.shots.reduce((a,x)=>a+Number(x.duration||0),0)+' seconds of planned footage';summary.append(title,desc,total);$('#storyStatus').append(summary);p.shots.forEach((sh,i)=>{const card=document.createElement('article');card.className='shot';const number=document.createElement('div');number.className='shot-index';number.textContent=String(i+1).padStart(2,'0');const body=document.createElement('div');const scene=document.createElement('input');scene.value=sh.scene||'';scene.maxLength=110;scene.setAttribute('aria-label','Scene heading');scene.onchange=()=>{sh.scene=safeText(scene.value,110);touch(p)};const action=document.createElement('textarea');action.value=sh.action;action.maxLength=1500;action.setAttribute('aria-label','Shot action');action.onchange=()=>{sh.action=safeText(action.value,1500);touch(p)};const pair=document.createElement('div');pair.className='pair';const lens=document.createElement('select');['14mm','24mm','35mm','50mm','85mm','135mm'].forEach(v=>{const opt=new Option(v,v);lens.add(opt)});lens.value=sh.lens;lens.onchange=()=>{sh.lens=lens.value;touch(p)};const movement=document.createElement('select');['Locked tripod','Tracking','Handheld','Slow push-in','Crane reveal','Whip pan','Dolly','Aerial'].forEach(v=>movement.add(new Option(v,v)));movement.value=sh.move;movement.onchange=()=>{sh.move=movement.value;touch(p)};const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='20';duration.value=sh.duration;duration.onchange=()=>{sh.duration=Math.min(20,Math.max(1,Number(duration.value)||3));duration.value=sh.duration;touch(p);renderShots()};pair.append(makeField('Lens',lens),makeField('Camera move',movement),makeField('Duration (sec)',duration));const ctrls=document.createElement('div');ctrls.className='shot-controls';const opts=[['↑ Move up',()=>moveShot(i,-1)],['↓ Move down',()=>moveShot(i,1)],['＋ Duplicate',()=>{p.shots.splice(i+1,0,{...sh,id:rnd()});touch(p);renderShots()}],['✕ Remove',()=>{if(p.shots.length===1)return toast('Keep at least one shot.',true);p.shots.splice(i,1);touch(p);renderShots()}]];opts.forEach(([txt,fn])=>{const b=document.createElement('button');b.className='btn';b.textContent=txt;b.onclick=fn;ctrls.append(b)});body.append(scene,action,pair,ctrls);card.append(number,body);box.append(card)});}
 function moveShot(i,step){const p=current(),j=i+step;if(j<0||j>=p.shots.length)return;[p.shots[i],p.shots[j]]=[p.shots[j],p.shots[i]];touch(p);renderShots()}
-function addShot(){const p=requireProject();if(!p)return;if(p.shots.length>=250)return toast('Free editor limit: 250 shots per browser project.',true);p.shots.push({id:rnd(),scene:'New scene',lens:'35mm',move:'Locked tripod',duration:4,action:'Describe what happens, how the camera moves, and the emotional beat.'});touch(p);renderShots()}
+function addShot(){const p=requireProject();if(!p)return;if(p.shots.length>=2000)return toast('Editor limit: 2,000 shots per project.',true);p.shots.push({id:rnd(),scene:'New scene',lens:'35mm',move:'Locked tripod',duration:4,action:'Describe what happens, how the camera moves, and the emotional beat.'});touch(p);renderShots()}
 function fountain(){const p=requireProject();if(!p)return;let out=p.title.toUpperCase()+'\nWritten with Lityfied Creator Lab\n\n';let last='';p.shots.forEach((sh,i)=>{if(sh.scene!==last){out+='\nINT. '+escapeF(sh.scene).toUpperCase()+' - DAY\n\n';last=sh.scene}out+=`SHOT ${i+1} — ${sh.lens}; ${sh.move}; ${sh.duration}s\n${escapeF(sh.action)}\n\n`});download(slug(p.title)+'.fountain',out,'text/plain')}
 function csv(){const p=requireProject();if(!p)return;const q=s=>'"'+String(s).replaceAll('"','""')+'"';const out=[['Shot','Scene','Lens','Movement','Duration Seconds','Action'].join(',')].concat(p.shots.map((s,i)=>[i+1,s.scene,s.lens,s.move,s.duration,s.action].map(q).join(','))).join('\r\n');download(slug(p.title)+'-shotlist.csv','\ufeff'+out,'text/csv;charset=utf-8')}
 const palettes={violet:['#080918','#38234f','#a677de','#e8b7d4'],ember:['#17090f','#632034','#e27b5a','#f6cb9a'],ocean:['#04131d','#0c4263','#3b97c6','#c4e6eb'],noir:['#070707','#33343e','#a6a8ad','#eeeef0'],sage:['#091b20','#1a4f50','#58b09a','#d0e8bc']};
@@ -51,13 +51,13 @@ safeGet();refreshMetrics();renderProjects();loadTeaser();
 // Optional recovery-key cloud library. Work remains local if the network is unavailable.
 function cloudEndpoint(){return location.hostname==='film.lityfied.com'?'/api/creator-cloud':'/creator-lab/api'}
 async function cloudCall(action,other={}){
-  const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),15000);
+  const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),60000);
   try{const response=await fetch(cloudEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',signal:timeout.signal,body:JSON.stringify({action,...other})});
-    const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||('Cloud error '+response.status));return data;
+    const data=await response.json();if(!response.ok||!data.ok)throw Error(data.detail||data.error||('Cloud error '+response.status));return data;
   }finally{clearTimeout(timer)}
 }
 function cloudLabel(message){$('#cloudStatus').textContent='☁ '+message}
-function cloudControls(){ $('#cloudConnect').textContent=cloudActive?'Sync projects now':'Enable free cloud save';$('#cloudRecovery').hidden=!cloudActive;cloudLabel(cloudActive?'Private cloud backup enabled · projects also saved locally':'Your projects save on this device') }
+function cloudControls(){ $('#cloudConnect').textContent=cloudActive?'Sync projects now':'Sign in for cloud save';$('#cloudRecovery').hidden=!cloudActive;$('#cloudRecovery').textContent='Sign out';cloudLabel(cloudActive?'Private cloud backup enabled · projects also saved locally':'Your projects save on this device') }
 function queueCloudSync(){if(!cloudActive)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudSyncCurrent,1400)}
 async function cloudSyncCurrent(){
   if(!cloudActive)return;const p=current();if(!p)return;if(cloudSaving){cloudPending=true;return}cloudSaving=true;
@@ -67,7 +67,7 @@ async function cloudSyncCurrent(){
   finally{cloudSaving=false;if(cloudPending){cloudPending=false;queueCloudSync()}}
 }
 async function cloudMerge(){
-  const remote=(await cloudCall('list')).projects||[];const map=new Map(remote.map(p=>[p.id,p]));const uploaded=[];cloudPaused=true;
+  const remote=(await cloudCall('list')).projects||[];const map=new Map(remote.map(p=>[p.id,p]));const uploaded=[];if(store.projects.length&&!confirm('Merge projects on this device into the currently signed-in cloud account?')){cloudActive=false;localStorage.removeItem(CLOUD_FLAG);cloudControls();return;}cloudPaused=true;
   for(const local of store.projects){const saved=map.get(local.id);if(!saved||String(local.updatedAt||'')>String(saved.updatedAt||'')){map.set(local.id,local);uploaded.push(local)}}
   store.projects=[...map.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,40);
   if(!store.projects.some(p=>p.id===store.current))store.current=store.projects[0]?.id||null;
@@ -77,27 +77,32 @@ async function cloudMerge(){
 }
 async function enableCloud(){
   $('#cloudConnect').disabled=true;cloudLabel('Connecting private backup…');
-  try{await cloudCall('start');cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud backup enabled. Save your recovery key to protect your work.')}
+  try{try{await cloudCall('start')}catch(e){await verifiedSignIn();await cloudCall('start')}cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud backup enabled for your verified email account.')}
   catch(e){cloudLabel('Cloud unavailable · projects are still saved on this device');toast('Cloud backup: '+e.message,true)}
   finally{$('#cloudConnect').disabled=false}
 }
+async function authRequest(route,payload){
+ const r=await fetch('/v1/clip/'+route,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});
+ const data=await r.json();if(!r.ok)throw Error(data.detail||'Account request failed');return data;
+}
+async function verifiedSignIn(){
+ const email=window.prompt('Enter your email to sign in or recover your projects.');if(!email)throw Error('Sign-in canceled');
+ await authRequest('code',{email});
+ const code=window.prompt('Enter the eight-digit code sent to your email.');if(!code)throw Error('Sign-in canceled');
+ await authRequest('signin',{email,code:code.trim()});
+}
 async function showRecovery(){
-  if(!cloudActive)return;try{const data=await cloudCall('show-recovery');
-    const key=data.key;const text='Your Lityfied recovery key (save somewhere private):\n\n'+key+'\n\nAnyone with this key can open your cloud projects.';
-    const copy=confirm(text+'\n\nPress OK to copy it.');if(copy){if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(key);else window.prompt('Copy your recovery key:',key);toast('Recovery key copied. Store it securely.')}
-  }catch(e){toast('Recovery key: '+e.message,true)}
+ try{await authRequest('signout',{});cloudActive=false;clearTimeout(cloudTimer);localStorage.removeItem(CLOUD_FLAG);cloudControls();toast('Signed out. Local copies remain on this device.')}
+ catch(e){toast(e.message,true)}
 }
-async function restoreCloud(){
-  const key=window.prompt('Enter your Lityfied cloud recovery key. This will merge your cloud and local projects:');if(!key)return;
-  cloudLabel('Recovering library…');try{await cloudCall('recover',{key:key.trim()});cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud library recovered on this device')}catch(e){toast(e.message,true);cloudControls()}
-}
+async function restoreCloud(){await enableCloud()}
 async function aiStoryboard(){
   const p=requireProject();if(!p)return;
-  if(!cloudActive){const yes=confirm('AI-assisted scene generation requires a free private cloud session. Enable cloud saves first?');if(!yes)return;await enableCloud();if(!cloudActive)return}
-  if(!confirm('Send your story premise and style to a third-party AI model to develop three shot ideas? Free beta: limited daily generations.'))return;
+  if(!cloudActive){const yes=confirm('AI-assisted scene generation requires a free verified email account. Enable cloud saves first?');if(!yes)return;await enableCloud();if(!cloudActive)return}
+  if(!confirm('Send your story premise and style to a third-party AI model to develop three shot ideas? Limited daily generations.'))return;
   const button=$('#aiStoryboard');button.disabled=true;cloudLabel('Developing cinematic shot ideas…');
   try{const plan=await cloudCall('ai-plan',{concept:p.concept,style:p.style,kind:p.type});
-    for(const s of plan.shots){p.shots.push({id:rnd(),scene:s.scene,lens:s.lens,move:s.move,duration:s.duration,action:s.action})}p.shots=p.shots.slice(0,250);touch(p);renderShots();toast('Added '+plan.shots.length+' AI-directed shots');cloudLabel('AI scene ready · '+plan.remaining+' daily generations left');
+    for(const s of plan.shots){p.shots.push({id:rnd(),scene:s.scene,lens:s.lens,move:s.move,duration:s.duration,action:s.action})}p.shots=p.shots.slice(0,2000);touch(p);renderShots();toast('Added '+plan.shots.length+' AI-directed shots');cloudLabel('AI storyboard ready');
   }catch(e){toast('AI service unavailable: '+e.message,true);cloudControls()}finally{button.disabled=false}
 }
 $('#cloudConnect').onclick=async()=>{if(cloudActive){await cloudMerge();cloudSyncCurrent()}else await enableCloud()};

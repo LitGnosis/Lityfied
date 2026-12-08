@@ -10,7 +10,8 @@ NEW={'workspaces':{'owner_email_verified_at','verified_owner_email'},'webhooks':
 NEW_TABLES={'leaddesk_email_verifications','leaddesk_page_notifications'}
 VERSION_TABLE='leaddesk_alembic_version'
 BASELINE='ld_015_baseline'
-HEAD='ld_016_phase1'
+PHASE1='ld_016_phase1'
+HEAD='creator_017_vault'
 def check_legacy(conn):
     if conn.dialect.name!='postgresql' or conn.execute(sa.text('SELECT current_schema()')).scalar_one()!='public':raise RuntimeError('Unexpected database or schema')
     i=sa.inspect(conn);tables=set(i.get_table_names(schema='public'))
@@ -21,14 +22,17 @@ def check_legacy(conn):
         if t not in tables or not cols<=columns(t):raise RuntimeError('Missing legacy table or columns: '+t)
     if {'workspace_id','id'} not in [set(x['column_names']) for x in i.get_unique_constraints('pages',schema='public')]:raise RuntimeError('Missing tenant unique constraint')
     versions=list(conn.execute(sa.text('SELECT version_num FROM public.leaddesk_alembic_version')).scalars()) if VERSION_TABLE in tables else []
-    if versions not in ([],[BASELINE],[HEAD]):raise RuntimeError('Unknown Alembic revision')
+    if versions not in ([],[BASELINE],[PHASE1],[HEAD]):raise RuntimeError('Unknown Alembic revision')
     present={t:columns(t)&cols for t,cols in NEW.items()}
     new_tables=tables&NEW_TABLES
-    if versions==[HEAD]:
+    if versions in ([PHASE1],[HEAD]):
         if any(present[t]!=cols for t,cols in NEW.items()) or new_tables!=NEW_TABLES:raise RuntimeError('Incomplete Phase 1 schema')
         expected={'leaddesk_email_verifications':{'id','workspace_id','email','token_hash','expires_at','used_at','created_at'},'leaddesk_page_notifications':{'page_id','workspace_id','owner_alert_enabled','customer_reply_enabled','reply_subject','reply_body','updated_at'}}
         for t,cols in expected.items():
             if not cols<=columns(t):raise RuntimeError('Incomplete table: '+t)
         if not any(x['name']=='webhooks_workspace_page_fk' and x['constrained_columns']==['workspace_id','page_id'] and x['referred_table']=='pages' and x['referred_columns']==['workspace_id','id'] for x in i.get_foreign_keys('webhooks',schema='public')):raise RuntimeError('Missing webhook tenant constraint')
     elif any(present.values()) or new_tables:raise RuntimeError('Untracked Phase 1 objects; never stamp blindly')
+    if versions==[HEAD]:
+        if 'creator_projects' not in tables or not {'workspace_id','id','project','client_updated_at','deleted_at'}<=columns('creator_projects'):raise RuntimeError('Incomplete Creator vault schema')
+    elif 'creator_projects' in tables:raise RuntimeError('Untracked Creator vault; never stamp blindly')
     return versions[0] if versions else None
