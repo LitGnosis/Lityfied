@@ -14,9 +14,13 @@ from app.film_storage import signed
 router=APIRouter()
 def enabled():
     return flag('UNIFIED_ENABLED') and flag('CLIP_SALES_ENABLED')
+def limits():
+    return {'video':max(5,min(30,int(env('UNIFIED_MAX_VIDEO_SECONDS','5')),int(env('FILM_MAX_SECONDS','5')))), 'music':max(15,min(180,int(env('UNIFIED_MAX_MUSIC_SECONDS','15'))))}
 def ready(p):
     if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
     k=p['kind'];required=list(keys(k))
+    if k in limits() and p['seconds']>limits()[k]:raise HTTPException(422,'Duration exceeds verified release limit')
+    if k=='video' and p['music'] and p['seconds']>limits()['music']:raise HTTPException(422,'Soundtrack exceeds verified music release limit')
     if k=='video' and p['narration']:required+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
     if k=='music' or (k=='video' and p['music']):
         if not flag('UNIFIED_MUSIC_ENABLED'):raise HTTPException(503,'AI music has not been activated')
@@ -27,12 +31,13 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':30,'max_music_seconds':180,'voice_cloning':False,'code_execution':False}
+    return {'enabled':enabled(),'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'code_execution':False}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
     n=units(body.model_dump(mode='json'))
-    return {'credits':n,'within_pilot_wallet':n<=10,'generation_enabled':enabled(),'note':'Provisional retail credits, not a provider invoice or permission to generate.'}
+    p=body.model_dump(mode='json');k=p['kind'];allowed=(k not in limits() or p['seconds']<=limits()[k]) and (not p['music'] or p['seconds']<=limits()['music'])
+    return {'credits':n,'within_pilot_wallet':n<=10,'within_release_limit':allowed,'generation_enabled':enabled(),'note':'Provisional retail credits, not a provider invoice or permission to generate.'}
 @router.post('/v1/unified/jobs',status_code=202)
 def create(body:Brief,request:Request,w=Depends(session)):
     require_origin(request)

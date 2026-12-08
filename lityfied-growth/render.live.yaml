@@ -151,3 +151,7 @@ envVarGroups:
         value: 'false'
       - key: UNIFIED_DAILY_GLOBAL_CREDITS
         value: '30'
+      - key: UNIFIED_MAX_VIDEO_SECONDS
+        value: '5'
+      - key: UNIFIED_MAX_MUSIC_SECONDS
+        value: '15'
