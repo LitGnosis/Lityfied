@@ -53,7 +53,7 @@ function cloudEndpoint(){return location.hostname==='film.lityfied.com'?'/api/cr
 async function cloudCall(action,other={}){
   const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),60000);
   try{const response=await fetch(cloudEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',signal:timeout.signal,body:JSON.stringify({action,...other})});
-    const data=await response.json();if(!response.ok||!data.ok)throw Error(data.detail||data.error||('Cloud error '+response.status));return data;
+    const data=await response.json();if(!response.ok||!data.ok){const e=Error(data.detail||data.error||('Cloud error '+response.status));e.status=response.status;throw e;}return data;
   }finally{clearTimeout(timer)}
 }
 function cloudLabel(message){$('#cloudStatus').textContent='☁ '+message}
@@ -63,13 +63,13 @@ async function cloudSyncCurrent(){
   if(!cloudActive)return;const p=current();if(!p)return;if(cloudSaving){cloudPending=true;return}cloudSaving=true;
   const snapshot=JSON.parse(JSON.stringify(p));cloudLabel('Saving '+snapshot.title+' to private cloud…');
   try{await cloudCall('save',{project:snapshot});cloudLabel('Saved '+snapshot.title+' securely · '+new Date().toLocaleTimeString())}
-  catch(e){cloudLabel('Offline copy saved · cloud sync will retry');setTimeout(()=>{if(cloudActive)queueCloudSync()},12000)}
+  catch(e){if(e.status===401){cloudActive=false;cloudControls();localStorage.removeItem(CLOUD_FLAG);toast('Sign in again to sync. Your local project is unchanged.',true);}else if(e.status===409){cloudLabel('Cloud conflict · sync or export a backup before editing');}else if(e.status>=400&&e.status<500){cloudLabel('Cloud save rejected · export a local backup');}else{cloudLabel('Offline copy retained · cloud sync will retry');setTimeout(()=>{if(cloudActive)queueCloudSync()},12000)}}
   finally{cloudSaving=false;if(cloudPending){cloudPending=false;queueCloudSync()}}
 }
 async function cloudMerge(){
   const remote=(await cloudCall('list')).projects||[];const map=new Map(remote.map(p=>[p.id,p]));const uploaded=[];if(store.projects.length&&!confirm('Merge projects on this device into the currently signed-in cloud account?')){cloudActive=false;localStorage.removeItem(CLOUD_FLAG);cloudControls();return;}cloudPaused=true;
-  for(const local of store.projects){const saved=map.get(local.id);if(!saved||String(local.updatedAt||'')>String(saved.updatedAt||'')){map.set(local.id,local);uploaded.push(local)}}
-  store.projects=[...map.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,40);
+  for(const local of store.projects){const saved=map.get(local.id);if(!saved||Date.parse(local.updatedAt)>Date.parse(saved.updatedAt)){map.set(local.id,local);uploaded.push(local)}}
+  store.projects=[...map.values()].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,40);
   if(!store.projects.some(p=>p.id===store.current))store.current=store.projects[0]?.id||null;
   save();cloudPaused=false;renderProjects();if(activeView==='story')renderShots();
   for(const project of uploaded){try{await cloudCall('save',{project})}catch(e){cloudLabel('Offline copy safe · some cloud saves need retry');return}}
@@ -77,7 +77,7 @@ async function cloudMerge(){
 }
 async function enableCloud(){
   $('#cloudConnect').disabled=true;cloudLabel('Connecting private backup…');
-  try{try{await cloudCall('start')}catch(e){await verifiedSignIn();await cloudCall('start')}cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud backup enabled for your verified email account.')}
+  try{try{await cloudCall('start')}catch(e){if(e.status!==401)throw e;await verifiedSignIn();await cloudCall('start')}cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();if(cloudActive)toast('Cloud backup enabled for your verified email account.')}
   catch(e){cloudLabel('Cloud unavailable · projects are still saved on this device');toast('Cloud backup: '+e.message,true)}
   finally{$('#cloudConnect').disabled=false}
 }

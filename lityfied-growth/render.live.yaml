@@ -23,10 +23,8 @@ services:
     plan: 0.5c-512mb
     rootDir: lityfied-growth
     dockerfilePath: ./Dockerfile
-    # Existing production service: retain legacy predeploy until restored-backup QA passes.
-    # After a restored-backup migration passes, set preDeployCommand to:
-    # python -m app.cli migrate && python -m alembic -c alembic.ini upgrade head
-    preDeployCommand: python -m app.cli migrate
+    # Apply to the existing API only after a restored-backup verification passes.
+    preDeployCommand: python -m app.cli migrate && python -m alembic -c alembic.ini upgrade head
     healthCheckPath: /readyz
     autoDeployTrigger: 'off'
     envVars:
