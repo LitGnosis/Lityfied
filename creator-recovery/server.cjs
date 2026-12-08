@@ -1,7 +1,11 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const files={
- '/':['index.html','text/html; charset=utf-8'],
+ '/':['landing.html','text/html; charset=utf-8'],
+ '/workspace':['index.html','text/html; charset=utf-8'],
+ '/workspace/':['index.html','text/html; charset=utf-8'],
+ '/landing.css':['landing.css','text/css; charset=utf-8'],
+ '/examples.js':['examples.js','application/javascript; charset=utf-8'],
  '/index.html':['index.html','text/html; charset=utf-8'],
  '/app.js':['app.js','application/javascript; charset=utf-8'],
  '/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],
