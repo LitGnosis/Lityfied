@@ -5,6 +5,7 @@ from uuid import uuid4
 from unittest.mock import patch
 from PIL import Image
 from app.main import app
+from fastapi.testclient import TestClient
 from app import unified_worker as worker,film_encode as enc
 from app.project_contract import normalize_image,context_snapshot,valid_path
 from app.code_bundle import zip_bundle
@@ -12,8 +13,12 @@ from app.unified_contract import Brief,units
 from app.director_styles import snapshot
 
 def main():
-    routes={r.path for r in app.routes}
-    assert {'/readyz','/unified','/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/{jid}/code.zip'}<=routes
+    with TestClient(app) as client:
+        assert client.get('/healthz').status_code==200
+        assert client.get('/unified').status_code==200
+        assert client.get('/v1/unified/config').json()['monthly_price_cents']==2000
+        for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
+            assert client.get(path).status_code==401, path
     img=io.BytesIO();Image.new('RGB',(40,40),'blue').save(img,'PNG')
     assert normalize_image(base64.b64encode(img.getvalue()).decode()).startswith(b'\xff\xd8')
     assert context_snapshot({'title':'A','context':'abc','revision':1},[])['revision']==1
