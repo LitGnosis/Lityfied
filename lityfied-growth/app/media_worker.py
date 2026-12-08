@@ -9,6 +9,7 @@ from app.queue_signal import wait
 from app import film_storage as storage,film_providers as provider,film_encode as encode
 from app.billing import reverse_debit
 from app.continuity import reference_ordinals
+from app.director_styles import snapshot
 logging.basicConfig(level=logging.INFO)
 
 
@@ -125,10 +126,16 @@ def work(fid):
     with psycopg.connect(env('DATABASE_URL'),autocommit=True) as lock:
         if not lock.execute('SELECT pg_try_advisory_lock(hashtextextended(%s,0))',(str(fid),)).fetchone()[0]: return False
         with db() as c:
-            film=c.execute("UPDATE films SET state='running' WHERE id=%s AND state IN ('queued','running') AND next_at<=now() RETURNING *",(fid,)).fetchone()
+            film=c.execute("UPDATE films SET state='running' WHERE id=%s AND state IN ('queued','running') AND NOT director_paused AND next_at<=now() RETURNING *",(fid,)).fetchone()
             if not film:return False
             shot=c.execute("SELECT * FROM film_shots WHERE film_id=%s AND stage<>'done' ORDER BY ordinal LIMIT 1",(fid,)).fetchone()
             hold=c.execute('SELECT billing_hold FROM workspaces WHERE id=%s',(film['workspace_id'],)).fetchone()['billing_hold']
+            if shot and shot['stage']=='plan' and shot['director_snapshot'] is None and not hold:
+                commands=c.execute("SELECT revision,scene_no,instruction,visual_style FROM film_director_commands WHERE film_id=%s AND action='note' ORDER BY revision",(fid,)).fetchall()
+                shot['director_snapshot']=snapshot(film['style'],shot['scene_no'],commands)
+                c.execute('UPDATE film_shots SET director_snapshot=%s WHERE film_id=%s AND ordinal=%s',(Jsonb(shot['director_snapshot']),fid,shot['ordinal']))
+            if shot and shot.get('director_snapshot'):
+                film['style']=shot['director_snapshot']['style']
         if hold: review(film,'Billing hold');return True
         if film['engine']!='legacy_runway':
             from app.cinema_economics import estimate
@@ -158,7 +165,7 @@ def run():
             if not flag('FILM_ENABLED'):
                 if not creative_done: wait('media')
                 continue
-            with db() as c: rows=c.execute("SELECT id FROM films WHERE state IN ('queued','running') AND next_at<=now() ORDER BY next_at,created_at LIMIT 32").fetchall()
+            with db() as c: rows=c.execute("SELECT id FROM films WHERE state IN ('queued','running') AND NOT director_paused AND next_at<=now() ORDER BY next_at,created_at LIMIT 32").fetchall()
             if not any(work(r['id']) for r in rows) and not creative_done: wait('media')
         except Exception as exc: logging.error('Media loop: %s',type(exc).__name__);time.sleep(5)
 

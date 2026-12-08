@@ -9,6 +9,7 @@ from fastapi import APIRouter,HTTPException,Request,Response,Depends
 from fastapi.responses import HTMLResponse
 from app.core import db,env,flag,digest,rate
 from app import billing,films,cinema_economics
+from app.director_styles import VisualStyle
 
 router=APIRouter()
 COOKIE='__Host-lityfied_clip'
@@ -22,6 +23,7 @@ class ShotInput(BaseModel):
     request_id:UUID
     title:str=Field(min_length=1,max_length=120)
     shot:str=Field(min_length=8,max_length=1800)
+    visual_style:VisualStyle='live_action'
     rights:bool=False
 
 def origin():
@@ -139,7 +141,7 @@ def generate(body:ShotInput,request:Request,w=Depends(session)):
     if not allowed:raise HTTPException(429,'Moderation limit reached')
     from app.creative import moderate
     moderate(body.title+'\n'+body.shot)
-    return films.create(w,films.FilmRequest(request_id=body.request_id,title=body.title,script=body.shot,style='Cinematic',seconds=5,max_credits=1))
+    return films.create(w,films.FilmRequest(request_id=body.request_id,title=body.title,script=body.shot,style='Cinematic',visual_style=body.visual_style,seconds=5,max_credits=1))
 
 @router.get('/v1/clip/{fid}/download')
 def download(fid:UUID,w=Depends(session)):

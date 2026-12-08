@@ -6,6 +6,7 @@ from app.core import db,env
 from app import billing,cinema_economics as economics
 from app.queue_signal import wake
 from app.continuity import StoryBible,build_plan
+from app.director_styles import VisualStyle,style_text
 from psycopg.types.json import Jsonb
 
 class FilmRequest(BaseModel):
@@ -13,6 +14,7 @@ class FilmRequest(BaseModel):
     title:str=Field(min_length=1,max_length=120)
     script:str=Field(min_length=1,max_length=240000)
     style:str=Field(min_length=1,max_length=300)
+    visual_style:VisualStyle='custom'
     seconds:int=Field(ge=5,le=7200,multiple_of=5)
     max_credits:int=Field(ge=1,le=1000000000)
     story_bible:StoryBible=Field(default_factory=StoryBible)
@@ -25,16 +27,17 @@ def preflight(body):
     mode=economics.engine()
     try: plan=build_plan(body.script,economics.split_seconds(body.seconds,mode),body.story_bible)
     except ValueError as exc: raise HTTPException(422,str(exc)) from None
-    return {"estimate":economics.estimate(body.seconds,mode),"story_bible":body.story_bible.model_dump(),"shots":plan}
+    return {"estimate":economics.estimate(body.seconds,mode),"visual_direction":style_text(body.style,body.visual_style),"story_bible":body.story_bible.model_dump(),"shots":plan}
 
 
 def create(w,body):
     wid=w['id']
+    selected_style=style_text(body.style,body.visual_style)
     with db() as c:
         c.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(wid,))
         old=c.execute('SELECT * FROM films WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
         if old:
-            if (old['title'],old['script'],old['style'],old['duration_seconds'],StoryBible.model_validate(old['story_bible']).model_dump())!=(body.title,body.script,body.style,body.seconds,body.story_bible.model_dump()): raise HTTPException(409,'Request ID reused with different input')
+            if (old['title'],old['script'],old['style'],old['duration_seconds'],StoryBible.model_validate(old['story_bible']).model_dump())!=(body.title,body.script,selected_style,body.seconds,body.story_bible.model_dump()): raise HTTPException(409,'Request ID reused with different input')
             return public(old)
         q=economics.quote(body.seconds); mode=q['engine']; cost=q['credits']; durations=economics.split_seconds(body.seconds,mode)
         if body.max_credits<cost: raise HTTPException(409,'Quote exceeds approved maximum cinema credits')
@@ -55,7 +58,7 @@ def create(w,body):
         except ValueError as exc: raise HTTPException(422,str(exc)) from None
         fid=uuid4(); n=len(durations)
         billing.debit(c,wid,'film:'+str(fid),cost,cinema=True)
-        row=c.execute('INSERT INTO films(id,workspace_id,request_id,title,script,style,shot_count,credits,engine,duration_seconds,estimated_cost_cents,story_bible) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *',(fid,wid,body.request_id,body.title,body.script,body.style,n,cost,mode,body.seconds,q['estimated_cost_cents'],Jsonb(body.story_bible.model_dump()))).fetchone()
+        row=c.execute('INSERT INTO films(id,workspace_id,request_id,title,script,style,shot_count,credits,engine,duration_seconds,estimated_cost_cents,story_bible) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *',(fid,wid,body.request_id,body.title,body.script,selected_style,n,cost,mode,body.seconds,q['estimated_cost_cents'],Jsonb(body.story_bible.model_dump()))).fetchone()
         with c.cursor() as cur:
             cur.executemany('INSERT INTO film_shots(film_id,ordinal,excerpt,duration_seconds,scene_no,scene_heading,cast_names,location_names) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',[(fid,x['ordinal'],x['excerpt'],x['duration_seconds'],x['scene_no'],x['scene_heading'],Jsonb(x['cast_names']),Jsonb(x['location_names'])) for x in plan])
     wake('media')
