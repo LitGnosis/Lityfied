@@ -113,7 +113,10 @@ def text_job(j,p):
 def image(j,p,cp):
     style=style_text('',p['visual_style'])
     kind=j['kind']
-    if kind in ('photo','photo_edit'):prompt=p['prompt'][:1800]
+    if kind in ('photo','photo_edit'):
+        context=j.get('project_context') or {}
+        previous=' '.join(x['text'] for x in context.get('production_outputs',[]) if x.get('kind')=='script')[:900]
+        prompt=(p['prompt'][:1000]+'\nCampaign context: '+previous)[:1800] if previous else p['prompt'][:1800]
     else:prompt=cp['plan']['shots'][cp['index']]['image']
     if kind=='photo_edit':raw=edit_image(source_bytes(j,p),style+'\n'+prompt)
     elif kind=='video' and cp['index']==0 and (p.get('source_image_id') or p.get('source_job_id')):raw=source_bytes(j,p)
@@ -161,6 +164,12 @@ def assemble(j,p,cp):
 
 def step(j):
     p=j['payload'];cp=j['checkpoint'];stage=j['stage'];kind=j['kind']
+    if j.get('omni_run_id'):
+        with db() as c:
+            earlier=c.execute("SELECT kind,result FROM unified_jobs WHERE workspace_id=%s AND omni_run_id=%s AND state='complete' ORDER BY created_at,id LIMIT 8",(j['workspace_id'],j['omni_run_id'])).fetchall()
+        ctx=dict(j.get('project_context') or {})
+        ctx['production_outputs']=[{'kind':r['kind'],'text':str((r['result'] or {}).get('text') or (r['result'] or {}).get('script') or '')[:6000],'sources':(r['result'] or {}).get('sources',[])[:10]} for r in earlier]
+        j['project_context']=ctx
     ready(p)
     with db() as c:
         if c.execute('SELECT billing_hold FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()['billing_hold']:raise ValueError('Billing hold')
@@ -203,6 +212,9 @@ def step(j):
         save(j,'image' if cp['index']<p['seconds']//5 else ('music_submit' if p['music'] else 'assemble'),cp);return
     if stage=='music_submit':
         prompt=(p['prompt'] if kind=='music' else cp['plan']['music_prompt'])[:4000]
+        if kind=='music' and j.get('omni_run_id'):
+            previous=' '.join(x['text'] for x in j['project_context'].get('production_outputs',[]) if x.get('kind')=='script')[:1000]
+            prompt=prompt[:2800]+'\nCreative direction: '+previous
         if not prompt.strip():raise ValueError('Empty music direction')
         cp['music_task']=music_submit(p,prompt+(' Original instrumental, no vocals.' if p['instrumental'] else ' Original song with vocals and original lyrics; no impersonation.'),p['seconds'],p['instrumental'])
         cp['polls']=0;save(j,'music_poll',cp,15);return
@@ -221,8 +233,8 @@ def work_one():
     if not flag('UNIFIED_ENABLED'):return False
     with db() as c:
         c.execute("UPDATE unified_jobs SET state='uncertain',error='Interrupted stage; reconcile before retry' WHERE state='running' AND started_at<now()-interval '30 minutes'")
-        j=c.execute("""WITH chosen AS (SELECT id FROM unified_jobs WHERE state='queued' AND next_at<=now() ORDER BY next_at,created_at FOR UPDATE SKIP LOCKED LIMIT 1)
-          UPDATE unified_jobs j SET state='running',started_at=now() FROM chosen WHERE j.id=chosen.id RETURNING j.*""").fetchone()
+        j=c.execute("""WITH chosen AS (SELECT q.id FROM unified_jobs q WHERE q.state='queued' AND q.next_at<=now() AND (q.omni_run_id IS NULL OR %s) AND (q.depends_on IS NULL OR EXISTS (SELECT 1 FROM unified_jobs d WHERE d.id=q.depends_on AND d.workspace_id=q.workspace_id AND d.state='complete')) ORDER BY q.next_at,q.created_at FOR UPDATE OF q SKIP LOCKED LIMIT 1)
+          UPDATE unified_jobs j SET state='running',started_at=now() FROM chosen WHERE j.id=chosen.id RETURNING j.*""",(flag('OMNI_ENABLED'),)).fetchone()
     if not j:return False
     try:step(j)
     except Exception as exc:

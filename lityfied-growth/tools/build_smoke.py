@@ -11,11 +11,14 @@ from app.project_contract import normalize_image,context_snapshot,valid_path
 from app.code_bundle import zip_bundle
 from app.unified_contract import Brief,units
 from app.director_styles import snapshot
+from app.omni_contract import RunBrief,quote_plan
 
 def main():
     with TestClient(app) as client:
         assert client.get('/healthz').status_code==200
         assert client.get('/unified').status_code==200
+        assert client.get('/omni').status_code==200
+        assert client.get('/v1/omni/runs').status_code==401
         assert client.get('/v1/unified/config').json()['monthly_price_cents']==2000
         for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
             assert client.get(path).status_code==401, path
@@ -28,6 +31,9 @@ def main():
     brief=Brief(request_id=uuid4(),kind='video',title='Test',prompt='Synthetic media test',seconds=5,music=True,narration=True,rights=True,max_credits=10)
     assert units(brief.model_dump())==5
     assert 'cartoon' in snapshot('film',1,[{'revision':1,'scene_no':None,'instruction':'blue','visual_style':'cartoon'}])['style']
+    r=RunBrief(request_id=uuid4(),project_id=uuid4(),project_revision=1,recipe='promo',title='Test',prompt='Synthetic media test',rights=True,max_credits=10)
+    q=quote_plan(r);assert q['credits']==7 and [t['depends_on'] for t in q['tasks']]==[None,0,1]
+    print('PASS: Omni production recipe, dependency chain and bounded credit budget',flush=True)
     print('PASS: unified routes, image ingestion, project context, code ZIP, quote, director scope',flush=True)
     with tempfile.TemporaryDirectory() as d:
         root=Path(d)

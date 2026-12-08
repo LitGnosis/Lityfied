@@ -84,6 +84,8 @@ def ready():
             c.execute('SELECT 1 FROM unified_projects LIMIT 1')
             c.execute('SELECT 1 FROM unified_project_images LIMIT 1')
             c.execute('SELECT 1 FROM unified_voice_profiles LIMIT 1')
+            c.execute('SELECT 1 FROM omni_runs LIMIT 1')
+            c.execute('SELECT omni_run_id,depends_on FROM unified_jobs LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
@@ -357,3 +359,9 @@ app.include_router(projects_router)
 
 from app.voice_profiles import router as voice_router
 app.include_router(voice_router)
+
+from app.omni import router as omni_router
+app.include_router(omni_router)
+
+@app.get('/omni',response_class=HTMLResponse)
+def omni_page():return Path('web/omni.html').read_text()

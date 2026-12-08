@@ -87,7 +87,7 @@ def create(body:Brief,request:Request,w=Depends(session)):
 @router.get('/v1/unified/jobs')
 def jobs(w=Depends(session)):
     with db() as c:
-        rows=c.execute("SELECT id,project_id,kind,payload->>'title' AS title,state,stage,credits,result,error,created_at,completed_at FROM unified_jobs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 30",(w['id'],)).fetchall()
+        rows=c.execute("SELECT id,project_id,omni_run_id,depends_on,kind,payload->>'title' AS title,state,stage,credits,result,error,created_at,completed_at FROM unified_jobs WHERE workspace_id=%s ORDER BY created_at DESC LIMIT 30",(w['id'],)).fetchall()
         return {'jobs':rows,'credits':balance(c,w['id'],True)}
 @router.get('/v1/unified/jobs/{jid}/download/{asset}')
 def download(jid:UUID,asset:str,w=Depends(session)):
