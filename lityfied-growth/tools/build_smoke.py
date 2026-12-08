@@ -24,6 +24,10 @@ def main():
         assert client.get('/v1/manuscripts').status_code==401
         assert client.get('/v1/omni/runs').status_code==401
         assert client.get('/v1/unified/config').json()['monthly_price_cents']==2000
+        from app.release_readiness import GROUPS
+        with patch('app.release_readiness.env',return_value=''):
+            config=client.get('/v1/unified/provider-status').json()['configured']
+            assert set(config)==set(GROUPS) and not any(config.values())
         from app import billing
         from fastapi import HTTPException
         with patch('app.billing.flag',return_value=False),patch('app.billing.stripe_call') as stripe_call:

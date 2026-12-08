@@ -60,7 +60,7 @@ def session(request:Request):
     return w
 
 def login_available():
-    return flag('ACCOUNT_LOGIN_ENABLED') and bool(env('RESEND_API_KEY') and env('MAIL_FROM'))
+    return flag('ACCOUNT_LOGIN_ENABLED') and bool(env('RESEND_API_KEY') and env('MAIL_FROM')) and len(env('TOKEN_PEPPER'))>=32
 
 def login_enabled():
     if not login_available():

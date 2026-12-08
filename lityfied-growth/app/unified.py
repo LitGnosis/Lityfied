@@ -17,6 +17,7 @@ from app.project_contract import context_snapshot
 from app.voice_profiles import voice_for
 from app.code_bundle import zip_bundle
 from app.office import export as office_export
+from app.release_readiness import configured
 
 router=APIRouter()
 def enabled():
@@ -156,3 +157,7 @@ def expire_credit_checkout(order_id:UUID,request:Request,w=Depends(session)):
         order=c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND id=%s AND sku='cinema_clip'",(w['id'],order_id)).fetchone()
     if not order:raise HTTPException(404,'Credit order not found')
     return billing.expire_order(w,order_id)
+
+@router.get('/v1/unified/provider-status')
+def provider_status():
+    return {'configured':configured(),'note':'Configuration presence only. No provider authentication or generation test performed.'}
