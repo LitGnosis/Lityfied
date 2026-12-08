@@ -60,26 +60,29 @@ def price_for(sku):
     return mode,amount,units,pid
 
 
-def checkout(w,request_id,sku='monthly'):
+def checkout(w,request_id,sku='monthly',quantity=1):
+    if not flag('PAID_CHECKOUT_ENABLED'):raise HTTPException(503,'Paid checkout is not open')
+    if type(quantity) is not int or not 1<=quantity<=10 or (sku!='cinema_clip' and quantity!=1):raise HTTPException(422,'Invalid purchase quantity')
     if sku=='monthly' and not flag('MEMBERSHIP_SALES_ENABLED'):
         raise HTTPException(503,'Membership sales are not open yet')
     if sku=='cinema_120':
         from app.cinema_economics import sale_ready
         sale_ready()
-    if sku=='cinema_clip':
-        from app.clip import clip_ready
-        clip_ready()
-    wid=w['id']; customer=get_customer(wid); mode,amount,units,pid=price_for(sku)
+    if sku=='cinema_clip' and not flag('CINEMA_CREDIT_SALES_ENABLED'):raise HTTPException(503,'Credit sales are not open')
+    wid=w['id']; mode,amount,units,pid=price_for(sku)
+    amount*=quantity;units*=quantity
+    customer=get_customer(wid)
     # Persist the purchase identity before calling Stripe; retries reuse exactly the same request.
     with db() as c:
         current=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(wid,)).fetchone()
         if current['billing_hold']: raise HTTPException(409,'Billing under review')
         order=c.execute('SELECT * FROM billing_orders WHERE id=%s AND workspace_id=%s',(request_id,wid)).fetchone()
         if order:
-            if order['sku']!=sku: raise HTTPException(409,'Request ID already used')
+            if order['sku']!=sku or order['units']!=units or order['amount_cents']!=amount: raise HTTPException(409,'Request ID already used for different purchase')
         else:
             if sku=='cinema_clip':
-                if balance(c,wid,True)>=10 or c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open'",(wid,)).fetchone():
+                if not active(current):raise HTTPException(402,'Active membership required')
+                if balance(c,wid,True)+units>10 or c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open'",(wid,)).fetchone():
                     raise HTTPException(409,'Credit balance limit reached or resume the pending checkout')
             if mode=='subscription':
                 # Canonical list prevents duplicate subscriptions even before webhooks arrive.
@@ -102,15 +105,15 @@ def checkout(w,request_id,sku='monthly'):
             raise HTTPException(409,'Unresolved checkout is older than safe Stripe retry window; reconcile before retrying')
         base=env('PUBLIC_BASE_URL').rstrip('/')
         params={'mode':order['mode'],'customer':customer,'client_reference_id':str(wid),
-                'line_items[0][price]':order['price_id'],'line_items[0][quantity]':'1',
+                'line_items[0][price]':order['price_id'],'line_items[0][quantity]':str(order['units'] if order['sku']=='cinema_clip' else 1),
                 'metadata[order_id]':str(request_id),'metadata[workspace_id]':str(wid),
                 'success_url':env('DASHBOARD_RETURN_URL') or base+'/billing/return','cancel_url':env('DASHBOARD_RETURN_URL') or base+'/billing/return'}
         if order['sku']=='monthly':
             params['success_url']=base+'/unified?membership=return'
             params['cancel_url']=base+'/unified?membership=cancel'
         if order['sku']=='cinema_clip':
-            params['success_url']=base+'/clip?payment=return'
-            params['cancel_url']=base+'/clip?payment=cancel'
+            params['success_url']=base+'/unified?payment=return'
+            params['cancel_url']=base+'/unified?payment=cancel'
         if order['mode']=='subscription': params['subscription_data[metadata][workspace_id]']=str(wid)
         else: params['payment_intent_data[metadata][order_id]']=str(request_id)
         s=stripe_call('POST','checkout/sessions',params,'lityfied-order-'+str(request_id))
@@ -207,7 +210,7 @@ def apply_session(c,w,s):
     if s['payment_status']!='paid': return
     lines=stripe_call('GET','checkout/sessions/'+s['id']+'/line_items',{'limit':10})
     line=lines['data'][0] if len(lines['data'])==1 else None
-    if not line or lines['has_more'] or line['price']['id']!=order['price_id'] or line['quantity']!=1 or s['currency']!='usd' or s['amount_total']!=order['amount_cents']:
+    if not line or lines['has_more'] or line['price']['id']!=order['price_id'] or line['quantity']!=(order['units'] if order['sku']=='cinema_clip' else 1) or s['currency']!='usd' or s['amount_total']!=order['amount_cents']:
         raise RuntimeError('Checkout amount or price mismatch')
     pi=stripe_call('GET','payment_intents/'+s['payment_intent'],{'expand[]':'latest_charge'})
     if pi['status']!='succeeded' or pi['amount_received']!=order['amount_cents'] or pi['customer']!=w['stripe_customer'] or pi['currency']!='usd': raise RuntimeError('Payment not confirmed')

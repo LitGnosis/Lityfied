@@ -59,8 +59,11 @@ def session(request:Request):
     if not w: raise HTTPException(401,'Sign in again')
     return w
 
+def login_available():
+    return flag('ACCOUNT_LOGIN_ENABLED') and bool(env('RESEND_API_KEY') and env('MAIL_FROM'))
+
 def login_enabled():
-    if not (flag('CLIP_SALES_ENABLED') or flag('MEMBERSHIP_SALES_ENABLED')) or not env('RESEND_API_KEY') or not env('MAIL_FROM'):
+    if not login_available():
         raise HTTPException(503,'Clip accounts are not open yet')
 
 @router.get('/clip',response_class=HTMLResponse)
@@ -70,8 +73,8 @@ def clip_page():
 @router.get('/v1/clip/availability')
 def availability():
     try: clip_ready()
-    except HTTPException: return {'available':False,'membership_open':flag('MEMBERSHIP_SALES_ENABLED')}
-    return {'available':True,'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'seconds':5,'price_cents':100,'daily_limit':int(env('CLIP_DAILY_ACCOUNT_LIMIT','3'))}
+    except HTTPException: return {'available':False,'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'login_open':login_available()}
+    return {'available':True,'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'login_open':login_available(),'seconds':5,'price_cents':100,'daily_limit':int(env('CLIP_DAILY_ACCOUNT_LIMIT','3'))}
 
 @router.post('/v1/clip/code')
 def code(body:EmailInput,request:Request):

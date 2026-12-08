@@ -60,7 +60,7 @@ def moderate(text):
         raise HTTPException(422,'Content did not pass moderation')
 
 def ready(kind):
-    if not flag('CREATIVE_ENABLED') or not flag('CLIP_SALES_ENABLED'):
+    if not flag('CREATIVE_ENABLED'):
         raise HTTPException(503,'Creative AI is not enabled yet')
     keys=['OPENAI_API_KEY','OPENAI_MODEL']
     if kind in ('chapter','promo'):keys+=['S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY']
@@ -104,7 +104,7 @@ def submit(w,kind,body):
 @router.get('/creative',response_class=HTMLResponse)
 def studio():return Path('web/creative.html').read_text()
 @router.get('/v1/creative/config')
-def config():return {'enabled':flag('CREATIVE_ENABLED') and flag('CLIP_SALES_ENABLED'),'music':bool(env('CREATIVE_LICENSED_MUSIC_KEY')),'narration':bool(env('ELEVENLABS_API_KEY') and env('CREATIVE_STOCK_VOICE_ID'))}
+def config():return {'enabled':flag('CREATIVE_ENABLED'),'music':bool(env('CREATIVE_LICENSED_MUSIC_KEY')),'narration':bool(env('ELEVENLABS_API_KEY') and env('CREATIVE_STOCK_VOICE_ID'))}
 @router.post('/v1/creative/assistant',status_code=202)
 def chat(body:Chat,request:Request,w=Depends(session)):
     require_origin(request);return submit(w,'assistant',body)

@@ -24,6 +24,14 @@ def main():
         assert client.get('/v1/manuscripts').status_code==401
         assert client.get('/v1/omni/runs').status_code==401
         assert client.get('/v1/unified/config').json()['monthly_price_cents']==2000
+        from app import billing
+        from fastapi import HTTPException
+        with patch('app.billing.flag',return_value=False),patch('app.billing.stripe_call') as stripe_call:
+            try:billing.checkout({},uuid4(),'monthly')
+            except HTTPException as exc:assert exc.status_code==503
+            else:raise AssertionError('Checkout gate failed')
+            assert not stripe_call.called
+        with patch('app.clip.flag',return_value=False):assert client.get('/v1/clip/availability').json()['login_open'] is False
         for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
             assert client.get(path).status_code==401, path
     img=io.BytesIO();Image.new('RGB',(40,40),'blue').save(img,'PNG')

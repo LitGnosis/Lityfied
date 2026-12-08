@@ -1,7 +1,7 @@
 """One authenticated workspace: quote, reserve, queue, inspect and download."""
 from uuid import UUID,uuid4
 from pathlib import Path
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import HTMLResponse,Response
 from psycopg.types.json import Jsonb
@@ -20,7 +20,7 @@ from app.office import export as office_export
 
 router=APIRouter()
 def enabled():
-    return flag('UNIFIED_ENABLED') and flag('CLIP_SALES_ENABLED')
+    return flag('UNIFIED_ENABLED')
 def limits():
     return {'video':max(5,min(30,int(env('UNIFIED_MAX_VIDEO_SECONDS','5')),int(env('FILM_MAX_SECONDS','5')))), 'music':max(15,min(180,int(env('UNIFIED_MAX_MUSIC_SECONDS','15'))))}
 def ready(p):
@@ -44,13 +44,16 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
     n=units(body.model_dump(mode='json'))
     p=body.model_dump(mode='json');k=p['kind'];allowed=(k not in limits() or p['seconds']<=limits()[k]) and (not p['music'] or p['seconds']<=limits()['music'])
-    return {'credits':n,'within_pilot_wallet':n<=10,'within_release_limit':allowed,'generation_enabled':enabled(),'note':'Provisional retail credits, not a provider invoice or permission to generate.'}
+    try:
+        ready(p);usable=True
+    except HTTPException:usable=False
+    return {'credits':n,'within_pilot_wallet':n<=10,'within_release_limit':allowed,'generation_enabled':usable,'note':'Provisional retail credits, not a provider invoice or permission to generate.'}
 @router.post('/v1/unified/jobs',status_code=202)
 def create(body:Brief,request:Request,w=Depends(session)):
     require_origin(request)
@@ -107,8 +110,9 @@ def membership(w=Depends(session)):
     result=billing.status(w)
     with db() as c:
         pending=c.execute("SELECT id FROM billing_orders WHERE workspace_id=%s AND sku='monthly' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
+        credit_order=c.execute("SELECT id,units FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
         current=c.execute('SELECT stripe_customer FROM workspaces WHERE id=%s',(w['id'],)).fetchone()
-    return {**result,'monthly_price_cents':2000,'sales_enabled':flag('MEMBERSHIP_SALES_ENABLED'),'pending_order':pending['id'] if pending else None,'has_customer':bool(current['stripe_customer'])}
+    return {**result,'monthly_price_cents':2000,'sales_enabled':flag('MEMBERSHIP_SALES_ENABLED'),'pending_order':pending['id'] if pending else None,'has_customer':bool(current['stripe_customer']),'pending_credit_order':credit_order}
 
 @router.post('/v1/unified/membership/checkout')
 def membership_checkout(body:MembershipPurchase,request:Request,w=Depends(session)):
@@ -134,3 +138,21 @@ def office_file(jid:UUID,w=Depends(session)):
     types={'docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf':'application/pdf'}
     if fmt not in types:raise HTTPException(404,'Unknown office format')
     return Response(office_export(result['content'],fmt),media_type=types[fmt],headers={'Content-Disposition':'attachment; filename="lityfied-output.'+fmt+'"'})
+
+class CreditPurchase(BaseModel):
+    request_id:UUID
+    quantity:int=Field(ge=1,le=10,strict=True)
+
+@router.post('/v1/unified/credits/checkout')
+def credit_checkout(body:CreditPurchase,request:Request,w=Depends(session)):
+    require_origin(request)
+    if not billing.active(w):raise HTTPException(402,'Active membership required')
+    return billing.checkout(w,body.request_id,'cinema_clip',body.quantity)
+
+@router.post('/v1/unified/credits/{order_id}/expire')
+def expire_credit_checkout(order_id:UUID,request:Request,w=Depends(session)):
+    require_origin(request)
+    with db() as c:
+        order=c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND id=%s AND sku='cinema_clip'",(w['id'],order_id)).fetchone()
+    if not order:raise HTTPException(404,'Credit order not found')
+    return billing.expire_order(w,order_id)
