@@ -15,6 +15,7 @@ from app.project_contract import citation_urls
 from app.voice_profiles import voice_for
 from app.code_bundle import validate_bundle
 from app.office import validate as office_validate,export as office_export
+from app import captions
 
 MUSIC='elevenlabs/music/v2.5'
 def root(j):return f"unified/{j['workspace_id']}/{j['id']}/"
@@ -159,16 +160,35 @@ def assemble(j,p,cp):
             music=folder/'track.mp3';storage.download(root(j)+'track.mp3',music)
             args+=['-i',str(music)];filters+=[f'[{idx}:a]volume=0.15,apad[music]'];audio+=['[music]']
         if len(audio)>1:filters+=[''.join(audio)+f'amix=inputs={len(audio)}:duration=first:normalize=0,alimiter=limit=0.95[aout]']
-        caption=cp['plan']['caption']
+        caption='' if p.get('auto_captions') else cp['plan']['caption']
         if caption:
             f=folder/'caption.txt';f.write_text(caption)
             filters+=[f'[0:v]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile={f}:expansion=none:fontcolor=white:fontsize=30:box=1:boxcolor=black@0.6:boxborderw=10:x=(w-text_w)/2:y=h*0.82[vout]']
         if filters:args+=['-filter_complex',';'.join(filters)]
         out=folder/'final.mp4'
         args+=['-map','[vout]' if caption else '0:v:0','-map','[aout]' if len(audio)>1 else '0:a:0','-t',str(p['seconds']),'-c:v','libx264','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','2','-threads','2','-movflags','+faststart',str(out)]
-        enc.run(args);enc.check(out,p['seconds']);storage.upload(root(j)+'final.mp4',out)
+        enc.run(args);enc.check(out,p['seconds']);storage.upload(root(j)+('caption-source.mp4' if p.get('auto_captions') else 'final.mp4'),out)
+    if p.get('auto_captions'):
+        save(j,'transcribe',cp);return
     assets=['final.mp4']+(['voice.mp3'] if p['narration'] else [])+(['track.mp3'] if p['music'] else [])
     finish(j,{'assets':assets,'script':cp['plan']['script'],'voiceover':cp['plan']['voiceover'],'caption':caption,'seconds':p['seconds'],'format':'1280x720 MP4'})
+
+def caption_stage(j,p,cp):
+    with tempfile.TemporaryDirectory() as d:
+        folder=Path(d);src=folder/'source.mp4';storage.download(root(j)+'caption-source.mp4',src)
+        if j['stage']=='transcribe':
+            text=captions.transcribe(src,folder,p['seconds'])
+            # Even a no-speech result is checkpointed; never repeat a billed call automatically.
+            cp['has_speech_captions']=bool(text.strip())
+            if cp['has_speech_captions']:storage.put_bytes(root(j)+'captions.srt',text.encode('utf-8'),'application/x-subrip')
+            save(j,'caption_encode',cp);return
+        out=folder/'final.mp4'
+        if cp.get('has_speech_captions'):
+            srt=folder/'captions.srt';storage.download(root(j)+'captions.srt',srt);captions.burn(src,srt,out,p['seconds'])
+        else:out=src
+        enc.check(out,p['seconds']);storage.upload(root(j)+'final.mp4',out)
+    assets=['final.mp4']+(['voice.mp3'] if p['narration'] else [])+(['track.mp3'] if p['music'] else [])+(['captions.srt'] if cp.get('has_speech_captions') else [])
+    finish(j,{'assets':assets,'script':cp['plan']['script'],'voiceover':cp['plan']['voiceover'],'caption_status':'Speech captions rendered' if cp.get('has_speech_captions') else 'No speech segments returned','seconds':p['seconds'],'format':'1280x720 MP4'})
 
 def step(j):
     p=j['payload'];cp=j['checkpoint'];stage=j['stage'];kind=j['kind']
@@ -237,6 +257,7 @@ def step(j):
         else:save(j,'assemble',cp)
         return
     if stage=='assemble':assemble(j,p,cp);return
+    if stage in ('transcribe','caption_encode'):caption_stage(j,p,cp);return
     raise ValueError('Unknown workflow stage')
 def work_one():
     if not flag('UNIFIED_ENABLED'):return False

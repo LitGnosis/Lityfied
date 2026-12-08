@@ -15,6 +15,7 @@ class Brief(BaseModel):
     music:bool=False
     instrumental:bool=True
     narration:bool=True
+    auto_captions:bool|None=None
     parent_id:UUID|None=None
     project_id:UUID|None=None
     project_revision:int|None=Field(default=None,ge=1)
@@ -26,6 +27,7 @@ class Brief(BaseModel):
     rights:Literal[True]
     @model_validator(mode='after')
     def valid(self):
+        if self.auto_captions and self.kind!='video':raise ValueError('Automatic captions require video')
         if (self.kind=='office')!=(self.office_format is not None):raise ValueError('Select an office output format only for office tasks')
         if (self.project_id is None)!=(self.project_revision is None):raise ValueError('Project revision required')
         if self.voice_profile_id and not (self.kind=='voice' or (self.kind=='video' and self.narration)):raise ValueError('Custom voice requires narration')
@@ -53,7 +55,7 @@ def units(p):
     if kind=='photo_edit':return 3
     if kind=='voice':return max(1,(len(p['prompt'])+499)//500)
     if kind=='music':return max(2,(p['seconds']+29)//30+1)
-    return p['seconds']//5+2+int(p['narration'])+int(p['music'])
+    return p['seconds']//5+2+int(p['narration'])+int(p['music'])+int(bool(p.get('auto_captions')))
 
 def keys(kind):
     return {

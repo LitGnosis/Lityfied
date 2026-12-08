@@ -14,6 +14,7 @@ from app.director_styles import snapshot
 from app.omni_contract import RunBrief,quote_plan
 from app.office import export as office_export
 from app.manuscript_contract import split_source,plan_timeline
+from app import captions
 
 def main():
     with TestClient(app) as client:
@@ -80,6 +81,9 @@ def main():
         with patch.object(worker.storage,'download',side_effect=download),patch.object(worker.storage,'upload',side_effect=upload),patch.object(worker,'finish') as done:
             worker.assemble(j,p,cp)
             assert done.call_count==1 and done.call_args.args[1]['assets']==['final.mp4','voice.mp3','track.mp3']
+        srt=root/'captions.srt';srt.write_text(captions.build_srt({'segments':[{'start':0.2,'end':2.0,'text':'Synthetic caption'},{'start':2.1,'end':4.8,'text':'Second caption'}]},5));assert '00:00:00,200 --> 00:00:02,000' in srt.read_text()
+        captioned=root/'captioned.mp4';captions.burn(final,srt,captioned,5);enc.check(captioned,5)
+        print('PASS: timed SRT creation and actual FFmpeg subtitle rendering; no transcription API call',flush=True)
         data=enc.check(final,5)
         video=next(s for s in data['streams'] if s['codec_type']=='video')
         assert (video['width'],video['height'])==(1280,720)
