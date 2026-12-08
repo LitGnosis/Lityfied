@@ -48,4 +48,4 @@ def citation_urls(data):
 
 def valid_path(path):
     if not isinstance(path,str) or len(path)>180 or not re.fullmatch(r'[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*',path):return False
-    return all(p not in ('.','..') and not p.startswith('.') for p in PurePosixPath(path).parts)
+    return all(p not in ('.','..') and not p.startswith('.') and p.rstrip('.')==p and p.split('.')[0].upper() not in {'CON','PRN','AUX','NUL',*(f'COM{i}' for i in range(1,10)),*(f'LPT{i}' for i in range(1,10))} for p in path.split('/'))

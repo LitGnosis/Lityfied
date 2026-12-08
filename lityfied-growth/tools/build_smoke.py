@@ -1,0 +1,45 @@
+"""No network, no Stripe calls, no production database. Executed in the Render image build."""
+import io,base64,shutil,tempfile,zipfile
+from pathlib import Path
+from uuid import uuid4
+from unittest.mock import patch
+from PIL import Image
+from app.main import app
+from app import unified_worker as worker,film_encode as enc
+from app.project_contract import normalize_image,context_snapshot,valid_path
+from app.code_bundle import zip_bundle
+from app.unified_contract import Brief,units
+from app.director_styles import snapshot
+
+def main():
+    routes={r.path for r in app.routes}
+    assert {'/readyz','/unified','/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/{jid}/code.zip'}<=routes
+    img=io.BytesIO();Image.new('RGB',(40,40),'blue').save(img,'PNG')
+    assert normalize_image(base64.b64encode(img.getvalue()).decode()).startswith(b'\xff\xd8')
+    assert context_snapshot({'title':'A','context':'abc','revision':1},[])['revision']==1
+    assert not valid_path('../outside') and not valid_path('a/../outside') and not valid_path('CON.txt')
+    with zipfile.ZipFile(io.BytesIO(zip_bundle([{'path':'main.py','content':'print("hello")'}]))) as z:
+        assert z.read('main.py')==b'print("hello")'
+    brief=Brief(request_id=uuid4(),kind='video',title='Test',prompt='Synthetic media test',seconds=5,music=True,narration=True,rights=True,max_credits=10)
+    assert units(brief.model_dump())==5
+    assert 'cartoon' in snapshot('film',1,[{'revision':1,'scene_no':None,'instruction':'blue','visual_style':'cartoon'}])['style']
+    print('PASS: unified routes, image ingestion, project context, code ZIP, quote, director scope',flush=True)
+    with tempfile.TemporaryDirectory() as d:
+        root=Path(d)
+        clip=root/'clip-00.mp4';voice=root/'voice.mp3';music=root/'track.mp3';final=root/'final.mp4'
+        enc.run(['ffmpeg','-nostdin','-v','error','-y','-f','lavfi','-i','testsrc2=size=320x180:rate=24','-f','lavfi','-i','sine=frequency=220:sample_rate=48000','-t','5','-c:v','libx264','-pix_fmt','yuv420p','-threads','2','-c:a','aac',str(clip)])
+        for target,freq,duration in [(voice,440,3),(music,330,5)]:
+            enc.run(['ffmpeg','-nostdin','-v','error','-y','-f','lavfi','-i',f'sine=frequency={freq}:sample_rate=48000','-t',str(duration),'-c:a','libmp3lame',str(target)])
+        def download(key,path):shutil.copyfile(root/key.split('/')[-1],path)
+        def upload(key,path):shutil.copyfile(path,root/key.split('/')[-1])
+        j={'id':uuid4(),'workspace_id':uuid4()}
+        p={'seconds':5,'narration':True,'music':True}
+        cp={'plan':{'caption':'Lityfied QA','script':'Synthetic test','voiceover':'Synthetic audio, not speech'}}
+        with patch.object(worker.storage,'download',side_effect=download),patch.object(worker.storage,'upload',side_effect=upload),patch.object(worker,'finish') as done:
+            worker.assemble(j,p,cp)
+            assert done.call_count==1 and done.call_args.args[1]['assets']==['final.mp4','voice.mp3','track.mp3']
+        data=enc.check(final,5)
+        video=next(s for s in data['streams'] if s['codec_type']=='video')
+        assert (video['width'],video['height'])==(1280,720)
+    print('PASS: actual FFmpeg 5-second 720p MP4 assembly, two audio overlays and caption; all inputs synthetic, zero provider calls',flush=True)
+if __name__=='__main__':main()

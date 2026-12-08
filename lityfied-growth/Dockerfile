@@ -6,4 +6,5 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY --chown=app:app . .
 USER app
+RUN python -m compileall -q app tools && python -m tools.build_smoke
 CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]

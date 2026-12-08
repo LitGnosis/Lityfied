@@ -61,14 +61,14 @@ def create(body:Brief,request:Request,w=Depends(session)):
         if not billing.active(member):raise HTTPException(402,'An active membership is required for unified AI production')
         old=c.execute('SELECT id,state,credits,payload FROM unified_jobs WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
         if old:
-            if old['payload']!=p:raise HTTPException(409,'Request ID reused')
+            if {k:v for k,v in old['payload'].items() if v is not None}!={k:v for k,v in p.items() if v is not None}:raise HTTPException(409,'Request ID reused')
             return {'id':old['id'],'state':old['state'],'credits':old['credits']}
         c.execute('SELECT pg_advisory_xact_lock(761725346)')
         if not rate(c,'unified:'+str(wid),5,86400):raise HTTPException(429,'Daily workflow limit')
         total=c.execute("SELECT coalesce(sum(credits),0) AS n FROM unified_jobs WHERE created_at>=now()-interval '24 hours'").fetchone()['n']
         if total+n>int(env('UNIFIED_DAILY_GLOBAL_CREDITS','30')):raise HTTPException(429,'Daily production cap reached')
         if c.execute("SELECT 1 FROM unified_jobs WHERE workspace_id=%s AND state IN ('queued','running','uncertain') LIMIT 1",(wid,)).fetchone():raise HTTPException(409,'A production is running or requires review')
-        if body.parent_id and not c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='chat' AND state='complete'",(body.parent_id,wid)).fetchone():raise HTTPException(404,'Previous conversation turn not found')
+        if body.parent_id and not c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id IS NOT DISTINCT FROM %s AND kind='chat' AND state='complete'",(body.parent_id,wid,body.project_id)).fetchone():raise HTTPException(404,'Previous conversation turn not found')
         if body.voice_profile_id:voice_for(c,wid,body.voice_profile_id)
         ctx={}
         if body.project_id:

@@ -188,7 +188,8 @@ def step(j):
     if stage=='video_submit':
         provider.check_fal_price('heygen')
         idx=cp['index'];url=storage.client().generate_presigned_url('get_object',Params={'Bucket':storage.bucket(),'Key':root(j)+f'frame-{idx:02}.jpg'},ExpiresIn=3600)
-        cp['task']=provider.video_submit('heygen',url,{'plan':cp['plan']['shots'][idx],'duration_seconds':5})
+        shot=dict(cp['plan']['shots'][idx]);shot['motion']=(style_text('',p['visual_style'])+' '+shot['motion'])[:950]
+        cp['task']=provider.video_submit('heygen',url,{'plan':shot,'duration_seconds':5})
         cp['polls']=0;save(j,'video_poll',cp,15);return
     if stage=='video_poll':
         cp['polls']+=1
