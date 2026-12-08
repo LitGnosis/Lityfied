@@ -1,0 +1,20 @@
+'use strict';
+(()=>{const $=s=>document.querySelector(s),core=window.LityfiedWriting;let db,version=0,loaded=false;
+const fields=['title','format','draft','pace','direction'];const status=s=>$('#status').textContent=s;
+const values=()=>Object.fromEntries(fields.map(k=>[k,$('#'+k).value]));
+function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open('lityfied-writing-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Database blocked'))})}
+function read(){return new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function save(){if(!db||!loaded)return;const data=values(),v=++version;try{await new Promise((resolve,reject)=>{const t=db.transaction('drafts','readwrite');t.objectStore('drafts').put(data,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)});if(v===version)status('Saved on this device. Export a backup before clearing browser data.')}catch{status('Save failed. Export your draft now.')}} 
+function plan(){return core.plan($('#draft').value,$('#pace').value)}
+function render(){const p=plan();$('#words').textContent=p.words.toLocaleString();$('#runtime').textContent=Math.round(p.estimatedSeconds/60)+' min';$('#segments').textContent=p.segmentCount;const b=$('#chapters');b.replaceChildren();for(const c of p.chapters.slice(0,200)){const d=document.createElement('div');d.className='chapter';const h=document.createElement('strong');h.textContent=c.title;const s=document.createElement('small');s.textContent=c.words+' words · '+c.segments.length+' narration segments';d.append(h,s);b.append(d)}if(p.chapters.length>200){const t=document.createElement('p');t.textContent='Additional chapters included in the exported plan.';b.append(t)}}
+function exportFile(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const name=()=>($('#title').value.replace(/[^a-z0-9-]+/gi,'-').replace(/^-|-$/g,'').slice(0,80)||'manuscript');
+$('#download').onclick=()=>exportFile(name()+'.txt',$('#draft').value,'text/plain;charset=utf-8');
+$('#plan').onclick=()=>exportFile(name()+'-audiobook.json',JSON.stringify({kind:'lityfied-audiobook-plan',version:1,title:$('#title').value,direction:$('#direction').value,...plan()},null,2),'application/json');
+$('#segmentsExport').onclick=()=>exportFile(name()+'-narration.txt',plan().chapters.map(c=>c.segments.map((s,i)=>'=== '+c.title+' | '+(i+1)+'/'+c.segments.length+' ===\n'+s).join('\n\n')).join('\n\n'),'text/plain;charset=utf-8');
+$('#save').onclick=save;$('#reset').onclick=()=>{if(!confirm('Replace this local draft? Export it first if you want to keep it.'))return;$('#title').value='Untitled manuscript';$('#draft').value='';$('#direction').value='';render();save()};
+$('#import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>4000000){status('File exceeds 4 MB.');return}try{const s=await f.text();if(s.length>1000000||s.includes('\0'))throw Error('Use plain text or Markdown under 1 million characters.');if($('#draft').value&&!confirm('Replace the current draft?'))return;$('#draft').value=s;$('#title').value=f.name.replace(/\.[^.]+$/,'').slice(0,120);render();await save()}catch(x){status(x.message||'Import failed')}};
+let timer;for(const k of fields)$('#'+k).addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{render();save()},400)});
+for(const k of fields)$('#'+k).disabled=true;
+(async()=>{try{db=await open();const old=await read();if(old)for(const k of fields)if(typeof old[k]==='string')$('#'+k).value=old[k];status('Local draft ready. No AI costs.')}catch{status('Browser storage unavailable. Export your work manually.')}finally{loaded=true;for(const k of fields)$('#'+k).disabled=false;render()}})();
+})();
