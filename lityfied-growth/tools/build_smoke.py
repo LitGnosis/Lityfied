@@ -60,7 +60,8 @@ def main():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
     chain=ScriptDirectory.from_config(Config('alembic.ini'))
-    assert chain.get_current_head()=='ld_016_phase1'
+    assert chain.get_current_head()=='creator_017_vault'
+    assert chain.get_revision('creator_017_vault').down_revision=='ld_016_phase1'
     assert chain.get_revision('ld_016_phase1').down_revision=='ld_015_baseline'
     print('PASS: Alembic revision chain; no production migration',flush=True)
     from app import billing
