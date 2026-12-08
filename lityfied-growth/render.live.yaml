@@ -266,3 +266,9 @@ envVarGroups:
         value: '50'
       - key: LEADDESK_GLOBAL_EMAIL_LIMIT
         value: '90'
+      - key: UNIFIED_VIDEO_ENGINE
+        value: heygen
+      - key: UNIFIED_LTX_ENABLED
+        value: 'false'
+      - key: LTX_MAX_USD_PER_SECOND
+        value: '0'

@@ -41,6 +41,10 @@ def ready(p):
         required=[k for k in required if k!='CREATIVE_STOCK_VOICE_ID']
     if any(not env(x) for x in required):raise HTTPException(503,'Provider configuration incomplete')
     if k=='video' and not flag('FILM_ENABLED'):raise HTTPException(503,'Video generation disabled')
+    if k=='video':
+        engine=env('UNIFIED_VIDEO_ENGINE','heygen')
+        if engine not in ('heygen','ltx_fast'):raise HTTPException(503,'Unsupported short-video engine')
+        if engine=='ltx_fast' and not flag('UNIFIED_LTX_ENABLED'):raise HTTPException(503,'LTX video generation disabled')
 
 @router.get('/unified',response_class=HTMLResponse)
 def page():return Path('web/unified.html').read_text()

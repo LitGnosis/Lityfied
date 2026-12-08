@@ -14,7 +14,7 @@ from app.director_styles import snapshot
 from app.omni_contract import RunBrief,quote_plan
 from app.office import export as office_export
 from app.manuscript_contract import split_source,plan_timeline
-from app import captions
+from app import captions,ltx
 
 def main():
     with TestClient(app) as client:
@@ -55,6 +55,8 @@ def main():
         with patch('app.clip.flag',return_value=False):assert client.get('/v1/clip/availability').json()['login_open'] is False
         for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
             assert client.get(path).status_code==401, path
+    lp=ltx.payload('https://storage.example.com/source.jpg','Test');assert lp['duration']==6 and lp['generate_audio'] and lp['enable_safety_checker']
+    print('PASS: LTX audiovisual request contract; no live generation',flush=True)
     img=io.BytesIO();Image.new('RGB',(40,40),'blue').save(img,'PNG')
     assert normalize_image(base64.b64encode(img.getvalue()).decode()).startswith(b'\xff\xd8')
     assert context_snapshot({'title':'A','context':'abc','revision':1},[])['revision']==1
