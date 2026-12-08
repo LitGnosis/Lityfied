@@ -12,6 +12,7 @@ from app.code_bundle import zip_bundle
 from app.unified_contract import Brief,units
 from app.director_styles import snapshot
 from app.omni_contract import RunBrief,quote_plan
+from app.office import export as office_export
 
 def main():
     with TestClient(app) as client:
@@ -33,6 +34,14 @@ def main():
     assert 'cartoon' in snapshot('film',1,[{'revision':1,'scene_no':None,'instruction':'blue','visual_style':'cartoon'}])['style']
     r=RunBrief(request_id=uuid4(),project_id=uuid4(),project_revision=1,recipe='promo',title='Test',prompt='Synthetic media test',rights=True,max_credits=10)
     q=quote_plan(r);assert q['credits']==7 and [t['depends_on'] for t in q['tasks']]==[None,0,1]
+    office={'title':'QA','sections':[{'heading':'Test','body':'Synthetic text.'}],'columns':['Value'],'rows':[['=1+1'],['42']]}
+    for fmt in ('docx','xlsx','pptx','pdf'):
+        raw=office_export(office,fmt)
+        assert raw.startswith(b'%PDF' if fmt=='pdf' else b'PK')
+    from openpyxl import load_workbook
+    sheet=load_workbook(io.BytesIO(office_export(office,'xlsx'))).active
+    assert sheet['A2'].data_type=='s' and sheet['A3'].value==42
+    print('PASS: editable DOCX, XLSX, PPTX and PDF exports; formula injection neutralized',flush=True)
     print('PASS: Omni production recipe, dependency chain and bounded credit budget',flush=True)
     print('PASS: unified routes, image ingestion, project context, code ZIP, quote, director scope',flush=True)
     with tempfile.TemporaryDirectory() as d:

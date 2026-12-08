@@ -16,6 +16,7 @@ from app.projects import own
 from app.project_contract import context_snapshot
 from app.voice_profiles import voice_for
 from app.code_bundle import zip_bundle
+from app.office import export as office_export
 
 router=APIRouter()
 def enabled():
@@ -25,6 +26,7 @@ def limits():
 def ready(p):
     if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
     k=p['kind'];required=list(keys(k))
+    if k=='office' and not flag('UNIFIED_OFFICE_ENABLED'):raise HTTPException(503,'Office generation not activated')
     if k=='research' and not flag('UNIFIED_RESEARCH_ENABLED'):raise HTTPException(503,'Research mode not activated')
     if k=='photo_edit' and not flag('UNIFIED_IMAGE_EDIT_ENABLED'):raise HTTPException(503,'AI image editing not activated')
     if k in limits() and p['seconds']>limits()[k]:raise HTTPException(422,'Duration exceeds verified release limit')
@@ -42,7 +44,7 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
@@ -123,3 +125,12 @@ def code_zip(jid:UUID,w=Depends(session)):
     with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='code' AND state='complete'",(jid,w['id'])).fetchone()
     if not r or not (r['result'] or {}).get('files'):raise HTTPException(404,'Code package not available')
     return Response(zip_bundle(r['result']['files']),media_type='application/zip',headers={'Content-Disposition':'attachment; filename="lityfied-code.zip"'})
+
+@router.get('/v1/unified/jobs/{jid}/office-file')
+def office_file(jid:UUID,w=Depends(session)):
+    with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND kind='office' AND state='complete'",(jid,w['id'])).fetchone()
+    if not r or not r['result']:raise HTTPException(404,'Office file not available')
+    result=r['result'];fmt=result['format']
+    types={'docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','pdf':'application/pdf'}
+    if fmt not in types:raise HTTPException(404,'Unknown office format')
+    return Response(office_export(result['content'],fmt),media_type=types[fmt],headers={'Content-Disposition':'attachment; filename="lityfied-output.'+fmt+'"'})

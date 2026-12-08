@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel,Field,model_validator
 from app.director_styles import VisualStyle
 
-Kind=Literal['chat','script','code','photo','photo_edit','voice','music','video','research']
+Kind=Literal['chat','script','code','photo','photo_edit','voice','music','video','research','office']
 class Brief(BaseModel):
     request_id:UUID
     kind:Kind
@@ -21,10 +21,12 @@ class Brief(BaseModel):
     source_image_id:UUID|None=None
     source_job_id:UUID|None=None
     voice_profile_id:UUID|None=None
+    office_format:Literal['docx','xlsx','pptx','pdf']|None=None
     max_credits:int=Field(ge=1,le=10)
     rights:Literal[True]
     @model_validator(mode='after')
     def valid(self):
+        if (self.kind=='office')!=(self.office_format is not None):raise ValueError('Select an office output format only for office tasks')
         if (self.project_id is None)!=(self.project_revision is None):raise ValueError('Project revision required')
         if self.voice_profile_id and not (self.kind=='voice' or (self.kind=='video' and self.narration)):raise ValueError('Custom voice requires narration')
         if self.source_image_id and self.source_job_id:raise ValueError('Select one source image')
@@ -46,7 +48,7 @@ class Brief(BaseModel):
 def units(p):
     kind=p['kind']
     if kind in ('chat','script','code'):return 1
-    if kind=='research':return 2
+    if kind in ('research','office'):return 2
     if kind=='photo':return 2
     if kind=='photo_edit':return 3
     if kind=='voice':return max(1,(len(p['prompt'])+499)//500)
@@ -59,6 +61,7 @@ def keys(kind):
       'script':('OPENAI_API_KEY','OPENAI_MODEL'),
       'code':('OPENAI_API_KEY','OPENAI_MODEL'),
       'research':('OPENAI_API_KEY','OPENAI_MODEL'),
+      'office':('OPENAI_API_KEY','OPENAI_MODEL'),
       'photo_edit':('OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),
       'photo':('OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),
       'voice':('OPENAI_API_KEY','OPENAI_MODEL','ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),

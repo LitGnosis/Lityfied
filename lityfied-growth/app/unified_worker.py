@@ -14,6 +14,7 @@ from app.unified import ready
 from app.project_contract import citation_urls
 from app.voice_profiles import voice_for
 from app.code_bundle import validate_bundle
+from app.office import validate as office_validate,export as office_export
 
 MUSIC='elevenlabs/music/v2.5'
 def root(j):return f"unified/{j['workspace_id']}/{j['id']}/"
@@ -96,6 +97,13 @@ def edit_image(raw,prompt):
     if not result.startswith(b'\xff\xd8') or len(result)>20_000_000:raise ValueError('Invalid edited image')
     return result
 
+def office_job(j,p):
+    fmt=p['office_format'];section={'type':'object','properties':{'heading':{'type':'string'},'body':{'type':'string'}},'required':['heading','body'],'additionalProperties':False}
+    schema={'type':'object','properties':{'title':{'type':'string'},'sections':{'type':'array','items':section},'columns':{'type':'array','items':{'type':'string'}},'rows':{'type':'array','items':{'type':'array','items':{'type':'string'}}}},'required':['title','sections','columns','rows'],'additionalProperties':False}
+    data=llm('Create a finished '+fmt+' document or data table. For spreadsheets return columns (max 12) and rows (max 150), same number of values in every row; numeric values as plain numeric strings, no formulas. For other formats use up to 16 sections, body <= 2000 characters; slides <= 420 characters per section. Leave irrelevant arrays empty. Do not invent facts or citations; label estimates.',{'prompt':p['prompt'],'project_context':j.get('project_context',{})},6000,schema)
+    result=office_validate(data,fmt).model_dump();office_export(result,fmt) # verify actual file assembly before completion
+    finish(j,{'format':fmt,'content':result,'text':result['title'],'assets':[]})
+
 def text_job(j,p):
     kind=j['kind']
     if kind=='code':
@@ -177,6 +185,7 @@ def step(j):
         moderate(p['prompt'])
         if kind in ('chat','script','code'):text_job(j,p);return
         if kind=='research':research(j,p);return
+        if kind=='office':office_job(j,p);return
         if kind in ('photo','photo_edit'):save(j,'image',cp);return
         if kind=='voice':save(j,'voice',cp);return
         if kind=='music':save(j,'music_submit',cp);return

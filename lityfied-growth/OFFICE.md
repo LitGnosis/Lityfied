@@ -1,0 +1,2 @@
+# Office pilot
+Structured model output can be exported as editable DOCX, XLSX, PPTX or PDF. Each request is bounded and credit-gated. The server generates actual files, with static numeric spreadsheet cells and neutralized formula-like input; complex formulas, spreadsheet recalculation, rich presentation design and full-document editing remain out of scope. Provider-based generation is disabled until verified. Build checks generate actual synthetic documents in all four formats without paid calls.
