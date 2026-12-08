@@ -100,9 +100,11 @@ async function aiStoryboard(){
     for(const s of plan.shots){p.shots.push({id:rnd(),scene:s.scene,lens:s.lens,move:s.move,duration:s.duration,action:s.action})}p.shots=p.shots.slice(0,250);touch(p);renderShots();toast('Added '+plan.shots.length+' AI-directed shots');cloudLabel('AI scene ready · '+plan.remaining+' daily generations left');
   }catch(e){toast('AI service unavailable: '+e.message,true);cloudControls()}finally{button.disabled=false}
 }
-$('#cloudConnect').onclick=async()=>{if(cloudActive){await cloudMerge();cloudSyncCurrent()}else await enableCloud()};
-$('#cloudRecovery').onclick=showRecovery;$('#cloudRestore').onclick=restoreCloud;$('#aiStoryboard').onclick=aiStoryboard;
-cloudControls();
+cloudActive=false;
+$('#cloudConnect').textContent='Open private AI studio';
+$('#cloudConnect').onclick=()=>location.assign('https://lityfied-growth-live-api-5697.onrender.com/unified');
+$('#cloudRecovery').hidden=true;$('#cloudRestore').hidden=true;$('#aiStoryboard').hidden=true;
+cloudLabel('Local projects stay on this device. Export a backup before moving to the private studio.');
 if(new URLSearchParams(location.search).get('tool')==='story'){if(current())show('story');else openNew();}
 if(new URLSearchParams(location.search).get('start')==='1'){if(current())show('story');else openNew();}
 if(location.hash.startsWith('#storyboard=')){const fragment=location.hash.slice(12);history.replaceState(null,'',location.pathname+location.search);try{if(fragment.length>120000)throw Error('Storyboard exceeds import limit');const text=decodeURIComponent(fragment);const obj=JSON.parse(text);if(obj.kind!=='lityfied-project'||!obj.project||!Array.isArray(obj.project.shots))throw Error('Invalid storyboard');if(confirm('Import this AI storyboard as a new local project?'))importFile(new Blob([text],{type:'application/json'})).then(()=>{if(current())show('story')});}catch(e){toast('Storyboard import failed: '+e.message,true);}}
