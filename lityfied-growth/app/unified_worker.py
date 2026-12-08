@@ -18,6 +18,7 @@ from app.office import validate as office_validate,export as office_export
 from app import captions
 
 MUSIC='elevenlabs/music/v2.5'
+class ConfirmedFailure(RuntimeError):pass
 def root(j):return f"unified/{j['workspace_id']}/{j['id']}/"
 def save(j,stage,cp,delay=0):
     with db() as c:c.execute("UPDATE unified_jobs SET stage=%s,checkpoint=%s,state='queued',next_at=now()+%s*interval '1 second',started_at=NULL WHERE id=%s AND state='running'",(stage,Jsonb(cp),delay,j['id']))
@@ -39,7 +40,8 @@ def music_result(task):
     base='https://queue.fal.run/elevenlabs/music/requests/'+task
     st=provider.request('GET',base+'/status',provider.fal_headers()).json()
     if st.get('status') in ('IN_QUEUE','IN_PROGRESS'):return None
-    if st.get('status')!='COMPLETED' or st.get('error') or st.get('error_type'):raise ValueError('Music provider did not complete')
+    if st.get('status') in ('FAILED','CANCELED','CANCELLED') or (st.get('status')=='COMPLETED' and (st.get('error') or st.get('error_type'))):raise ConfirmedFailure('Music provider confirmed failure')
+    if st.get('status')!='COMPLETED':raise ValueError('Unknown music provider state')
     return provider.request('GET',base,provider.fal_headers()).json()['audio']['url']
 
 def llm(instructions,data,max_tokens=4000,schema=None):
@@ -198,11 +200,20 @@ def step(j):
         ctx=dict(j.get('project_context') or {})
         ctx['production_outputs']=[{'kind':r['kind'],'text':str((r['result'] or {}).get('text') or (r['result'] or {}).get('script') or '')[:6000],'sources':(r['result'] or {}).get('sources',[])[:10]} for r in earlier]
         j['project_context']=ctx
-    ready(p)
+    from fastapi import HTTPException
+    try:ready(p)
+    except HTTPException:
+        if stage=='plan' and not cp:raise ConfirmedFailure('Production unavailable before provider calls') from None
+        raise
     with db() as c:
-        if c.execute('SELECT billing_hold FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()['billing_hold']:raise ValueError('Billing hold')
+        if c.execute('SELECT billing_hold FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()['billing_hold']:
+            if stage=='plan' and not cp:raise ConfirmedFailure('Billing hold before provider calls')
+            raise ValueError('Billing hold')
     if stage=='plan':
-        moderate(p['prompt'])
+        try:moderate(p['prompt'])
+        except HTTPException as exc:
+            if exc.status_code==422:raise ConfirmedFailure('Request rejected before generation') from None
+            raise
         if kind in ('chat','script','code'):text_job(j,p);return
         if kind=='research':research(j,p);return
         if kind=='office':office_job(j,p);return
@@ -234,7 +245,8 @@ def step(j):
         if cp['polls']>240:raise ValueError('Video polling deadline')
         d=provider.video_status('heygen',cp['task'])
         if d['status']=='RUNNING':save(j,stage,cp,15);return
-        if d['status']!='SUCCEEDED':raise ValueError('Video generation failed')
+        if d['status'] in ('FAILED','CANCELED','CANCELLED'):raise ConfirmedFailure('Video provider confirmed failure')
+        if d['status']!='SUCCEEDED':raise ValueError('Unknown video provider state')
         with tempfile.TemporaryDirectory() as dtmp:
             path=Path(dtmp)/'clip.mp4';provider.fetch_video(d['output'][0],path,'heygen');enc.check(path,5);storage.upload(root(j)+f'clip-{cp["index"]:02}.mp4',path)
         cp['index']+=1;cp.pop('task',None);cp.pop('polls',None)
@@ -259,6 +271,23 @@ def step(j):
     if stage=='assemble':assemble(j,p,cp);return
     if stage in ('transcribe','caption_encode'):caption_stage(j,p,cp);return
     raise ValueError('Unknown workflow stage')
+def fail_confirmed(j,reason):
+    """Atomic credit reversal only for definitive failures, including never-started dependents."""
+    from app.billing import reverse_debit
+    with db() as c:
+        wid=j['workspace_id']
+        c.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(wid,))
+        row=c.execute("UPDATE unified_jobs SET state='failed',error=%s,completed_at=now() WHERE id=%s AND workspace_id=%s AND state='running' RETURNING id",(reason,j['id'],wid)).fetchone()
+        if not row:return
+        reverse_debit(c,wid,'unified:'+str(j['id']),cinema=True)
+        if j.get('omni_run_id'):
+            children=c.execute("""WITH RECURSIVE blocked(id) AS (
+                SELECT id FROM unified_jobs WHERE workspace_id=%s AND depends_on=%s
+                UNION SELECT q.id FROM unified_jobs q JOIN blocked b ON q.depends_on=b.id WHERE q.workspace_id=%s
+            ) UPDATE unified_jobs SET state='failed',error='Upstream task failed before this task started',completed_at=now()
+            WHERE workspace_id=%s AND id IN (SELECT id FROM blocked) AND state='queued' AND stage='plan' AND started_at IS NULL AND checkpoint='{}'::jsonb RETURNING id""",(wid,j['id'],wid,wid)).fetchall()
+            for child in children:reverse_debit(c,wid,'unified:'+str(child['id']),cinema=True)
+
 def work_one():
     if not flag('UNIFIED_ENABLED'):return False
     with db() as c:
@@ -267,6 +296,8 @@ def work_one():
           UPDATE unified_jobs j SET state='running',started_at=now() FROM chosen WHERE j.id=chosen.id RETURNING j.*""",(flag('OMNI_ENABLED'),)).fetchone()
     if not j:return False
     try:step(j)
+    except ConfirmedFailure as exc:
+        fail_confirmed(j,str(exc))
     except Exception as exc:
         with db() as c:c.execute("UPDATE unified_jobs SET state='uncertain',error='Stage requires operator review; no automatic paid retry' WHERE id=%s AND state='running'",(j['id'],))
         logging.warning('Unified workflow %s stage %s: %s',j['id'],j['stage'],type(exc).__name__)

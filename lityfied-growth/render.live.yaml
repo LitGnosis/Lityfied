@@ -23,6 +23,8 @@ services:
     plan: 0.5c-512mb
     rootDir: lityfied-growth
     dockerfilePath: ./Dockerfile
+    # Existing production service: retain legacy predeploy until restored-backup QA passes.
+    # Final staged command: python -m app.cli migrate && python -m alembic -c alembic.ini upgrade head
     preDeployCommand: python -m app.cli migrate
     healthCheckPath: /readyz
     autoDeployTrigger: 'off'
@@ -71,6 +73,11 @@ services:
       - key: DATABASE_URL
         fromDatabase:
           name: lityfied-growth-live-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: lityfied-growth-live-redis
           property: connectionString
   - type: worker
     name: lityfied-growth-live-media
@@ -163,3 +170,99 @@ envVarGroups:
         value: 'false'
       - key: UNIFIED_CUSTOM_VOICE_ENABLED
         value: 'false'
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_MONTHLY_PRICE_ID
+        sync: false
+      - key: STRIPE_CREDITS_100_PRICE_ID
+        sync: false
+      - key: STRIPE_CREDITS_500_PRICE_ID
+        sync: false
+      - key: STRIPE_CREDITS_1000_PRICE_ID
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: MEDIA_HOSTS
+        sync: false
+      - key: WEBHOOK_HOSTS
+        value: 'hooks.zapier.com'
+      - key: GROWTH_BRIDGE_SECRET
+        sync: false
+      - key: GROWTH_IDENTITY_ISSUER
+        sync: false
+      - key: DASHBOARD_RETURN_URL
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: 'resend'
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: OPENAI_IMAGE_MODEL
+        sync: false
+      - key: RUNWAY_API_KEY
+        sync: false
+      - key: RUNWAY_OUTPUT_HOSTS
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false
+      - key: ELEVENLABS_MODEL
+        value: 'eleven_multilingual_v2'
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION
+        value: 'auto'
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: FILM_TMP_DIR
+        sync: false
+      - key: STRIPE_CINEMA_120_PRICE_ID
+        sync: false
+      - key: FAL_KEY
+        sync: false
+      - key: STRIPE_CINEMA_CLIP_PRICE_ID
+        sync: false
+      - key: CREATIVE_STOCK_VOICE_ID
+        sync: false
+      - key: CREATIVE_LICENSED_MUSIC_KEY
+        sync: false
+      - key: YOUTUBE_DATA_API_KEY
+        sync: false
+      - key: OMNI_ENABLED
+        value: 'false'
+      - key: UNIFIED_OFFICE_ENABLED
+        value: 'false'
+      - key: PAID_CHECKOUT_ENABLED
+        value: 'false'
+      - key: CINEMA_CREDIT_SALES_ENABLED
+        value: 'false'
+      - key: ACCOUNT_LOGIN_ENABLED
+        value: 'false'
+      - key: UNIFIED_CAPTIONS_ENABLED
+        value: 'false'
+      - key: LEADDESK_PHASE1_ENABLED
+        value: 'false'
+      - key: LEADDESK_DAILY_EMAIL_LIMIT
+        value: '50'
+      - key: LEADDESK_GLOBAL_EMAIL_LIMIT
+        value: '90'

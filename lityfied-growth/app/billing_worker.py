@@ -1,4 +1,5 @@
 import logging,time
+from app.queue_signal import wait
 from app.core import db
 from app.billing import process_event
 logging.basicConfig(level=logging.INFO)
@@ -16,7 +17,7 @@ def run():
                         logging.warning('Billing event retry: %s',e['id'])
                     else:
                         c.execute("UPDATE billing_inbox SET state='done',last_error=NULL WHERE id=%s",(e['id'],))
-            if not e: time.sleep(1)
+            if not e: wait('billing')
         except Exception: logging.error('Billing worker unavailable'); time.sleep(5)
 
 if __name__=='__main__': run()

@@ -92,6 +92,11 @@ def ready():
             c.execute('SELECT omni_run_id,depends_on FROM unified_jobs LIMIT 1')
             c.execute('SELECT 1 FROM cinema_manuscripts LIMIT 1')
             c.execute('SELECT 1 FROM cinema_manuscript_chunks LIMIT 1')
+            if flag('LEADDESK_PHASE1_ENABLED'):
+                c.execute('SELECT owner_email_verified_at,verified_owner_email FROM workspaces LIMIT 1')
+                c.execute('SELECT page_id FROM webhooks LIMIT 1')
+                c.execute('SELECT 1 FROM leaddesk_email_verifications LIMIT 1')
+                c.execute('SELECT 1 FROM leaddesk_page_notifications LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
@@ -401,3 +406,6 @@ def full_health():
     from app.release_readiness import configured
     ready()
     return {'database':'ready','redis':'ready','provider_configuration':configured(),'external_provider_authentication':'not tested by health endpoint'}
+
+@app.get('/leaddesk',response_class=HTMLResponse)
+def leaddesk_page():return Path('web/leaddesk.html').read_text()

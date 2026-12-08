@@ -175,6 +175,8 @@ def webhook(raw,sig):
     obj=event['data']['object']
     with db() as c:
         c.execute('INSERT INTO billing_inbox(id,event_type,object_id,customer_id) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING',(event['id'],event['type'],obj['id'],obj.get('customer')))
+    from app.queue_signal import wake
+    wake('billing')
 
 
 def reconcile_subscription(c,w):

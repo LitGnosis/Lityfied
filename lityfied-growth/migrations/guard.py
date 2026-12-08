@@ -1,0 +1,34 @@
+"""Validate legacy ledger and required tenant-scoped schema before any DDL."""
+import sqlalchemy as sa
+LEGACY=frozenset('''001_init.sql 002_billing.sql 003_identity.sql
+004_automation_films.sql 005_cinema_economics.sql 006_story_bible.sql
+007_clip_accounts.sql 008_creative_studio.sql 009_director.sql
+010_unified_workflow.sql 011_project_workspace.sql 012_voice_and_code.sql
+013_omni_runs.sql 014_office.sql 015_manuscripts.sql'''.split())
+REQUIRED={'workspaces':{'id','owner_email'},'pages':{'id','workspace_id','slug'},'leads':{'id','workspace_id','page_id','request_id'},'webhooks':{'id','workspace_id','url','secret','active'},'jobs':{'id','workspace_id','kind','dedupe'},'api_keys':{'id','workspace_id','digest'},'notification_deliveries':{'job_id','provider'},'suppressions':{'workspace_id','channel','destination'},'growth_identities':{'issuer','subject','workspace_id'},'clip_accounts':{'email','workspace_id'},'clip_sessions':{'digest','workspace_id'},'cinema_manuscripts':{'id','project_id'}}
+NEW={'workspaces':{'owner_email_verified_at','verified_owner_email'},'webhooks':{'page_id'}}
+NEW_TABLES={'leaddesk_email_verifications','leaddesk_page_notifications'}
+VERSION_TABLE='leaddesk_alembic_version'
+BASELINE='ld_015_baseline'
+HEAD='ld_016_phase1'
+def check_legacy(conn):
+    if conn.dialect.name!='postgresql' or conn.execute(sa.text('SELECT current_schema()')).scalar_one()!='public':raise RuntimeError('Unexpected database or schema')
+    i=sa.inspect(conn);tables=set(i.get_table_names(schema='public'))
+    if 'schema_migrations' not in tables:raise RuntimeError('Missing legacy ledger')
+    if set(conn.execute(sa.text('SELECT name FROM public.schema_migrations')).scalars())!=LEGACY:raise RuntimeError('Unexpected legacy migration history; stop')
+    def columns(t):return {x['name'] for x in i.get_columns(t,schema='public')}
+    for t,cols in REQUIRED.items():
+        if t not in tables or not cols<=columns(t):raise RuntimeError('Missing legacy table or columns: '+t)
+    if {'workspace_id','id'} not in [set(x['column_names']) for x in i.get_unique_constraints('pages',schema='public')]:raise RuntimeError('Missing tenant unique constraint')
+    versions=list(conn.execute(sa.text('SELECT version_num FROM public.leaddesk_alembic_version')).scalars()) if VERSION_TABLE in tables else []
+    if versions not in ([],[BASELINE],[HEAD]):raise RuntimeError('Unknown Alembic revision')
+    present={t:columns(t)&cols for t,cols in NEW.items()}
+    new_tables=tables&NEW_TABLES
+    if versions==[HEAD]:
+        if any(present[t]!=cols for t,cols in NEW.items()) or new_tables!=NEW_TABLES:raise RuntimeError('Incomplete Phase 1 schema')
+        expected={'leaddesk_email_verifications':{'id','workspace_id','email','token_hash','expires_at','used_at','created_at'},'leaddesk_page_notifications':{'page_id','workspace_id','owner_alert_enabled','customer_reply_enabled','reply_subject','reply_body','updated_at'}}
+        for t,cols in expected.items():
+            if not cols<=columns(t):raise RuntimeError('Incomplete table: '+t)
+        if not any(x['name']=='webhooks_workspace_page_fk' and x['constrained_columns']==['workspace_id','page_id'] and x['referred_table']=='pages' and x['referred_columns']==['workspace_id','id'] for x in i.get_foreign_keys('webhooks',schema='public')):raise RuntimeError('Missing webhook tenant constraint')
+    elif any(present.values()) or new_tables:raise RuntimeError('Untracked Phase 1 objects; never stamp blindly')
+    return versions[0] if versions else None

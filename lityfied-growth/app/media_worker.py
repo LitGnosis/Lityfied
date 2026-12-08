@@ -33,8 +33,9 @@ def review(film,reason):
 
 def fail(film,reason):
     with db() as c:
-        c.execute("UPDATE films SET state='failed',error=%s WHERE id=%s AND state='running'",(reason,film['id']))
-        reverse_debit(c,film['workspace_id'],'film:'+str(film['id']),cinema=film['engine']!='legacy_runway')
+        c.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(film['workspace_id'],))
+        row=c.execute("UPDATE films SET state='failed',error=%s WHERE id=%s AND workspace_id=%s AND state='running' RETURNING id",(reason,film['id'],film['workspace_id'])).fetchone()
+        if row:reverse_debit(c,film['workspace_id'],'film:'+str(film['id']),cinema=film['engine']!='legacy_runway')
 
 
 def paid(film,shot,stage,fn):
@@ -80,7 +81,7 @@ def step(film,shot):
         if (datetime.now(timezone.utc)-shot['poll_started']).total_seconds()>7200: review(film,'Provider task polling deadline exceeded');return
         p=provider.video_status(mode,shot['runway_task']); status=p['status']
         if status in ('FAILED','CANCELLED','CANCELED'):
-            review(film,'Video provider rejected generation; reconcile partial costs before credit reversal');return
+            fail(film,'Video provider confirmed failure; reserved customer credits returned');return
         if status!='SUCCEEDED': postpone(film,15);return
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'raw.mp4';provider.fetch_video(p['output'][0],path,mode);storage.upload(vk,path)
@@ -117,7 +118,8 @@ def complete(film):
         if not row: return
         wid=film['workspace_id'];fid=str(film['id'])
         enqueue(c,wid,'render_email',{'film_id':fid},fid+':render_email')
-        for h in c.execute('SELECT id FROM webhooks WHERE workspace_id=%s AND active',(wid,)).fetchall():
+        hook_sql='SELECT id FROM webhooks WHERE workspace_id=%s AND active'+(' AND page_id IS NULL' if flag('LEADDESK_PHASE1_ENABLED') else '')
+        for h in c.execute(hook_sql,(wid,)).fetchall():
             enqueue(c,wid,'render_webhook',{'film_id':fid,'hook_id':str(h['id'])},fid+':render_hook:'+str(h['id']))
 
 
