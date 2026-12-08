@@ -72,6 +72,10 @@ def ready():
             c.execute('SELECT 1 FROM growth_identities LIMIT 1')
             c.execute('SELECT 1 FROM cinema_credit_ledger LIMIT 1')
             c.execute('SELECT duration_seconds, engine, story_bible FROM films LIMIT 1')
+            c.execute('SELECT 1 FROM clip_accounts LIMIT 1')
+            c.execute('SELECT 1 FROM clip_sessions LIMIT 1')
+            c.execute('SELECT 1 FROM creative_jobs LIMIT 1')
+            c.execute('SELECT 1 FROM creative_gallery LIMIT 1')
         r = connection()
         if not r:
             raise HTTPException(503, 'Redis not configured')
