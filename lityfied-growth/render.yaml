@@ -1,0 +1,135 @@
+# Import this file as a NEW Blueprint, not into the existing production Blueprint.
+databases:
+  - name: lityfied-growth-db
+    plan: 0.5c-1g
+    region: ohio
+    databaseName: lityfied_growth
+    user: lityfied_growth
+    postgresMajorVersion: '16'
+    diskSizeGB: 15
+    ipAllowList: []
+services:
+  - type: keyvalue
+    name: lityfied-growth-redis
+    region: ohio
+    plan: 256mb
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: journal-snapshot
+  - type: web
+    name: lityfied-growth-api
+    runtime: docker
+    region: ohio
+    plan: 0.5c-512mb
+    rootDir: lityfied-growth
+    dockerfilePath: ./Dockerfile
+    preDeployCommand: python -m app.cli migrate
+    healthCheckPath: /readyz
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: lityfied-growth-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lityfied-growth-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: lityfied-growth-redis
+          property: connectionString
+  - type: worker
+    name: lityfied-growth-automation
+    runtime: docker
+    region: ohio
+    plan: 0.5c-512mb
+    rootDir: lityfied-growth
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m app.worker
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: lityfied-growth-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lityfied-growth-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: lityfied-growth-redis
+          property: connectionString
+  - type: worker
+    name: lityfied-growth-billing
+    runtime: docker
+    region: ohio
+    plan: 0.5c-512mb
+    rootDir: lityfied-growth
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m app.billing_worker
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: lityfied-growth-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lityfied-growth-db
+          property: connectionString
+  - type: worker
+    name: lityfied-growth-media
+    runtime: docker
+    region: ohio
+    plan: 1c-2g
+    rootDir: lityfied-growth
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m app.media_worker
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: lityfied-growth-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lityfied-growth-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: lityfied-growth-redis
+          property: connectionString
+envVarGroups:
+  - name: lityfied-growth-shared
+    envVars:
+      - key: TOKEN_PEPPER
+        generateValue: true
+      - key: IP_HASH_KEY
+        generateValue: true
+      - key: BILLING_REQUIRED
+        value: 'true'
+      - key: STRIPE_LIVE_MODE
+        value: 'false'
+      - key: SMS_ENABLED
+        value: 'false'
+      - key: MARKETING_ENABLED
+        value: 'false'
+      - key: LEAD_PEER_LIMIT
+        value: '20'
+      - key: FILM_ENABLED
+        value: 'false'
+      - key: FILM_SALES_ENABLED
+        value: 'false'
+      - key: FILM_REFERENCE_VIDEO_ENABLED
+        value: 'false'
+      - key: FILM_ENGINE
+        value: heygen
+      - key: FILM_MAX_SECONDS
+        value: '30'
+      - key: FILM_ESTIMATED_BUDGET_CENTS
+        value: '20000'
+      - key: FILM_PLAN_IMAGE_ALLOWANCE_USD
+        value: '0.05'
+      - key: FILM_ECONOMY_PLAN_IMAGE_ALLOWANCE_USD
+        value: '0.03'
+      - key: FILM_VOICE_ALLOWANCE_USD
+        value: '0.02'
+      - key: FILM_OTHER_ALLOWANCE_USD
+        value: '32'
+      - key: FILM_IMAGE_QUALITY
+        value: low
+      - key: FAL_OUTPUT_HOSTS
+        value: v3b.fal.media,v3.fal.media
