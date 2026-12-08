@@ -14,7 +14,7 @@ from app.director_styles import snapshot
 from app.omni_contract import RunBrief,quote_plan
 from app.office import export as office_export
 from app.manuscript_contract import split_source,plan_timeline
-from app import captions
+from app import captions,ltx
 
 def main():
     with TestClient(app) as client:
@@ -55,6 +55,34 @@ def main():
         with patch('app.clip.flag',return_value=False):assert client.get('/v1/clip/availability').json()['login_open'] is False
         for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
             assert client.get(path).status_code==401, path
+    lp=ltx.payload('https://storage.example.com/source.jpg','Test');assert lp['duration']==6 and lp['generate_audio'] and lp['enable_safety_checker']
+    print('PASS: LTX audiovisual request contract; no live generation',flush=True)
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    chain=ScriptDirectory.from_config(Config('alembic.ini'))
+    assert chain.get_current_head()=='ld_016_phase1'
+    assert chain.get_revision('ld_016_phase1').down_revision=='ld_015_baseline'
+    print('PASS: Alembic revision chain; no production migration',flush=True)
+    from app import billing
+    from fastapi import HTTPException
+    import time,hmac,hashlib,json
+    from unittest.mock import MagicMock
+    secret='whsec_synthetic_test_only'
+    raw=json.dumps({'id':'evt_test','object':'event','type':'checkout.session.completed','livemode':False,'data':{'object':{'id':'cs_test_synthetic','customer':'cus_test'}}}).encode()
+    timestamp=str(int(time.time()))
+    signature='t='+timestamp+',v1='+hmac.new(secret.encode(),timestamp.encode()+b'.'+raw,hashlib.sha256).hexdigest()
+    conn=MagicMock()
+    with patch('app.billing.env',return_value=secret),patch('app.billing.flag',return_value=False),patch('app.billing.db') as database,patch('app.queue_signal.wake') as wake:
+        database.return_value.__enter__.return_value=conn
+        try:billing.webhook(raw,'t='+timestamp+',v1='+'0'*64)
+        except HTTPException as exc:assert exc.status_code==400
+        else:raise AssertionError('Invalid signature accepted')
+        assert not database.called
+        billing.webhook(raw,signature)
+        assert 'ON CONFLICT DO NOTHING' in conn.execute.call_args.args[0]
+        assert conn.execute.call_args.args[1][0]=='evt_test'
+        wake.assert_called_once_with('billing')
+    print('PASS: actual Stripe signature verification and durable inbox insert contract; no Stripe request',flush=True)
     img=io.BytesIO();Image.new('RGB',(40,40),'blue').save(img,'PNG')
     assert normalize_image(base64.b64encode(img.getvalue()).decode()).startswith(b'\xff\xd8')
     assert context_snapshot({'title':'A','context':'abc','revision':1},[])['revision']==1

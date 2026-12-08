@@ -15,7 +15,7 @@ from app.project_contract import citation_urls
 from app.voice_profiles import voice_for
 from app.code_bundle import validate_bundle
 from app.office import validate as office_validate,export as office_export
-from app import captions
+from app import captions,ltx
 
 MUSIC='elevenlabs/music/v2.5'
 class ConfirmedFailure(RuntimeError):pass
@@ -220,9 +220,11 @@ def step(j):
         if kind in ('photo','photo_edit'):save(j,'image',cp);return
         if kind=='voice':save(j,'voice',cp);return
         if kind=='music':save(j,'music_submit',cp);return
-        provider.check_fal_price('heygen')
+        engine=env('UNIFIED_VIDEO_ENGINE','heygen')
+        if engine=='ltx_fast':ltx.check_price()
+        else:provider.check_fal_price('heygen')
         if p['music']:music_price()
-        cp={'plan':video_plan(dict(p,project_context=j.get('project_context',{}))),'index':0}
+        cp={'plan':video_plan(dict(p,project_context=j.get('project_context',{}))),'index':0,'video_engine':engine}
         save(j,'voice' if p['narration'] else 'image',cp);return
     if stage=='voice':
         text=p['prompt'] if kind=='voice' else cp['plan']['voiceover']
@@ -235,20 +237,23 @@ def step(j):
         return
     if stage=='image':image(j,p,cp);return
     if stage=='video_submit':
-        provider.check_fal_price('heygen')
+        engine=cp.get('video_engine','heygen')
+        if engine=='heygen':provider.check_fal_price('heygen')
+        elif engine!='ltx_fast':raise ValueError('Unknown saved video engine')
         idx=cp['index'];url=storage.client().generate_presigned_url('get_object',Params={'Bucket':storage.bucket(),'Key':root(j)+f'frame-{idx:02}.jpg'},ExpiresIn=3600)
         shot=dict(cp['plan']['shots'][idx]);shot['motion']=(style_text('',p['visual_style'])+' '+shot['motion'])[:950]
-        cp['task']=provider.video_submit('heygen',url,{'plan':shot,'duration_seconds':5})
+        cp['task']=ltx.submit(url,shot['motion']) if engine=='ltx_fast' else provider.video_submit('heygen',url,{'plan':shot,'duration_seconds':5})
         cp['polls']=0;save(j,'video_poll',cp,15);return
     if stage=='video_poll':
         cp['polls']+=1
         if cp['polls']>240:raise ValueError('Video polling deadline')
-        d=provider.video_status('heygen',cp['task'])
+        engine=cp.get('video_engine','heygen')
+        d=ltx.status(cp['task']) if engine=='ltx_fast' else provider.video_status('heygen',cp['task'])
         if d['status']=='RUNNING':save(j,stage,cp,15);return
         if d['status'] in ('FAILED','CANCELED','CANCELLED'):raise ConfirmedFailure('Video provider confirmed failure')
         if d['status']!='SUCCEEDED':raise ValueError('Unknown video provider state')
         with tempfile.TemporaryDirectory() as dtmp:
-            path=Path(dtmp)/'clip.mp4';provider.fetch_video(d['output'][0],path,'heygen');enc.check(path,5);storage.upload(root(j)+f'clip-{cp["index"]:02}.mp4',path)
+            path=Path(dtmp)/'clip.mp4';provider.fetch_video(d['output'][0],path,'heygen');enc.check(path,6 if engine=='ltx_fast' else 5);storage.upload(root(j)+f'clip-{cp["index"]:02}.mp4',path)
         cp['index']+=1;cp.pop('task',None);cp.pop('polls',None)
         save(j,'image' if cp['index']<p['seconds']//5 else ('music_submit' if p['music'] else 'assemble'),cp);return
     if stage=='music_submit':
