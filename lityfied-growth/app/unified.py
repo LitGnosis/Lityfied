@@ -120,6 +120,14 @@ def membership_checkout(body:MembershipPurchase,request:Request,w=Depends(sessio
     require_origin(request)
     return billing.checkout(w,body.request_id,'monthly')
 
+@router.post('/v1/unified/membership/{order_id}/expire')
+def expire_membership_checkout(order_id:UUID,request:Request,w=Depends(session)):
+    require_origin(request)
+    with db() as c:
+        order=c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND id=%s AND sku='monthly'",(w['id'],order_id)).fetchone()
+    if not order:raise HTTPException(404,'Membership order not found')
+    return billing.expire_order(w,order_id)
+
 @router.post('/v1/unified/membership/portal')
 def membership_portal(request:Request,w=Depends(session)):
     require_origin(request)

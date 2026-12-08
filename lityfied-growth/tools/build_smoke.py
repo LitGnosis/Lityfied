@@ -19,6 +19,8 @@ def main():
     with TestClient(app) as client:
         assert client.get('/healthz').status_code==200
         assert client.get('/unified').status_code==200
+        assert client.post('/v1/unified/membership/'+str(uuid4())+'/expire',json={}).status_code==401
+        assert client.post('/v1/unified/credits/'+str(uuid4())+'/expire',json={}).status_code==401
         assert client.get('/omni').status_code==200
         assert client.get('/manuscripts').status_code==200
         assert client.get('/v1/manuscripts').status_code==401
