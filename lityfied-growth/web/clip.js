@@ -10,8 +10,8 @@ async function action(fn){if(busy)return;busy=true;try{await fn()}catch(e){show(
 async function load(){
  try{
   const a=await api('account');$('#login').hidden=true;$('#account').hidden=false;$('#balance').textContent=a.credits+' clip credits';
-  $('#buy').disabled=!enabled||a.billing_hold||a.credits>0;$('#generate').disabled=!enabled||a.billing_hold||a.credits<1;
-  if(a.pending_order)sessionStorage.setItem('clip-order',a.pending_order);else if(a.credits>0)sessionStorage.removeItem('clip-order');
+  $('#buy').disabled=!enabled||a.billing_hold||a.credits>=10;$('#generate').disabled=!enabled||a.billing_hold||a.credits<1;
+  if(a.pending_order)sessionStorage.setItem('clip-order',a.pending_order);else sessionStorage.removeItem('clip-order');
   const list=$('#clips');list.replaceChildren();
   for(const clip of a.clips){const item=document.createElement('li');item.textContent=clip.title+' — '+clip.state;if(clip.state==='complete'){const link=document.createElement('button');link.textContent='Download MP4';link.onclick=()=>action(async()=>{const r=await api(clip.id+'/download');const u=new URL(r.url);if(u.protocol!=='https:')throw Error('Invalid download link');location.assign(u.href)});item.append(link)}list.append(item)}
  }catch(e){if(e.status===401){$('#account').hidden=true;$('#login').hidden=!enabled}else throw e}

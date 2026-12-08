@@ -77,8 +77,8 @@ def checkout(w,request_id,sku='monthly'):
             if order['sku']!=sku: raise HTTPException(409,'Request ID already used')
         else:
             if sku=='cinema_clip':
-                if balance(c,wid,True)>0 or c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open'",(wid,)).fetchone():
-                    raise HTTPException(409,'Use your existing credit or resume the pending checkout')
+                if balance(c,wid,True)>=10 or c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open'",(wid,)).fetchone():
+                    raise HTTPException(409,'Credit balance limit reached or resume the pending checkout')
             if mode=='subscription':
                 # Canonical list prevents duplicate subscriptions even before webhooks arrive.
                 subs=stripe_call('GET','subscriptions',{'customer':customer,'status':'all','limit':100})

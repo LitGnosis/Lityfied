@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse,RedirectResponse
 from pydantic import BaseModel,Field
 from psycopg.types.json import Jsonb
 from app.core import db,env,flag,rate
-from app.clip import session,require_origin
+from app.clip import session,require_origin,origin
 from app.billing import debit,balance
 from app.queue_signal import wake
 from app.film_storage import signed
@@ -134,7 +134,7 @@ def publish(jid:UUID,body:Publish,request:Request,w=Depends(session)):
     return {'state':'pending','message':'Submitted for human review; not public'}
 @router.delete('/v1/creative/gallery/{jid}')
 def withdraw(jid:UUID,request:Request,w=Depends(session)):
-    if request.headers.get('origin')!=__import__('app.clip',fromlist=['origin']).origin():raise HTTPException(403,'Invalid origin')
+    if request.headers.get('origin')!=origin():raise HTTPException(403,'Invalid origin')
     with db() as c:c.execute("UPDATE creative_gallery SET state='withdrawn' WHERE job_id=%s AND workspace_id=%s",(jid,w['id']))
     return {'state':'withdrawn'}
 @router.get('/v1/creative/gallery')

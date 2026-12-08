@@ -50,7 +50,7 @@ def promo(j,folder,out):
     filters=[];audio=['[0:a]'];idx=1
     if p['narration']:
         narr=folder/'voice.mp3';narr.write_bytes(speech(p['narration']))
-        if float(enc.probe(narr)['format']['duration'])>duration+.1:raise ValueError('Narration exceeds selected timeline')
+        if float(enc.probe(narr)['format']['duration'])>duration+.1:raise ValueError('Narration exceeds selected timeline; operator review required')
         args+=['-i',str(narr)];filters+=['[0:a]volume=0.25[base]',f'[{idx}:a]apad[voice]'];audio=['[base]','[voice]'];idx+=1
     if p['music']:
         music=folder/'music.mp3';storage.download(env('CREATIVE_LICENSED_MUSIC_KEY'),music)
