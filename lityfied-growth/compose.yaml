@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lityfied
+      POSTGRES_PASSWORD: lityfied
+      POSTGRES_DB: lityfied
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL','pg_isready -U lityfied']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server','--appendonly','yes','--maxmemory-policy','noeviction']
+    ports: ['127.0.0.1:6379:6379']
+    volumes: ['redisdata:/data']
+volumes:
+  pgdata:
+  redisdata:
