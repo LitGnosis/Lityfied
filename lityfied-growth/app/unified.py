@@ -1,11 +1,13 @@
 """One authenticated workspace: quote, reserve, queue, inspect and download."""
 from uuid import UUID,uuid4
 from pathlib import Path
+from pydantic import BaseModel
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import HTMLResponse
 from psycopg.types.json import Jsonb
 from app.core import db,env,flag,rate
 from app.clip import session,require_origin
+from app import billing
 from app.billing import debit,balance
 from app.queue_signal import wake
 from app.unified_contract import Brief,units,keys
@@ -31,7 +33,7 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'code_execution':False}
+    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED'),'monthly_price_cents':2000,'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'code_execution':False}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
@@ -46,7 +48,8 @@ def create(body:Brief,request:Request,w=Depends(session)):
     n=units(p);wid=w['id']
     if n>body.max_credits or n>10:raise HTTPException(409,'Quote exceeds approved credits')
     with db() as c:
-        c.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(wid,))
+        member=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(wid,)).fetchone()
+        if not billing.active(member):raise HTTPException(402,'An active membership is required for unified AI production')
         old=c.execute('SELECT id,state,credits,payload FROM unified_jobs WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
         if old:
             if old['payload']!=p:raise HTTPException(409,'Request ID reused')
@@ -72,3 +75,24 @@ def download(jid:UUID,asset:str,w=Depends(session)):
     if not r or asset not in (r['result'] or {}).get('assets',[]):raise HTTPException(404,'Asset unavailable')
     if asset not in ('final.mp4','track.mp3','voice.mp3','photo.jpg','script.txt','code.txt','answer.txt'):raise HTTPException(404,'Asset unavailable')
     return {'url':signed(f'unified/{w["id"]}/{jid}/{asset}')}
+
+class MembershipPurchase(BaseModel):
+    request_id:UUID
+
+@router.get('/v1/unified/membership')
+def membership(w=Depends(session)):
+    result=billing.status(w)
+    with db() as c:
+        pending=c.execute("SELECT id FROM billing_orders WHERE workspace_id=%s AND sku='monthly' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
+        current=c.execute('SELECT stripe_customer FROM workspaces WHERE id=%s',(w['id'],)).fetchone()
+    return {**result,'monthly_price_cents':2000,'sales_enabled':flag('MEMBERSHIP_SALES_ENABLED'),'pending_order':pending['id'] if pending else None,'has_customer':bool(current['stripe_customer'])}
+
+@router.post('/v1/unified/membership/checkout')
+def membership_checkout(body:MembershipPurchase,request:Request,w=Depends(session)):
+    require_origin(request)
+    return billing.checkout(w,body.request_id,'monthly')
+
+@router.post('/v1/unified/membership/portal')
+def membership_portal(request:Request,w=Depends(session)):
+    require_origin(request)
+    return {'url':billing.portal(w)}

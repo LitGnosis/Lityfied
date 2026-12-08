@@ -155,3 +155,5 @@ envVarGroups:
         value: '5'
       - key: UNIFIED_MAX_MUSIC_SECONDS
         value: '15'
+      - key: MEMBERSHIP_SALES_ENABLED
+        value: 'false'

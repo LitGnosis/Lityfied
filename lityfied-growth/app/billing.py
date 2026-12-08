@@ -13,7 +13,7 @@ EVENTS = {'checkout.session.completed','checkout.session.async_payment_succeeded
           'customer.subscription.created','customer.subscription.updated','customer.subscription.deleted',
           'invoice.paid','invoice.payment_failed','charge.refunded','charge.dispute.created'}
 # USD, cents, units. One monthly plan and three prepaid packs; change before creating live prices.
-CATALOG = {'monthly':('subscription',4900,0,'STRIPE_MONTHLY_PRICE_ID'),
+CATALOG = {'monthly':('subscription',2000,0,'STRIPE_MONTHLY_PRICE_ID'),
            'credits_100':('payment',1000,100,'STRIPE_CREDITS_100_PRICE_ID'),
            'credits_500':('payment',4500,500,'STRIPE_CREDITS_500_PRICE_ID'),
            'credits_1000':('payment',8500,1000,'STRIPE_CREDITS_1000_PRICE_ID'),
@@ -61,6 +61,8 @@ def price_for(sku):
 
 
 def checkout(w,request_id,sku='monthly'):
+    if sku=='monthly' and not flag('MEMBERSHIP_SALES_ENABLED'):
+        raise HTTPException(503,'Membership sales are not open yet')
     if sku=='cinema_120':
         from app.cinema_economics import sale_ready
         sale_ready()
@@ -103,6 +105,9 @@ def checkout(w,request_id,sku='monthly'):
                 'line_items[0][price]':order['price_id'],'line_items[0][quantity]':'1',
                 'metadata[order_id]':str(request_id),'metadata[workspace_id]':str(wid),
                 'success_url':env('DASHBOARD_RETURN_URL') or base+'/billing/return','cancel_url':env('DASHBOARD_RETURN_URL') or base+'/billing/return'}
+        if order['sku']=='monthly':
+            params['success_url']=base+'/unified?membership=return'
+            params['cancel_url']=base+'/unified?membership=cancel'
         if order['sku']=='cinema_clip':
             params['success_url']=base+'/clip?payment=return'
             params['cancel_url']=base+'/clip?payment=cancel'

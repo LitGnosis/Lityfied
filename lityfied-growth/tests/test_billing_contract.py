@@ -35,3 +35,9 @@ def test_invalid_signature(monkeypatch):
     monkeypatch.setenv('STRIPE_WEBHOOK_SECRET','whsec_test')
     with pytest.raises(HTTPException) as exc: billing.webhook(b'{}','not-a-signature')
     assert exc.value.status_code==400
+
+def test_membership_price_and_closed_sales(monkeypatch):
+    assert billing.CATALOG['monthly'][:3]==('subscription',2000,0)
+    monkeypatch.setenv('MEMBERSHIP_SALES_ENABLED','false')
+    with pytest.raises(HTTPException) as exc:billing.checkout({},None,'monthly')
+    assert exc.value.status_code==503
