@@ -330,3 +330,6 @@ def email_download(fid:UUID,expires:int,token:str):
 
 from app.clip import router as clip_router
 app.include_router(clip_router)
+
+from app.creative import router as creative_router
+app.include_router(creative_router)

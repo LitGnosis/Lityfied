@@ -153,9 +153,13 @@ def run():
     if not all(shutil.which(x) for x in ('ffmpeg','ffprobe')): raise RuntimeError('FFmpeg missing')
     while True:
         try:
-            if not flag('FILM_ENABLED'): time.sleep(5);continue
+            from app.creative_worker import work_one
+            creative_done=work_one()
+            if not flag('FILM_ENABLED'):
+                if not creative_done: wait('media')
+                continue
             with db() as c: rows=c.execute("SELECT id FROM films WHERE state IN ('queued','running') AND next_at<=now() ORDER BY next_at,created_at LIMIT 32").fetchall()
-            if not any(work(r['id']) for r in rows): wait('media')
+            if not any(work(r['id']) for r in rows) and not creative_done: wait('media')
         except Exception as exc: logging.error('Media loop: %s',type(exc).__name__);time.sleep(5)
 
 if __name__=='__main__':run()

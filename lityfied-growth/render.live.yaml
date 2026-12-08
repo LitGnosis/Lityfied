@@ -139,3 +139,9 @@ envVarGroups:
         value: '3'
       - key: CLIP_DAILY_GLOBAL_LIMIT
         value: '20'
+      - key: CREATIVE_ENABLED
+        value: 'false'
+      - key: CREATIVE_DAILY_GLOBAL_CREDITS
+        value: '30'
+      - key: GALLERY_ENABLED
+        value: 'false'

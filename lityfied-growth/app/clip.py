@@ -22,6 +22,7 @@ class ShotInput(BaseModel):
     request_id:UUID
     title:str=Field(min_length=1,max_length=120)
     shot:str=Field(min_length=8,max_length=1800)
+    rights:bool=False
 
 def origin():
     base=env('PUBLIC_BASE_URL').rstrip('/')
@@ -133,6 +134,11 @@ def checkout(body:Purchase,request:Request,w=Depends(session)):
 @router.post('/v1/clip/generate',status_code=202)
 def generate(body:ShotInput,request:Request,w=Depends(session)):
     require_origin(request);clip_ready()
+    if not body.rights:raise HTTPException(422,'Confirm rights and consent; no unauthorized real-person likeness or cloned voice')
+    with db() as c:allowed=rate(c,'clip-moderation:'+str(w['id']),8,900) and rate(c,'clip-moderation-global',50,3600)
+    if not allowed:raise HTTPException(429,'Moderation limit reached')
+    from app.creative import moderate
+    moderate(body.title+'\n'+body.shot)
     return films.create(w,films.FilmRequest(request_id=body.request_id,title=body.title,script=body.shot,style='Cinematic',seconds=5,max_credits=1))
 
 @router.get('/v1/clip/{fid}/download')
