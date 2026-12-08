@@ -42,6 +42,14 @@ def create(w,body):
         required+=['FAL_KEY'] if mode in economics.FAL_ENDPOINTS else ['RUNWAY_API_KEY','RUNWAY_OUTPUT_HOSTS']
         if mode!='heygen': required+=['ELEVENLABS_API_KEY','ELEVENLABS_VOICE_ID']
         if any(not env(x) for x in required): raise HTTPException(503,'Film provider configuration incomplete')
+        if c.execute('SELECT 1 FROM clip_accounts WHERE workspace_id=%s',(wid,)).fetchone():
+            if body.seconds!=5 or mode!='heygen': raise HTTPException(422,'Clip accounts can generate only one five-second HeyGen clip per request')
+            # Global serial reservation prevents competing sessions exceeding the daily cap.
+            c.execute('SELECT pg_advisory_xact_lock(761725344)')
+            day=c.execute("SELECT count(*) AS n FROM films WHERE workspace_id=%s AND created_at>=now()-interval '24 hours'",(wid,)).fetchone()['n']
+            total=c.execute("SELECT count(*) AS n FROM films f JOIN clip_accounts a ON a.workspace_id=f.workspace_id WHERE f.created_at>=now()-interval '24 hours'").fetchone()['n']
+            if day>=int(env('CLIP_DAILY_ACCOUNT_LIMIT','3')) or total>=int(env('CLIP_DAILY_GLOBAL_LIMIT','20')):
+                raise HTTPException(429,'Daily clip limit reached')
         if c.execute("SELECT 1 FROM films WHERE workspace_id=%s AND state IN ('queued','running','uncertain') LIMIT 1",(wid,)).fetchone(): raise HTTPException(409,'Existing film in progress or awaiting review')
         try: plan=build_plan(body.script,durations,body.story_bible)
         except ValueError as exc: raise HTTPException(422,str(exc)) from None

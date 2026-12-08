@@ -133,3 +133,9 @@ envVarGroups:
         value: low
       - key: FAL_OUTPUT_HOSTS
         value: v3b.fal.media,v3.fal.media
+      - key: CLIP_SALES_ENABLED
+        value: 'false'
+      - key: CLIP_DAILY_ACCOUNT_LIMIT
+        value: '3'
+      - key: CLIP_DAILY_GLOBAL_LIMIT
+        value: '20'

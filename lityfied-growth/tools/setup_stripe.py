@@ -15,7 +15,7 @@ if a.command=='prices':
             if len(existing)!=1: raise RuntimeError('Duplicate active lookup key')
             price=existing[0]
         else:
-            data={'currency':'usd','unit_amount':amount,'lookup_key':lookup,'product_data[name]': 'Lityfied Cinema — 120 minutes' if sku=='cinema_120' else ('Lityfied Growth Monthly' if mode=='subscription' else f'Lityfied {units} AI credits')}
+            data={'currency':'usd','unit_amount':amount,'lookup_key':lookup,'product_data[name]': 'Lityfied Cinema — 120 minutes' if sku=='cinema_120' else 'Lityfied Cinema — 5-second clip' if sku=='cinema_clip' else ('Lityfied Growth Monthly' if mode=='subscription' else f'Lityfied {units} AI credits')}
             if mode=='subscription': data['recurring[interval]']='month'
             price=stripe_call('POST','prices',data,'catalog-'+lookup)
         if price['unit_amount']!=amount or price['currency']!='usd' or price['type']!=('recurring' if mode=='subscription' else 'one_time') or (mode=='subscription' and (price['recurring']['interval']!='month' or price['recurring']['interval_count']!=1 or price['recurring']['usage_type']!='licensed')): raise RuntimeError('Existing price incompatible with catalog')

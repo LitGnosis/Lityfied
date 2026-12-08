@@ -327,3 +327,6 @@ def email_download(fid:UUID,expires:int,token:str):
     with db() as c: f=c.execute("SELECT output_key FROM films WHERE id=%s AND state='complete'",(fid,)).fetchone()
     if not f:raise HTTPException(404,'Film not found')
     return RedirectResponse(signed(f['output_key']),status_code=303)
+
+from app.clip import router as clip_router
+app.include_router(clip_router)

@@ -17,7 +17,8 @@ CATALOG = {'monthly':('subscription',4900,0,'STRIPE_MONTHLY_PRICE_ID'),
            'credits_100':('payment',1000,100,'STRIPE_CREDITS_100_PRICE_ID'),
            'credits_500':('payment',4500,500,'STRIPE_CREDITS_500_PRICE_ID'),
            'credits_1000':('payment',8500,1000,'STRIPE_CREDITS_1000_PRICE_ID'),
-           'cinema_120':('payment',69900,1440,'STRIPE_CINEMA_120_PRICE_ID')}
+           'cinema_120':('payment',69900,1440,'STRIPE_CINEMA_120_PRICE_ID'),
+           'cinema_clip':('payment',100,1,'STRIPE_CINEMA_CLIP_PRICE_ID')}
 
 
 def stripe_call(method,path,data=None,key=None):
@@ -63,6 +64,9 @@ def checkout(w,request_id,sku='monthly'):
     if sku=='cinema_120':
         from app.cinema_economics import sale_ready
         sale_ready()
+    if sku=='cinema_clip':
+        from app.clip import clip_ready
+        clip_ready()
     wid=w['id']; customer=get_customer(wid); mode,amount,units,pid=price_for(sku)
     # Persist the purchase identity before calling Stripe; retries reuse exactly the same request.
     with db() as c:
@@ -72,6 +76,9 @@ def checkout(w,request_id,sku='monthly'):
         if order:
             if order['sku']!=sku: raise HTTPException(409,'Request ID already used')
         else:
+            if sku=='cinema_clip':
+                if balance(c,wid,True)>0 or c.execute("SELECT 1 FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open'",(wid,)).fetchone():
+                    raise HTTPException(409,'Use your existing credit or resume the pending checkout')
             if mode=='subscription':
                 # Canonical list prevents duplicate subscriptions even before webhooks arrive.
                 subs=stripe_call('GET','subscriptions',{'customer':customer,'status':'all','limit':100})
@@ -96,6 +103,9 @@ def checkout(w,request_id,sku='monthly'):
                 'line_items[0][price]':order['price_id'],'line_items[0][quantity]':'1',
                 'metadata[order_id]':str(request_id),'metadata[workspace_id]':str(wid),
                 'success_url':env('DASHBOARD_RETURN_URL') or base+'/billing/return','cancel_url':env('DASHBOARD_RETURN_URL') or base+'/billing/return'}
+        if order['sku']=='cinema_clip':
+            params['success_url']=base+'/clip?payment=return'
+            params['cancel_url']=base+'/clip?payment=cancel'
         if order['mode']=='subscription': params['subscription_data[metadata][workspace_id]']=str(wid)
         else: params['payment_intent_data[metadata][order_id]']=str(request_id)
         s=stripe_call('POST','checkout/sessions',params,'lityfied-order-'+str(request_id))
@@ -198,7 +208,7 @@ def apply_session(c,w,s):
     if pi['status']!='succeeded' or pi['amount_received']!=order['amount_cents'] or pi['customer']!=w['stripe_customer'] or pi['currency']!='usd': raise RuntimeError('Payment not confirmed')
     charge=pi['latest_charge']
     if not isinstance(charge,dict): raise RuntimeError('Charge unavailable')
-    c.execute('INSERT INTO '+ledger(order['sku']=='cinema_120')+'(workspace_id,reference,delta) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING',(w['id'],'pack:'+s['id'],order['units']))
+    c.execute('INSERT INTO '+ledger(order['sku'] in ('cinema_120','cinema_clip'))+'(workspace_id,reference,delta) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING',(w['id'],'pack:'+s['id'],order['units']))
     c.execute("UPDATE billing_orders SET state='paid',payment_intent=%s WHERE id=%s",(pi['id'],order['id']))
     if charge['amount_refunded'] or charge['disputed']: apply_charge(c,w,charge)
 
@@ -218,10 +228,10 @@ def apply_charge(c,w,charge):
         # Cumulative proportional reversal; rounding up prevents fractional credit leakage.
         target=min(order['units'],(order['units']*charge['amount_refunded']+order['amount_cents']-1)//order['amount_cents'])
         prefix='refund:'+order['session_id']+':'
-        table=ledger(order['sku']=='cinema_120')
+        table=ledger(order['sku'] in ('cinema_120','cinema_clip'))
         old=c.execute('SELECT COALESCE(-sum(delta),0)::bigint AS n FROM '+table+' WHERE workspace_id=%s AND left(reference,%s)=%s',(w['id'],len(prefix),prefix)).fetchone()['n']
         if target>old: c.execute('INSERT INTO '+table+'(workspace_id,reference,delta) VALUES(%s,%s,%s) ON CONFLICT DO NOTHING',(w['id'],prefix+str(target),old-target))
-    if charge['disputed'] or (charge['amount_refunded'] and (not order or order['sku']=='cinema_120')):
+    if charge['disputed'] or (charge['amount_refunded'] and (not order or order['sku'] in ('cinema_120','cinema_clip'))):
         # Conservative: freeze disputed or subscription-refunded accounts until reviewed.
         c.execute('UPDATE workspaces SET billing_hold=true WHERE id=%s',(w['id'],))
 
