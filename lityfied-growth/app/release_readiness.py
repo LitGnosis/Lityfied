@@ -1,19 +1,12 @@
-"""Public capability-level configuration status; never emits credentials or values.
-No external network calls. Configuration presence is not provider authentication.
-"""
-from app.core import env
-
-GROUPS={
-    'accounts':('RESEND_API_KEY','MAIL_FROM','TOKEN_PEPPER'),
-    'membership':('STRIPE_SECRET_KEY','STRIPE_MONTHLY_PRICE_ID','STRIPE_WEBHOOK_SECRET'),
-    'credits':('STRIPE_SECRET_KEY','STRIPE_CINEMA_CLIP_PRICE_ID','STRIPE_WEBHOOK_SECRET'),
-    'text':('OPENAI_API_KEY','OPENAI_MODEL'),
-    'images':('OPENAI_API_KEY','OPENAI_IMAGE_MODEL'),
-    'media_storage':('S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),
-    'video_music':('FAL_KEY',),
-    'narration':('ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID'),
-    'firefly':('ADOBE_CLIENT_ID','ADOBE_CLIENT_SECRET','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),
-    'trends':('YOUTUBE_DATA_API_KEY',),
-}
+"""Configuration presence only, never returns credentials."""
+from app.core import env,flag
+from app.providers import image,audio,video
+from app.film_storage import configured as storage_ready
 def configured():
-    return {name:all(env(k).strip() for k in keys) for name,keys in GROUPS.items()}
+    from app.native_audio import available as native
+    return {'accounts':all(env(k) for k in ('RESEND_API_KEY','MAIL_FROM','TOKEN_PEPPER')),
+      'text':all(env(k) for k in ('OPENAI_API_KEY','OPENAI_MODEL')),
+      'images':image.available(),'media_storage':storage_ready(),'video':video.available(),
+      'music':audio.available(),'narration':audio.available(),'native_audio':native(),
+      'social_publishing':flag('SOCIAL_PUBLISH_ENABLED') and bool(env('SOCIAL_WEBHOOK_URL') and env('SOCIAL_WEBHOOK_SECRET')),
+      'trends':bool(env('YOUTUBE_DATA_API_KEY'))}

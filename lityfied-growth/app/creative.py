@@ -64,7 +64,8 @@ def ready(kind):
         raise HTTPException(503,'Creative AI is not enabled yet')
     keys=['OPENAI_API_KEY','OPENAI_MODEL']
     if kind in ('chapter','promo'):keys+=['S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY']
-    if kind=='chapter':keys+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
+    from app.providers.audio import available
+    if kind=='chapter' and not available():raise HTTPException(503,'Audio provider unavailable')
     if any(not env(k) for k in keys):raise HTTPException(503,'Creative provider not configured')
 
 def units(kind,p):
@@ -89,7 +90,7 @@ def submit(w,kind,body):
         total=c.execute("SELECT COALESCE(sum(credits),0) AS n FROM creative_jobs WHERE created_at>now()-interval '24 hours'").fetchone()['n']
         if daily>=5 or total+n>int(env('CREATIVE_DAILY_GLOBAL_CREDITS','30')):raise HTTPException(429,'Daily creative generation limit reached')
         if kind=='promo':
-            if p['narration'] and (not env('ELEVENLABS_API_KEY') or not env('CREATIVE_STOCK_VOICE_ID')):raise HTTPException(503,'Narration unavailable')
+            if p['narration'] and not __import__('app.providers.audio',fromlist=['available']).available():raise HTTPException(503,'Narration unavailable')
             if p['music'] and not env('CREATIVE_LICENSED_MUSIC_KEY'):raise HTTPException(503,'No licensed music track configured')
             for t in body.clips:
                 if t.end-t.start<.25:raise HTTPException(422,'Invalid clip trim')
@@ -104,7 +105,7 @@ def submit(w,kind,body):
 @router.get('/creative',response_class=HTMLResponse)
 def studio():return Path('web/creative.html').read_text()
 @router.get('/v1/creative/config')
-def config():return {'enabled':flag('CREATIVE_ENABLED'),'music':bool(env('CREATIVE_LICENSED_MUSIC_KEY')),'narration':bool(env('ELEVENLABS_API_KEY') and env('CREATIVE_STOCK_VOICE_ID'))}
+def config():return {'enabled':flag('CREATIVE_ENABLED'),'music':bool(env('CREATIVE_LICENSED_MUSIC_KEY')),'narration':__import__('app.providers.audio',fromlist=['available']).available()}
 @router.post('/v1/creative/assistant',status_code=202)
 def chat(body:Chat,request:Request,w=Depends(session)):
     require_origin(request);return submit(w,'assistant',body)

@@ -40,7 +40,7 @@ class Brief(BaseModel):
         return self
 
 def config():
-    return {'enabled':flag('ADOBE_FIREFLY_ENABLED') and all(env(k) for k in ('ADOBE_CLIENT_ID','ADOBE_CLIENT_SECRET','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY')),'credits':int(env('ADOBE_IMAGE_CREDITS','3'))}
+    return {'enabled':flag('LEGACY_MEDIA_PROVIDERS_ENABLED') and flag('ADOBE_FIREFLY_ENABLED') and all(env(k) for k in ('ADOBE_CLIENT_ID','ADOBE_CLIENT_SECRET','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY')),'credits':int(env('ADOBE_IMAGE_CREDITS','3'))}
 
 def image(raw,mask=False):
     b=base64.b64decode(raw,validate=True)

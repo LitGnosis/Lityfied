@@ -25,37 +25,32 @@ def enabled():
 def limits():
     return {'video':max(5,min(30,int(env('UNIFIED_MAX_VIDEO_SECONDS','5')),int(env('FILM_MAX_SECONDS','5')))), 'music':max(15,min(180,int(env('UNIFIED_MAX_MUSIC_SECONDS','15'))))}
 def ready(p):
+    from app.providers import image,audio,video
+    from app.film_storage import configured as storage_ready
     if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
-    k=p['kind'];required=list(keys(k))
-    native=prepayment.mode() and native_audio.available() and k in ('voice','music')
-    if native:
-        if p.get('voice_profile_id') or (k=='music' and (not p['instrumental'] or p['seconds']>30)):raise HTTPException(422,'Native audio supports stock narration and 15–30 second instrumentals only')
-        required=[x for x in required if x not in (*pilot_images.S3_KEYS,'ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID','FAL_KEY')]
-    if k in ('photo','photo_edit') and pilot_images.available():required=[x for x in required if x not in pilot_images.S3_KEYS]
+    k=p['kind']
+    if not env('OPENAI_API_KEY') or not env('OPENAI_MODEL'):raise HTTPException(503,'Planning engine unavailable')
+    if p.get('voice_profile_id'):raise HTTPException(503,'Provider-specific custom voices require reauthorization')
     if p.get('auto_captions') and not flag('UNIFIED_CAPTIONS_ENABLED'):raise HTTPException(503,'Automatic captions not activated')
-    if k=='office' and not flag('UNIFIED_OFFICE_ENABLED'):raise HTTPException(503,'Office generation not activated')
-    if k=='research' and not flag('UNIFIED_RESEARCH_ENABLED'):raise HTTPException(503,'Research mode not activated')
-    if k=='photo_edit' and not flag('UNIFIED_IMAGE_EDIT_ENABLED'):raise HTTPException(503,'AI image editing not activated')
-    if not native and k in limits() and p['seconds']>limits()[k]:raise HTTPException(422,'Duration exceeds verified release limit')
-    if k=='video' and p['music'] and p['seconds']>limits()['music']:raise HTTPException(422,'Soundtrack exceeds verified music release limit')
-    if k=='video' and p['narration']:required+=['ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID']
-    if k=='music' or (k=='video' and p['music']):
-        if not native and not flag('UNIFIED_MUSIC_ENABLED'):raise HTTPException(503,'AI music has not been activated')
-    if p.get('voice_profile_id'):
-        if not flag('UNIFIED_CUSTOM_VOICE_ENABLED'):raise HTTPException(503,'Custom voice disabled')
-        required=[k for k in required if k!='CREATIVE_STOCK_VOICE_ID']
-    if any(not env(x) for x in required):raise HTTPException(503,'Provider configuration incomplete')
-    if k=='video' and not flag('FILM_ENABLED'):raise HTTPException(503,'Video generation disabled')
-    if k=='video':
-        engine=env('UNIFIED_VIDEO_ENGINE','heygen')
-        if engine not in ('heygen','ltx_fast'):raise HTTPException(503,'Unsupported short-video engine')
-        if engine=='ltx_fast' and not flag('UNIFIED_LTX_ENABLED'):raise HTTPException(503,'LTX video generation disabled')
+    for kind,setting in (('office','UNIFIED_OFFICE_ENABLED'),('research','UNIFIED_RESEARCH_ENABLED'),('photo_edit','UNIFIED_IMAGE_EDIT_ENABLED')):
+        if k==kind and not flag(setting):raise HTTPException(503,'Workflow not activated')
+    if k in ('photo','photo_edit','video') and not image.available():raise HTTPException(503,'Image provider unavailable')
+    local=env('AUDIO_PROVIDER','local')=='local'
+    native=local and prepayment.mode() and env('AUDIO_PROVIDER','local')=='local' and native_audio.available() and k in ('voice','music')
+    if k in ('voice','music') or (k=='video' and (p['narration'] or p['music'])):
+        if not audio.available():raise HTTPException(503,'Audio provider unavailable')
+        if local and (k=='music' or p['music']) and (not p['instrumental'] or not 15<=p['seconds']<=30):raise HTTPException(422,'Local music is instrumental, 15–30 seconds')
+    if k in ('photo','photo_edit') and not (storage_ready() or pilot_images.available()):raise HTTPException(503,'Image storage unavailable')
+    if k in ('voice','music','video') and not (storage_ready() or native):raise HTTPException(503,'Permanent media storage unavailable')
+    if k in limits() and p['seconds']>(30 if native and k=='music' else limits()[k]):raise HTTPException(422,'Duration exceeds release limit')
+    if k=='video' and (not flag('FILM_ENABLED') or not video.available()):raise HTTPException(503,'Video provider unavailable')
+    if (k=='music' or p['music']) and not (native or flag('UNIFIED_MUSIC_ENABLED')):raise HTTPException(503,'Music disabled')
 
 @router.get('/unified',response_class=HTMLResponse)
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'prepayment_mode':prepayment.mode(),'private_image_pilot':pilot_images.available(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'native_audio':prepayment.mode() and native_audio.available(),'music_enabled':enabled() and (flag('UNIFIED_MUSIC_ENABLED') or (prepayment.mode() and native_audio.available())),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':30 if prepayment.mode() and native_audio.available() else limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+    return {'enabled':enabled(),'prepayment_mode':prepayment.mode(),'private_image_pilot':pilot_images.available(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'native_audio':prepayment.mode() and native_audio.available(),'music_enabled':enabled() and (flag('UNIFIED_MUSIC_ENABLED') or (prepayment.mode() and native_audio.available())),'video_enabled':enabled() and flag('FILM_ENABLED') and __import__('app.providers.video',fromlist=['available']).available(),'max_video_seconds':limits()['video'],'max_music_seconds':30 if prepayment.mode() and native_audio.available() else limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)

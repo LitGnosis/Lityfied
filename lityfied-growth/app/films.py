@@ -41,12 +41,17 @@ def create(w,body):
             return public(old)
         q=economics.quote(body.seconds); mode=q['engine']; cost=q['credits']; durations=economics.split_seconds(body.seconds,mode)
         if body.max_credits<cost: raise HTTPException(409,'Quote exceeds approved maximum cinema credits')
-        required=['OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY']
-        required+=['FAL_KEY'] if mode in economics.FAL_ENDPOINTS else ['RUNWAY_API_KEY','RUNWAY_OUTPUT_HOSTS']
-        if mode!='heygen': required+=['ELEVENLABS_API_KEY','ELEVENLABS_VOICE_ID']
-        if any(not env(x) for x in required): raise HTTPException(503,'Film provider configuration incomplete')
+        if mode=='custom':
+            from app.providers import image,video
+            from app.film_storage import configured
+            if not (env('OPENAI_API_KEY') and env('OPENAI_MODEL') and image.available() and video.available() and configured()):raise HTTPException(503,'Configured media endpoints/storage unavailable')
+        else:
+            if env('LEGACY_MEDIA_PROVIDERS_ENABLED').lower()!='true':raise HTTPException(503,'Legacy media disabled')
+            required=['OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY']
+            required+=['FAL_KEY'] if mode in economics.FAL_ENDPOINTS else ['RUNWAY_API_KEY','RUNWAY_OUTPUT_HOSTS']
+            if any(not env(x) for x in required):raise HTTPException(503,'Legacy provider configuration incomplete')
         if c.execute('SELECT 1 FROM clip_accounts WHERE workspace_id=%s',(wid,)).fetchone():
-            if body.seconds!=5 or mode!='heygen': raise HTTPException(422,'Clip accounts can generate only one five-second HeyGen clip per request')
+            if body.seconds!=5 or mode not in ('heygen','custom'): raise HTTPException(422,'Clip accounts can generate only one five-second HeyGen clip per request')
             # Global serial reservation prevents competing sessions exceeding the daily cap.
             c.execute('SELECT pg_advisory_xact_lock(761725344)')
             day=c.execute("SELECT count(*) AS n FROM films WHERE workspace_id=%s AND created_at>=now()-interval '24 hours'",(wid,)).fetchone()['n']

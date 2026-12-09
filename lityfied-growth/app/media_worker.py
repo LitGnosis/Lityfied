@@ -45,7 +45,7 @@ def paid(film,shot,stage,fn):
 
 
 def step(film,shot):
-    n=shot['ordinal']; stage=shot['stage']; mode=film['engine']; native=mode=='heygen'
+    n=shot['ordinal']; stage=shot['stage']; mode=film['engine']; native=mode in ('heygen','custom')
     ik=storage.key(film,n,'image.jpg'); vk=storage.key(film,n,'raw.mp4'); ak=storage.key(film,n,'voice.mp3'); ck=storage.key(film,n,'shot.mp4')
     if stage.endswith('_calling'):
         if stage=='image_calling' and storage.exists(ik): update(film,shot,'video');return
@@ -67,7 +67,7 @@ def step(film,shot):
     if stage=='video':
         # Private, time-limited object link; Runway fetches it as input.
         url=storage.client().generate_presigned_url('get_object',Params={'Bucket':storage.bucket(),'Key':ik},ExpiresIn=3600)
-        if mode=='heygen' and flag('FILM_REFERENCE_VIDEO_ENABLED'):
+        if mode in ('heygen','custom') and flag('FILM_REFERENCE_VIDEO_ENABLED'):
             with db() as c:
                 previous=c.execute("SELECT ordinal,scene_no,cast_names,location_names FROM film_shots WHERE film_id=%s AND ordinal<%s AND stage='done' ORDER BY ordinal",(film['id'],n)).fetchall()
             keys=[storage.key(film,i,'image.jpg') for i in reference_ordinals(shot,previous)]
@@ -139,6 +139,8 @@ def work(fid):
             if shot and shot.get('director_snapshot'):
                 film['style']=shot['director_snapshot']['style']
         if hold: review(film,'Billing hold');return True
+        if film['engine']!='custom' and not flag('LEGACY_MEDIA_PROVIDERS_ENABLED'):
+            review(film,'Historical provider job paused; operator review required');return True
         if film['engine']!='legacy_runway':
             from app.cinema_economics import estimate
             if estimate(film['duration_seconds'],film['engine'])['estimated_cost_cents']>film['estimated_cost_cents']:
@@ -163,8 +165,9 @@ def run():
     from threading import Thread
     from app.live_verify import run as verify_loop
     Thread(target=verify_loop,name='live-verify',daemon=True).start()
-    from app.firefly import run as firefly_loop
-    Thread(target=firefly_loop,name='firefly',daemon=True).start()
+    if flag('LEGACY_MEDIA_PROVIDERS_ENABLED') and flag('ADOBE_FIREFLY_ENABLED'):
+        from app.firefly import run as firefly_loop
+        Thread(target=firefly_loop,name='firefly',daemon=True).start()
     while True:
         try:
             from app.creative_worker import work_one

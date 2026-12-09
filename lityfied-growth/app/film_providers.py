@@ -40,11 +40,8 @@ def plan(film,shot):
 
 
 def image(film,shot):
-    p=openai('images/generations',{'model':env('OPENAI_IMAGE_MODEL'),'prompt':(film['style']+'\n'+shot['plan']['image'])[:3000],'size':'1536x1024','quality':env('FILM_IMAGE_QUALITY','low'),'n':1,'output_format':'jpeg'})
-    raw=base64.b64decode(p['data'][0]['b64_json'],validate=True)
-    if not raw.startswith(b'\xff\xd8') or len(raw)>20_000_000: raise ValueError('Invalid image output')
-    return raw
-
+    from app.providers.image import get
+    return get().generate((film['style']+'\n'+shot['plan']['image'])[:3000])
 
 def runway_headers(): return {'Authorization':'Bearer '+env('RUNWAY_API_KEY'),'X-Runway-Version':'2024-11-06'}
 
@@ -62,6 +59,10 @@ def runway_status(task):
 
 
 def fetch_video(url,path,mode='legacy_runway'):
+    if mode=='custom':
+        from app.providers.video import get
+        return get().download(url,path)
+    if not env('LEGACY_MEDIA_PROVIDERS_ENABLED').lower()=='true':raise Terminal('Legacy media disabled')
     # Only authenticated provider output URLs, never a customer-supplied URL.
     p=urlsplit(url)
     config=env('FAL_OUTPUT_HOSTS','v3b.fal.media,v3.fal.media') if mode in FAL_ENDPOINTS else env('RUNWAY_OUTPUT_HOSTS')
@@ -78,12 +79,8 @@ def fetch_video(url,path,mode='legacy_runway'):
 
 
 def voice(shot):
-    vid=env('ELEVENLABS_VOICE_ID')
-    if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',vid): raise ValueError('Invalid voice ID')
-    r=request('POST','https://api.elevenlabs.io/v1/text-to-speech/'+vid,{'xi-api-key':env('ELEVENLABS_API_KEY')},params={'output_format':'mp3_44100_128'},json={'text':shot['plan']['narration'],'model_id':env('ELEVENLABS_MODEL','eleven_multilingual_v2')})
-    if len(r.content)>10_000_000 or not r.content: raise ValueError('Invalid audio output')
-    return r.content
-
+    from app.providers.audio import get
+    return get().speech(shot['plan']['narration'])
 
 def fal_headers():
     return {'Authorization':'Key '+env('FAL_KEY')}
@@ -93,6 +90,7 @@ HEYGEN_REFERENCE="heygen/heygen-video/reference-to-video"
 
 def check_fal_price(mode,endpoint=None):
     """Fail closed if the current published billing unit/rate is unrecognized or above plan."""
+    if env('LEGACY_MEDIA_PROVIDERS_ENABLED').lower()!='true':raise Terminal('Legacy media disabled')
     endpoint=endpoint or FAL_ENDPOINTS[mode]
     data=request('GET','https://api.fal.ai/v1/models/pricing',fal_headers(),params={'endpoint_id':endpoint}).json()
     matches=[p for p in data['prices'] if p['endpoint_id']==endpoint]
@@ -135,8 +133,16 @@ def fal_result(mode,task):
 
 
 def video_submit(mode,image_url,shot):
+    if mode=='custom':
+        from app.providers.video import get
+        return get().submit(image_url,shot['plan']['motion'],shot['duration_seconds'],shot.get('reference_urls',[]))
+    if env('LEGACY_MEDIA_PROVIDERS_ENABLED').lower()!='true':raise Terminal('Legacy media disabled')
     return fal_submit(mode,image_url,shot) if mode in FAL_ENDPOINTS else runway_submit(image_url,shot)
 
 
 def video_status(mode,task):
+    if mode=='custom':
+        from app.providers.video import get
+        return get().status(task)
+    if env('LEGACY_MEDIA_PROVIDERS_ENABLED').lower()!='true':raise Terminal('Legacy media disabled')
     return fal_result(mode,task) if mode in FAL_ENDPOINTS else runway_status(task)

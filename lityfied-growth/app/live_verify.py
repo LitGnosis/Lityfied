@@ -156,47 +156,33 @@ def elevenlabs_probe():
     return 'ElevenLabs authenticated; no separate speech call'
 
 def generation(run_id):
-    if not flag('LIVE_VERIFY_PAID_ENABLED'):raise ValueError('Paid verification disabled')
-    require('OPENAI_API_KEY','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY')
-    mode=env('LIVE_VERIFY_VIDEO_ENGINE') or engine()
-    if mode not in (*FAL_ENDPOINTS,'runway','ltx'):raise ValueError('Unsupported test engine')
-    if mode in FAL_ENDPOINTS:
-        require('FAL_KEY')
-        provider.check_fal_price(mode)
-    elif mode=='ltx':
-        require('FAL_KEY')
-        from app import ltx
-        ltx.check_price()
-    else:require('RUNWAY_API_KEY','RUNWAY_OUTPUT_HOSTS')
-    if mode not in ('heygen','ltx'):require('ELEVENLABS_API_KEY','ELEVENLABS_VOICE_ID')
+    # Paid or capacity-consuming video tests remain explicit; no legacy-provider fallback.
+    if not flag('LIVE_VERIFY_PAID_ENABLED'):raise ValueError('Generation verification disabled')
+    from app.providers import video
+    if not video.available():raise ValueError('Video endpoint unavailable')
     k='admin-live-verify/'+str(run_id)+'/source.jpg'
     client=storage.client()
-    film={'style':'Cinematic landscape, original fictional scene'}
-    shot={'duration_seconds':5,'plan':{'image':'A small paper boat floating on a peaceful pond at sunrise, landscape composition','motion':'Five seconds of gentle camera movement following a paper boat, soft water and birdsong, no people or text','narration':'A quiet morning begins.'}}
+    shot={'duration_seconds':5,'plan':{'image':'Paper boat on a quiet pond at sunrise','motion':'Five seconds of gentle movement with natural audio','narration':'A quiet morning.'}}
     try:
-        storage.put_bytes(k,provider.image(film,shot),'image/jpeg')
-        url=storage.signed(k)
-        task=ltx.submit(url,shot['plan']['motion']) if mode=='ltx' else provider.video_submit(mode,url,shot)
+        storage.put_bytes(k,provider.image({'style':'Original cinematic landscape'},shot),'image/jpeg')
+        task=provider.video_submit('custom',storage.signed(k),shot)
         deadline=time.monotonic()+600
-        while True:
-            if time.monotonic()>=deadline:raise TimeoutError('Provider completion not confirmed')
-            p=ltx.status(task) if mode=='ltx' else provider.video_status(mode,task)
+        while time.monotonic()<deadline:
+            p=provider.video_status('custom',task)
+            if p['status']=='FAILED':raise ValueError('Provider failed')
             if p['status']=='SUCCEEDED':break
-            if p['status'] in ('FAILED','CANCELED','CANCELLED'):raise RuntimeError('Provider reported generation failure')
             time.sleep(8)
+        else:raise TimeoutError('Provider task not confirmed')
         with tempfile.TemporaryDirectory() as folder:
             raw=Path(folder)/'raw.mp4';out=Path(folder)/'final.mp4'
-            provider.fetch_video(p['output'][0],raw,'heygen' if mode=='ltx' else mode)
-            if mode in ('heygen','ltx'):encode.normalize_native(raw,out,5)
-            else:
-                audio=Path(folder)/'voice.mp3';audio.write_bytes(provider.voice(shot));encode.normalize(raw,audio,out)
-            encode.check(out,5)
+            provider.fetch_video(p['output'][0],raw,'custom')
+            encode.normalize_native(raw,out,5)
             final='admin-live-verify/'+str(run_id)+'/final.mp4'
             try:
                 storage.upload(final,out)
-                if client.head_object(Bucket=storage.bucket(),Key=final)['ContentLength']!=out.stat().st_size:raise RuntimeError('Output upload mismatch')
+                if client.head_object(Bucket=storage.bucket(),Key=final)['ContentLength']!=out.stat().st_size:raise ValueError('Upload mismatch')
             finally:client.delete_object(Bucket=storage.bucket(),Key=final)
-        return mode+' generated and validated a five-second audio/video MP4; test files deleted'
+        return 'Configured video endpoint and local FFmpeg audiovisual output verified'
     finally:client.delete_object(Bucket=storage.bucket(),Key=k)
 
 def checkpoint(run_id,report):
@@ -221,7 +207,7 @@ def work_one():
             FROM next WHERE v.id=next.id RETURNING v.*""").fetchone()
     if not row:return False
     rid=row['id'];report={}
-    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'adobe_oauth':adobe_probe,'openai':openai_probe,'elevenlabs':elevenlabs_probe,'native_audio':native_audio_probe}
+    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'openai':openai_probe,'native_audio':native_audio_probe}
     from app.prepayment import mode
     for name,fn in probes.items():
         if name=='stripe' and mode():

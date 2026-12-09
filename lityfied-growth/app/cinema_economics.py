@@ -11,8 +11,8 @@ LONGCAT='fal-ai/longcat-video/distilled/image-to-video/720p'
 FAL_ENDPOINTS={'heygen':HEYGEN,'longcat':LONGCAT}
 
 def engine():
-    name=env('FILM_ENGINE','heygen')
-    if name not in ('heygen','longcat','runway'):
+    name=env('FILM_ENGINE','custom')
+    if name not in ('custom','heygen','longcat','runway') or (name!='custom' and not flag('LEGACY_MEDIA_PROVIDERS_ENABLED')):
         raise HTTPException(503,'Unsupported cinema engine')
     return name
 
@@ -28,16 +28,16 @@ def estimate(seconds,mode):
     # LongCat uses 162 generated frames at 30 fps: 5.4 billed seconds.
     raw={'heygen':Decimal('0.02')*seconds,
          'longcat':Decimal('0.01')*Decimal('5.4')*len(clips),
-         'runway':Decimal('0.05')*seconds}[mode]
+         'runway':Decimal('0.05')*seconds,'custom':Decimal(env('VIDEO_ESTIMATED_USD_PER_SECOND','0.05'))*seconds}[mode]
     allowance=Decimal(env('FILM_ECONOMY_PLAN_IMAGE_ALLOWANCE_USD','0.03') if mode=='longcat' else env('FILM_PLAN_IMAGE_ALLOWANCE_USD','0.05'))
-    voice=Decimal(env('FILM_VOICE_ALLOWANCE_USD','0.02')) if mode!='heygen' else Decimal(0)
+    voice=Decimal(env('FILM_VOICE_ALLOWANCE_USD','0.02')) if mode not in ('heygen','custom') else Decimal(0)
     other=Decimal(env('FILM_OTHER_ALLOWANCE_USD','32'))*Decimal(seconds)/Decimal(7200)
-    if min(allowance,voice,other)<0: raise HTTPException(503,'Invalid cost configuration')
+    if min(raw,allowance,voice,other)<0: raise HTTPException(503,'Invalid cost configuration')
     total=raw+(allowance+voice)*len(clips)+other
     return {'seconds':seconds,'engine':mode,'clips':len(clips),'credits':seconds//5,
             'estimated_video_cents':int((raw*100).to_integral_value(rounding=ROUND_CEILING)),
             'estimated_cost_cents':int((total*100).to_integral_value(rounding=ROUND_CEILING)),
-            'retail_feature_cents':RETAIL_CENTS,'audio':'native' if mode=='heygen' else 'narration',
+            'retail_feature_cents':RETAIL_CENTS,'audio':'native' if mode in ('heygen','custom') else 'narration',
             'resolution':'1280x720'}
 
 def quote(seconds,mode=None):
@@ -58,6 +58,11 @@ def sale_ready():
     if not flag('FILM_SALES_ENABLED') or not flag('FILM_ENABLED') or int(env('FILM_MAX_SECONDS','30'))!=7200:
         raise HTTPException(503,'Feature film sales are not enabled')
     q=quote(7200)
+    if q['engine']=='custom':
+        from app.providers import image,video
+        from app.film_storage import configured
+        if not (image.available() and video.available() and configured()):raise HTTPException(503,'Configured media providers unavailable')
+        return
     if q['engine'] not in FAL_ENDPOINTS:
         raise HTTPException(503,'Premium Runway is not available at the standard feature price')
     required=['FAL_KEY','OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY']
