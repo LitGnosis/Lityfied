@@ -5,10 +5,36 @@ import hashlib,math,re,shutil,subprocess,tempfile,wave
 from array import array
 from pathlib import Path
 from app import film_encode as enc
-from app.core import flag
+from app.core import flag,env
+
+KOKORO_MODEL=Path('/opt/lityfied-models/kokoro-v1.0.int8.onnx')
+KOKORO_VOICES=Path('/opt/lityfied-models/voices-v1.0.bin')
+
+def speech_engine():
+    engine=env('NATIVE_SPEECH_ENGINE','espeak').lower()
+    if engine not in ('espeak','kokoro'):raise ValueError('Unknown native speech engine')
+    return engine
 
 def available():
-    return flag('NATIVE_AUDIO_ENABLED') and all(shutil.which(x) for x in ('espeak-ng','ffmpeg','ffprobe'))
+    if not flag('NATIVE_AUDIO_ENABLED') or not all(shutil.which(x) for x in ('ffmpeg','ffprobe')):return False
+    try:
+        if speech_engine()=='espeak':return bool(shutil.which('espeak-ng'))
+        import importlib.util
+        return KOKORO_MODEL.is_file() and KOKORO_VOICES.is_file() and importlib.util.find_spec('kokoro_onnx') is not None
+    except (ValueError,ImportError):return False
+
+def kokoro_session():
+    from kokoro_onnx import Kokoro
+    return Kokoro(str(KOKORO_MODEL),str(KOKORO_VOICES))
+
+def render_neural(kokoro,chunk,path):
+    import numpy as np
+    samples,sr=kokoro.create(chunk,voice='af_sarah',speed=1.0,lang='en-us')
+    pcm=np.asarray(samples,dtype=np.float32).reshape(-1)
+    if not 0<pcm.size<=int(sr)*120 or not np.isfinite(pcm).all():raise ValueError('Invalid neural speech')
+    with wave.open(str(path),'wb') as w:
+        w.setnchannels(1);w.setsampwidth(2);w.setframerate(int(sr))
+        w.writeframes((np.clip(pcm,-1,1)*32767).astype('<i2').tobytes())
 
 def stamp(sec):
     m=round(sec*1000)
@@ -27,11 +53,13 @@ def speech(text):
     with tempfile.TemporaryDirectory() as d:
         folder=Path(d);joined=folder/'joined.wav';out=folder/'voice.mp3'
         cues=[];elapsed=0
+        engine=speech_engine();neural=kokoro_session() if engine=='kokoro' else None
         with wave.open(str(joined),'wb') as target:
             params=None
             for i,chunk in enumerate(chunks):
                 path=folder/f'part{i:03}.wav'
-                subprocess.run(['espeak-ng','-v','en-us','-s','155','-w',str(path),'--stdin'],input=chunk.encode(),check=True,timeout=30,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+                if neural is not None:render_neural(neural,chunk,path)
+                else:subprocess.run(['espeak-ng','-v','en-us','-s','155','-w',str(path),'--stdin'],input=chunk.encode(),check=True,timeout=30,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
                 with wave.open(str(path),'rb') as src:
                     fmt=(src.getnchannels(),src.getsampwidth(),src.getframerate())
                     if params is None:params=fmt;target.setnchannels(fmt[0]);target.setsampwidth(fmt[1]);target.setframerate(fmt[2])
