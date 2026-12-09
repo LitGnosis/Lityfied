@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse
 from psycopg.types.json import Jsonb
 from app.core import db,env,flag
 from app.clip import session,require_origin
-from app import billing,adobe,film_storage as storage
+from app import billing,adobe,prepayment,film_storage as storage
 from app.queue_signal import wake,wait
 router=APIRouter()
 log=logging.getLogger(__name__)
@@ -84,7 +84,8 @@ def create(body:Brief,request:Request,w=Depends(session)):
         if old:
             if old['payload']!=p:raise HTTPException(409,'Request ID reused')
             return {k:old[k] for k in ('id','state','credits')}
-        if not billing.active(member):raise HTTPException(402,'Active membership required')
+        if not prepayment.can_generate(member):raise HTTPException(403,'AI access requires an invitation or active membership')
+        prepayment.grant(c,member)
         c.execute('SELECT pg_advisory_xact_lock(761725349)')
         if c.execute("SELECT 1 FROM firefly_jobs WHERE workspace_id=%s AND state IN ('queued','running','uncertain')",(wid,)).fetchone():raise HTTPException(409,'Existing Firefly job in progress or review')
         used=c.execute("SELECT coalesce(sum(credits),0) AS n FROM firefly_jobs WHERE created_at>now()-interval '24 hours'").fetchone()['n']

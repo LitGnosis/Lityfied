@@ -294,7 +294,8 @@ def fail_confirmed(j,reason):
             for child in children:reverse_debit(c,wid,'unified:'+str(child['id']),cinema=True)
 
 def work_one():
-    if not flag('UNIFIED_ENABLED'):return False
+    from app.unified import enabled
+    if not enabled():return False
     with db() as c:
         c.execute("UPDATE unified_jobs SET state='uncertain',error='Interrupted stage; reconcile before retry' WHERE state='running' AND started_at<now()-interval '30 minutes'")
         j=c.execute("""WITH chosen AS (SELECT q.id FROM unified_jobs q WHERE q.state='queued' AND q.next_at<=now() AND (q.omni_run_id IS NULL OR %s) AND (q.depends_on IS NULL OR EXISTS (SELECT 1 FROM unified_jobs d WHERE d.id=q.depends_on AND d.workspace_id=q.workspace_id AND d.state='complete')) ORDER BY q.next_at,q.created_at FOR UPDATE OF q SKIP LOCKED LIMIT 1)

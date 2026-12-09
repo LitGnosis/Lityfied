@@ -20,4 +20,7 @@ def run():
             if not e: wait('billing')
         except Exception: logging.error('Billing worker unavailable'); time.sleep(5)
 
-if __name__=='__main__': run()
+if __name__=='__main__':
+    from app.startup import migrate
+    migrate()
+    run()

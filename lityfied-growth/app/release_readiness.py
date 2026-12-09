@@ -12,6 +12,7 @@ GROUPS={
     'media_storage':('S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),
     'video_music':('FAL_KEY',),
     'narration':('ELEVENLABS_API_KEY','CREATIVE_STOCK_VOICE_ID'),
+    'firefly':('ADOBE_CLIENT_ID','ADOBE_CLIENT_SECRET','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'),
     'trends':('YOUTUBE_DATA_API_KEY',),
 }
 def configured():

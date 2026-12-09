@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse,Response
 from psycopg.types.json import Jsonb
 from app.core import db,env,flag,rate
 from app.clip import session,require_origin
-from app import billing
+from app import billing,prepayment
 from app.billing import debit,balance
 from app.queue_signal import wake
 from app.unified_contract import Brief,units,keys
@@ -21,7 +21,7 @@ from app.release_readiness import configured
 
 router=APIRouter()
 def enabled():
-    return flag('UNIFIED_ENABLED')
+    return flag('UNIFIED_ENABLED') or (prepayment.mode() and bool(prepayment.invites()) and bool(env('OPENAI_API_KEY') and env('OPENAI_MODEL')))
 def limits():
     return {'video':max(5,min(30,int(env('UNIFIED_MAX_VIDEO_SECONDS','5')),int(env('FILM_MAX_SECONDS','5')))), 'music':max(15,min(180,int(env('UNIFIED_MAX_MUSIC_SECONDS','15'))))}
 def ready(p):
@@ -50,7 +50,7 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+    return {'enabled':enabled(),'prepayment_mode':prepayment.mode(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
@@ -69,7 +69,8 @@ def create(body:Brief,request:Request,w=Depends(session)):
     if n>body.max_credits or n>10:raise HTTPException(409,'Quote exceeds approved credits')
     with db() as c:
         member=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(wid,)).fetchone()
-        if not billing.active(member):raise HTTPException(402,'An active membership is required for unified AI production')
+        if not prepayment.can_generate(member):raise HTTPException(403,'AI access requires an invitation during prepayment launch or an active membership')
+        prepayment.grant(c,member)
         old=c.execute('SELECT id,state,credits,payload FROM unified_jobs WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
         if old:
             if {k:v for k,v in old['payload'].items() if v is not None}!={k:v for k,v in p.items() if v is not None}:raise HTTPException(409,'Request ID reused')
@@ -118,7 +119,7 @@ def membership(w=Depends(session)):
         pending=c.execute("SELECT id FROM billing_orders WHERE workspace_id=%s AND sku='monthly' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
         credit_order=c.execute("SELECT id,units FROM billing_orders WHERE workspace_id=%s AND sku='cinema_clip' AND state='open' ORDER BY created_at DESC LIMIT 1",(w['id'],)).fetchone()
         current=c.execute('SELECT stripe_customer FROM workspaces WHERE id=%s',(w['id'],)).fetchone()
-    return {**result,'monthly_price_cents':2000,'sales_enabled':flag('MEMBERSHIP_SALES_ENABLED'),'pending_order':pending['id'] if pending else None,'has_customer':bool(current['stripe_customer']),'pending_credit_order':credit_order}
+    return {**result,'prepayment_access':prepayment.invited(w),'monthly_price_cents':2000,'sales_enabled':flag('MEMBERSHIP_SALES_ENABLED'),'pending_order':pending['id'] if pending else None,'has_customer':bool(current['stripe_customer']),'pending_credit_order':credit_order}
 
 @router.post('/v1/unified/membership/checkout')
 def membership_checkout(body:MembershipPurchase,request:Request,w=Depends(session)):

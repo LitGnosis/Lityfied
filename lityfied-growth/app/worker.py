@@ -107,4 +107,7 @@ def run():
                 logging.warning('Job %s %s %s',j['id'],j['kind'],state)
         except Exception: logging.error('Worker database/loop failure'); time.sleep(3)
 
-if __name__=='__main__': run()
+if __name__=='__main__':
+    from app.startup import migrate
+    migrate()
+    run()

@@ -214,7 +214,12 @@ def work_one():
     if not row:return False
     rid=row['id'];report={}
     probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'adobe_oauth':adobe_probe,'openai':openai_probe,'elevenlabs':elevenlabs_probe}
+    from app.prepayment import mode
     for name,fn in probes.items():
+        if name=='stripe' and mode():
+            report[name]={'status':'skipped','detail':'Live payments deferred by owner'}
+            checkpoint(rid,report)
+            continue
         try:report[name]={'status':'pass','detail':fn()}
         except Exception as exc:report[name]={'status':'fail','error_type':type(exc).__name__}
         checkpoint(rid,report)
@@ -233,6 +238,7 @@ def work_one():
     state='uncertain' if uncertain else ('passed' if all(x['status'] in ('pass','skipped') for x in report.values()) else 'failed')
     with db() as c:
         c.execute("UPDATE admin_live_verifications SET state=%s,report=%s,finished_at=now() WHERE id=%s AND state='running'",(state,Jsonb(report),rid))
+    log.info('Production verification %s: %s',state,', '.join(name+'='+value['status'] for name,value in report.items()))
     return True
 
 def enqueue_boot_verification():

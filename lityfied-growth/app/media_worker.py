@@ -179,4 +179,7 @@ def run():
             if not any(work(r['id']) for r in rows) and not creative_done: wait('media')
         except Exception as exc: logging.error('Media loop: %s',type(exc).__name__);time.sleep(5)
 
-if __name__=='__main__':run()
+if __name__=='__main__':
+    from app.startup import migrate
+    migrate()
+    run()

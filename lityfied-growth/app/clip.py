@@ -60,7 +60,8 @@ def session(request:Request):
     return w
 
 def login_available():
-    return flag('ACCOUNT_LOGIN_ENABLED') and bool(env('RESEND_API_KEY') and env('MAIL_FROM')) and len(env('TOKEN_PEPPER'))>=32
+    from app.prepayment import mode
+    return (flag('ACCOUNT_LOGIN_ENABLED') or mode()) and bool(env('RESEND_API_KEY') and env('MAIL_FROM')) and len(env('TOKEN_PEPPER'))>=32
 
 def login_enabled():
     if not login_available():
@@ -109,6 +110,9 @@ def signin(body:CodeInput,request:Request,response:Response):
                 if not a:
                     a=c.execute("INSERT INTO workspaces(name,owner_email) VALUES('Cinema clip account',%s) RETURNING id AS workspace_id",(email,)).fetchone()
                     c.execute('INSERT INTO clip_accounts(email,workspace_id) VALUES(%s,%s)',(email,a['workspace_id']))
+                from app.prepayment import grant
+                w=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(a['workspace_id'],)).fetchone()
+                grant(c,w)
                 c.execute('DELETE FROM clip_sessions WHERE expires_at<=now()')
                 c.execute("INSERT INTO clip_sessions(digest,workspace_id,expires_at) VALUES(%s,%s,now()+interval '7 days')",(digest('clip-session:'+token),a['workspace_id']))
     if not allowed:raise HTTPException(429,'Too many attempts; try again later')
