@@ -195,7 +195,7 @@ def step(j):
             with db() as c:account=c.execute('SELECT * FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()
             if not account or not prepayment.invited(account):raise ConfirmedFailure('Native pilot invitation required')
             if kind=='voice':
-                audio,srt,duration=native_audio.speech(p['prompt']);outputs={'voice.mp3':audio,'captions.srt':srt};engine='native_synthetic_voice'
+                audio,srt,duration=native_audio.speech(p['prompt']);outputs={'voice.mp3':audio,'captions.srt':srt};engine='native_neural_voice' if native_audio.speech_engine()=='kokoro' else 'native_synthetic_voice'
             else:
                 if not p['instrumental']:raise ConfirmedFailure('Native instrumental only')
                 outputs={'track.mp3':native_audio.music(p['prompt'],p['seconds'])};duration=p['seconds'];engine='native_procedural_instrumental'
