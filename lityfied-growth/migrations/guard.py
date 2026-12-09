@@ -23,7 +23,17 @@ def check_legacy(conn):
     if conn.dialect.name!='postgresql' or conn.execute(sa.text('SELECT current_schema()')).scalar_one()!='public':raise RuntimeError('Unexpected database or schema')
     i=sa.inspect(conn);tables=set(i.get_table_names(schema='public'))
     if 'schema_migrations' not in tables:raise RuntimeError('Missing legacy ledger')
-    if set(conn.execute(sa.text('SELECT name FROM public.schema_migrations')).scalars())!=LEGACY:raise RuntimeError('Unexpected legacy migration history; stop')
+    ledger=set(conn.execute(sa.text('SELECT name FROM public.schema_migrations')).scalars())
+    advanced_migration='999_20261209_advanced_media.sql'
+    if ledger not in (LEGACY,LEGACY|{advanced_migration}):raise RuntimeError('Unexpected legacy migration history; stop')
+    if advanced_migration in ledger:
+        if 'advanced_media_jobs' not in tables:raise RuntimeError('Missing advanced media schema')
+        required={'id','workspace_id','request_id','kind','payload','input_keys','state','provider_task','output_key','result','error','created_at','submitted_at','next_at','finished_at','lease_id'}
+        if not required<={x['name'] for x in i.get_columns('advanced_media_jobs',schema='public')}:raise RuntimeError('Incomplete advanced media schema')
+        if not any(set(x['column_names'])=={'workspace_id','request_id'} for x in i.get_unique_constraints('advanced_media_jobs',schema='public')):raise RuntimeError('Missing advanced media idempotency constraint')
+        if not any(x['constrained_columns']==['workspace_id'] and x['referred_table']=='workspaces' and x['referred_columns']==['id'] for x in i.get_foreign_keys('advanced_media_jobs',schema='public')):raise RuntimeError('Missing advanced media tenant constraint')
+        if not any(x['name']=='advanced_media_one_active' and x['unique'] and x['column_names']==['workspace_id'] for x in i.get_indexes('advanced_media_jobs',schema='public')):raise RuntimeError('Missing advanced media active-job constraint')
+    elif 'advanced_media_jobs' in tables:raise RuntimeError('Untracked advanced media schema')
     def columns(t):return {x['name'] for x in i.get_columns(t,schema='public')}
     for t,cols in REQUIRED.items():
         if t not in tables or not cols<=columns(t):raise RuntimeError('Missing legacy table or columns: '+t)
