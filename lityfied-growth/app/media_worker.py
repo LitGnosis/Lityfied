@@ -163,13 +163,12 @@ def run():
     from threading import Thread
     from app.live_verify import run as verify_loop
     Thread(target=verify_loop,name='live-verify',daemon=True).start()
+    from app.firefly import run as firefly_loop
+    Thread(target=firefly_loop,name='firefly',daemon=True).start()
     while True:
         try:
             from app.creative_worker import work_one
             creative_done=work_one()
-            from app.firefly import work_one as firefly_work
-            firefly_done=firefly_work()
-            creative_done=creative_done or firefly_done
             from app.unified_worker import work_one as unified_work
             unified_done=unified_work()
             creative_done=creative_done or unified_done

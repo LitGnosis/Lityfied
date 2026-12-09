@@ -4,7 +4,7 @@ same provider adapters and FFmpeg as the normal media worker.
 """
 import hmac,logging,re,time,tempfile
 from pathlib import Path
-from uuid import UUID,uuid4
+from uuid import UUID,uuid4,uuid5,NAMESPACE_URL
 from urllib.parse import quote
 from fastapi import APIRouter,Depends,Header,HTTPException
 from pydantic import BaseModel
@@ -235,9 +235,23 @@ def work_one():
         c.execute("UPDATE admin_live_verifications SET state=%s,report=%s,finished_at=now() WHERE id=%s AND state='running'",(state,Jsonb(report),rid))
     return True
 
+def enqueue_boot_verification():
+    # Once per Render revision, metadata/read-write probes only. Paid video is
+    # never triggered by deployment or an automatic retry.
+    sha=env('RENDER_GIT_COMMIT')
+    if env('LIVE_VERIFY_ON_BOOT','true').lower()!='true' or not re.fullmatch(r'[0-9a-f]{40}',sha):return
+    rid=uuid5(NAMESPACE_URL,'lityfied-live-verify:'+sha)
+    with db() as c:
+        c.execute('SELECT pg_advisory_xact_lock(%s)',(LOCK,))
+        if c.execute('SELECT 1 FROM admin_live_verifications WHERE id=%s',(rid,)).fetchone():return
+        if c.execute("SELECT 1 FROM admin_live_verifications WHERE state IN ('queued','running') LIMIT 1").fetchone():return
+        c.execute('INSERT INTO admin_live_verifications(id,generate) VALUES(%s,false) ON CONFLICT DO NOTHING',(rid,))
+    wake('live-verify')
+
 def run():
     while True:
         try:
+            enqueue_boot_verification()
             if not work_one():wait('live-verify')
         except Exception as exc:
             log.warning('Live verifier loop: %s',type(exc).__name__)

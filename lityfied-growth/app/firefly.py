@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 from app.core import db,env,flag
 from app.clip import session,require_origin
 from app import billing,adobe,film_storage as storage
-from app.queue_signal import wake
+from app.queue_signal import wake,wait
 router=APIRouter()
 log=logging.getLogger(__name__)
 
@@ -93,7 +93,7 @@ def create(body:Brief,request:Request,w=Depends(session)):
         billing.debit(c,wid,'firefly:'+str(jid),cost,cinema=True)
         c.execute('INSERT INTO firefly_jobs(id,workspace_id,request_id,operation,payload,credits) VALUES(%s,%s,%s,%s,%s,%s)',(jid,wid,body.request_id,body.operation,Jsonb(p),cost))
         for role,raw in inputs.items():c.execute('INSERT INTO firefly_inputs(job_id,role,data) VALUES(%s,%s,%s)',(jid,role,raw))
-    wake('media')
+    wake('firefly')
     return {'id':jid,'state':'queued','credits':cost}
 
 def output_key(j):return f"firefly/{j['workspace_id']}/{j['id']}/photo.jpg"
@@ -141,3 +141,12 @@ def work_one():
         settle(j,'uncertain' if submitted else 'failed',type(e).__name__)
         log.warning('Firefly job %s: %s',j['id'],type(e).__name__)
     return True
+
+
+def run():
+    while True:
+        try:
+            if not work_one():wait('firefly')
+        except Exception as exc:
+            log.warning('Firefly worker loop: %s',type(exc).__name__)
+            time.sleep(5)

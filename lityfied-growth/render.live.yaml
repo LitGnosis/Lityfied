@@ -117,6 +117,8 @@ envVarGroups:
         value: '3'
       - key: ADOBE_DAILY_GLOBAL_CREDITS
         value: '30'
+      - key: LIVE_VERIFY_ON_BOOT
+        value: 'true'
       - key: LIVE_VERIFY_ADMIN_TOKEN
         generateValue: true
       - key: LIVE_VERIFY_PAID_ENABLED
