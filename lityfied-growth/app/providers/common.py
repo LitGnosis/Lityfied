@@ -14,19 +14,47 @@ def checked_url(value, hosts=None):
         raise ProviderUnavailable('Unapproved provider output host')
     return value
 
+CUSTOM_MODES=('http','custom','self_hosted')
 def endpoint(prefix):
-    return checked_url(env(prefix+'_ENDPOINT').rstrip('/'))
+    kind=prefix.removesuffix('_PROVIDER')
+    url=checked_url((env('CUSTOM_'+kind+'_API_URL') or env(prefix+'_ENDPOINT')).rstrip('/'))
+    if urlsplit(url).query:raise ProviderUnavailable('Provider base cannot have a query')
+    return url
+def token(prefix):return env(prefix+'_API_KEY') or env('CUSTOM_API_KEY')
+def selected(prefix,default):
+    mode=env(prefix,default).lower()
+    if mode in CUSTOM_MODES and not configured(prefix):
+        fallback=env(prefix+'_FALLBACK','disabled').lower()
+        if fallback!='disabled':return fallback
+    return mode
+def compatible_base():
+    url=checked_url(env('OPENAI_COMPATIBLE_BASE_URL','https://api.openai.com/v1').rstrip('/'))
+    if urlsplit(url).query:raise ProviderUnavailable('Compatible base cannot have a query')
+    return url
+def compatible_token():
+    return env('OPENAI_COMPATIBLE_API_KEY') if env('OPENAI_COMPATIBLE_BASE_URL') else env('OPENAI_API_KEY')
+def compatible_ready(model):
+    try:
+        compatible_base()
+        return bool(compatible_token() and env(model))
+    except (ProviderUnavailable,ValueError):return False
+def compatible_request(method,path,**kwargs):
+    if not compatible_token():raise ProviderUnavailable('Compatible token missing')
+    with httpx.Client(timeout=httpx.Timeout(180,connect=10),follow_redirects=False,trust_env=False) as c:
+        r=c.request(method,compatible_base()+path,headers={'Authorization':'Bearer '+compatible_token()},**kwargs)
+        if not 200<=r.status_code<300:raise ProviderUnavailable('Compatible HTTP '+str(r.status_code))
+        return r
 
 def configured(prefix):
     try:
         endpoint(prefix)
-        return bool(env(prefix+'_API_KEY'))
+        return bool(token(prefix))
     except (ValueError,ProviderUnavailable):return False
 
 def headers(prefix):
-    token=env(prefix+'_API_KEY')
-    if not token:raise ProviderUnavailable('Provider token required')
-    return {'Authorization':'Bearer '+token}
+    value=token(prefix)
+    if not value:raise ProviderUnavailable('Provider token required')
+    return {'Authorization':'Bearer '+value}
 
 def json_call(prefix,method,suffix='',body=None):
     with httpx.Client(timeout=httpx.Timeout(45,connect=10),follow_redirects=False,trust_env=False) as c:
