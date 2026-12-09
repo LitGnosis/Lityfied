@@ -198,7 +198,7 @@ def step(j):
         except HTTPException as exc:
             if exc.status_code==422:raise ConfirmedFailure('Request rejected before generation') from None
             raise
-        if env('AUDIO_PROVIDER','local')=='local' and prepayment.mode() and native_audio.available() and kind in ('voice','music') and not storage.configured():
+        if audio_adapter.mode()=='local' and prepayment.mode() and native_audio.available() and kind in ('voice','music') and not storage.configured():
             with db() as c:account=c.execute('SELECT * FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()
             if not account or not prepayment.invited(account):raise ConfirmedFailure('Native pilot invitation required')
             if kind=='voice':
@@ -242,7 +242,12 @@ def step(j):
         with tempfile.TemporaryDirectory() as tmp:
             raw=Path(tmp)/'raw.mp4';out=Path(tmp)/'clip.mp4'
             video_adapter.get().download(d['output'][0],raw)
-            enc.normalize_native(raw,out,5)
+            if env('VIDEO_PROVIDER_NATIVE_AUDIO','true').lower()=='true' or not p['narration']:
+                enc.normalize_native(raw,out,5)
+            else:
+                neutral=Path(tmp)/'neutral.mp3'
+                enc.run(['ffmpeg','-nostdin','-v','error','-y','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-t','5','-c:a','libmp3lame',str(neutral)])
+                enc.normalize_with_voice(raw,neutral,out,5)
             storage.upload(root(j)+f'clip-{cp["index"]:02}.mp4',out)
         cp['index']+=1;cp.pop('task',None);cp.pop('polls',None)
         save(j,'image' if cp['index']<p['seconds']//5 else ('music_submit' if p['music'] else 'assemble'),cp);return

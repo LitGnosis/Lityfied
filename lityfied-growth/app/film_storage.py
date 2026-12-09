@@ -3,7 +3,7 @@ from datetime import timedelta
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
-from app.core import env,digest
+from app.core import env,digest,flag
 
 
 def client():
@@ -31,6 +31,16 @@ def exists(k):
 def upload(k,path,content_type='video/mp4'): client().upload_file(str(path),bucket(),k,ExtraArgs={'ContentType':content_type})
 def download(k,path): client().download_file(bucket(),k,str(path))
 def signed(k): return client().generate_presigned_url('get_object',Params={'Bucket':bucket(),'Key':k,'ResponseContentDisposition':'attachment'},ExpiresIn=900)
+def delivery_url(k):
+    # Explicit public delivery only. Never modify bucket ACLs.
+    base=env('S3_PUBLIC_BASE_URL').rstrip('/')
+    if flag('S3_PUBLIC_MEDIA_ENABLED') and base:
+        from urllib.parse import quote,urlsplit
+        p=urlsplit(base)
+        if p.scheme!='https' or not p.hostname or p.username or p.password or p.query or p.fragment:raise ValueError('Invalid public media base')
+        return base+'/'+quote(k,safe='/')
+    return signed(k)
+
 def completion_link(film):
     expiry=int((film['completed_at']+timedelta(days=7)).timestamp())
     token=digest(f"film-download:{film['id']}:{expiry}")

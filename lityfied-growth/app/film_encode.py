@@ -45,3 +45,18 @@ def normalize_native(video,out,duration):
         raise ValueError('Provider clip shorter than requested')
     run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-i',str(video),'-map','0:v:0','-map','0:a:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24','-af','apad','-t',str(duration),'-c:v','libx264','-preset','fast','-crf','22','-maxrate','3M','-bufsize','6M','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-threads','2','-movflags','+faststart',str(out)])
     check(out,duration)
+
+def normalize_with_voice(video,audio,out,duration):
+    """Mux narration into video; preserve and duck source audio if present."""
+    if duration not in (5,10,15):raise ValueError('Invalid segment length')
+    info=probe(video)
+    if float(info['format']['duration'])<duration-.25:raise ValueError('Video shorter than requested')
+    seconds=float(probe(audio)['format']['duration'])
+    tempo=max(1,seconds/(duration-.15))
+    if tempo>2:raise ValueError('Narration longer than scene')
+    native=any(s['codec_type']=='audio' for s in info['streams'])
+    args=['ffmpeg','-nostdin','-v','error','-y','-i',str(video),'-i',str(audio)]
+    if native:args+=['-filter_complex',f'[0:a]volume=0.22,apad[base];[1:a]atempo={tempo:.6f},apad[voice];[base][voice]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]','-map','0:v:0','-map','[aout]']
+    else:args+=['-map','0:v:0','-map','1:a:0','-af',f'atempo={tempo:.6f},apad']
+    args+=['-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=24','-t',str(duration),'-c:v','libx264','-preset','fast','-crf','22','-maxrate','3M','-bufsize','6M','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-threads','2','-movflags','+faststart',str(out)]
+    run(args);check(out,duration)

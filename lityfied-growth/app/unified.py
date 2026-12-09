@@ -11,7 +11,7 @@ from app import billing,prepayment,pilot_images,native_audio,native_assets
 from app.billing import debit,balance
 from app.queue_signal import wake
 from app.unified_contract import Brief,units,keys
-from app.film_storage import signed
+from app.film_storage import signed,delivery_url
 from app.projects import own
 from app.project_contract import context_snapshot
 from app.voice_profiles import voice_for
@@ -35,11 +35,11 @@ def ready(p):
     for kind,setting in (('office','UNIFIED_OFFICE_ENABLED'),('research','UNIFIED_RESEARCH_ENABLED'),('photo_edit','UNIFIED_IMAGE_EDIT_ENABLED')):
         if k==kind and not flag(setting):raise HTTPException(503,'Workflow not activated')
     if k in ('photo','photo_edit','video') and not image.available():raise HTTPException(503,'Image provider unavailable')
-    local=env('AUDIO_PROVIDER','local')=='local'
-    native=local and prepayment.mode() and env('AUDIO_PROVIDER','local')=='local' and native_audio.available() and k in ('voice','music')
+    local=audio.mode()=='local'
+    native=local and prepayment.mode() and native_audio.available() and k in ('voice','music')
     if k in ('voice','music') or (k=='video' and (p['narration'] or p['music'])):
-        if not audio.available():raise HTTPException(503,'Audio provider unavailable')
-        if local and (k=='music' or p['music']) and (not p['instrumental'] or not 15<=p['seconds']<=30):raise HTTPException(422,'Local music is instrumental, 15–30 seconds')
+        if not audio.available() or ((k=='music' or p['music']) and not audio.music_available()):raise HTTPException(503,'Audio provider unavailable')
+        if audio.music_is_local() and (k=='music' or p['music']) and (not p['instrumental'] or not 15<=p['seconds']<=30):raise HTTPException(422,'Local music is instrumental, 15–30 seconds')
     if k in ('photo','photo_edit') and not (storage_ready() or pilot_images.available()):raise HTTPException(503,'Image storage unavailable')
     if k in ('voice','music','video') and not (storage_ready() or native):raise HTTPException(503,'Permanent media storage unavailable')
     if k in limits() and p['seconds']>(30 if native and k=='music' else limits()[k]):raise HTTPException(422,'Duration exceeds release limit')
@@ -115,7 +115,7 @@ def download(jid:UUID,asset:str,w=Depends(session)):
     if asset=='photo.jpg' and r['result'].get('storage')=='private_database':
         from app.clip import origin
         return {'url':origin()+f'/v1/unified/jobs/{jid}/pilot-image'}
-    return {'url':signed(f'unified/{w["id"]}/{jid}/{asset}')}
+    return {'url':delivery_url(f'unified/{w["id"]}/{jid}/{asset}')}
 
 @router.get('/v1/unified/jobs/{jid}/native/{asset}')
 def native_download(jid:UUID,asset:str,w=Depends(session)):

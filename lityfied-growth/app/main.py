@@ -364,7 +364,8 @@ def download_film(fid:UUID,w=Depends(workspace)):
     with db() as c:
         f=c.execute("SELECT output_key FROM films WHERE id=%s AND workspace_id=%s AND state='complete'",(fid,w['id'])).fetchone()
     if not f:raise HTTPException(404,'Completed film not found')
-    return {'url':signed(f['output_key']),'expires_seconds':900}
+    from app.film_storage import delivery_url
+    return {'url':delivery_url(f['output_key']),'expires_seconds':None if flag('S3_PUBLIC_MEDIA_ENABLED') and env('S3_PUBLIC_BASE_URL') else 900}
 
 @app.get('/film-download/{fid}')
 def email_download(fid:UUID,expires:int,token:str):
@@ -438,3 +439,6 @@ app.include_router(firefly_router)
 
 from app.github_sync import router as github_sync_router
 app.include_router(github_sync_router)
+
+from app.social_publish import router as social_router
+app.include_router(social_router)

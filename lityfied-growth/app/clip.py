@@ -40,16 +40,15 @@ def require_origin(request:Request):
         raise HTTPException(415,'JSON required')
 
 def clip_ready():
-    if not flag('CLIP_SALES_ENABLED') or not flag('FILM_ENABLED') or flag('FILM_SALES_ENABLED') or cinema_economics.engine()!='heygen' or int(env('FILM_MAX_SECONDS','30'))!=5:
-        raise HTTPException(503,'Single-clip pilot is not enabled')
-    needed=['FAL_KEY','OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY','RESEND_API_KEY','MAIL_FROM','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','STRIPE_CINEMA_CLIP_PRICE_ID']
-    if any(not env(k) for k in needed): raise HTTPException(503,'Pilot provider configuration incomplete')
-    if not 1<=int(env('CLIP_DAILY_ACCOUNT_LIMIT','3'))<=10 or not 1<=int(env('CLIP_DAILY_GLOBAL_LIMIT','20'))<=100: raise HTTPException(503,'Invalid pilot limits')
+    from app.providers import image,video
+    from app.film_storage import configured
+    if not flag('CLIP_SALES_ENABLED') or not flag('PAID_CHECKOUT_ENABLED') or not flag('FILM_ENABLED') or flag('FILM_SALES_ENABLED') or cinema_economics.engine()!='custom' or int(env('FILM_MAX_SECONDS','30'))!=5:
+        raise HTTPException(503,'Single-clip sales disabled')
+    if not (image.available() and video.available() and configured()):raise HTTPException(503,'Media configuration incomplete')
+    needed=['OPENAI_API_KEY','OPENAI_MODEL','RESEND_API_KEY','MAIL_FROM','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET','STRIPE_CINEMA_CLIP_PRICE_ID']
+    if any(not env(k) for k in needed):raise HTTPException(503,'Sales configuration incomplete')
+    if not 1<=int(env('CLIP_DAILY_ACCOUNT_LIMIT','3'))<=10 or not 1<=int(env('CLIP_DAILY_GLOBAL_LIMIT','20'))<=100:raise HTTPException(503,'Invalid pilot limits')
     cinema_economics.quote(5)
-    try:
-        from app.film_providers import check_fal_price
-        check_fal_price('heygen')
-    except Exception: raise HTTPException(503,'Generation price could not be verified') from None
 
 def session(request:Request):
     token=request.cookies.get(COOKIE,'')
@@ -156,4 +155,5 @@ def download(fid:UUID,w=Depends(session)):
     with db() as c:
         f=c.execute("SELECT output_key FROM films WHERE workspace_id=%s AND id=%s AND state='complete'",(w['id'],fid)).fetchone()
     if not f:raise HTTPException(404,'Completed clip not found')
-    return {'url':signed(f['output_key'])}
+    from app.film_storage import delivery_url
+    return {'url':delivery_url(f['output_key'])}

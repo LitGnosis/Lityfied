@@ -45,7 +45,7 @@ def paid(film,shot,stage,fn):
 
 
 def step(film,shot):
-    n=shot['ordinal']; stage=shot['stage']; mode=film['engine']; native=mode in ('heygen','custom')
+    n=shot['ordinal']; stage=shot['stage']; mode=film['engine']; native=mode=='heygen' or (mode=='custom' and env('VIDEO_PROVIDER_NATIVE_AUDIO','true').lower()=='true')
     ik=storage.key(film,n,'image.jpg'); vk=storage.key(film,n,'raw.mp4'); ak=storage.key(film,n,'voice.mp3'); ck=storage.key(film,n,'shot.mp4')
     if stage.endswith('_calling'):
         if stage=='image_calling' and storage.exists(ik): update(film,shot,'video');return
@@ -96,7 +96,7 @@ def step(film,shot):
                 storage.download(vk,v)
                 if native: encode.normalize_native(v,o,shot['duration_seconds'])
                 else:
-                    storage.download(ak,a);encode.normalize(v,a,o)
+                    storage.download(ak,a);encode.normalize_with_voice(v,a,o,shot['duration_seconds'])
                 storage.upload(ck,o)
         update(film,shot,'done');return
     raise RuntimeError('Unrecognized stage')

@@ -147,34 +147,51 @@ def openai_probe():
 
 
 def generation(run_id):
-    # Paid or capacity-consuming video tests remain explicit; no legacy-provider fallback.
+    # Real provider generation, two independent clips, voice mux and byte-for-byte storage readback.
     if not flag('LIVE_VERIFY_PAID_ENABLED'):raise ValueError('Generation verification disabled')
-    from app.providers import video
-    if not video.available():raise ValueError('Video endpoint unavailable')
-    k='admin-live-verify/'+str(run_id)+'/source.jpg'
-    client=storage.client()
-    shot={'duration_seconds':5,'plan':{'image':'Paper boat on a quiet pond at sunrise','motion':'Five seconds of gentle movement with natural audio','narration':'A quiet morning.'}}
+    from app.providers import image,audio,video
+    import hashlib
+    if not (image.available() and audio.available() and video.available() and storage.configured()):raise ValueError('Media provider or storage configuration incomplete')
+    prefix='admin-live-verify/'+str(run_id)+'/'
+    client=storage.client();keys=[]
+    def upload(name,path,mime):
+        key=prefix+name;keys.append(key);storage.upload(key,path,mime)
+        response=client.get_object(Bucket=storage.bucket(),Key=key)
+        try:
+            h=hashlib.sha256()
+            for block in iter(lambda:response['Body'].read(1024*1024),b''):h.update(block)
+        finally:response['Body'].close()
+        with open(path,'rb') as fp:expected=hashlib.file_digest(fp,'sha256').hexdigest()
+        if h.hexdigest()!=expected:raise ValueError('S3 readback mismatch')
+        return key
     try:
-        storage.put_bytes(k,provider.image({'style':'Original cinematic landscape'},shot),'image/jpeg')
-        task=provider.video_submit('custom',storage.signed(k),shot)
-        deadline=time.monotonic()+600
-        while time.monotonic()<deadline:
-            p=provider.video_status('custom',task)
-            if p['status']=='FAILED':raise ValueError('Provider failed')
-            if p['status']=='SUCCEEDED':break
-            time.sleep(8)
-        else:raise TimeoutError('Provider task not confirmed')
-        with tempfile.TemporaryDirectory() as folder:
-            raw=Path(folder)/'raw.mp4';out=Path(folder)/'final.mp4'
-            provider.fetch_video(p['output'][0],raw,'custom')
-            encode.normalize_native(raw,out,5)
-            final='admin-live-verify/'+str(run_id)+'/final.mp4'
-            try:
-                storage.upload(final,out)
-                if client.head_object(Bucket=storage.bucket(),Key=final)['ContentLength']!=out.stat().st_size:raise ValueError('Upload mismatch')
-            finally:client.delete_object(Bucket=storage.bucket(),Key=final)
-        return 'Configured video endpoint and local FFmpeg audiovisual output verified'
-    finally:client.delete_object(Bucket=storage.bucket(),Key=k)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp);parts=[];voice=folder/'narration.mp3'
+            voice.write_bytes(audio.get().speech('A quiet morning begins.'))
+            if not any(x['codec_type']=='audio' for x in encode.probe(voice)['streams']):raise ValueError('Invalid narration')
+            upload('narration.mp3',voice,'audio/mpeg')
+            for i,prompt in enumerate(('A paper boat on a quiet pond at sunrise','The same paper boat moving gently toward reeds')):
+                frame=folder/f'image{i}.jpg';frame.write_bytes(image.get().generate(prompt))
+                key=upload(frame.name,frame,'image/jpeg')
+                task=video.get().submit(storage.signed(key),prompt+'; natural water sounds',5,[])
+                deadline=time.monotonic()+600
+                while time.monotonic()<deadline:
+                    result=video.get().status(task)
+                    if result['status']=='FAILED':raise ValueError('Video provider failed')
+                    if result['status']=='SUCCEEDED':break
+                    time.sleep(8)
+                else:raise TimeoutError('Provider completion not confirmed')
+                raw=folder/f'raw{i}.mp4';part=folder/f'part{i}.mp4'
+                video.get().download(result['output'][0],raw)
+                encode.normalize_with_voice(raw,voice,part,5)
+                upload(part.name,part,'video/mp4');parts.append(part)
+            final=folder/'final.mp4';encode.concat(folder,parts,final,10)
+            encode.check(final,10);upload('final.mp4',final,'video/mp4')
+            return 'PASS: generated images, narration, two clips, FFmpeg mux/concat, 10-second MP4 and SHA256 S3 readback'
+    finally:
+        for key in keys:
+            try:client.delete_object(Bucket=storage.bucket(),Key=key)
+            except Exception:log.warning('Diagnostic object cleanup failed')
 
 def checkpoint(run_id,report):
     with db() as c:
@@ -201,8 +218,8 @@ def work_one():
     probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'openai':openai_probe,'native_audio':native_audio_probe}
     from app.prepayment import mode
     for name,fn in probes.items():
-        if name=='stripe' and mode():
-            report[name]={'status':'skipped','detail':'Live payments deferred by owner'}
+        if (name=='stripe' and mode()) or (name=='sms' and not flag('SMS_ENABLED')) or (name=='github_webhook_sync' and not env('GITHUB_WEBHOOK_SECRET')) or (name=='native_audio' and not flag('NATIVE_AUDIO_ENABLED')):
+            report[name]={'status':'skipped','detail':'Optional integration disabled or not configured'}
             checkpoint(rid,report)
             continue
         try:report[name]={'status':'pass','detail':fn()}
