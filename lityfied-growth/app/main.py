@@ -28,6 +28,9 @@ async def headers(request,call_next):
     limit=2100*1024 if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') else (1280*1024 if request.url.path in ('/v1/films','/v1/films/preflight') else 128*1024)
     if request.url.path.startswith('/v1/unified/projects/') and request.url.path.endswith('/images') and request.method=='POST' and 'content-length' not in request.headers: return JSONResponse({'detail':'Content length required'},411)
     if request.url.path=='/v1/free-office/export' and request.method=='POST' and 'content-length' not in request.headers:return JSONResponse({'detail':'Content length required'},411)
+    if request.url.path=='/webhooks/github' and request.method=='POST':
+        if 'content-length' not in request.headers:return JSONResponse({'detail':'Content length required'},411)
+        limit=2*1024*1024
     if request.url.path=='/v1/firefly/jobs' and request.method=='POST':
         if 'content-length' not in request.headers:return JSONResponse({'detail':'Content length required'},411)
         limit=2*1024*1024
@@ -101,6 +104,7 @@ def ready():
             c.execute('SELECT 1 FROM admin_live_verifications LIMIT 1')
             c.execute('SELECT 1 FROM firefly_jobs LIMIT 1')
             c.execute('SELECT 1 FROM firefly_inputs LIMIT 1')
+            c.execute('SELECT 1 FROM github_push_deliveries LIMIT 1')
             c.execute('SELECT project,deleted_at FROM creator_projects LIMIT 1')
             if flag('LEADDESK_PHASE1_ENABLED'):
                 c.execute('SELECT owner_email_verified_at,verified_owner_email FROM workspaces LIMIT 1')
@@ -429,3 +433,6 @@ app.include_router(live_verify_router)
 
 from app.firefly import router as firefly_router
 app.include_router(firefly_router)
+
+from app.github_sync import router as github_sync_router
+app.include_router(github_sync_router)

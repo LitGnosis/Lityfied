@@ -1,0 +1,21 @@
+name: Repository-wide unfinished-code audit
+on:
+  push:
+    branches: [recovery/creator-lab-render-20261205]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recursive repository scan
+        shell: bash
+        run: |
+          git grep -nEi 'mock|stub|placeholder|TODO|NotImplemented|coming soon|FIXME|hardcoded|fake|sandbox' -- . > /tmp/lityfied-audit.txt || test "$?" -eq 1
+          cat /tmp/lityfied-audit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lityfied-repository-audit
+          path: /tmp/lityfied-audit.txt

@@ -101,6 +101,8 @@ services:
 envVarGroups:
   - name: lityfied-growth-live-shared
     envVars:
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
       - key: ADOBE_CLIENT_ID
         sync: false
       - key: ADOBE_CLIENT_SECRET

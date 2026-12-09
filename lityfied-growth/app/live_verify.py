@@ -135,6 +135,10 @@ def storage_probe():
     finally:client.delete_object(Bucket=storage.bucket(),Key=k)
     return 'private object upload/download/delete passed'
 
+def github_probe():
+    from app.github_sync import probe
+    return probe()
+
 def adobe_probe():
     from app.adobe import access_token
     access_token()
@@ -209,7 +213,7 @@ def work_one():
             FROM next WHERE v.id=next.id RETURNING v.*""").fetchone()
     if not row:return False
     rid=row['id'];report={}
-    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'adobe_oauth':adobe_probe,'openai':openai_probe,'elevenlabs':elevenlabs_probe}
+    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'adobe_oauth':adobe_probe,'openai':openai_probe,'elevenlabs':elevenlabs_probe}
     for name,fn in probes.items():
         try:report[name]={'status':'pass','detail':fn()}
         except Exception as exc:report[name]={'status':'fail','error_type':type(exc).__name__}
