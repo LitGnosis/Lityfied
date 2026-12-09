@@ -14,7 +14,11 @@ PHASE1='ld_016_phase1'
 VAULT='creator_017_vault'
 VERIFY='creator_018_live_verify'
 FIREFLY='creator_019_firefly'
-HEAD='creator_020_github_sync'
+GITHUB='creator_020_github_sync'
+IMAGES='creator_021_pilot_images'
+AUDIO='creator_022_native_assets'
+HEAD='creator_023_custom_media_engine'
+REVISIONS=(BASELINE,PHASE1,VAULT,VERIFY,FIREFLY,GITHUB,IMAGES,AUDIO,HEAD)
 def check_legacy(conn):
     if conn.dialect.name!='postgresql' or conn.execute(sa.text('SELECT current_schema()')).scalar_one()!='public':raise RuntimeError('Unexpected database or schema')
     i=sa.inspect(conn);tables=set(i.get_table_names(schema='public'))
@@ -25,26 +29,35 @@ def check_legacy(conn):
         if t not in tables or not cols<=columns(t):raise RuntimeError('Missing legacy table or columns: '+t)
     if {'workspace_id','id'} not in [set(x['column_names']) for x in i.get_unique_constraints('pages',schema='public')]:raise RuntimeError('Missing tenant unique constraint')
     versions=list(conn.execute(sa.text('SELECT version_num FROM public.leaddesk_alembic_version')).scalars()) if VERSION_TABLE in tables else []
-    if versions not in ([],[BASELINE],[PHASE1],[VAULT],[VERIFY],[FIREFLY],[HEAD]):raise RuntimeError('Unknown Alembic revision')
+    if len(versions)>1 or (versions and versions[0] not in REVISIONS):raise RuntimeError('Unknown Alembic revision')
+    level=REVISIONS.index(versions[0]) if versions else -1
+    def at_least(rev):return level>=REVISIONS.index(rev)
     present={t:columns(t)&cols for t,cols in NEW.items()}
     new_tables=tables&NEW_TABLES
-    if versions in ([PHASE1],[VAULT],[HEAD]):
+    if at_least(PHASE1):
         if any(present[t]!=cols for t,cols in NEW.items()) or new_tables!=NEW_TABLES:raise RuntimeError('Incomplete Phase 1 schema')
         expected={'leaddesk_email_verifications':{'id','workspace_id','email','token_hash','expires_at','used_at','created_at'},'leaddesk_page_notifications':{'page_id','workspace_id','owner_alert_enabled','customer_reply_enabled','reply_subject','reply_body','updated_at'}}
         for t,cols in expected.items():
             if not cols<=columns(t):raise RuntimeError('Incomplete table: '+t)
         if not any(x['name']=='webhooks_workspace_page_fk' and x['constrained_columns']==['workspace_id','page_id'] and x['referred_table']=='pages' and x['referred_columns']==['workspace_id','id'] for x in i.get_foreign_keys('webhooks',schema='public')):raise RuntimeError('Missing webhook tenant constraint')
     elif any(present.values()) or new_tables:raise RuntimeError('Untracked Phase 1 objects; never stamp blindly')
-    if versions in ([VAULT],[HEAD]):
+    if at_least(VAULT):
         if 'creator_projects' not in tables or not {'workspace_id','id','project','client_updated_at','deleted_at'}<=columns('creator_projects'):raise RuntimeError('Incomplete Creator vault schema')
     elif 'creator_projects' in tables:raise RuntimeError('Untracked Creator vault; never stamp blindly')
-    if versions in ([VERIFY],[FIREFLY],[HEAD]):
+    if at_least(VERIFY):
         if 'admin_live_verifications' not in tables or not {'id','state','generate','report','created_at','started_at','finished_at'}<=columns('admin_live_verifications'):raise RuntimeError('Incomplete live verification schema')
     elif 'admin_live_verifications' in tables:raise RuntimeError('Untracked live verification schema')
-    if versions in ([FIREFLY],[HEAD]):
+    if at_least(FIREFLY):
         if not {'firefly_jobs','firefly_inputs'}<=tables or not {'id','workspace_id','request_id','operation','payload','credits','state','provider_job_id'}<=columns('firefly_jobs') or not {'job_id','role','data'}<=columns('firefly_inputs'):raise RuntimeError('Incomplete Firefly schema')
     elif {'firefly_jobs','firefly_inputs'}&tables:raise RuntimeError('Untracked Firefly schema')
-    if versions==[HEAD]:
+    if at_least(GITHUB):
         if 'github_push_deliveries' not in tables or not {'delivery_id','commit_sha','received_at'}<=columns('github_push_deliveries'):raise RuntimeError('Incomplete GitHub sync schema')
     elif 'github_push_deliveries' in tables:raise RuntimeError('Untracked GitHub sync schema')
+    for rev,t,cols in ((IMAGES,'pilot_images',{'job_id','workspace_id','data','created_at'}),(AUDIO,'native_assets',{'job_id','workspace_id','name','data','created_at'})):
+        if at_least(rev):
+            if t not in tables or not cols<=columns(t):raise RuntimeError('Incomplete media schema: '+t)
+        elif t in tables:raise RuntimeError('Untracked media schema: '+t)
+    if at_least(HEAD):
+        checks=i.get_check_constraints('films',schema='public')
+        if not any(x['name']=='films_engine_check' and "'custom'" in x['sqltext'] for x in checks):raise RuntimeError('Missing custom film engine constraint')
     return versions[0] if versions else None
