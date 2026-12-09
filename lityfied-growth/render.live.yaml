@@ -108,7 +108,7 @@ envVarGroups:
       - key: LIVE_VERIFY_VIDEO_ENGINE
         sync: false
       - key: CREATOR_CLOUD_ENABLED
-        value: 'false'
+        value: 'true'
       - key: CREATOR_AI_PLAN_ENABLED
         value: 'false'
       - key: CREATOR_AI_DAILY_GLOBAL_LIMIT

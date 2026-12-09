@@ -12,6 +12,6 @@ RUN pip install -r requirements.txt
 COPY --chown=app:app . .
 COPY --from=browsercheck /js-check-passed /tmp/js-check-passed
 USER app
-RUN python -m compileall -q app tools && python -m tools.build_smoke
+RUN python -m compileall -q app tools migrations && python -m tools.build_smoke && python -m unittest discover -s tests -p 'test_live_verify_contract.py' && python -m unittest discover -s tests -p 'test_creator_cloud_contract.py'
 ENTRYPOINT ["python","-m","app.startup"]
 CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]

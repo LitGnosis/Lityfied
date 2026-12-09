@@ -23,7 +23,7 @@ services:
     plan: 0.5c-512mb
     rootDir: lityfied-growth
     dockerfilePath: ./Dockerfile
-    preDeployCommand: python -m app.cli migrate
+    preDeployCommand: python -m app.startup --migrate-only
     healthCheckPath: /readyz
     autoDeployTrigger: 'off'
     envVars:

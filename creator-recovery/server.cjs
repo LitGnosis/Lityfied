@@ -19,7 +19,8 @@ function origin(value){
  if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Invalid HTTPS origin');
  return u.origin;
 }
-const upstream=process.env.GROWTH_API_ORIGIN?origin(process.env.GROWTH_API_ORIGIN):null;
+// Existing production API, overridable for isolated environments.
+const upstream=origin(process.env.GROWTH_API_ORIGIN||'https://lityfied-growth-live-api-5697.onrender.com');
 const upstreamOrigin=process.env.GROWTH_PUBLIC_ORIGIN?origin(process.env.GROWTH_PUBLIC_ORIGIN):upstream;
 const publicOrigins=new Set((process.env.CREATOR_PUBLIC_ORIGINS||'https://lityfied.com,https://www.lityfied.com').split(',').map(s=>origin(s.trim())));
 const storageOrigins=new Set((process.env.GROWTH_STORAGE_ORIGINS||'').split(',').filter(Boolean).map(s=>origin(s.trim())));

@@ -80,7 +80,7 @@ def plan(body,wid):
 @router.post('')
 def command(body:Command,request:Request,w=Depends(session)):
     require_origin(request)
-    if not flag('CREATOR_CLOUD_ENABLED'):raise HTTPException(503,'Creator cloud is not enabled')
+    if env('CREATOR_CLOUD_ENABLED','true').lower()!='true':raise HTTPException(503,'Creator cloud is not enabled')
     wid=w['id']
     if body.action=='start':return {'ok':True}
     if body.action=='ai-plan':return plan(body,wid)

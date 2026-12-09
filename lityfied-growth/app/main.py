@@ -96,8 +96,7 @@ def ready():
             c.execute('SELECT 1 FROM cinema_manuscripts LIMIT 1')
             c.execute('SELECT 1 FROM cinema_manuscript_chunks LIMIT 1')
             c.execute('SELECT 1 FROM admin_live_verifications LIMIT 1')
-            if flag('CREATOR_CLOUD_ENABLED'):
-                c.execute('SELECT project,deleted_at FROM creator_projects LIMIT 1')
+            c.execute('SELECT project,deleted_at FROM creator_projects LIMIT 1')
             if flag('LEADDESK_PHASE1_ENABLED'):
                 c.execute('SELECT owner_email_verified_at,verified_owner_email FROM workspaces LIMIT 1')
                 c.execute('SELECT page_id FROM webhooks LIMIT 1')
