@@ -26,6 +26,28 @@ def main():
         assert verified({'owner_email':'Owner@example.com','owner_email_verified_at':True,'verified_owner_email':'owner@example.com'})
         assert client.post('/v1/unified/billing/'+str(uuid4())+'/reconcile',json={}).status_code==401
         assert client.get('/unified').status_code==200
+        from app import advanced_media
+        from unittest.mock import MagicMock
+        owner,other,job=uuid4(),uuid4(),uuid4()
+        prefix='/v1/unified/advanced'
+        for suffix in ('/config','/jobs',f'/jobs/{job}',f'/jobs/{job}/download',f'/jobs/{job}/preview'):
+            assert client.get(prefix+suffix).status_code==401
+        assert client.get('/assets/advanced-studio.js').status_code==200
+        # A foreign job must be unavailable before any R2 operation.
+        c=MagicMock()
+        c.execute.return_value.fetchone.return_value=None
+        app.dependency_overrides[advanced_media.session]=lambda:{'id':other}
+        try:
+            with patch.object(advanced_media,'db') as database,patch.object(advanced_media.storage,'client') as storage_client:
+                database.return_value.__enter__.return_value=c
+                for suffix in (f'/jobs/{job}',f'/jobs/{job}/download',f'/jobs/{job}/preview'):
+                    assert client.get(prefix+suffix).status_code==404
+                    sql,params=c.execute.call_args.args
+                    assert 'workspace_id=%s' in sql and params==(job,other)
+                assert not storage_client.called
+        finally:app.dependency_overrides.pop(advanced_media.session,None)
+        print('PASS: advanced media HTTP auth, cross-workspace query scoping and frontend asset; storage mocked',flush=True)
+
         assert client.get('/office').status_code==200
         data={'title':'QA','sections':[{'heading':'Test','body':'Real file export'}],'columns':['Value'],'rows':[['42']]}
         with patch('app.clip.origin',return_value='https://studio.example.com'),patch('app.free_office.permitted',return_value=True):
