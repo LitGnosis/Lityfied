@@ -26,6 +26,7 @@ const publicOrigins=new Set((process.env.CREATOR_PUBLIC_ORIGINS||'https://lityfi
 const storageOrigins=new Set((process.env.GROWTH_STORAGE_ORIGINS||'').split(',').filter(Boolean).map(s=>origin(s.trim())));
 const pages=new Set(['/clip','/firefly','/unified','/leaddesk','/creative','/director','/omni','/manuscripts','/office','/billing/return']);
 function target(p){
+ if(p==='/admin'||p.startsWith('/v1/launch-admin/'))return p;
  if(p==='/creator-lab/api'||p==='/api/creator-cloud')return '/v1/creator-cloud';
  if(p==='/health'||p==='/readyz'||p==='/healthz')return p;
  if(p==='/api/admin/live-verify'||/^\/api\/admin\/live-verify\/[0-9a-f-]{36}$/i.test(p))return p;

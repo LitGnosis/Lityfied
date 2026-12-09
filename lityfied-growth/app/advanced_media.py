@@ -21,6 +21,7 @@ class BaseJob(BaseModel):
     model_config = ConfigDict(extra='forbid')
     request_id: UUID
     seed: int = Field(default=42, strict=True, ge=0, lt=2**32)
+    max_credits: int = Field(default=2,strict=True,ge=1,le=10)
 
 class MusicJob(BaseJob):
     prompt: str = Field(min_length=1, max_length=1000)
@@ -46,7 +47,8 @@ def configured():
 
 
 def enabled(kind):
-    return flag('ADVANCED_MEDIA_ENABLED') and flag(FEATURES[kind]) and configured()
+    from app.core_launch import permitted
+    return permitted(kind) and flag('ADVANCED_MEDIA_ENABLED') and flag(FEATURES[kind]) and configured()
 
 
 def limit(name, default, maximum):
@@ -84,10 +86,14 @@ def check_repeat(row,kind,payload):
 
 
 def submit(kind,body,w):
-    wid=w['id']; payload=body.model_dump(mode='json',exclude={'request_id'})
+    from app import billing,core_launch
+    core_launch.require(kind,w)
+    cost=core_launch.advanced_units(kind,getattr(body,'seconds',30))
+    if cost>body.max_credits:raise HTTPException(409,'Quote exceeds approved credits')
+    wid=w['id']; payload=body.model_dump(mode='json',exclude={'request_id','max_credits'})
     with db() as c:
         current=c.execute('SELECT * FROM workspaces WHERE id=%s',(wid,)).fetchone()
-        if not current or not prepayment.invited(current): raise HTTPException(403,'Advanced media is available to invited pilot accounts only')
+        if not current or not prepayment.can_generate(current) or not core_launch.permitted(kind,current): raise HTTPException(403,'Advanced media is available to invited pilot accounts only')
         old=find_request(c,wid,body.request_id)
         if old:return check_repeat(old,kind,payload)
         if not enabled(kind):raise HTTPException(503,'Advanced media feature is not enabled')
@@ -101,7 +107,7 @@ def submit(kind,body,w):
     with db() as c:
         c.execute('SELECT pg_advisory_xact_lock(%s)',(LOCK,))
         current=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(wid,)).fetchone()
-        if not current or not prepayment.invited(current):raise HTTPException(403,'Pilot access unavailable')
+        if not current or not prepayment.can_generate(current) or not core_launch.permitted(kind,current):raise HTTPException(403,'Pilot access unavailable')
         old=find_request(c,wid,body.request_id)
         if old:return check_repeat(old,kind,payload)
         if not enabled(kind):raise HTTPException(503,'Advanced media feature is not enabled')
@@ -113,6 +119,8 @@ def submit(kind,body,w):
             keys={'input_key':owned_source(c,wid,body.portrait_job_id,'portrait','photo.jpg'),
                   'audio_key':owned_source(c,wid,body.audio_job_id,'audio','voice.mp3')}
         jid=uuid4()
+        prepayment.grant(c,current)
+        billing.debit(c,wid,'advanced:'+str(jid),cost,cinema=True)
         row=c.execute('INSERT INTO advanced_media_jobs(id,workspace_id,request_id,kind,payload,input_keys) VALUES(%s,%s,%s,%s,%s,%s) RETURNING *',(jid,wid,body.request_id,kind,Jsonb(payload),Jsonb(keys))).fetchone()
     wake('advanced-media')
     return public(row)
@@ -120,13 +128,15 @@ def submit(kind,body,w):
 @router.get('/config')
 def config(response:Response,w=Depends(session)):
     response.headers['Cache-Control']='private, no-store'
+    from app.core_launch import permitted
     invited=prepayment.invited(w)
+    access=prepayment.can_generate(w)
     account_limit=limit('ADVANCED_DAILY_ACCOUNT_LIMIT',2,5)
     global_limit=limit('ADVANCED_DAILY_GLOBAL_LIMIT',3,20)
     with db() as c:
         count=c.execute("SELECT count(*) AS n FROM advanced_media_jobs WHERE workspace_id=%s AND created_at>=now()-interval '24 hours'",(w['id'],)).fetchone()['n']
         total=c.execute("SELECT count(*) AS n FROM advanced_media_jobs WHERE created_at>=now()-interval '24 hours'").fetchone()['n']
-    return {'music_enabled':invited and enabled('music'),'lip_sync_enabled':invited and enabled('lip_sync'),
+    return {'music_enabled':access and permitted('music',w) and enabled('music'),'lip_sync_enabled':access and permitted('lip_sync',w) and enabled('lip_sync'),
             'music_max_seconds':limit('ADVANCED_MAX_MUSIC_SECONDS',30,120),'lip_sync_max_seconds':30,
             'access':'invitation_only','invited':invited,'daily_limit':account_limit,
             'daily_remaining':max(0,min(account_limit-count,global_limit-total)),'payment_enabled':False}

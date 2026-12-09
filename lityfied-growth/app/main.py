@@ -390,6 +390,8 @@ app.include_router(unified_router)
 
 from app.advanced_media import router as advanced_media_router
 app.include_router(advanced_media_router)
+from app.launch_admin import router as launch_admin_router
+app.include_router(launch_admin_router)
 
 from app.projects import router as projects_router
 app.include_router(projects_router)

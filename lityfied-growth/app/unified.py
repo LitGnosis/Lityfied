@@ -66,6 +66,11 @@ def create(body:Brief,request:Request,w=Depends(session)):
     require_origin(request)
     p=body.model_dump(mode='json',exclude={'request_id','max_credits'})
     ready(p)
+    # New RunPod paths require explicit release or pilot approval; preserve existing non-GPU workflows.
+    from app import core_launch
+    from app.providers import image,audio,video
+    if ((p['kind']=='photo' and env('IMAGE_PROVIDER').lower()=='runpod') or (p['kind']=='voice' and audio.mode()=='runpod') or (p['kind']=='video' and video.mode()=='runpod')):
+        core_launch.require(p['kind'],w)
     n=units(p);wid=w['id']
     if n>body.max_credits or n>10:raise HTTPException(409,'Quote exceeds approved credits')
     with db() as c:

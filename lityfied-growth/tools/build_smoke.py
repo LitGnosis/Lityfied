@@ -26,6 +26,19 @@ def main():
         assert verified({'owner_email':'Owner@example.com','owner_email_verified_at':True,'verified_owner_email':'owner@example.com'})
         assert client.post('/v1/unified/billing/'+str(uuid4())+'/reconcile',json={}).status_code==401
         assert client.get('/unified').status_code==200
+        assert client.get('/admin').status_code==401
+        assert client.get('/v1/launch-admin/summary').status_code==401
+        assert client.post('/v1/launch-admin/refund',json={}).status_code==401
+        assert client.get('/assets/launch-admin.js').status_code==200
+        from app import core_launch,launch_admin
+        from fastapi import HTTPException
+        with patch.dict(__import__('os').environ,{},clear=True):
+            assert not core_launch.permitted('photo') and not core_launch.checkout_ready()
+            try:launch_admin.admin({'owner_email':'unverified@example.invalid'})
+            except HTTPException as e:assert e.status_code==403
+            else:raise AssertionError('Admin must fail closed')
+        assert core_launch.advanced_units('music',30)==2 and core_launch.advanced_units('lip_sync')==2
+        print('PASS: core launch gate and protected admin routes; no GPU requests',flush=True)
         from app import advanced_media
         from unittest.mock import MagicMock
         owner,other,job=uuid4(),uuid4(),uuid4()

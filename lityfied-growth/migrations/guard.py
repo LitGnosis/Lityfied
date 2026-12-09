@@ -26,7 +26,12 @@ def check_legacy(conn):
     ledger=set(conn.execute(sa.text('SELECT name FROM public.schema_migrations')).scalars())
     advanced_migration='999_20261209_advanced_media.sql'
     budget_migration='999_20261209_gpu_budget.sql'
-    if ledger not in (LEGACY,LEGACY|{advanced_migration},LEGACY|{advanced_migration,budget_migration}):raise RuntimeError('Unexpected legacy migration history; stop')
+    launch_migration='999_20261209_launch_admin.sql'
+    if ledger not in (LEGACY,LEGACY|{advanced_migration},LEGACY|{advanced_migration,budget_migration},LEGACY|{advanced_migration,budget_migration,launch_migration}):raise RuntimeError('Unexpected legacy migration history; stop')
+    if launch_migration in ledger:
+        if 'launch_admin_refunds' not in tables or not {'source','job_id','workspace_id','admin_workspace_id','credits','reason','created_at'}<={x['name'] for x in i.get_columns('launch_admin_refunds',schema='public')}:raise RuntimeError('Incomplete launch admin schema')
+        if set(i.get_pk_constraint('launch_admin_refunds',schema='public')['constrained_columns'])!={'source','job_id'}:raise RuntimeError('Missing refund audit uniqueness')
+    elif 'launch_admin_refunds' in tables:raise RuntimeError('Untracked launch admin schema')
     if budget_migration in ledger:
         if 'runpod_budget_reservations' not in tables or not {'id','kind','reserved_cents','created_at'}<={x['name'] for x in i.get_columns('runpod_budget_reservations',schema='public')}:raise RuntimeError('Incomplete GPU budget schema')
     elif 'runpod_budget_reservations' in tables:raise RuntimeError('Untracked GPU budget schema')

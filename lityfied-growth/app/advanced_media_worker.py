@@ -41,7 +41,8 @@ def terminal(j,state,message):
 
 def submit(j):
     with db() as c:w=c.execute('SELECT * FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()
-    if not w or not prepayment.invited(w):return terminal(j,'failed','Pilot access unavailable')
+    from app.core_launch import permitted
+    if not w or not prepayment.can_generate(w) or not permitted(j['kind'],w):return terminal(j,'failed','Generation access unavailable')
     if not enabled(j['kind']):
         return update(j,"state='queued',lease_id=NULL,next_at=now()")
     p=j['payload']; rid=str(j['id'])  # globally unique worker request ID, distinct from browser idempotency ID

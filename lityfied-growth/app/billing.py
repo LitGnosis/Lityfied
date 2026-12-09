@@ -62,6 +62,8 @@ def price_for(sku):
 
 def checkout(w,request_id,sku='monthly',quantity=1):
     if not flag('PAID_CHECKOUT_ENABLED'):raise HTTPException(503,'Paid checkout is not open')
+    from app.core_launch import checkout_ready
+    if sku not in ('monthly','cinema_clip') or not checkout_ready():raise HTTPException(503,'Checkout unavailable until core tools pass acceptance')
     if type(quantity) is not int or not 1<=quantity<=10 or (sku!='cinema_clip' and quantity!=1):raise HTTPException(422,'Invalid purchase quantity')
     if sku=='monthly' and not flag('MEMBERSHIP_SALES_ENABLED'):
         raise HTTPException(503,'Membership sales are not open yet')
