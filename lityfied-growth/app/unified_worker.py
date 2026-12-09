@@ -18,13 +18,16 @@ from app.office import validate as office_validate,export as office_export
 from app import captions,pilot_images,native_audio,native_assets,prepayment
 from app.providers import image as image_adapter,audio as audio_adapter,video as video_adapter
 
-MUSIC='elevenlabs/music/v2.5'
 class ConfirmedFailure(RuntimeError):pass
 def root(j):return f"unified/{j['workspace_id']}/{j['id']}/"
 def save(j,stage,cp,delay=0):
     with db() as c:c.execute("UPDATE unified_jobs SET stage=%s,checkpoint=%s,state='queued',next_at=now()+%s*interval '1 second',started_at=NULL WHERE id=%s AND state='running'",(stage,Jsonb(cp),delay,j['id']))
 def finish(j,result):
-    with db() as c:c.execute("UPDATE unified_jobs SET state='complete',stage='done',result=%s,completed_at=now() WHERE id=%s AND state='running'",(Jsonb(result),j['id']))
+    with db() as c:
+        row=c.execute("UPDATE unified_jobs SET state='complete',stage='done',result=%s,completed_at=now() WHERE id=%s AND state='running' RETURNING id",(Jsonb(result),j['id'])).fetchone()
+        if row and j['kind']=='video' and 'final.mp4' in result.get('assets',[]):
+            from app.social_publish import queue
+            queue(c,j['workspace_id'],'unified',j['id'])
 def llm(instructions,data,max_tokens=4000,schema=None):
     body={'model':env('OPENAI_MODEL'),'store':False,'instructions':instructions,'input':json.dumps(data,ensure_ascii=False),'max_output_tokens':max_tokens}
     if schema:body['text']={'format':{'type':'json_schema','name':'workflow_output','strict':True,'schema':schema}}

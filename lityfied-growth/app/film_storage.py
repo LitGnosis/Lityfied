@@ -7,6 +7,12 @@ from app.core import env,digest
 
 
 def client():
+    if not configured():raise RuntimeError('S3 credentials incomplete')
+    from urllib.parse import urlsplit
+    endpoint=env('S3_ENDPOINT') or env('S3_ENDPOINT_URL')
+    if endpoint:
+        p=urlsplit(endpoint)
+        if p.scheme!='https' or not p.hostname or p.username or p.password or p.query or p.fragment:raise ValueError('Invalid S3 HTTPS endpoint')
     return boto3.client('s3',endpoint_url=env('S3_ENDPOINT') or env('S3_ENDPOINT_URL') or None,region_name=env('S3_REGION','us-east-1'),aws_access_key_id=env('S3_ACCESS_KEY_ID'),aws_secret_access_key=env('S3_SECRET_ACCESS_KEY'),config=Config(signature_version='s3v4',connect_timeout=10,read_timeout=60,retries={'max_attempts':4,'mode':'standard'},s3={'addressing_style':env('S3_ADDRESSING_STYLE','path')}))
 def configured():return all(env(k).strip() for k in ('S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY'))
 def bucket(): return env('S3_BUCKET')

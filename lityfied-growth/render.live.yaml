@@ -110,7 +110,7 @@ envVarGroups:
       - key: ADOBE_SCOPES
         value: 'openid,AdobeID,session,additional_info,read_organizations,firefly_api,ff_apis'
       - key: ADOBE_FIREFLY_ENABLED
-        value: 'true'
+        value: 'false'
       - key: ADOBE_OUTPUT_HOSTS
         value: 'pre-signed-firefly-prod.s3-accelerate.amazonaws.com'
       - key: ADOBE_IMAGE_CREDITS
@@ -145,6 +145,16 @@ envVarGroups:
         value: 'false'
       - key: LEAD_PEER_LIMIT
         value: '20'
+      - key: LEGACY_MEDIA_PROVIDERS_ENABLED
+        value: 'false'
+      - key: IMAGE_PROVIDER
+        value: openai
+      - key: AUDIO_PROVIDER
+        value: local
+      - key: VIDEO_PROVIDER
+        value: http
+      - key: SOCIAL_PUBLISH_ENABLED
+        value: 'false'
       - key: FILM_ENABLED
         value: 'false'
       - key: FILM_SALES_ENABLED
@@ -152,7 +162,7 @@ envVarGroups:
       - key: FILM_REFERENCE_VIDEO_ENABLED
         value: 'false'
       - key: FILM_ENGINE
-        value: heygen
+        value: custom
       - key: FILM_MAX_SECONDS
         value: '30'
       - key: FILM_ESTIMATED_BUDGET_CENTS
@@ -296,7 +306,7 @@ envVarGroups:
       - key: LEADDESK_GLOBAL_EMAIL_LIMIT
         value: '90'
       - key: UNIFIED_VIDEO_ENGINE
-        value: heygen
+        value: custom
       - key: UNIFIED_LTX_ENABLED
         value: 'false'
       - key: LTX_MAX_USD_PER_SECOND

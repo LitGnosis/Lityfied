@@ -10,3 +10,5 @@ def configured():
       'music':audio.available(),'narration':audio.available(),'native_audio':native(),
       'social_publishing':flag('SOCIAL_PUBLISH_ENABLED') and bool(env('SOCIAL_WEBHOOK_URL') and env('SOCIAL_WEBHOOK_SECRET')),
       'trends':bool(env('YOUTUBE_DATA_API_KEY'))}
+
+GROUPS={k:() for k in ('accounts','text','images','media_storage','video','music','narration','native_audio','social_publishing','trends')}

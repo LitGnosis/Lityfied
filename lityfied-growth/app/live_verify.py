@@ -12,7 +12,6 @@ from psycopg.types.json import Jsonb
 from app.core import db,env,flag
 from app.queue_signal import connection,wake,wait
 from app import billing,film_storage as storage,film_providers as provider,film_encode as encode
-from app.cinema_economics import engine,FAL_ENDPOINTS
 from tools.provider_health import get
 
 router=APIRouter(prefix='/api/admin/live-verify')
@@ -139,10 +138,6 @@ def github_probe():
     from app.github_sync import probe
     return probe()
 
-def adobe_probe():
-    from app.adobe import access_token
-    access_token()
-    return 'Adobe IMS OAuth authenticated; generation not tested by this probe'
 
 def openai_probe():
     require('OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL')
@@ -150,10 +145,6 @@ def openai_probe():
         get('https://api.openai.com/v1/models/'+quote(env(name),safe=''),{'Authorization':'Bearer '+env('OPENAI_API_KEY')})
     return 'text and image model metadata authenticated'
 
-def elevenlabs_probe():
-    require('ELEVENLABS_API_KEY')
-    get('https://api.elevenlabs.io/v1/models',{'xi-api-key':env('ELEVENLABS_API_KEY')})
-    return 'ElevenLabs authenticated; no separate speech call'
 
 def generation(run_id):
     # Paid or capacity-consuming video tests remain explicit; no legacy-provider fallback.

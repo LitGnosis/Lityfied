@@ -9,7 +9,7 @@ from app.communications import mail, sms, dispatch_hook, safe_retry
 
 logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
 # Non-idempotent SMS and AI are never blindly retried after an ambiguous outcome.
-KINDS=('owner_email','reply_email','marketing_email','webhook','owner_sms','reply_sms','marketing_sms','ai','render_email','render_webhook')
+KINDS=('owner_email','reply_email','marketing_email','webhook','owner_sms','reply_sms','marketing_sms','ai','render_email','render_webhook','social_publish')
 
 
 def claim():
@@ -32,6 +32,9 @@ def execute(j):
     with db() as c:
         w=c.execute('SELECT * FROM workspaces WHERE id=%s',(wid,)).fetchone()
         lead=c.execute('SELECT * FROM leads WHERE workspace_id=%s AND id=%s',(wid,p['lead_id'])).fetchone() if 'lead_id' in p else None
+    if kind=='social_publish':
+        from app.social_publish import deliver
+        return deliver(j)
     if kind=='ai':
         with db() as c: campaign=c.execute("SELECT * FROM campaigns WHERE workspace_id=%s AND id=%s AND state='ai_pending'",(wid,p['campaign_id'])).fetchone()
         if not campaign: return

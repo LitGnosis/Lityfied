@@ -42,7 +42,7 @@ def main():
         assert client.get('/v1/omni/runs').status_code==401
         assert client.get('/v1/unified/config').json()['monthly_price_cents']==2000
         from app.release_readiness import GROUPS
-        with patch('app.release_readiness.env',return_value=''):
+        with patch.dict(__import__('os').environ,{},clear=True):
             config=client.get('/v1/unified/provider-status').json()['configured']
             assert set(config)==set(GROUPS) and not any(config.values())
         from app import billing
@@ -60,7 +60,7 @@ def main():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
     chain=ScriptDirectory.from_config(Config('alembic.ini'))
-    assert chain.get_current_head()=='creator_020_github_sync'
+    assert chain.get_current_head()=='creator_023_custom_media_engine'
     assert chain.get_revision('creator_020_github_sync').down_revision=='creator_019_firefly'
     assert chain.get_revision('creator_019_firefly').down_revision=='creator_018_live_verify'
     assert chain.get_revision('creator_018_live_verify').down_revision=='creator_017_vault'

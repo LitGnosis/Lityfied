@@ -118,6 +118,8 @@ def complete(film):
         if not row: return
         wid=film['workspace_id'];fid=str(film['id'])
         enqueue(c,wid,'render_email',{'film_id':fid},fid+':render_email')
+        from app.social_publish import queue
+        queue(c,wid,'film',fid)
         hook_sql='SELECT id FROM webhooks WHERE workspace_id=%s AND active'+(' AND page_id IS NULL' if flag('LEADDESK_PHASE1_ENABLED') else '')
         for h in c.execute(hook_sql,(wid,)).fetchall():
             enqueue(c,wid,'render_webhook',{'film_id':fid,'hook_id':str(h['id'])},fid+':render_hook:'+str(h['id']))

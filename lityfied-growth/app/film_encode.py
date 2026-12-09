@@ -30,6 +30,7 @@ def concat(folder,paths,out,seconds=None):
     folder=Path(folder)
     manifest=folder/'concat.txt'
     # Names are internally generated fixed numeric names.
+    if not paths or any(not p.is_file() or p.parent.resolve()!=folder.resolve() or not p.name.replace('.','').replace('-','').replace('_','').isalnum() for p in paths):raise ValueError('Invalid local segment manifest')
     manifest.write_text(''.join(f"file '{p.name}'\n" for p in paths))
     run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-f','concat','-safe','1','-i',str(manifest),'-c','copy','-movflags','+faststart',str(out)],3600)
     check(out,seconds if seconds is not None else len(paths)*5)
