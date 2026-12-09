@@ -1,2 +1,4 @@
-import {notFound} from 'next/navigation';import {money,products} from '@/lib/catalog';import {ProductCheckoutLink} from '@/components/CommerceEvents';import {AddToCart} from '@/components/AddToCart';
-export default async function ProductPage({params}:{params:Promise<{slug:string}>}){const{slug}=await params;const p=products.find(x=>x.slug===slug);if(!p)notFound();return <article className="product"><div className="productArt"><img src="/lityfied-emblem.png" alt=""/></div><div><p className="eyebrow">{p.category} • {p.inventory} AVAILABLE</p><h1 className="pageTitle">{p.name}</h1><p className="lead">{p.description}</p><p className="bigPrice">{money(p.price)}</p><div className="actions"><AddToCart slug={p.slug}/><ProductCheckoutLink product={p.slug}/></div></div></article>}
+import Link from 'next/link';
+export default function LegacyStorefront(){
+ return <section className="panel"><h1>Lityfied Creator Lab</h1><p>The former retail storefront is closed. New projects, memberships and cinema credits are available through the Creator Lab.</p><Link className="button" href="https://lityfied.com/workspace">Open Creator Lab</Link><p>For an earlier retail order, use your original payment receipt and the support page.</p></section>
+}

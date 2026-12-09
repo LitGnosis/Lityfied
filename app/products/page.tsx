@@ -1,2 +1,4 @@
-import {products,money} from '@/lib/catalog';import Link from 'next/link';
-export default function Products(){return <><p className="eyebrow">SHOP LITYFIED</p><h1 className="pageTitle">Find your style. Own your vibe.</h1><section className="grid">{products.map(p=><article className="card" key={p.slug}><div className="shine">{p.category}</div><h3>{p.name}</h3><p>{p.description}</p><strong>{money(p.price)}</strong><Link href={`/products/${p.slug}`}>VIEW ITEM</Link></article>)}</section></>}
+import Link from 'next/link';
+export default function LegacyStorefront(){
+ return <section className="panel"><h1>Lityfied Creator Lab</h1><p>The former retail storefront is closed. New projects, memberships and cinema credits are available through the Creator Lab.</p><Link className="button" href="https://lityfied.com/workspace">Open Creator Lab</Link><p>For an earlier retail order, use your original payment receipt and the support page.</p></section>
+}

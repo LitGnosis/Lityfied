@@ -22,11 +22,15 @@ function origin(value){
 const upstream=process.env.GROWTH_API_ORIGIN?origin(process.env.GROWTH_API_ORIGIN):null;
 const upstreamOrigin=process.env.GROWTH_PUBLIC_ORIGIN?origin(process.env.GROWTH_PUBLIC_ORIGIN):upstream;
 const publicOrigins=new Set((process.env.CREATOR_PUBLIC_ORIGINS||'https://lityfied.com,https://www.lityfied.com').split(',').map(s=>origin(s.trim())));
+const storageOrigins=new Set((process.env.GROWTH_STORAGE_ORIGINS||'').split(',').filter(Boolean).map(s=>origin(s.trim())));
 const pages=new Set(['/clip','/unified','/leaddesk','/creative','/director','/omni','/manuscripts','/office','/billing/return']);
 function target(p){
  if(p==='/creator-lab/api'||p==='/api/creator-cloud')return '/v1/creator-cloud';
- if(p==='/health')return '/health';
- if(pages.has(p)||/^\/assets\/[a-zA-Z0-9_.-]+$/.test(p)||/^\/v1\/(clip|unified|leaddesk|creative|director|omni|manuscripts|free-office|office)(\/|$)/.test(p))return p;
+ if(p==='/health'||p==='/readyz'||p==='/healthz')return p;
+ if(p==='/api/admin/live-verify'||/^\/api\/admin\/live-verify\/[0-9a-f-]{36}$/i.test(p))return p;
+ if(p==='/webhooks/stripe'||p==='/v1/webhooks/stripe'||p==='/v1/webhooks/twilio')return p;
+ if(/^\/p\/[a-z0-9-]+$/.test(p)||/^\/film-download\/[0-9a-f-]{36}$/i.test(p)||/^\/unsubscribe\/[0-9a-f-]{36}\/[0-9a-f]{64}$/i.test(p))return p;
+ if(pages.has(p)||/^\/assets\/[a-zA-Z0-9_.-]+$/.test(p)||/^\/v1\/(clip|unified|leaddesk|creative|director|omni|manuscripts|free-office|office|public|pages|leads|analytics|webhooks|campaigns|jobs|billing|films)(\/|$)/.test(p))return p;
  return null;
 }
 async function proxy(req,res,url,destination){
@@ -34,10 +38,13 @@ async function proxy(req,res,url,destination){
  const method=req.method;
  if(!['GET','HEAD','POST','PUT','PATCH','DELETE'].includes(method))return body(res,405,{error:'method_not_allowed'});
  const unsafe=!['GET','HEAD'].includes(method);
- if(unsafe&&!publicOrigins.has(req.headers.origin))return body(res,403,{error:'Invalid request origin'});
+ const signedWebhook=['/webhooks/stripe','/v1/webhooks/stripe','/v1/webhooks/twilio'].includes(destination);
+ const admin=destination.startsWith('/api/admin/live-verify');
+ if(unsafe&&!signedWebhook&&!(admin&&!req.headers.origin)&&!publicOrigins.has(req.headers.origin))return body(res,403,{error:'Invalid request origin'});
+ if(admin&&!req.headers.authorization)return body(res,401,{error:'Administrator token required'});
  const headers={accept:req.headers.accept||'*/*'};
- for(const k of ['content-type','cookie','authorization','if-match'])if(req.headers[k])headers[k]=req.headers[k];
- if(unsafe)headers.origin=upstreamOrigin;
+ for(const k of ['content-type','cookie','authorization','if-match','stripe-signature','x-twilio-signature'])if(req.headers[k])headers[k]=req.headers[k];
+ if(unsafe&&!signedWebhook)headers.origin=upstreamOrigin;
  let data;
  if(unsafe){
   const max=destination.startsWith('/v1/manuscripts')?8*1024*1024:2*1024*1024;
@@ -56,7 +63,7 @@ async function proxy(req,res,url,destination){
  }
  const cookies=response.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
  const location=response.headers.get('location');
- if(location){const next=new URL(location,u);if(next.origin!==upstream&&next.origin!==upstreamOrigin)throw Error('Unexpected upstream redirect');res.setHeader('Location',next.pathname+next.search);}
+ if(location){const next=new URL(location,u);if(next.origin===upstream||next.origin===upstreamOrigin)res.setHeader('Location',next.pathname+next.search);else if((destination.startsWith('/film-download/')||/^\/v1\/creative\/gallery\/[0-9a-f-]{36}\/watch$/i.test(destination))&&storageOrigins.has(next.origin)&&!next.username&&!next.password)res.setHeader('Location',next.href);else throw Error('Unexpected upstream redirect');}
  res.writeHead(response.status);
  if(method==='HEAD'||!response.body)return res.end();
  await pipeline(Readable.fromWeb(response.body),res);

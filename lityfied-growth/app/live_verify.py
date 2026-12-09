@@ -97,6 +97,9 @@ def stripe_probe():
             billing.price_for(sku)
             enabled.append(sku)
     if not enabled:raise ValueError('No configured price IDs')
+    if flag('MEMBERSHIP_SALES_ENABLED') and 'monthly' not in enabled:raise ValueError('Membership price missing')
+    if flag('CINEMA_CREDIT_SALES_ENABLED') and 'cinema_clip' not in enabled:raise ValueError('Cinema credit price missing')
+    if flag('FILM_SALES_ENABLED') and 'cinema_120' not in enabled:raise ValueError('Feature price missing')
     return 'authenticated; validated prices: '+', '.join(enabled)
 
 def email_probe():

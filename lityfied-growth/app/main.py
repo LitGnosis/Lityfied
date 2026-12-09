@@ -301,6 +301,7 @@ def unsubscribe(lid:UUID,token:str):
     if not hmac.compare_digest(token,digest('unsubscribe:'+str(lid))): raise HTTPException(404,'Invalid link')
     with db() as c:
         lead=c.execute('SELECT workspace_id,email FROM leads WHERE id=%s',(lid,)).fetchone()
+        if not lead:raise HTTPException(404,'Invalid link')
         if lead: c.execute("INSERT INTO suppressions(workspace_id,channel,destination) VALUES(%s,'email',%s) ON CONFLICT DO NOTHING",(lead['workspace_id'],lead['email']))
     return '<h1>Marketing email unsubscribed.</h1>'
 
