@@ -107,6 +107,7 @@ def ready():
             c.execute('SELECT 1 FROM github_push_deliveries LIMIT 1')
             c.execute('SELECT 1 FROM pilot_images LIMIT 1')
             c.execute('SELECT 1 FROM native_assets LIMIT 1')
+            c.execute('SELECT 1 FROM advanced_media_jobs LIMIT 1')
             c.execute('SELECT project,deleted_at FROM creator_projects LIMIT 1')
             if flag('LEADDESK_PHASE1_ENABLED'):
                 c.execute('SELECT owner_email_verified_at,verified_owner_email FROM workspaces LIMIT 1')
@@ -386,6 +387,9 @@ app.include_router(director_router)
 
 from app.unified import router as unified_router
 app.include_router(unified_router)
+
+from app.advanced_media import router as advanced_media_router
+app.include_router(advanced_media_router)
 
 from app.projects import router as projects_router
 app.include_router(projects_router)

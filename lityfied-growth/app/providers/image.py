@@ -34,8 +34,14 @@ class OpenAIImageProvider:
 
 def available():
     mode=selected('IMAGE_PROVIDER','openai')
+    if mode=='runpod':
+        from .runpod_adapter import available
+        return available()
     return (mode in CUSTOM_MODES and configured('IMAGE_PROVIDER')) or (mode in ('openai','openai_compatible') and compatible_ready('OPENAI_IMAGE_MODEL'))
 
 def get()->ImageProvider:
     if not available():raise ProviderUnavailable('Image provider unavailable')
+    if selected('IMAGE_PROVIDER','openai')=='runpod':
+        from .runpod_adapter import RunPodImageProvider
+        return RunPodImageProvider()
     return HTTPImageProvider() if selected('IMAGE_PROVIDER','openai') in CUSTOM_MODES else OpenAIImageProvider()

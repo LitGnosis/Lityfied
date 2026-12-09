@@ -34,11 +34,17 @@ class CompatibleAudioProvider:
 def mode():return selected('AUDIO_PROVIDER','local')
 def available():
     m=mode()
+    if m=='runpod':
+        from .runpod_adapter import available
+        return available()
     return (m=='local' and native_audio.available()) or (m in CUSTOM_MODES and configured('AUDIO_PROVIDER')) or (m in ('openai','openai_compatible') and compatible_ready('OPENAI_AUDIO_MODEL'))
-def music_available():return available() and (mode() not in ('openai','openai_compatible') or native_audio.available())
-def music_is_local():return mode() in ('local','openai','openai_compatible')
+def music_available():return available() and (mode() not in ('openai','openai_compatible','runpod') or native_audio.available())
+def music_is_local():return mode() in ('local','openai','openai_compatible','runpod')
 def get()->AudioProvider:
     if not available():raise ProviderUnavailable('Audio provider unavailable')
+    if mode()=='runpod':
+        from .runpod_adapter import RunPodAudioProvider
+        return RunPodAudioProvider()
     if mode() in CUSTOM_MODES:return HTTPAudioProvider()
     if mode() in ('openai','openai_compatible'):return CompatibleAudioProvider()
     return LocalAudioProvider()

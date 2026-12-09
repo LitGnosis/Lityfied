@@ -67,7 +67,13 @@ class CompatibleVideoProvider:
 def mode():return selected('VIDEO_PROVIDER','custom')
 def available():
     m=mode()
+    if m=='runpod':
+        from .runpod_adapter import available
+        return available()
     return (m in CUSTOM_MODES and configured('VIDEO_PROVIDER') and bool(env('VIDEO_PROVIDER_OUTPUT_HOSTS').strip())) or (m in ('openai','openai_compatible') and compatible_ready('OPENAI_VIDEO_MODEL'))
 def get()->VideoProvider:
     if not available():raise ProviderUnavailable('Video provider unavailable')
+    if mode()=='runpod':
+        from .runpod_adapter import RunPodVideoProvider
+        return RunPodVideoProvider()
     return CompatibleVideoProvider() if mode() in ('openai','openai_compatible') else HTTPVideoProvider()

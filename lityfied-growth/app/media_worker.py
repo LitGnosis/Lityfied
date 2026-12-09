@@ -167,6 +167,8 @@ def run():
     from threading import Thread
     from app.live_verify import run as verify_loop
     Thread(target=verify_loop,name='live-verify',daemon=True).start()
+    from app.advanced_media_worker import run as advanced_loop
+    Thread(target=advanced_loop,name='advanced-media',daemon=True).start()
     if flag('LEGACY_MEDIA_PROVIDERS_ENABLED') and flag('ADOBE_FIREFLY_ENABLED'):
         from app.firefly import run as firefly_loop
         Thread(target=firefly_loop,name='firefly',daemon=True).start()
