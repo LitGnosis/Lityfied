@@ -77,6 +77,28 @@ def main():
         with patch('app.clip.flag',return_value=False):assert client.get('/v1/clip/availability').json()['login_open'] is False
         for path in ('/v1/unified/jobs','/v1/unified/projects','/v1/unified/voices','/v1/unified/jobs/'+str(uuid4())+'/code.zip'):
             assert client.get(path).status_code==401, path
+    from app import runpod_budget
+    from app.providers import runpod_client
+    with patch.dict(__import__('os').environ,{},clear=True):
+        assert not runpod_budget.ready()
+    config={'RUNPOD_DAILY_CAP_CENTS':'100','RUNPOD_MONTHLY_CAP_CENTS':'1000',**{'RUNPOD_MAX_'+k.upper()+'_CENTS':'50' for k in runpod_budget.KINDS},'RUNPOD_ENDPOINT_ID':'test','RUNPOD_API_KEY':'synthetic'}
+    with patch.dict(__import__('os').environ,config,clear=True),patch.object(runpod_budget,'db') as database,patch.object(runpod_client.httpx,'Client') as http:
+        c=database.return_value.__enter__.return_value
+        c.execute.return_value.fetchone.return_value={'daily':75,'monthly':75}
+        assert runpod_budget.ready()
+        try:runpod_client.call('POST','run',json={'input':{'kind':'music'}})
+        except runpod_budget.BudgetUnavailable:pass
+        else:raise AssertionError('Budget gate failed')
+        assert not http.called
+        c.reset_mock()
+        c.execute.return_value.fetchone.return_value={'daily':0,'monthly':990}
+        try:runpod_budget.reserve('video')
+        except runpod_budget.BudgetUnavailable:pass
+        else:raise AssertionError('Monthly budget gate failed')
+        c.execute.return_value.fetchone.return_value={'daily':0,'monthly':0}
+        runpod_budget.reserve('speech')
+        assert 'INSERT INTO runpod_budget_reservations' in c.execute.call_args.args[0]
+    print('PASS: fail-closed GPU daily/monthly reservation guard; database mocked, no GPU requests',flush=True)
     lp=ltx.payload('https://storage.example.com/source.jpg','Test');assert lp['duration']==6 and lp['generate_audio'] and lp['enable_safety_checker']
     print('PASS: LTX audiovisual request contract; no live generation',flush=True)
     from alembic.config import Config

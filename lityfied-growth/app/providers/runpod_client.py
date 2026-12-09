@@ -23,6 +23,9 @@ def configured():
 
 def call(method, suffix, **kwargs):
     if not configured(): raise ProviderError('RunPod configuration unavailable')
+    if method=='POST' and suffix=='run':
+        from app.runpod_budget import reserve
+        reserve(kwargs.get('json',{}).get('input',{}).get('kind'))
     url='https://api.runpod.ai/v2/'+os.environ['RUNPOD_ENDPOINT_ID']+'/'+suffix
     with httpx.Client(timeout=httpx.Timeout(30,connect=10),follow_redirects=False,trust_env=False) as c:
         r=c.request(method,url,headers={'Authorization':'Bearer '+os.environ['RUNPOD_API_KEY']},**kwargs)

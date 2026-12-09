@@ -41,7 +41,8 @@ class LipSyncJob(BaseJob):
 
 
 def configured():
-    return rp.configured() and storage.configured() and bool(env('S3_ENDPOINT'))
+    from app.runpod_budget import ready
+    return rp.configured() and storage.configured() and bool(env('S3_ENDPOINT')) and ready()
 
 
 def enabled(kind):

@@ -7,7 +7,9 @@ from app import film_storage as storage, native_audio
 from app.providers import runpod_client as rp
 
 
-def available(): return rp.configured() and storage.configured()
+def available():
+    from app.runpod_budget import ready
+    return rp.configured() and storage.configured() and ready()
 
 def _asset(kind, limit, **kwargs):
     task,rid=rp.submit(kind,**kwargs)

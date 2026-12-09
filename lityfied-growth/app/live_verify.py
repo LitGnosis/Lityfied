@@ -205,6 +205,13 @@ def native_audio_probe():
     if not native_audio.music('Original instrumental verification',15):raise ValueError('Native music output invalid')
     return 'Local synthetic narration, timed captions and procedural MP3 passed; no provider calls'
 
+def runpod_probe():
+    from app.providers import runpod_client as rp
+    if not rp.configured():raise ValueError('RunPod endpoint/key not configured')
+    health=rp.call('GET','health')
+    if not isinstance(health.get('workers'),dict) or not isinstance(health.get('jobs'),dict):raise ValueError('Unexpected RunPod health response')
+    return 'RunPod endpoint authenticated; no inference submitted'
+
 def work_one():
     with db() as c:
         c.execute("""UPDATE admin_live_verifications SET state='uncertain',finished_at=now()
@@ -215,7 +222,7 @@ def work_one():
             FROM next WHERE v.id=next.id RETURNING v.*""").fetchone()
     if not row:return False
     rid=row['id'];report={}
-    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'openai':openai_probe,'native_audio':native_audio_probe}
+    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'openai':openai_probe,'native_audio':native_audio_probe,'runpod':runpod_probe}
     from app.prepayment import mode
     for name,fn in probes.items():
         if (name=='stripe' and mode()) or (name=='sms' and not flag('SMS_ENABLED')) or (name=='github_webhook_sync' and not env('GITHUB_WEBHOOK_SECRET')) or (name=='native_audio' and not flag('NATIVE_AUDIO_ENABLED')):

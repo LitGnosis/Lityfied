@@ -54,11 +54,19 @@ def submit(j):
             for key,maxbytes in ((data['input_key'],20_000_000),(data['audio_key'],16_000_000)):
                 h=storage.client().head_object(Bucket=storage.bucket(),Key=key)
                 if not 0<h['ContentLength']<=maxbytes:raise ValueError('Input size')
+            with tempfile.TemporaryDirectory() as d:
+                audio=Path(d)/'source.mp3'
+                storage.download(data['audio_key'],audio)
+                if audio.stat().st_size>16_000_000:raise ValueError('Audio size')
+                info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(audio)],timeout=30))
+                if not any(x['codec_type']=='audio' for x in info['streams']) or not 1<=float(info['format']['duration'])<=30:raise ValueError('Dialogue duration must be 1–30 seconds')
         except Exception:return terminal(j,'failed','Input media unavailable or too large')
     # Renew the claim after storage preflight; never submit on a lost lease.
     if not update(j,"next_at=now()+interval '2 minutes'"):return
     # A failure to receive a response does not prove RunPod rejected the request.
     try:task=rp.task_id(rp.call('POST','run',json={'input':{'kind':j['kind'],'request_id':rid,**data}})['id'])
+    except __import__('app.runpod_budget',fromlist=['BudgetUnavailable']).BudgetUnavailable:
+        return terminal(j,'failed','GPU reservation budget unavailable or reached')
     except Exception:return terminal(j,'uncertain','GPU submission outcome unknown; reconcile before retry')
     update(j,"state='submitted',provider_task=%s,submitted_at=now(),next_at=now()+interval '5 seconds',lease_id=NULL",(task,))
 

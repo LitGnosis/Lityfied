@@ -25,7 +25,11 @@ def check_legacy(conn):
     if 'schema_migrations' not in tables:raise RuntimeError('Missing legacy ledger')
     ledger=set(conn.execute(sa.text('SELECT name FROM public.schema_migrations')).scalars())
     advanced_migration='999_20261209_advanced_media.sql'
-    if ledger not in (LEGACY,LEGACY|{advanced_migration}):raise RuntimeError('Unexpected legacy migration history; stop')
+    budget_migration='999_20261209_gpu_budget.sql'
+    if ledger not in (LEGACY,LEGACY|{advanced_migration},LEGACY|{advanced_migration,budget_migration}):raise RuntimeError('Unexpected legacy migration history; stop')
+    if budget_migration in ledger:
+        if 'runpod_budget_reservations' not in tables or not {'id','kind','reserved_cents','created_at'}<={x['name'] for x in i.get_columns('runpod_budget_reservations',schema='public')}:raise RuntimeError('Incomplete GPU budget schema')
+    elif 'runpod_budget_reservations' in tables:raise RuntimeError('Untracked GPU budget schema')
     if advanced_migration in ledger:
         if 'advanced_media_jobs' not in tables:raise RuntimeError('Missing advanced media schema')
         required={'id','workspace_id','request_id','kind','payload','input_keys','state','provider_task','output_key','result','error','created_at','submitted_at','next_at','finished_at','lease_id'}
