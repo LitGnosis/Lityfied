@@ -203,6 +203,14 @@ def checkpoint(run_id,report):
     with db() as c:
         c.execute("UPDATE admin_live_verifications SET report=%s WHERE id=%s AND state='running'",(Jsonb(report),run_id))
 
+def native_audio_probe():
+    from app import native_audio
+    if not native_audio.available():raise ValueError('Native audio not enabled')
+    audio,srt,duration=native_audio.speech('Lityfied native production test.')
+    if not audio or not srt or duration<=0:raise ValueError('Native speech output invalid')
+    if not native_audio.music('Original instrumental verification',15):raise ValueError('Native music output invalid')
+    return 'Local synthetic narration, timed captions and procedural MP3 passed; no provider calls'
+
 def work_one():
     with db() as c:
         c.execute("""UPDATE admin_live_verifications SET state='uncertain',finished_at=now()
@@ -213,7 +221,7 @@ def work_one():
             FROM next WHERE v.id=next.id RETURNING v.*""").fetchone()
     if not row:return False
     rid=row['id'];report={}
-    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'adobe_oauth':adobe_probe,'openai':openai_probe,'elevenlabs':elevenlabs_probe}
+    probes={'postgresql':pg_probe,'redis_queue':redis_probe,'stripe':stripe_probe,'email':email_probe,'sms':sms_probe,'cloud_storage':storage_probe,'github_webhook_sync':github_probe,'adobe_oauth':adobe_probe,'openai':openai_probe,'elevenlabs':elevenlabs_probe,'native_audio':native_audio_probe}
     from app.prepayment import mode
     for name,fn in probes.items():
         if name=='stripe' and mode():

@@ -106,6 +106,7 @@ def ready():
             c.execute('SELECT 1 FROM firefly_inputs LIMIT 1')
             c.execute('SELECT 1 FROM github_push_deliveries LIMIT 1')
             c.execute('SELECT 1 FROM pilot_images LIMIT 1')
+            c.execute('SELECT 1 FROM native_assets LIMIT 1')
             c.execute('SELECT project,deleted_at FROM creator_projects LIMIT 1')
             if flag('LEADDESK_PHASE1_ENABLED'):
                 c.execute('SELECT owner_email_verified_at,verified_owner_email FROM workspaces LIMIT 1')

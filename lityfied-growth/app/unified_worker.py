@@ -15,7 +15,7 @@ from app.project_contract import citation_urls
 from app.voice_profiles import voice_for
 from app.code_bundle import validate_bundle
 from app.office import validate as office_validate,export as office_export
-from app import captions,ltx,pilot_images
+from app import captions,ltx,pilot_images,native_audio,native_assets,prepayment
 
 MUSIC='elevenlabs/music/v2.5'
 class ConfirmedFailure(RuntimeError):pass
@@ -218,6 +218,16 @@ def step(j):
         except HTTPException as exc:
             if exc.status_code==422:raise ConfirmedFailure('Request rejected before generation') from None
             raise
+        if prepayment.mode() and native_audio.available() and kind in ('voice','music'):
+            with db() as c:account=c.execute('SELECT * FROM workspaces WHERE id=%s',(j['workspace_id'],)).fetchone()
+            if not account or not prepayment.invited(account):raise ConfirmedFailure('Native pilot invitation required')
+            if kind=='voice':
+                audio,srt,duration=native_audio.speech(p['prompt']);outputs={'voice.mp3':audio,'captions.srt':srt};engine='native_synthetic_voice'
+            else:
+                if not p['instrumental']:raise ConfirmedFailure('Native instrumental only')
+                outputs={'track.mp3':native_audio.music(p['prompt'],p['seconds'])};duration=p['seconds'];engine='native_procedural_instrumental'
+            native_assets.put(j,outputs)
+            finish(j,{'assets':list(outputs),'storage':'native_database','engine':engine,'duration_seconds':duration});return
         if kind in ('chat','script','code'):text_job(j,p);return
         if kind=='research':research(j,p);return
         if kind=='office':office_job(j,p);return
