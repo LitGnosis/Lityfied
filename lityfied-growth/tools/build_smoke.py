@@ -60,7 +60,8 @@ def main():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
     chain=ScriptDirectory.from_config(Config('alembic.ini'))
-    assert chain.get_current_head()=='creator_018_live_verify'
+    assert chain.get_current_head()=='creator_019_firefly'
+    assert chain.get_revision('creator_019_firefly').down_revision=='creator_018_live_verify'
     assert chain.get_revision('creator_018_live_verify').down_revision=='creator_017_vault'
     assert chain.get_revision('creator_017_vault').down_revision=='ld_016_phase1'
     assert chain.get_revision('ld_016_phase1').down_revision=='ld_015_baseline'

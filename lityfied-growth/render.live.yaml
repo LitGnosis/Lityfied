@@ -101,6 +101,20 @@ services:
 envVarGroups:
   - name: lityfied-growth-live-shared
     envVars:
+      - key: ADOBE_CLIENT_ID
+        sync: false
+      - key: ADOBE_CLIENT_SECRET
+        sync: false
+      - key: ADOBE_SCOPES
+        value: 'openid,AdobeID,session,additional_info,read_organizations,firefly_api,ff_apis'
+      - key: ADOBE_FIREFLY_ENABLED
+        value: 'true'
+      - key: ADOBE_OUTPUT_HOSTS
+        value: 'pre-signed-firefly-prod.s3-accelerate.amazonaws.com'
+      - key: ADOBE_IMAGE_CREDITS
+        value: '3'
+      - key: ADOBE_DAILY_GLOBAL_CREDITS
+        value: '30'
       - key: LIVE_VERIFY_ADMIN_TOKEN
         generateValue: true
       - key: LIVE_VERIFY_PAID_ENABLED

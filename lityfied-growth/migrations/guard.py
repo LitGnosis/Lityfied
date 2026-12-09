@@ -12,7 +12,8 @@ VERSION_TABLE='leaddesk_alembic_version'
 BASELINE='ld_015_baseline'
 PHASE1='ld_016_phase1'
 VAULT='creator_017_vault'
-HEAD='creator_018_live_verify'
+VERIFY='creator_018_live_verify'
+HEAD='creator_019_firefly'
 def check_legacy(conn):
     if conn.dialect.name!='postgresql' or conn.execute(sa.text('SELECT current_schema()')).scalar_one()!='public':raise RuntimeError('Unexpected database or schema')
     i=sa.inspect(conn);tables=set(i.get_table_names(schema='public'))
@@ -23,7 +24,7 @@ def check_legacy(conn):
         if t not in tables or not cols<=columns(t):raise RuntimeError('Missing legacy table or columns: '+t)
     if {'workspace_id','id'} not in [set(x['column_names']) for x in i.get_unique_constraints('pages',schema='public')]:raise RuntimeError('Missing tenant unique constraint')
     versions=list(conn.execute(sa.text('SELECT version_num FROM public.leaddesk_alembic_version')).scalars()) if VERSION_TABLE in tables else []
-    if versions not in ([],[BASELINE],[PHASE1],[VAULT],[HEAD]):raise RuntimeError('Unknown Alembic revision')
+    if versions not in ([],[BASELINE],[PHASE1],[VAULT],[VERIFY],[HEAD]):raise RuntimeError('Unknown Alembic revision')
     present={t:columns(t)&cols for t,cols in NEW.items()}
     new_tables=tables&NEW_TABLES
     if versions in ([PHASE1],[VAULT],[HEAD]):
@@ -36,7 +37,10 @@ def check_legacy(conn):
     if versions in ([VAULT],[HEAD]):
         if 'creator_projects' not in tables or not {'workspace_id','id','project','client_updated_at','deleted_at'}<=columns('creator_projects'):raise RuntimeError('Incomplete Creator vault schema')
     elif 'creator_projects' in tables:raise RuntimeError('Untracked Creator vault; never stamp blindly')
-    if versions==[HEAD]:
+    if versions in ([VERIFY],[HEAD]):
         if 'admin_live_verifications' not in tables or not {'id','state','generate','report','created_at','started_at','finished_at'}<=columns('admin_live_verifications'):raise RuntimeError('Incomplete live verification schema')
     elif 'admin_live_verifications' in tables:raise RuntimeError('Untracked live verification schema')
+    if versions==[HEAD]:
+        if not {'firefly_jobs','firefly_inputs'}<=tables or not {'id','workspace_id','request_id','operation','payload','credits','state','provider_job_id'}<=columns('firefly_jobs') or not {'job_id','role','data'}<=columns('firefly_inputs'):raise RuntimeError('Incomplete Firefly schema')
+    elif {'firefly_jobs','firefly_inputs'}&tables:raise RuntimeError('Untracked Firefly schema')
     return versions[0] if versions else None

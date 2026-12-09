@@ -167,6 +167,9 @@ def run():
         try:
             from app.creative_worker import work_one
             creative_done=work_one()
+            from app.firefly import work_one as firefly_work
+            firefly_done=firefly_work()
+            creative_done=creative_done or firefly_done
             from app.unified_worker import work_one as unified_work
             unified_done=unified_work()
             creative_done=creative_done or unified_done

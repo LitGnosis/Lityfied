@@ -24,14 +24,14 @@ const upstream=origin(process.env.GROWTH_API_ORIGIN||'https://lityfied-growth-li
 const upstreamOrigin=process.env.GROWTH_PUBLIC_ORIGIN?origin(process.env.GROWTH_PUBLIC_ORIGIN):upstream;
 const publicOrigins=new Set((process.env.CREATOR_PUBLIC_ORIGINS||'https://lityfied.com,https://www.lityfied.com').split(',').map(s=>origin(s.trim())));
 const storageOrigins=new Set((process.env.GROWTH_STORAGE_ORIGINS||'').split(',').filter(Boolean).map(s=>origin(s.trim())));
-const pages=new Set(['/clip','/unified','/leaddesk','/creative','/director','/omni','/manuscripts','/office','/billing/return']);
+const pages=new Set(['/clip','/firefly','/unified','/leaddesk','/creative','/director','/omni','/manuscripts','/office','/billing/return']);
 function target(p){
  if(p==='/creator-lab/api'||p==='/api/creator-cloud')return '/v1/creator-cloud';
  if(p==='/health'||p==='/readyz'||p==='/healthz')return p;
  if(p==='/api/admin/live-verify'||/^\/api\/admin\/live-verify\/[0-9a-f-]{36}$/i.test(p))return p;
  if(p==='/webhooks/stripe'||p==='/v1/webhooks/stripe'||p==='/v1/webhooks/twilio')return p;
  if(/^\/p\/[a-z0-9-]+$/.test(p)||/^\/film-download\/[0-9a-f-]{36}$/i.test(p)||/^\/unsubscribe\/[0-9a-f-]{36}\/[0-9a-f]{64}$/i.test(p))return p;
- if(pages.has(p)||/^\/assets\/[a-zA-Z0-9_.-]+$/.test(p)||/^\/v1\/(clip|unified|leaddesk|creative|director|omni|manuscripts|free-office|office|public|pages|leads|analytics|webhooks|campaigns|jobs|billing|films)(\/|$)/.test(p))return p;
+ if(pages.has(p)||/^\/assets\/[a-zA-Z0-9_.-]+$/.test(p)||/^\/v1\/(clip|firefly|unified|leaddesk|creative|director|omni|manuscripts|free-office|office|public|pages|leads|analytics|webhooks|campaigns|jobs|billing|films)(\/|$)/.test(p))return p;
  return null;
 }
 async function proxy(req,res,url,destination){
