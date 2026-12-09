@@ -120,9 +120,15 @@ def submit(kind,body,w):
 def config(response:Response,w=Depends(session)):
     response.headers['Cache-Control']='private, no-store'
     invited=prepayment.invited(w)
+    account_limit=limit('ADVANCED_DAILY_ACCOUNT_LIMIT',2,5)
+    global_limit=limit('ADVANCED_DAILY_GLOBAL_LIMIT',3,20)
+    with db() as c:
+        count=c.execute("SELECT count(*) AS n FROM advanced_media_jobs WHERE workspace_id=%s AND created_at>=now()-interval '24 hours'",(w['id'],)).fetchone()['n']
+        total=c.execute("SELECT count(*) AS n FROM advanced_media_jobs WHERE created_at>=now()-interval '24 hours'").fetchone()['n']
     return {'music_enabled':invited and enabled('music'),'lip_sync_enabled':invited and enabled('lip_sync'),
             'music_max_seconds':limit('ADVANCED_MAX_MUSIC_SECONDS',30,120),'lip_sync_max_seconds':30,
-            'access':'invitation_only','payment_enabled':False}
+            'access':'invitation_only','invited':invited,'daily_limit':account_limit,
+            'daily_remaining':max(0,min(account_limit-count,global_limit-total)),'payment_enabled':False}
 
 @router.post('/music',status_code=202)
 def music(body:MusicJob,request:Request,w=Depends(session)):
@@ -160,3 +166,43 @@ def download(jid:UUID,response:Response,w=Depends(session)):
     if row['output_key']!=expected:raise HTTPException(503,'Media metadata unavailable')
     # Always private; intentionally bypass any public-delivery flag.
     return {'url':storage.signed(expected),'expires_seconds':900,'mime':row['result']['mime']}
+
+@router.get('/jobs/{jid}/preview')
+def preview(jid:UUID,request:Request,w=Depends(session)):
+    """Private same-origin streaming, including single byte ranges for seeking."""
+    import re
+    from fastapi.responses import StreamingResponse
+    from botocore.exceptions import ClientError
+    row=owned_job(jid,w['id'])
+    if row['state']!='complete':raise HTTPException(409,'Media is not ready')
+    name=NAMES[row['kind']]
+    key=f'unified/{w["id"]}/advanced/{jid}/{name}'
+    mime='audio/mpeg' if row['kind']=='music' else 'video/mp4'
+    if row['output_key']!=key:raise HTTPException(503,'Media metadata unavailable')
+    headers={'Cache-Control':'private, no-store','Accept-Ranges':'bytes','Content-Disposition':f'inline; filename="{name}"','X-Content-Type-Options':'nosniff'}
+    try:
+        client=storage.client()
+        size=client.head_object(Bucket=storage.bucket(),Key=key)['ContentLength']
+        if not 0<size<=100_000_000:raise HTTPException(503,'Media size unavailable')
+        params={'Bucket':storage.bucket(),'Key':key}
+        requested=request.headers.get('range')
+        code=200
+        if requested:
+            m=re.fullmatch(r'bytes=(\d{0,12})-(\d{0,12})',requested)
+            if not m or not any(m.groups()):raise HTTPException(416,'Invalid range',headers={'Content-Range':f'bytes */{size}'})
+            a,b=m.groups()
+            if a:start,end=int(a),min(int(b) if b else size-1,size-1)
+            else:start,end=max(0,size-int(b)),size-1
+            if start>=size or start>end:raise HTTPException(416,'Range unavailable',headers={'Content-Range':f'bytes */{size}'})
+            params['Range']=f'bytes={start}-{end}'
+            headers['Content-Range']=f'bytes {start}-{end}/{size}'
+            code=206
+        obj=client.get_object(**params)
+        headers['Content-Length']=str(obj['ContentLength'])
+    except ClientError:raise HTTPException(503,'Media storage unavailable') from None
+    body=obj['Body']
+    def stream():
+        try:
+            yield from body.iter_chunks(chunk_size=262144)
+        finally:body.close()
+    return StreamingResponse(stream(),status_code=code,media_type=mime,headers=headers)
