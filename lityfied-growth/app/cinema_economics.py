@@ -30,14 +30,14 @@ def estimate(seconds,mode):
          'longcat':Decimal('0.01')*Decimal('5.4')*len(clips),
          'runway':Decimal('0.05')*seconds,'custom':Decimal(env('VIDEO_ESTIMATED_USD_PER_SECOND','0.05'))*seconds}[mode]
     allowance=Decimal(env('FILM_ECONOMY_PLAN_IMAGE_ALLOWANCE_USD','0.03') if mode=='longcat' else env('FILM_PLAN_IMAGE_ALLOWANCE_USD','0.05'))
-    voice=Decimal(env('FILM_VOICE_ALLOWANCE_USD','0.02')) if mode not in ('heygen','custom') else Decimal(0)
+    voice=Decimal(env('FILM_VOICE_ALLOWANCE_USD','0.02')) if mode!='heygen' and (mode!='custom' or env('VIDEO_PROVIDER_NATIVE_AUDIO','true').lower()!='true') else Decimal(0)
     other=Decimal(env('FILM_OTHER_ALLOWANCE_USD','32'))*Decimal(seconds)/Decimal(7200)
     if min(raw,allowance,voice,other)<0: raise HTTPException(503,'Invalid cost configuration')
     total=raw+(allowance+voice)*len(clips)+other
     return {'seconds':seconds,'engine':mode,'clips':len(clips),'credits':seconds//5,
             'estimated_video_cents':int((raw*100).to_integral_value(rounding=ROUND_CEILING)),
             'estimated_cost_cents':int((total*100).to_integral_value(rounding=ROUND_CEILING)),
-            'retail_feature_cents':RETAIL_CENTS,'audio':'native' if mode in ('heygen','custom') else 'narration',
+            'retail_feature_cents':RETAIL_CENTS,'audio':'native' if mode=='heygen' or (mode=='custom' and env('VIDEO_PROVIDER_NATIVE_AUDIO','true').lower()=='true') else 'narration',
             'resolution':'1280x720'}
 
 def quote(seconds,mode=None):

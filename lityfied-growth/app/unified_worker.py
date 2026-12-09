@@ -120,13 +120,6 @@ def image(j,p,cp):
     storage.put_bytes(root(j)+name,raw,'image/jpeg')
     if kind in ('photo','photo_edit'):finish(j,{'assets':['photo.jpg']})
     else:save(j,'video_submit',cp)
-def save_audio(j,url,name,expected):
-    with tempfile.TemporaryDirectory() as d:
-        path=Path(d)/name
-        provider.fetch_video(url,path,'heygen') # same HTTPS host allowlist and bounded download
-        probe=enc.probe(path)
-        if not any(x['codec_type']=='audio' for x in probe['streams']) or abs(float(probe['format']['duration'])-expected)>max(2,expected*.05):raise ValueError('Unexpected audio output')
-        storage.upload(root(j)+name,path,'audio/mpeg')
 def assemble(j,p,cp):
     with tempfile.TemporaryDirectory() as d:
         folder=Path(d);parts=[]

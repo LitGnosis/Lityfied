@@ -124,7 +124,8 @@ def jobs(w=Depends(session)):
 def download(jid:UUID,w=Depends(session)):
     with db() as c:r=c.execute("SELECT output_key FROM creative_jobs WHERE id=%s AND workspace_id=%s AND state='complete'",(jid,w['id'])).fetchone()
     if not r or not r['output_key']:raise HTTPException(404,'Media not ready')
-    return {'url':signed(r['output_key'])}
+    from app.film_storage import delivery_url
+    return {'url':delivery_url(r['output_key'])}
 @router.post('/v1/creative/gallery/{jid}')
 def publish(jid:UUID,body:Publish,request:Request,w=Depends(session)):
     require_origin(request)

@@ -50,8 +50,11 @@ def create(w,body):
             required=['OPENAI_API_KEY','OPENAI_MODEL','OPENAI_IMAGE_MODEL','S3_BUCKET','S3_ACCESS_KEY_ID','S3_SECRET_ACCESS_KEY']
             required+=['FAL_KEY'] if mode in economics.FAL_ENDPOINTS else ['RUNWAY_API_KEY','RUNWAY_OUTPUT_HOSTS']
             if any(not env(x) for x in required):raise HTTPException(503,'Legacy provider configuration incomplete')
+        if mode=='custom' and env('VIDEO_PROVIDER_NATIVE_AUDIO','true').lower()!='true':
+            from app.providers.audio import available
+            if not available():raise HTTPException(503,'Narration provider unavailable')
         if c.execute('SELECT 1 FROM clip_accounts WHERE workspace_id=%s',(wid,)).fetchone():
-            if body.seconds!=5 or mode not in ('heygen','custom'): raise HTTPException(422,'Clip accounts can generate only one five-second HeyGen clip per request')
+            if body.seconds!=5 or mode not in ('heygen','custom'): raise HTTPException(422,'Clip accounts can generate only one five-second clip per request')
             # Global serial reservation prevents competing sessions exceeding the daily cap.
             c.execute('SELECT pg_advisory_xact_lock(761725344)')
             day=c.execute("SELECT count(*) AS n FROM films WHERE workspace_id=%s AND created_at>=now()-interval '24 hours'",(wid,)).fetchone()['n']

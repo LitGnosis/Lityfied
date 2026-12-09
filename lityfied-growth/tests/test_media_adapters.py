@@ -31,3 +31,27 @@ def test_social_needs_opt_in():
     with patch.dict(os.environ,{'SOCIAL_PUBLISH_ENABLED':'true','SOCIAL_WEBHOOK_URL':'https://hook.example.com','SOCIAL_WEBHOOK_SECRET':'x'*32,'SOCIAL_WEBHOOK_HOSTS':'hook.example.com','SOCIAL_PUBLISH_WORKSPACE_ID':'00000000-0000-0000-0000-000000000001'},clear=True):
         assert not enabled_for('00000000-0000-0000-0000-000000000002')
         assert enabled_for('00000000-0000-0000-0000-000000000001')
+
+def test_custom_alias_and_preflight_fallback():
+    from app.providers import common
+    with patch.dict(os.environ,{'IMAGE_PROVIDER':'custom','CUSTOM_IMAGE_API_URL':'https://images.example.com','CUSTOM_API_KEY':'token'},clear=True):
+        assert image.available()
+        assert common.endpoint('IMAGE_PROVIDER')=='https://images.example.com'
+        assert common.headers('IMAGE_PROVIDER')['Authorization']=='Bearer token'
+        assert isinstance(image.get(),image.HTTPImageProvider)
+    with patch.dict(os.environ,{'IMAGE_PROVIDER':'custom','IMAGE_PROVIDER_FALLBACK':'openai_compatible','OPENAI_COMPATIBLE_BASE_URL':'https://compatible.example.com/v1','OPENAI_API_KEY':'do-not-forward','OPENAI_IMAGE_MODEL':'model'},clear=True):
+        assert not image.available()
+        assert common.compatible_token()==''
+    with patch.dict(os.environ,{'AUDIO_PROVIDER':'self_hosted','CUSTOM_AUDIO_API_URL':'https://audio.example.com','CUSTOM_API_KEY':'token'},clear=True):
+        assert audio.available()
+
+def test_public_delivery_opt_in():
+    from app import film_storage
+    with patch.dict(os.environ,{'S3_PUBLIC_BASE_URL':'https://media.example.com'},clear=True),patch('app.film_storage.signed',return_value='private'):
+        assert film_storage.delivery_url('a/b.mp4')=='private'
+        os.environ['S3_PUBLIC_MEDIA_ENABLED']='true'
+        assert film_storage.delivery_url('a/b.mp4')=='https://media.example.com/a/b.mp4'
+
+def test_social_new_alias():
+    with patch.dict(os.environ,{'SOCIAL_PUBLISH_ENABLED':'true','SOCIAL_PUBLISH_WEBHOOK_URL':'https://hook.example.com','SOCIAL_WEBHOOK_SECRET':'x'*32,'SOCIAL_WEBHOOK_HOSTS':'hook.example.com','SOCIAL_PUBLISH_WORKSPACE_ID':'00000000-0000-0000-0000-000000000001'},clear=True):
+        assert enabled_for('00000000-0000-0000-0000-000000000001')
