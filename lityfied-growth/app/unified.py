@@ -7,7 +7,7 @@ from fastapi.responses import HTMLResponse,Response
 from psycopg.types.json import Jsonb
 from app.core import db,env,flag,rate
 from app.clip import session,require_origin
-from app import billing,prepayment
+from app import billing,prepayment,pilot_images
 from app.billing import debit,balance
 from app.queue_signal import wake
 from app.unified_contract import Brief,units,keys
@@ -27,6 +27,7 @@ def limits():
 def ready(p):
     if not enabled():raise HTTPException(503,'Unified AI production is not open yet')
     k=p['kind'];required=list(keys(k))
+    if k in ('photo','photo_edit') and pilot_images.available():required=[x for x in required if x not in pilot_images.S3_KEYS]
     if p.get('auto_captions') and not flag('UNIFIED_CAPTIONS_ENABLED'):raise HTTPException(503,'Automatic captions not activated')
     if k=='office' and not flag('UNIFIED_OFFICE_ENABLED'):raise HTTPException(503,'Office generation not activated')
     if k=='research' and not flag('UNIFIED_RESEARCH_ENABLED'):raise HTTPException(503,'Research mode not activated')
@@ -50,7 +51,7 @@ def ready(p):
 def page():return Path('web/unified.html').read_text()
 @router.get('/v1/unified/config')
 def config():
-    return {'enabled':enabled(),'prepayment_mode':prepayment.mode(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
+    return {'enabled':enabled(),'prepayment_mode':prepayment.mode(),'private_image_pilot':pilot_images.available(),'membership_open':flag('MEMBERSHIP_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'credit_sales_open':flag('CINEMA_CREDIT_SALES_ENABLED') and flag('PAID_CHECKOUT_ENABLED'),'monthly_price_cents':billing.CATALOG['monthly'][1],'music_enabled':enabled() and flag('UNIFIED_MUSIC_ENABLED'),'video_enabled':enabled() and flag('FILM_ENABLED'),'max_video_seconds':limits()['video'],'max_music_seconds':limits()['music'],'voice_cloning':False,'approved_custom_voices':enabled() and flag('UNIFIED_CUSTOM_VOICE_ENABLED'),'code_execution':False,'captions_enabled':enabled() and flag('UNIFIED_CAPTIONS_ENABLED'),'office_enabled':enabled() and flag('UNIFIED_OFFICE_ENABLED'),'research_enabled':enabled() and flag('UNIFIED_RESEARCH_ENABLED'),'image_edit_enabled':enabled() and flag('UNIFIED_IMAGE_EDIT_ENABLED')}
 @router.post('/v1/unified/quote')
 def quote(body:Brief,request:Request):
     require_origin(request)
@@ -70,6 +71,7 @@ def create(body:Brief,request:Request,w=Depends(session)):
     with db() as c:
         member=c.execute('SELECT * FROM workspaces WHERE id=%s FOR UPDATE',(wid,)).fetchone()
         if not prepayment.can_generate(member):raise HTTPException(403,'AI access requires an invitation during prepayment launch or an active membership')
+        if p['kind'] in ('photo','photo_edit') and pilot_images.available() and not prepayment.invited(member):raise HTTPException(403,'Private image pilot requires an invitation')
         prepayment.grant(c,member)
         old=c.execute('SELECT id,state,credits,payload FROM unified_jobs WHERE workspace_id=%s AND request_id=%s',(wid,body.request_id)).fetchone()
         if old:
@@ -107,7 +109,19 @@ def download(jid:UUID,asset:str,w=Depends(session)):
     with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND state='complete'",(jid,w['id'])).fetchone()
     if not r or asset not in (r['result'] or {}).get('assets',[]):raise HTTPException(404,'Asset unavailable')
     if asset not in ('final.mp4','track.mp3','voice.mp3','photo.jpg','script.txt','code.txt','answer.txt','captions.srt'):raise HTTPException(404,'Asset unavailable')
+    if asset=='photo.jpg' and r['result'].get('storage')=='private_database':
+        from app.clip import origin
+        return {'url':origin()+f'/v1/unified/jobs/{jid}/pilot-image'}
     return {'url':signed(f'unified/{w["id"]}/{jid}/{asset}')}
+
+@router.get('/v1/unified/jobs/{jid}/pilot-image')
+def pilot_image(jid:UUID,w=Depends(session)):
+    with db() as c:r=c.execute("SELECT 1 FROM unified_jobs WHERE id=%s AND workspace_id=%s AND state='complete'",(jid,w['id'])).fetchone()
+    if not r:raise HTTPException(404,'Image unavailable')
+    raw=pilot_images.get(jid,w['id'])
+    if raw is None:raise HTTPException(404,'Image unavailable')
+    return Response(raw,media_type='image/jpeg',headers={'Content-Disposition':'attachment; filename="lityfied-image.jpg"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
+
 
 class MembershipPurchase(BaseModel):
     request_id:UUID

@@ -246,7 +246,7 @@ def enqueue_boot_verification():
     # never triggered by deployment or an automatic retry.
     sha=env('RENDER_GIT_COMMIT')
     if env('LIVE_VERIFY_ON_BOOT','true').lower()!='true' or not re.fullmatch(r'[0-9a-f]{40}',sha):return
-    rid=uuid5(NAMESPACE_URL,'lityfied-live-verify:'+sha)
+    rid=uuid5(NAMESPACE_URL,'lityfied-live-verify:'+sha+':'+env('LIVE_VERIFY_REVISION','1'))
     with db() as c:
         c.execute('SELECT pg_advisory_xact_lock(%s)',(LOCK,))
         if c.execute('SELECT 1 FROM admin_live_verifications WHERE id=%s',(rid,)).fetchone():return

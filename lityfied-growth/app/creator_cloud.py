@@ -83,7 +83,10 @@ def command(body:Command,request:Request,w=Depends(session)):
     if env('CREATOR_CLOUD_ENABLED','true').lower()!='true':raise HTTPException(503,'Creator cloud is not enabled')
     wid=w['id']
     if body.action=='start':return {'ok':True}
-    if body.action=='ai-plan':return plan(body,wid)
+    if body.action=='ai-plan':
+        from app.prepayment import can_generate
+        if not can_generate(w):raise HTTPException(403,'AI storyboard access requires invitation or active membership')
+        return plan(body,wid)
     with db() as c:
         c.execute('SELECT id FROM workspaces WHERE id=%s FOR UPDATE',(wid,))
         if body.action=='list':

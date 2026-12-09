@@ -15,7 +15,7 @@ from app.project_contract import citation_urls
 from app.voice_profiles import voice_for
 from app.code_bundle import validate_bundle
 from app.office import validate as office_validate,export as office_export
-from app import captions,ltx
+from app import captions,ltx,pilot_images
 
 MUSIC='elevenlabs/music/v2.5'
 class ConfirmedFailure(RuntimeError):pass
@@ -88,7 +88,7 @@ def source_bytes(j,p):
     elif p.get('source_job_id'):
         with db() as c:r=c.execute("SELECT result FROM unified_jobs WHERE id=%s AND workspace_id=%s AND project_id=%s AND state='complete' AND kind IN ('photo','photo_edit')",(p['source_job_id'],j['workspace_id'],j['project_id'])).fetchone()
         if not r or 'photo.jpg' not in (r['result'] or {}).get('assets',[]):raise ValueError('Source image unavailable')
-        raw=storage.get_bytes(f"unified/{j['workspace_id']}/{p['source_job_id']}/photo.jpg")
+        raw=pilot_images.get(p['source_job_id'],j['workspace_id']) if r['result'].get('storage')=='private_database' else storage.get_bytes(f"unified/{j['workspace_id']}/{p['source_job_id']}/photo.jpg")
     else:return None
     if not raw.startswith(b'\xff\xd8') or len(raw)>12_000_000:raise ValueError('Invalid source image')
     return raw
@@ -133,6 +133,10 @@ def image(j,p,cp):
     elif kind=='video' and cp['index']==0 and (p.get('source_image_id') or p.get('source_job_id')):raw=source_bytes(j,p)
     else:raw=provider.image({'style':style},{'plan':{'image':prompt}})
     name='photo.jpg' if kind in ('photo','photo_edit') else f'frame-{cp["index"]:02}.jpg'
+    if kind in ('photo','photo_edit') and pilot_images.available():
+        pilot_images.put(j,raw)
+        finish(j,{'assets':['photo.jpg'],'storage':'private_database'})
+        return
     storage.put_bytes(root(j)+name,raw,'image/jpeg')
     if kind in ('photo','photo_edit'):finish(j,{'assets':['photo.jpg']})
     else:save(j,'video_submit',cp)
