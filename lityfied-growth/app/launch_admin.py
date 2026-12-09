@@ -21,6 +21,8 @@ def private(response):response.headers['Cache-Control']='private, no-store'
 @router.get('/admin',response_class=HTMLResponse)
 def page(w=Depends(admin)):
     return HTMLResponse(Path('web/launch-admin.html').read_text(),headers={'Cache-Control':'private, no-store'})
+@router.get('/core',response_class=HTMLResponse)
+def core_page():return HTMLResponse(Path('web/core-studio.html').read_text(),headers={'Cache-Control':'no-store'})
 @router.get('/v1/unified/core/config')
 def public_catalog(response:Response):
     private(response)

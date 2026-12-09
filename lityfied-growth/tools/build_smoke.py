@@ -30,6 +30,10 @@ def main():
         assert client.get('/v1/launch-admin/summary').status_code==401
         assert client.post('/v1/launch-admin/refund',json={}).status_code==401
         assert client.get('/assets/launch-admin.js').status_code==200
+        assert client.get('/core').status_code==200
+        assert client.get('/assets/core-studio.js').status_code==200
+        assert client.get('/v1/unified/core/jobs/'+str(uuid4())+'/preview/photo.jpg').status_code==401
+        print('PASS: core studio page, assets and authenticated media preview',flush=True)
         from app import core_launch,launch_admin
         from fastapi import HTTPException
         with patch.dict(__import__('os').environ,{},clear=True):
