@@ -44,7 +44,7 @@ async function proxy(req,res,url,destination){
  if(unsafe&&!signedWebhook&&!(admin&&!req.headers.origin)&&!publicOrigins.has(req.headers.origin))return body(res,403,{error:'Invalid request origin'});
  if(admin&&!req.headers.authorization)return body(res,401,{error:'Administrator token required'});
  const headers={accept:req.headers.accept||'*/*'};
- for(const k of ['content-type','cookie','authorization','if-match','stripe-signature','x-twilio-signature','x-hub-signature-256','x-github-delivery','x-github-event'])if(req.headers[k])headers[k]=req.headers[k];
+ for(const k of ['content-type','cookie','authorization','if-match','range','stripe-signature','x-twilio-signature','x-hub-signature-256','x-github-delivery','x-github-event'])if(req.headers[k])headers[k]=req.headers[k];
  if(unsafe&&!signedWebhook)headers.origin=upstreamOrigin;
  let data;
  if(unsafe){
@@ -59,7 +59,7 @@ async function proxy(req,res,url,destination){
  const u=new URL(upstream+destination);
  u.search=url.search;
  const response=await fetch(u,{method,headers,body:data,redirect:'manual',signal:AbortSignal.timeout(65000)});
- for(const k of ['content-type','content-disposition','cache-control','content-security-policy','referrer-policy','x-frame-options','x-content-type-options','retry-after']){
+ for(const k of ['content-type','content-disposition','content-range','accept-ranges','cache-control','content-security-policy','referrer-policy','x-frame-options','x-content-type-options','retry-after']){
   const v=response.headers.get(k);if(v)res.setHeader(k,v);
  }
  const cookies=response.headers.getSetCookie();if(cookies.length)res.setHeader('Set-Cookie',cookies);
