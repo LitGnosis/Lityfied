@@ -23,8 +23,8 @@ services:
     plan: 0.5c-512mb
     rootDir: lityfied-growth
     dockerfilePath: ./Dockerfile
-    # Apply to the existing API only after a restored-backup verification passes.
-    preDeployCommand: python -m app.cli migrate && python -m alembic -c alembic.ini upgrade head
+    # Docker ENTRYPOINT migrates inside the private network before API/worker startup.
+    preDeployCommand: python -m app.startup --migrate-only
     healthCheckPath: /readyz
     autoDeployTrigger: 'off'
     envVars:
@@ -101,6 +101,12 @@ services:
 envVarGroups:
   - name: lityfied-growth-live-shared
     envVars:
+      - key: LIVE_VERIFY_ADMIN_TOKEN
+        generateValue: true
+      - key: LIVE_VERIFY_PAID_ENABLED
+        value: 'false'
+      - key: LIVE_VERIFY_VIDEO_ENGINE
+        sync: false
       - key: CREATOR_CLOUD_ENABLED
         value: 'false'
       - key: CREATOR_AI_PLAN_ENABLED

@@ -160,6 +160,9 @@ def work(fid):
 
 def run():
     if not all(shutil.which(x) for x in ('ffmpeg','ffprobe')): raise RuntimeError('FFmpeg missing')
+    from threading import Thread
+    from app.live_verify import run as verify_loop
+    Thread(target=verify_loop,name='live-verify',daemon=True).start()
     while True:
         try:
             from app.creative_worker import work_one

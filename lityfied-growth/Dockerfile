@@ -13,4 +13,5 @@ COPY --chown=app:app . .
 COPY --from=browsercheck /js-check-passed /tmp/js-check-passed
 USER app
 RUN python -m compileall -q app tools && python -m tools.build_smoke
+ENTRYPOINT ["python","-m","app.startup"]
 CMD ["sh","-c","exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]

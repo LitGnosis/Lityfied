@@ -95,6 +95,7 @@ def ready():
             c.execute('SELECT omni_run_id,depends_on FROM unified_jobs LIMIT 1')
             c.execute('SELECT 1 FROM cinema_manuscripts LIMIT 1')
             c.execute('SELECT 1 FROM cinema_manuscript_chunks LIMIT 1')
+            c.execute('SELECT 1 FROM admin_live_verifications LIMIT 1')
             if flag('CREATOR_CLOUD_ENABLED'):
                 c.execute('SELECT project,deleted_at FROM creator_projects LIMIT 1')
             if flag('LEADDESK_PHASE1_ENABLED'):
@@ -417,3 +418,6 @@ def leaddesk_page():return Path('web/leaddesk.html').read_text()
 
 from app.creator_cloud import router as creator_cloud_router
 app.include_router(creator_cloud_router)
+
+from app.live_verify import router as live_verify_router
+app.include_router(live_verify_router)
