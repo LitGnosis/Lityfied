@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Lit Gnosis Screening Network",
+  "language": "en",
+  "type": "owned-site on-demand catalog",
+  "distributionStatus": "Not an approved FAST channel feed. Third-party media URLs and commercial rights require validation before distribution.",
+  "items": [
+    {
+      "id": "the-programming-teaser",
+      "title": "THE PROGRAMMING — Development Teaser",
+      "kind": "development teaser",
+      "page": "https://www.youtube.com/watch?v=hW6QqFws2i4",
+      "media": "https://assets.vidiq.com/compositions/b71f39bb-5b61-402f-bd1c-7ce56bd20f7f/zcdggyewylwpq900jlfvq06h.mp4",
+      "durationSeconds": 28,
+      "audience": "general"
+    },
+    {
+      "id": "mirror",
+      "title": "The Mirror That Changed Nothing",
+      "kind": "independent visual essay",
+      "page": "https://share.descript.com/view/ND4ACnigmyO",
+      "audience": "general"
+    },
+    {
+      "id": "old-rule",
+      "title": "The Old Rule You Never Agreed To",
+      "kind": "independent visual essay",
+      "page": "https://share.descript.com/view/O76QEeoEeNu",
+      "audience": "general"
+    },
+    {
+      "id": "thoughts",
+      "title": "Stop Believing Every Thought",
+      "kind": "independent visual essay",
+      "page": "https://share.descript.com/view/NyIGFNDkh2g",
+      "audience": "general"
+    },
+    {
+      "id": "lore",
+      "title": "Lit Gnosis Lore Exhibition",
+      "kind": "lore exhibition",
+      "page": "https://share.descript.com/view/L08VsA4yhMk",
+      "audience": "general"
+    }
+  ]
+}
