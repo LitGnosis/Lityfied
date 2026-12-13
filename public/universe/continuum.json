@@ -1,0 +1,147 @@
+{
+  "version": "1.1",
+  "title": "The Illumination Continuum",
+  "creator": "Joey Sosa aka JoeyGotMeLit",
+  "status": "Owner-directed fictional cosmology; new character details are proposed canon",
+  "premise": "Within the fictional Construct, the Gnosis Flame symbolizes human agency and the capacity to learn. Shadow Parasites are fictional manifestations of inherited fear, guilt and coercive incentives. Illumination opens choices; it does not grant control over another person.",
+  "eras": [
+    [
+      "Age of Sleep",
+      "The Grid coordinates society; useful rules become automatic obligations. Director Vane centralizes the Civic Signal Authority."
+    ],
+    [
+      "Age of Invisible Debt",
+      "The Ledger Guild commercializes approval and the hidden costs of obligation. Echoes gather around repeated unexamined choices."
+    ],
+    [
+      "Great Unprogramming",
+      "Kaelen Vance discovers Illumination Sight; the Archive releases contested Transmissions. Elias, Nadia and Imani question their own districts."
+    ],
+    [
+      "Architect Era",
+      "Jalen and the Lantern Collective build the Citadel and Commons around voluntary cooperation. Master Sora relinquishes authority rather than demanding obedience."
+    ]
+  ],
+  "characters": [
+    [
+      "Kaelen Vance",
+      "Illusion Breaker",
+      "Former Grid signal technician; recognizes fictional chains; must distinguish evidence from suspicion. His gift fails when he substitutes certainty for curiosity."
+    ],
+    [
+      "Master Sora",
+      "Mentor",
+      "Keeper of the Brass Key; teaches inquiry and consent. His arc is to make himself unnecessary."
+    ],
+    [
+      "Director Vane",
+      "Antagonist",
+      "Civic Signal administrator who mistakes predictability for safety. His conflict is control versus trust."
+    ],
+    [
+      "Elias Vale",
+      "The Programmed",
+      "Meridian worker; discovers the Unread Receipt."
+    ],
+    [
+      "Nadia",
+      "Nice Martyr",
+      "Vesper caregiver; learns generosity without self-erasure."
+    ],
+    [
+      "Imani",
+      "Illusion Breaker",
+      "Halcyon sound editor; learns to scrutinize her own interpretations."
+    ],
+    [
+      "Jalen",
+      "Illuminated Architect",
+      "Designer of the Quiet Room; builds institutions that distribute power."
+    ],
+    [
+      "Lit",
+      "Bright Explorer",
+      "Curiosity and courage."
+    ],
+    [
+      "Bubbles",
+      "Boundary Guardian",
+      "Asks before touching; accepts no."
+    ],
+    [
+      "Breathe",
+      "Calm Cloud",
+      "Models comfortable breathing and asking a trusted adult for help."
+    ],
+    [
+      "Coiny",
+      "Abundance Twin",
+      "Practices saving and sharing by choice."
+    ],
+    [
+      "Sprout",
+      "Abundance Twin",
+      "Models patience and growth."
+    ]
+  ],
+  "powers": [
+    [
+      "Gnosis Flame",
+      "Fictional spark of agency",
+      "Spiritual metaphor; not a measured biological energy."
+    ],
+    [
+      "Illumination Sight",
+      "Reveals fictional tethers and hidden choices",
+      "Attention, cognitive biases and metacognition are relevant analogies; the RAS regulates arousal and attention, not manifestation."
+    ],
+    [
+      "Sovereignty Domain",
+      "A fictional zone protecting voluntary choices",
+      "Autonomic regulation and assertive communication may help with stress and boundaries; not a guarantee of vagal control or safety."
+    ],
+    [
+      "Observer Gate",
+      "A fictional branching decision mechanism",
+      "Behavioral economics examines decisions and framing. Quantum measurements do not establish that conscious thought creates external reality."
+    ]
+  ],
+  "laws": [
+    [
+      "Law of Expensive Niceness",
+      "Unchecked people-pleasing may cost time, energy and resources; poverty has many structural and individual causes."
+    ],
+    [
+      "The Illusion Principle",
+      "Unexamined beliefs can influence decisions; they do not determine every outcome."
+    ],
+    [
+      "The Sovereignty Standard",
+      "Boundaries communicate limits and guide our own actions; they do not control the universe or other people."
+    ]
+  ],
+  "dimensions": [
+    [
+      "Matrix Grid",
+      "/metaverse.html"
+    ],
+    [
+      "Sovereignty Citadel",
+      "/metaverse.html"
+    ],
+    [
+      "After Dark Sanctum (18+)",
+      "/metaverse.html"
+    ],
+    [
+      "Glowville: The Origin Realm",
+      "/glowville-game.html"
+    ]
+  ],
+  "sources": [
+    "https://www.ncbi.nlm.nih.gov/books/NBK549835/",
+    "https://van.physics.illinois.edu/ask/listing/25685",
+    "https://www.apa.org/"
+  ],
+  "continuity": "The established anthology characters remain intact. Kaelen, Sora and Vane expand their shared setting; Glowville is separately accessible. No connection to excluded novels is assumed."
+}
