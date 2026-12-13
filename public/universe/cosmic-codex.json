@@ -1,0 +1,81 @@
+{
+  "version": "1.2-proposed",
+  "realms": [
+    [
+      "The First Flame",
+      "Origin myth",
+      "A pre-Grid symbolic realm. The Flame is a metaphor for potential, not a substance; its guardians can offer light but never compel belief."
+    ],
+    [
+      "The Ancient Archive",
+      "Memory and contested histories",
+      "The Eternal Codex records competing accounts and their provenance. The Brass Key opens records with permission, not minds."
+    ],
+    [
+      "The Construct",
+      "Matrix Grid and Ledger District",
+      "Civic Signal Authority manages infrastructure; factions exploit fear, scarcity and unexamined obligations. Its systems can be repaired, not merely destroyed."
+    ],
+    [
+      "The Veil",
+      "After Dark Sanctum · adults",
+      "Noir stories of attachment, consent, power and accountability; choices here affect relationships rather than granting supernatural dominance."
+    ],
+    [
+      "The Sovereignty Citadel",
+      "Architect Era",
+      "A voluntary sanctuary built by Jalen and the Lantern Collective. Any architect can be questioned; no single person owns the light."
+    ],
+    [
+      "Glowville: Origin Realm",
+      "Separate family continuity",
+      "Lit, Bubbles, Breathe, Coiny and Sprout practice permission, kindness and problem solving. No adult crossover is required."
+    ],
+    [
+      "The Infinite Continuum",
+      "Future generations",
+      "Successors confront the consequences of their predecessors' institutions. New cultures may disagree with the founders while preserving freedom to choose."
+    ]
+  ],
+  "factions": [
+    [
+      "Guilt Harvesters",
+      "An extremist branch of the fictional Ledger Guild that treats gratitude as debt. Their magic weakens when commitments are voluntary and transparent."
+    ],
+    [
+      "Scarcity Syndicate",
+      "A rival coalition that hoards fictional resource access and sells certainty; not a claim that poverty is caused by mindset or any real group."
+    ],
+    [
+      "Illusion Weavers",
+      "A splinter of Civic Signal Authority that edits records and suppresses context. Their power fails when sources and corrections are made accessible."
+    ],
+    [
+      "Order of Illuminated Architects",
+      "A voluntary network descended from the Lantern Collective. It must distribute authority and submit its own decisions to scrutiny."
+    ],
+    [
+      "Glowville Lightkeepers",
+      "Family-world guardians who protect play, permission and curiosity, with no adult recruitment or combat."
+    ]
+  ],
+  "slate": [
+    [
+      "Phase 1 · The First Signal",
+      "Existing books and anthology; The First Signal and archive mission; anime pilot and The Programming feature in development; Glowville browser game. New crossover: the Brass Key appears in adult fiction."
+    ],
+    [
+      "Phase 2 · Invisible Debt",
+      "Proposed Ledger District novel, Illusion Breaker season 1, The Programming completed short, Escape the Construct game and Glowville sharing special. Shared artifact: Unread Receipt."
+    ],
+    [
+      "Phase 3 · War of Interpretations",
+      "Proposed second anime season, The Archive feature, investigative narrative game and independent Glowville kindness special. The conflict centers on conflicting evidence rather than a single all-knowing hero."
+    ],
+    [
+      "Phase 4 · Infinite Continuum",
+      "Proposed next-generation novel cycle, Architect anthology films, world-building game and family adventure specials. Successors question the founding order. The Lantern remains an open symbol."
+    ]
+  ],
+  "continuity": "Supplements v1.1; preserves four core dimensions and nine atlas portals."
+}
