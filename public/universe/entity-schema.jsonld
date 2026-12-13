@@ -1,0 +1,95 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://lityfied.com/#organization",
+      "name": "Lityfied",
+      "url": "https://lityfied.com/",
+      "description": "Creative technology, spatial computing, interactive entertainment and media distribution brand."
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://litgnosis.com/#organization",
+      "name": "Lit Gnosis",
+      "url": "https://litgnosis.com/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://lityfied.com/#website",
+      "url": "https://lityfied.com/",
+      "name": "Lityfied",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://litgnosis.com/#website",
+      "url": "https://litgnosis.com/",
+      "name": "Lit Gnosis",
+      "publisher": {
+        "@id": "https://litgnosis.com/#organization"
+      }
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": "https://lityfied.com/universe.html#page",
+      "url": "https://lityfied.com/universe.html",
+      "name": "Lityfied Universe",
+      "isPartOf": {
+        "@id": "https://lityfied.com/#website"
+      },
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "about": [
+        {
+          "@id": "https://litgnosis.com/#organization"
+        },
+        {
+          "@id": "https://lityfied.com/universe/metaverse.html#game"
+        },
+        {
+          "@id": "https://litgnosis.com/#podcast"
+        }
+      ]
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://lityfied.com/universe/metaverse.html#game",
+      "name": "The Lit Gnosis Matrix — browser preview",
+      "url": "https://lityfied.com/universe/metaverse.html",
+      "gamePlatform": "Web browser",
+      "creator": {
+        "@id": "https://litgnosis.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "description": "Experimental interactive Matrix Grid and Sovereignty Citadel preview."
+    },
+    {
+      "@type": "VirtualLocation",
+      "@id": "https://lityfied.com/universe/metaverse.html#location",
+      "name": "Lityfied Matrix browser world",
+      "url": "https://lityfied.com/universe/metaverse.html"
+    },
+    {
+      "@type": "VirtualLocation",
+      "@id": "https://lityfied.com/universe/metaverse.html#glowville",
+      "name": "Glowville Sky Island browser preview",
+      "url": "https://lityfied.com/universe/metaverse.html?realm=glowville"
+    },
+    {
+      "@type": "PodcastSeries",
+      "@id": "https://litgnosis.com/#podcast",
+      "name": "L.I.T. Tactical Dispatch",
+      "url": "https://podcasts.apple.com/us/podcast/l-i-t-tactical-dispatch/id6845738586",
+      "webFeed": "https://litgnosis.com/podcast.xml",
+      "publisher": {
+        "@id": "https://litgnosis.com/#organization"
+      }
+    }
+  ]
+}
