@@ -1,9 +1,9 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "title": "Lit Gnosis Screening Network",
   "language": "en",
   "type": "owned-site on-demand catalog",
-  "distributionStatus": "Not an approved FAST channel feed. Third-party media URLs and commercial rights require validation before distribution.",
+  "distributionStatus": "On-demand discovery on Lityfied only; not a live channel, program schedule, HLS playlist, XMLTV guide, or approved FAST feed. No commercial redistribution rights are granted.",
   "items": [
     {
       "id": "the-programming-teaser",
@@ -12,6 +12,17 @@
       "page": "https://www.youtube.com/watch?v=hW6QqFws2i4",
       "media": "https://assets.vidiq.com/compositions/b71f39bb-5b61-402f-bd1c-7ce56bd20f7f/zcdggyewylwpq900jlfvq06h.mp4",
       "durationSeconds": 28,
+      "audience": "general",
+      "mediaAvailability": "external preview host; original listing is the fallback"
+    },
+    {
+      "id": "lityfied-studio-ident",
+      "title": "Lityfied Studio Ident",
+      "kind": "studio ident",
+      "page": "https://lityfied.com/universe/tv.html#studio-ident-title",
+      "media": "https://lityfied.com/universe/lityfied-studio-ident.mp4",
+      "durationSeconds": 19,
+      "mediaAvailability": "first-party MP4; on-demand only",
       "audience": "general"
     },
     {
@@ -41,6 +52,20 @@
       "kind": "lore exhibition",
       "page": "https://share.descript.com/view/L08VsA4yhMk",
       "audience": "general"
+    },
+    {
+      "id": "lantern-signal",
+      "title": "Lantern Signal: The Night the Beacons Went Dark",
+      "kind": "animated short",
+      "page": "https://www.youtube.com/watch?v=SfLYuW_xACI",
+      "audience": "general"
+    },
+    {
+      "id": "i-said-friday",
+      "title": "I Said Friday. Not Every Friday.",
+      "kind": "After Dark short",
+      "page": "https://www.dailymotion.com/video/xc50262",
+      "audience": "adult"
     }
   ]
 }
