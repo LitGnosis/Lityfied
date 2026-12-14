@@ -8,7 +8,7 @@ E=dict(LITYFIED_COLOCATED_WORKERS=m.AUTH,LITYFIED_MEDIA_PROVIDER_FENCE='true',LI
 
 class Tests(unittest.TestCase):
     def test_scope(self):
-        self.assertEqual(m.policy(E),['fixture@example.invalid'])
+        self.assertEqual(m.policy(E),(['fixture@example.invalid'],None,None))
         for overrides in ({'AUDIO_PROVIDER':'vendor'},{'PAID_CHECKOUT_ENABLED':'true'},{'PREPAYMENT_INVITE_EMAILS':''},
                           {'LITYFIED_COLOCATED_MEDIA_MODE':'normal'},{'LITYFIED_MEDIA_PROVIDER_FENCE':'false'}):
             with self.assertRaises(ValueError): m.policy(dict(E,**overrides))
@@ -16,8 +16,8 @@ class Tests(unittest.TestCase):
         c=Mock()
         c.execute.return_value.fetchone.return_value=None
         render=Mock()
-        self.assertFalse(m.work(m.policy(E),db=lambda:contextlib.nullcontext(c),synthesize=render,progress=lambda k:None))
-        c.execute.assert_called_once_with(m.CLAIM,(['fixture@example.invalid'],))
+        self.assertFalse(m.work(m.policy(E)[0],db=lambda:contextlib.nullcontext(c),synthesize=render,progress=lambda k:None))
+        c.execute.assert_called_once_with(m.CLAIM,(['fixture@example.invalid'],None,None))
         self.assertIn("j.kind='music'",m.CLAIM)
         self.assertIn("lower(w.owner_email)=ANY",m.CLAIM)
         self.assertIn("SKIP LOCKED",m.CLAIM)

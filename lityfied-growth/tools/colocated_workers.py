@@ -29,7 +29,7 @@ def plan(env):
     kinds = approved_kinds(env)
     if env.get('LITYFIED_MEDIA_PROVIDER_FENCE') != 'true':
         raise ValueError('provider fence is required')
-    if env.get('LITYFIED_COLOCATED_MEDIA_MODE') not in ('synthetic-local-only','native-instrumental-only'):
+    if env.get('LITYFIED_COLOCATED_MEDIA_MODE') not in ('synthetic-local-only','native-instrumental-only','native-owner-audio'):
         raise ValueError('production media is not clearance-tested')
     read, write = env.get('LITYFIED_PREFLIGHT_DATABASE_URL'), env.get('DATABASE_URL')
     if not read or not write:
@@ -109,7 +109,7 @@ def supervise(env, *, preflight, spawn=subprocess.Popen):
         read, _ = plan(env)
         preflight(read)
         # Both workers are direct run() invocations, not their migration entrypoints.
-        native = env.get('LITYFIED_COLOCATED_MEDIA_MODE') == 'native-instrumental-only'
+        native = env.get('LITYFIED_COLOCATED_MEDIA_MODE') in ('native-instrumental-only','native-owner-audio')
         media = 'tools.colocated_native_media' if native else 'tools.colocated_media'
         commands = ([sys.executable, '-m', media],
                     [sys.executable, '-m', 'tools.colocated_workers', '--automation-child'])
@@ -130,7 +130,8 @@ def supervise(env, *, preflight, spawn=subprocess.Popen):
             if idx == 0 and native:
                 child_env.update({k: runtime_env[k] for k in (
                     'DATABASE_URL','NATIVE_AUDIO_ENABLED','PREPAYMENT_MODE',
-                    'PAID_CHECKOUT_ENABLED','AUDIO_PROVIDER','PREPAYMENT_INVITE_EMAILS')
+                    'PAID_CHECKOUT_ENABLED','AUDIO_PROVIDER','PREPAYMENT_INVITE_EMAILS',
+                    'LITYFIED_REVIEWED_VOICE_JOB_ID','LITYFIED_REVIEWED_VOICE_PROMPT_SHA256')
                     if k in runtime_env})
             child_env['LITYFIED_COLOCATED_PROGRESS_PATH'] = str(paths[idx])
             children.append(spawn(command, env=child_env, start_new_session=True))

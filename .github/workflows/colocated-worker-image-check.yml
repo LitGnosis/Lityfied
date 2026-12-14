@@ -107,25 +107,43 @@ jobs:
           SELECT gen_random_uuid(),id,gen_random_uuid(),'music',
             '{"kind":"music","rights":true,"instrumental":true,"seconds":15,"prompt":"Original local fixture cue"}',2
           FROM workspaces WHERE owner_email='fixture@example.invalid';
+          INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,credits)
+          SELECT t.id::uuid,w.id,gen_random_uuid(),'voice',jsonb_build_object('kind','voice','rights',true,'prompt',t.prompt),1
+          FROM workspaces w CROSS JOIN (VALUES
+            ('eaf59bf5-98a2-4948-b58b-a838966f6a75','The lantern is steady. The path is clear.'),
+            ('eaf59bf5-98a2-4948-b58b-a838966f6a76','An unreviewed queued voice request.')
+          ) AS t(id,prompt) WHERE w.owner_email='fixture@example.invalid';
           SQL
+          reviewed_digest="$(printf '%s' 'The lantern is steady. The path is clear.' | sha256sum | cut -d' ' -f1)"
           docker run -d --name "$runner" --network "$net" --cpus 1 --memory 2g \
             -e DATABASE_URL="$db" -e LITYFIED_PREFLIGHT_DATABASE_URL="$reader" \
             -e LITYFIED_COLOCATED_WORKERS=reviewed-and-authorized \
             -e LITYFIED_AUTOMATION_PROCESSING=reviewed-and-authorized -e LITYFIED_AUTOMATION_JOB_KINDS=owner_email \
-            -e LITYFIED_MEDIA_PROVIDER_FENCE=true -e LITYFIED_COLOCATED_MEDIA_MODE=native-instrumental-only \
+            -e LITYFIED_MEDIA_PROVIDER_FENCE=true -e LITYFIED_COLOCATED_MEDIA_MODE=native-owner-audio \
+            -e LITYFIED_REVIEWED_VOICE_JOB_ID=eaf59bf5-98a2-4948-b58b-a838966f6a75 \
+            -e LITYFIED_REVIEWED_VOICE_PROMPT_SHA256="$reviewed_digest" \
             -e NATIVE_AUDIO_ENABLED=true -e PREPAYMENT_MODE=true -e PREPAYMENT_INVITE_EMAILS=fixture@example.invalid "$image"
           done_count=0
           for attempt in $(seq 1 35); do
             done_count=$(docker exec -e PGPASSWORD="$fixture_pass" "$pg" psql -X -At -h 127.0.0.1 -U postgres -d lityfied_fixture \
-              -c "SELECT count(*) FROM unified_jobs j JOIN native_assets a ON a.job_id=j.id AND a.workspace_id=j.workspace_id WHERE j.kind='music' AND j.state='complete' AND a.name='track.mp3' AND octet_length(a.data)>50000")
-            if [[ "$done_count" == 1 ]]; then break; fi
+              -c "SELECT count(*) FROM unified_jobs j JOIN native_assets a ON a.job_id=j.id AND a.workspace_id=j.workspace_id WHERE j.state='complete' AND ((j.kind='music' AND a.name='track.mp3' AND octet_length(a.data)>50000) OR (j.id='eaf59bf5-98a2-4948-b58b-a838966f6a75' AND ((a.name='voice.mp3' AND octet_length(a.data)>1000) OR (a.name='captions.srt' AND octet_length(a.data)>20))))")
+            if [[ "$done_count" == 3 ]]; then break; fi
             sleep 1
           done
           docker logs "$runner"
-          test "$done_count" = 1
+          test "$done_count" = 3
           docker stop --timeout 28 "$runner"
           test "$(docker inspect --format '{{.State.ExitCode}}' "$runner")" = 0
-          echo 'PASS: existing native music queue produced one private MP3 on PostgreSQL without provider credentials'
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          DO $check$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM unified_jobs WHERE id='eaf59bf5-98a2-4948-b58b-a838966f6a76' AND state='queued' AND started_at IS NULL)
+               OR EXISTS (SELECT 1 FROM native_assets WHERE job_id='eaf59bf5-98a2-4948-b58b-a838966f6a76') THEN
+               RAISE EXCEPTION 'unreviewed voice must stay queued';
+            END IF;
+          END $check$;
+          SQL
+          echo 'PASS: private instrumental MP3 and reviewed local voice MP3/SRT committed; unreviewed voice stayed queued'
           docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
           DO $check$
           BEGIN
