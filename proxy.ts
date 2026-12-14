@@ -10,6 +10,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
   const path = request.nextUrl.pathname;
+  // The intake route enforces its own configuration, origin, validation and limits.
+  // Preserve the existing read-only defaults for every other API and method.
+  const intakeAllowed = path === "/api/inquiries" && (
+    request.method === "GET" ||
+    (request.method === "POST" && process.env.ENABLE_LITYFIED_INQUIRIES === "true")
+  );
+  if (intakeAllowed) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   if (path === "/api" || path.startsWith("/api/") ||
       (request.method !== "GET" && request.method !== "HEAD")) {
     return NextResponse.json(
