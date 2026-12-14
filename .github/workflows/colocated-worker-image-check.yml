@@ -1,0 +1,34 @@
+name: Co-located worker image verification
+on:
+  push:
+    branches: [staging/lityfied-no-new-cost-workers]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build the pinned co-located worker image
+        run: docker build --pull --tag "lityfied-colocated:$GITHUB_SHA" --file lityfied-growth/Dockerfile.colocated-workers lityfied-growth
+      - name: Verify image entrypoint and runtime without network or credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="lityfied-colocated:$GITHUB_SHA"
+          test "$(docker image inspect --format '{{json .Config.Entrypoint}}' "$image")" = '["python","-m","tools.colocated_workers"]'
+          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = app
+          args=(--rm --network none --cpus 1 --memory 2g --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges:true)
+          set +e
+          timeout 30s docker run "${args[@]}" "$image" > startup.log 2>&1
+          status=$?
+          set -e
+          cat startup.log
+          test "$status" = 1
+          grep -Fq 'FAIL CLOSED: shared worker startup failed' startup.log
+          timeout 60s docker run "${args[@]}" --entrypoint python "$image" -m tools.colocated_worker_smoke
