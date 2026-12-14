@@ -9,11 +9,11 @@ const next=()=>({status:200,headers:new Headers()});
 const replier={next,json:(_payload,{status,headers})=>({status,headers:new Headers(headers)})};
 const proxy=vm.runInNewContext(source+'\nproxy',{NextResponse:replier,process:{env}});
 function call(path='/licensing',opts={}){
- const {method='GET',host='lityfied.com',hostname='lityfied.com',forwarded}=opts;
+ const {method='GET',host='lityfied.com',hostname='lityfied.com',search='',forwarded}=opts;
  const headers=new Headers();
  if(host!==null)headers.set('Host',host);
  if(forwarded)headers.set('X-Forwarded-Host',forwarded);
- return proxy({method,headers,nextUrl:{pathname:path,hostname}});
+ return proxy({method,headers,nextUrl:{pathname:path,hostname,search}});
 }
 const noindex=r=>r.headers.get('X-Robots-Tag')==='noindex, nofollow';
 test('only the 13 exact sitemap endpoints are indexable for canonical signed-out GET and HEAD',()=>{
@@ -23,6 +23,7 @@ test('only the 13 exact sitemap endpoints are indexable for canonical signed-out
   assert.equal(res.status,200);
   assert.equal(res.headers.has('X-Robots-Tag'),false,path);
  }
+ for(const search of ['?ref=campaign','?preview=1'])for(const method of ['GET','HEAD']) assert.ok(noindex(call('/licensing',{method,search})));
  for(const p of ['/universe/licensing.html','/license-terms.html','/workspace','/member','/creator-lab/film-api','/licensing/evasion','/robots.txt']){
   assert.ok(noindex(call(p)),p);
  }
