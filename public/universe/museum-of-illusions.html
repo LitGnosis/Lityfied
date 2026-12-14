@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lityfied Observatory: Perception Lab</title>
+<style>
+:root{color-scheme:dark;font:1.1rem/1.55 system-ui;background:#100d21;color:#fff5e5}body{max-width:46rem;margin:auto;padding:1rem}fieldset,section{margin:1rem 0;padding:1rem;border:1px solid #9a83c6;border-radius:.75rem;min-width:0}button,select{font:inherit;min-height:44px;padding:.4rem .7rem;color:#191026;background:#ffdc91;border:1px solid #ffdc91;border-radius:.4rem;margin:.2rem;max-width:100%}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #94eaff;outline-offset:3px}a{color:#ffc990}svg{display:block;width:100%;height:auto}summary{cursor:pointer;min-height:44px}.answer{min-height:3em}h1,h2{line-height:1.15} [hidden]{display:none!important}
+</style>
+<main id="main">
+<header><h1>Lityfied Observatory: Perception Lab</h1>
+<label for="lang" id="langLabel">Language / Idioma</label> <select id="lang"><option value="en">English</option><option value="es">Español</option></select>
+<p id="intro">Two short experiments in the Lityfied universe. Make a guess, reveal the evidence, and decide what changed your mind. No answers are saved.</p>
+<button id="speech" type="button">Read introduction aloud</button><button id="stop" type="button">Stop reading</button><p id="speechStatus" role="status"></p>
+</header>
+<section aria-labelledby="hLine"><h2 id="hLine">1. Which line looks longer?</h2>
+<svg viewBox="0 0 360 148" aria-hidden="true" focusable="false" role="presentation"><rect width="360" height="148" rx="12" fill="#241a39"/><g fill="none" stroke="#ffdc91" stroke-width="4"><path d="M100 43H260 M123 23L100 43L123 63 M237 23L260 43L237 63 M100 104H260 M77 84L100 104L77 124 M283 84L260 104L283 124"/></g><g fill="#fff5e5" font-size="20" font-family="system-ui"><text x="19" y="50">A</text><text x="19" y="111">B</text></g></svg>
+<p id="linePrompt">Compare only the horizontal segments. Choose A, B, or the same length.</p>
+<details><summary id="lineAltLabel">Nonvisual activity: compare two reports</summary><p id="lineAlt">A visitor says A seems longer. Another says B seems longer. The ruler starts at 100 and ends at 260 for both lines. Does the measurement support either visitor’s claim?</p></details>
+<div role="group" aria-labelledby="linePrompt"><button type="button" data-a="line" data-v="A">A</button><button type="button" data-a="line" data-v="B">B</button><button type="button" id="same" data-a="line" data-v="same">Same length</button></div><p class="answer" id="lineAnswer" role="status"></p>
+</section>
+<section aria-labelledby="hSymbol"><h2 id="hSymbol">2. When does a mark change meaning?</h2>
+<svg viewBox="0 0 360 135" aria-hidden="true" focusable="false" role="presentation"><rect width="360" height="135" rx="12" fill="#241a39"/><defs><path id="mark" d="M163 0V29H174 M181 0Q202 0 192 13Q204 28 181 29"/></defs><g fill="none" stroke="#ffdc91" stroke-width="3"><use href="#mark" y="17"/><use href="#mark" y="86"/></g><g fill="#fff5e5" font-size="24" font-family="system-ui"><text x="92" y="42">A</text><text x="241" y="42">C</text><text x="81" y="112">12</text><text x="239" y="112">14</text></g></svg>
+<p id="symPrompt">In the top row the mark sits between A and C. In the bottom row it sits between 12 and 14. Did the center mark itself change?</p>
+<details><summary id="symAltLabel">Nonvisual activity: compare two interpretations</summary><p id="symAlt">One identical center mark can be read as the letter B or the number 13. First imagine a letter sequence, then a number sequence. Decide what changed: the mark or the words and numbers around it.</p></details>
+<div role="group" aria-labelledby="symPrompt"><button type="button" id="changed" data-a="sym" data-v="changed">The mark changed</button><button type="button" id="context" data-a="sym" data-v="context">Only the context changed</button></div><p class="answer" id="symAnswer" role="status"></p>
+</section>
+<button id="reset" type="button">Reset answers</button><p id="resetStatus" role="status"></p>
+</main>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const en={}, es={
+intro:'Dos experimentos breves del universo Lityfied. Haz una predicción, revela la evidencia y decide qué cambió tu opinión. No se guardan respuestas.',
+speech:'Leer la introducción en voz alta',stop:'Detener la lectura',hLine:'1. ¿Qué línea parece más larga?',
+linePrompt:'Compara solo los segmentos horizontales. Elige A, B o la misma longitud.',
+lineAltLabel:'Actividad no visual: compara dos informes',lineAlt:'Una persona dice que A parece más larga. Otra dice que B parece más larga. La regla va de 100 a 260 para las dos líneas. ¿La medida respalda alguna de las dos afirmaciones?',
+same:'Misma longitud',hSymbol:'2. ¿Cuándo cambia de sentido un símbolo?',symPrompt:'En la fila superior la figura está entre A y C. En la inferior está entre 12 y 14. ¿Cambió la figura del centro?',
+symAltLabel:'Actividad no visual: compara dos interpretaciones',symAlt:'La misma figura puede leerse como la letra B o el número 13. Imagina primero una secuencia de letras y luego una de números. Decide qué cambió: la figura o lo que la rodea.',
+changed:'Cambió la figura',context:'Solo cambió el contexto',reset:'Borrar respuestas'
+};
+for(const id of Object.keys(es)) en[id]=by(id).textContent;
+const results={
+en:{line:['Both segments measure 160 units, from 100 to 260. The angled ends change the impression, not the length.','Check the measurement: both segments span 160 units. The angled ends, not the length, differ.'],sym:['The exact same shape is drawn twice. Neighbors suggest B in the letter row and 13 in the number row.','The mark is identical in both rows. Its neighbors can change how you read it.'],na:'Read-aloud is unavailable in this browser. The full text is above.',cleared:'Answers cleared.'},
+es:{line:['Los dos segmentos miden 160 unidades, de 100 a 260. Los extremos cambian la impresión, no la longitud.','Comprueba la medida: cada segmento mide 160 unidades. Solo difieren los extremos.'],sym:['La figura es idéntica. Las letras sugieren una B y los números, un 13.','La figura es idéntica en las dos filas. Lo que la rodea puede cambiar cómo la lees.'],na:'Este navegador no ofrece lectura en voz alta. El texto completo está arriba.',cleared:'Respuestas borradas.'}
+};
+const state={line:null,sym:null};
+let lang='en', speechToken=0;
+function halt(){speechToken++;if('speechSynthesis' in window)window.speechSynthesis.cancel();by('speechStatus').textContent='';}
+function render(){for(const key of Object.keys(state)){by(key+'Answer').textContent=state[key]===null?'':results[lang][key][state[key]];}}
+by('lang').addEventListener('change',()=>{halt();lang=by('lang').value==='es'?'es':'en';document.documentElement.lang=lang;for(const [id,val] of Object.entries(lang==='es'?es:en)) by(id).textContent=val;by('resetStatus').textContent='';render();});
+document.querySelectorAll('[data-a]').forEach(button=>button.addEventListener('click',()=>{const {a,v}=button.dataset;state[a]=(v==='same'||v==='context')?0:1;by('resetStatus').textContent='';render();}));
+by('reset').addEventListener('click',()=>{state.line=null;state.sym=null;render();by('resetStatus').textContent=results[lang].cleared;});
+by('stop').addEventListener('click',halt);
+by('speech').addEventListener('click',()=>{halt();const t=speechToken;const unavailable=()=>{if(t===speechToken)by('speechStatus').textContent=results[lang].na;};if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){unavailable();return;}try{const item=new SpeechSynthesisUtterance(by('intro').textContent);item.lang=lang;item.onerror=unavailable;window.speechSynthesis.speak(item);}catch{unavailable();}});
+</script>
+</html>
