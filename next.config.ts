@@ -8,10 +8,12 @@ const security = [
 const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: security },
+    { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/schema.json', destination: '/universe/entity-schema.jsonld' },
     { source: '/licensing', destination: '/universe/licensing.html' },
     { source: '/academy', destination: '/universe/academy.html' },
     { source: '/events', destination: '/universe/events.html' },
@@ -19,6 +21,7 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/universe/creator-lab.html', destination: '/creator-lab/landing.html', permanent: true },
     { source: '/read', destination: '/universe/tales.html', permanent: false },
     { source: '/shop', destination: 'https://lit-gnosis.printify.me/products', permanent: false },
     { source: '/watch', destination: '/universe/tv.html', permanent: false },

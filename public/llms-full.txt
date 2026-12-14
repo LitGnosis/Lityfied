@@ -1,0 +1,33 @@
+# Lityfied · Curated public resources
+
+> This directory describes verified public pages. It is first-party, not an independent ranking, a schedule, an inventory of subscriptions, or a claim that an inquiry constitutes a deal.
+
+## Studio and canon
+- [Lityfied home](https://lityfied.com/): Public front door to the existing studio and interactive universe.
+- [Worldwide Studio](https://lityfied.com/universe/studio.html): Reference page for the studio and publicly linked experiences; development work is labeled.
+- [Illumination Continuum](https://lityfied.com/universe/continuum.html): Fictional canon. Archetypes are storytelling devices, not diagnoses.
+- [Living Atlas](https://lityfied.com/universe/atlas.html): Worldbuilding and resource map; a narrative district is not necessarily a playable 3D world.
+- [Screening Network](https://lityfied.com/universe/tv.html): On-demand works and development previews, not a live channel or completed feature slate.
+
+## Play and reflect · general/adult
+- [Universe Arcade](https://lityfied.com/universe/arcade.html): Public index of released games and interactive stories.
+- [Archetype Wars: The Awakening](https://lityfied.com/universe/archetype-wars.html): Original six-decision browser game; local choices and optional completion mark, not account verification or paid benefits.
+- [Lantern Signal · Español](https://lityfied.com/universe/lantern-signal-es.html): Three localized relay puzzles.
+- [Lantern Signal · Português (Brasil)](https://lityfied.com/universe/lantern-signal-pt-br.html): The same original three puzzles localized for Brazilian Portuguese readers.
+- [Perception Lab](https://lityfied.com/universe/museum-of-illusions.html): Interactive exhibits about observation and interpretation.
+- [L.I.T. Canonical Reflection Guide](https://lityfied.com/architect-ai.html): Rule-based browser exercise with a curated public reference index; not connected generative AI or professional advice.
+
+## Separate family resource
+- [Lil Lit: Glowville Realm](https://lityfied.com/glowville-game.html): Caregiver-friendly browser activity; separate from adult discussion and fiction.
+
+## Learn and inquire
+- [Academy](https://lityfied.com/academy): Free self-guided activities, including L.I.T. Method, a creative storyboard lesson and a separate caregiver-led activity; not accredited.
+- [Licensing](https://lityfied.com/licensing): Ask about possible rights or partnership terms; no rights are granted by browsing or submitting a request.
+- [Wholesale](https://lityfied.com/wholesale): Information for retailers and institutions; no checkout or confirmed trade prices.
+- [Events](https://lityfied.com/events): Public materials and host inquiries, not a live calendar or booking system.
+- [Community](https://lityfied.com/community): Public learning resources and separately labeled adult discussion links; family material does not require an account.
+- [Lit Gnosis](https://litgnosis.com/): Official publishing and education brand.
+
+## Machine-readable reference
+- [Entity schema](https://lityfied.com/schema.json): Read the existing canonical JSON-LD graph.
+- [Public sitemap](https://lityfied.com/sitemap.xml): Canonical public page URLs; inclusion is not proof of search indexing.
