@@ -4,36 +4,54 @@ import signal
 import subprocess
 import sys
 import time
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 AUTH = 'reviewed-and-authorized'
 # No AI, SMS, marketing, or social-publishing jobs on the no-new-cost lane.
 ALLOWED = frozenset(('webhook', 'render_webhook', 'owner_email', 'reply_email', 'render_email'))
 
 
-def plan(env):
+def approved_kinds(env):
     if env.get('LITYFIED_COLOCATED_WORKERS') != AUTH:
         raise ValueError('co-location not authorized')
     if env.get('LITYFIED_AUTOMATION_PROCESSING') != AUTH:
         raise ValueError('automation processing not authorized')
-    read, write = env.get('LITYFIED_PREFLIGHT_DATABASE_URL'), env.get('DATABASE_URL')
-    if not read or not write:
-        raise ValueError('database binding missing')
-    def target(dsn):
-        p = urlsplit(dsn)
-        if p.scheme not in ('postgres', 'postgresql', 'postgresql+psycopg') or not p.hostname or not p.path.strip('/'):
-            raise ValueError('invalid database binding')
-        return p.hostname, p.port or 5432, p.path
-    if target(read) != target(write):
-        raise ValueError('preflight and runtime database targets differ')
     kinds = tuple(sorted(set(env.get('LITYFIED_AUTOMATION_JOB_KINDS', '').split(','))))
     if not kinds or not set(kinds) <= ALLOWED:
         raise ValueError('unapproved automation job kinds')
+    return kinds
+
+
+def plan(env):
+    kinds = approved_kinds(env)
+    read, write = env.get('LITYFIED_PREFLIGHT_DATABASE_URL'), env.get('DATABASE_URL')
+    if not read or not write:
+        raise ValueError('database binding missing')
+
+    def target(dsn):
+        p = urlsplit(dsn)
+        if (p.scheme not in ('postgres', 'postgresql', 'postgresql+psycopg') or
+            not p.hostname or not p.path.strip('/') or not p.username or p.fragment):
+            raise ValueError('invalid database binding')
+        args = parse_qsl(p.query, keep_blank_values=True)
+        # DSN parameters such as host, port, dbname, service, user, options or
+        # search_path can silently change the effective connection target.
+        if args and (len(args) != 1 or args[0][0] != 'sslmode' or
+                     args[0][1] not in ('disable', 'prefer', 'require', 'verify-ca', 'verify-full')):
+            raise ValueError('unexpected database binding parameters')
+        return (p.hostname, p.port or 5432, unquote(p.path)), unquote(p.username)
+
+    read_target, read_user = target(read)
+    write_target, write_user = target(write)
+    if read_target != write_target:
+        raise ValueError('preflight and runtime database targets differ')
+    if read_user == write_user:
+        raise ValueError('preflight requires a separate database identity')
     return read, kinds
 
 
 def automation_child():
-    _, kinds = plan(os.environ)
+    kinds = approved_kinds(os.environ)
     from app import worker
     if not set(kinds) <= set(worker.KINDS):
         raise RuntimeError('unsupported job kind')
@@ -75,13 +93,12 @@ def supervise(env, *, preflight, spawn=subprocess.Popen):
                     [sys.executable, '-m', 'tools.colocated_workers', '--automation-child'])
         runtime_env = dict(env)
         runtime_env.pop('LITYFIED_PREFLIGHT_DATABASE_URL', None)
-        # The automation child rechecks both authorization gates and the allowlist;
-        # keep its read-only binding for plan(), but never print the value.
-        for i, command in enumerate(commands):
+        # Both subprocesses receive the normal runtime binding, never the
+        # preflight-only credential. The automation child rechecks its gates.
+        for command in commands:
             if stopping:
                 return 0
-            child_env = runtime_env if i == 0 else dict(env)
-            children.append(spawn(command, env=child_env, start_new_session=True))
+            children.append(spawn(command, env=dict(runtime_env), start_new_session=True))
         print('PASS: shared worker processes launched; job completion not yet verified', flush=True)
         while not stopping:
             if any(c.poll() is not None for c in children):
