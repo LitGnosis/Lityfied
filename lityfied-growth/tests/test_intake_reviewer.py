@@ -91,3 +91,40 @@ def test_queue_fails_closed_without_readonly_role_and_masks_connector_errors(mon
     with pytest.raises(HTTPException) as unavailable:
         review.queue()
     assert unavailable.value.detail == "Reviewer unavailable"
+
+
+def test_html_queue_is_private_escaped_and_negotiated(monkeypatch):
+    service = FastAPI()
+    service.include_router(review.router)
+    client = TestClient(service)
+    url = "/v1/intake-review/queue"
+    workspace = uuid4()
+    constructed = []
+    value = '<img src="https://example.test/beacon" onerror="alert(1)"> & private'
+    state = {"enabled": False, "allowed": False}
+    monkeypatch.setattr(review, "flag", lambda key: state["enabled"])
+    monkeypatch.setenv("LITYFIED_ADMIN_EMAIL", review.OWNER)
+    monkeypatch.setenv("LITYFIED_INTAKE_REVIEW_OWNER_WORKSPACE_ID", str(workspace))
+    monkeypatch.setattr(review, "session", lambda request: {"id": workspace, "owner_email": review.OWNER})
+
+    def admin(account):
+        if not state["allowed"]:
+            raise HTTPException(403, "owner verification required")
+        return account
+    monkeypatch.setattr(review, "admin", admin)
+    monkeypatch.setattr(review, "queue", lambda: constructed.append(True) or [{"details": value}])
+    header = {"Accept": "text/html"}
+    off = client.get(url, headers=header)
+    assert off.status_code == 404 and value not in off.text and not constructed
+    state["enabled"] = True
+    rejected = client.get(url, headers=header)
+    assert rejected.status_code == 403 and value not in rejected.text and not constructed
+    state["allowed"] = True
+    rendered = client.get(url, headers=header)
+    assert rendered.status_code == 200 and "text/html" in rendered.headers["content-type"]
+    assert "no-store" in rendered.headers["cache-control"] and rendered.headers["vary"] == "Accept"
+    assert "default-src 'none'" in rendered.headers["content-security-policy"]
+    assert "<img" not in rendered.text and "&lt;img" in rendered.text and "&quot;" in rendered.text
+    assert "&amp; private" in rendered.text and constructed == [True]
+    assert client.get(url).json() == {"items": [{"details": value}]}
+    assert client.get(url, headers={"Accept": "text/html;q=0"}).json()["items"]
