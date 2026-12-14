@@ -34,4 +34,30 @@ async function reconcileSent(claim,adapter){
   return {status:'sent',messageId:id};
  }catch{return REVIEW;}
 }
-module.exports={getSentLookup,reconcileSent};
+// Narrow read-only bridge for the existing managed Gmail connector. No sender.
+async function managedGmailReadAdapter(connector,linkId){
+ if(!connector||typeof linkId!=='string'||!/^link_[a-z0-9]+$/.test(linkId))return null;
+ const unpack=r=>{
+  if(!r||r.isError||!r.structuredContent||r.structuredContent.error_code)throw Error('Mailbox read unavailable');
+  return r.structuredContent;
+ };
+ try{
+  const profile=unpack(await connector.getProfile({link_id:linkId}));
+  if(profile.email!=='litgnosisllc@gmail.com')return null;
+  return Object.freeze({
+   async listSent({q,labelIds,maxResults}){
+    if(typeof q!=='string'||!/^rfc822msgid:<ack-[a-f0-9-]{36}@lityfied\.com>$/.test(q)||
+       maxResults!==2||labelIds?.length!==1||labelIds[0]!=='SENT')throw Error('Unexpected lookup');
+    const p=unpack(await connector.searchEmailIds({link_id:linkId,query:q,label_ids:['SENT'],max_results:2}));
+    if(!Array.isArray(p.message_ids))throw Error('Missing message IDs');
+    return {messages:p.message_ids.map(id=>({id})),nextPageToken:p.next_page_token};
+   },
+   async getMetadata({id,format,metadataHeaders}){
+    if(!providerId.test(id)||format!=='metadata'||JSON.stringify(metadataHeaders)!==JSON.stringify(headersNeeded))throw Error('Unexpected metadata request');
+    const m=unpack(await connector.readEmail({link_id:linkId,message_id:id,format:'metadata',metadata_headers:[...headersNeeded]}));
+    return {id:m.id,labelIds:m.label_ids,payload:{headers:m.payload?.headers}};
+   },
+  });
+ }catch{return null;}
+}
+module.exports={getSentLookup,reconcileSent,managedGmailReadAdapter};
