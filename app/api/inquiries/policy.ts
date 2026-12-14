@@ -17,6 +17,16 @@ export function normalize(v: unknown){
  if(/(?:https?:\/\/|www\.|\d{13,})/i.test(details))return null;
  return {kind:String(q.kind),email,organization,details,country};
 }
+const ACK_LOCALES=new Set(['en','es','pt','fr','hi','ar']);
+export function acknowledgmentChoice(v:unknown,email:string){
+ if(!v||typeof v!=='object'||Array.isArray(v))return null;
+ const q=v as Record<string,unknown>;
+ const requested=q.acknowledgmentRequested, locale=q.acknowledgmentLocale;
+ if((requested===undefined||requested===false)&&locale===undefined)return {requested:false,locale:null} as const;
+ if(requested!==true||typeof locale!=='string'||!ACK_LOCALES.has(locale)||
+    !/^[A-Za-z0-9!#$%&*+=?^_`{|}~.\/-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email))return null;
+ return {requested:true,locale} as const;
+}
 export function fingerprint(key:string,v:NonNullable<ReturnType<typeof normalize>>){
  return createHmac('sha256',key).update(JSON.stringify(v)).digest('hex');
 }
