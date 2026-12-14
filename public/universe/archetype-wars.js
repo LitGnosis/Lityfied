@@ -39,6 +39,7 @@ const endings=[
  ['A Citadel With Open Doors','The Archive keeps its evidence and its dissent. Nobody needs to obey the architect to make their own next move.']
 ];
 const el=id=>document.getElementById(id), key='lityfied.archetype-wars.story.v2';
+const sealKey='lityfied.passport.archetype-wars.v1', sealValue='first-awakening-v1';
 const fresh=()=>({role:null,picks:[],badges:[]});
 let state=fresh(),storageAvailable=true,generation=0;
 try {
@@ -62,6 +63,7 @@ function render(focus=false){
  el('stats').textContent='Insight: '+score+' / 100 · Decisions: '+i+' / '+gates.length;
  el('progress').value=score;
  el('choices').replaceChildren();el('restart').hidden=state.role===null;
+ el('seal').hidden=!state.badges.includes('First Awakening');
  el('badges').textContent=state.badges.length?'Browser badges: '+state.badges.join(' · '):'';
  el('feedback').textContent=i?('Previous choice: '+gates[i-1][2][state.picks[i-1]][1]+' (+'+gates[i-1][2][state.picks[i-1]][2]+' insight)'):'';
  if(state.role===null){
@@ -87,7 +89,19 @@ function render(focus=false){
  if(focus)el('title').focus();
 }
 el('restart').onclick=()=>{state={role:null,picks:[],badges:state.badges};save();render(true);};
-el('clear').onclick=()=>{if(!window.confirm('Erase this game’s progress and badges from this browser?'))return;state=fresh();save(true);render(true);};
+el('seal-save').onclick=()=>{
+ if(!state.badges.includes('First Awakening'))return;
+ try {
+  localStorage.setItem(sealKey,sealValue);
+  el('seal-status').textContent=localStorage.getItem(sealKey)===sealValue?'Saved to this browser’s Passport.':'Passport storage is unavailable; no seal was saved.';
+ } catch{el('seal-status').textContent='Passport storage is unavailable; no seal was saved.';}
+};
+el('clear').onclick=()=>{
+ if(!window.confirm('Erase this game’s progress and both its game badges and Passport seal from this browser?'))return;
+ state=fresh();save(true);
+ try{localStorage.removeItem(sealKey);}catch{el('storage').textContent='This browser could not clear saved data. Use its site-data controls to clear the record.';}
+ el('seal-status').textContent='';render(true);
+};
 if(!storageAvailable)el('storage').textContent='Saved progress could not be read. You can still start a new journey.';
 render();
 })();
