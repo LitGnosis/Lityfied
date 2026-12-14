@@ -1,0 +1,93 @@
+from uuid import uuid4
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from app import intake_reviewer as review
+
+
+def test_gate_requires_exact_verified_owner_and_workspace_before_queue(monkeypatch):
+    service = FastAPI()
+    service.include_router(review.router)
+    client = TestClient(service, base_url="https://creator.example.test")
+    url = "/v1/intake-review/queue"
+    stable, other = uuid4(), uuid4()
+    state = {"off": True}
+    calls = []
+    monkeypatch.setattr(review, "flag", lambda key: not state["off"])
+    monkeypatch.setenv("LITYFIED_ADMIN_EMAIL", review.OWNER)
+    monkeypatch.setenv("LITYFIED_INTAKE_REVIEW_OWNER_WORKSPACE_ID", str(stable))
+    def session(req):
+        if "workspace" not in state:
+            raise HTTPException(401, "nonpublic authentication detail")
+        return {"id": state["workspace"], "owner_email": state.get("email", review.OWNER)}
+    def admin(account):
+        if not state.get("verified_clip_account"):
+            raise HTTPException(403, "nonpublic account detail")
+        return account
+    monkeypatch.setattr(review, "session", session)
+    monkeypatch.setattr(review, "admin", admin)
+    monkeypatch.setattr(review, "queue", lambda: calls.append("query") or [{"reference": "synthetic"}])
+
+    assert client.get(url).status_code == 404
+    state["off"] = False
+    anon = client.get(url, headers={"X-Owner-Email": review.OWNER, "X-Workspace": str(stable)})
+    assert anon.status_code == 401 and "nonpublic" not in anon.text
+    state.update(workspace=stable, verified_clip_account=False)
+    assert client.get(url).status_code == 403
+    state.update(workspace=other, verified_clip_account=True)
+    assert client.get(url).status_code == 403
+    state.update(workspace=stable, email="other@example.test")
+    assert client.get(url).status_code == 403
+    assert not calls
+    state["email"] = review.OWNER
+    allowed = client.get(url)
+    assert allowed.json() == {"items": [{"reference": "synthetic"}]} and calls == ["query"]
+    assert "no-store" in allowed.headers["cache-control"]
+    assert "noindex" in allowed.headers["x-robots-tag"]
+
+def test_queue_fails_closed_without_readonly_role_and_masks_connector_errors(monkeypatch):
+    from contextlib import contextmanager
+    from datetime import datetime, timezone
+    import pytest
+    monkeypatch.setenv("LITYFIED_INTAKE_REVIEW_DATABASE_ROLE", "only_review")
+    monkeypatch.setenv("LITYFIED_INTAKE_REVIEW_DATABASE_URL", "configured-not-logged")
+    conf = {"user":"only_review","dbname":"lityfied","host":review.EXPECTED_HOST}
+    monkeypatch.setattr(review, "conninfo_to_dict", lambda dsn: conf)
+    allowed = {"database_name":"lityfied","role_name":"only_review","reviewer":True,
+               "view_read":True,"base_access":False,"view_write":False}
+    calls = []
+    rows = [{"received_at": datetime(2026, 12, 14, tzinfo=timezone.utc), "reference":"fixture"}]
+    @contextmanager
+    def connect(*args, **kwargs):
+        assert kwargs["sslmode"] == "verify-full"
+        class Connection:
+            def execute(self, statement, params=None):
+                calls.append(statement)
+                return self
+            def fetchone(self):
+                return allowed
+            def fetchall(self):
+                return rows
+        yield Connection()
+    monkeypatch.setattr(review.psycopg, "connect", connect)
+    assert review.queue() == [{"received_at":"2026-12-14T00:00:00+00:00","reference":"fixture"}]
+    assert calls[0] == "SET TRANSACTION READ ONLY"
+    assert any("ORDER BY received_at DESC, reference DESC LIMIT 40" in i for i in calls)
+    calls.clear()
+    allowed["base_access"] = True
+    with pytest.raises(HTTPException) as denied:
+        review.queue()
+    assert denied.value.status_code == 503
+    assert not any("FROM lityfied_intake.owner_queue" in i for i in calls)
+    conf["host"] = "different.neon.tech"
+    calls.clear()
+    with pytest.raises(HTTPException) as host_failure:
+        review.queue()
+    assert host_failure.value.status_code == 503 and not calls
+
+    conf["host"] = review.EXPECTED_HOST
+    def broken(*args, **kwargs):
+        raise RuntimeError("sensitive-connector-detail")
+    monkeypatch.setattr(review.psycopg, "connect", broken)
+    with pytest.raises(HTTPException) as unavailable:
+        review.queue()
+    assert unavailable.value.detail == "Reviewer unavailable"
