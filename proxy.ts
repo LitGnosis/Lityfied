@@ -20,6 +20,7 @@ function publicIndexRequest(request: NextRequest) {
   // Next may represent the internal request URL with a local hostname. Use the received Host, not a forwarded host.
   return (request.method === "GET" || request.method === "HEAD") &&
     request.headers.get("host")?.toLowerCase() === "lityfied.com" &&
+    request.nextUrl.search === "" &&
     PUBLIC_INDEX_PATHS.has(request.nextUrl.pathname);
 }
 
