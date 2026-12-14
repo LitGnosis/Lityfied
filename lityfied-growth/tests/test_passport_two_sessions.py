@@ -91,6 +91,21 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
         assert a.get(route).json() == {"items": [item]}
         assert second_device.put(route, json={**item, "state": "remove"}, headers=headers).json() == {"items": []}
         assert a.get(route).json() == {"items": []}
+        assert a.put(route, json=item, headers=headers).json() == {"items": [item]}
+        export = second_device.get(route + "/export")
+        assert export.json() == {"scope": "manual-passport-shelf", "items": [item]}
+        assert "attachment" in export.headers["content-disposition"] and "no-store" in export.headers["cache-control"]
+        assert anonymous.get(route + "/export").status_code == 401
+        assert expired.get(route + "/export").status_code == 401
+        assert b.get(route + "/export").json()["items"] == []
+        assert a.delete(route, headers={**headers, "Content-Type": "application/json"}).status_code == 400
+        confirmation = {**headers, "Content-Type": "application/json", "X-Passport-Delete": "manual-shelf"}
+        assert a.delete(route, headers={**confirmation, "Origin": "https://wrong.example.test"}).status_code == 403
+        assert anonymous.delete(route, headers=confirmation).status_code == 401
+        assert a.get(route).json()["items"] == [item]
+        assert second_device.delete(route, headers=confirmation).json()["items"] == []
+        assert a.get(route).json()["items"] == []
+        assert a.delete(route, headers=confirmation).status_code == 200
         # Erasure integration: the account deletion transaction must remove the
         # workspace after revoking its sessions. The actual migration cascades
         # only that workspace's shelf, never another workspace's shelf.
