@@ -5,7 +5,7 @@ export function normalize(v: unknown){
  if(!v||typeof v!=='object'||Array.isArray(v))return null;
  const q=v as Record<string,unknown>;
  if(q.adultRepresentative!==true||q.consent!==true||q.website!==''||
- !['licensing','wholesale','events'].includes(String(q.kind)))return null;
+ !['licensing','wholesale','events','guild'].includes(String(q.kind)))return null;
  function clean(x:unknown,max:number,min=1){
   if(typeof x!=='string')return '';
   const s=x.trim().normalize('NFC');
