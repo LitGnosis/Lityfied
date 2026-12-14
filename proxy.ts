@@ -1,5 +1,29 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+const PUBLIC_INDEX_PATHS = new Set([
+  "/",
+  "/licensing",
+  "/wholesale",
+  "/academy",
+  "/events",
+  "/community",
+  "/universe/studio.html",
+  "/universe/arcade.html",
+  "/universe/continuum.html",
+  "/universe/atlas.html",
+  "/universe/archetype-wars.html",
+  "/universe/lantern-signal-es.html",
+  "/universe/lantern-signal-pt-br.html",
+]);
+
+function publicIndexRequest(request: NextRequest) {
+  // Next may represent the internal request URL with a local hostname. Use the received Host, not a forwarded host.
+  return (request.method === "GET" || request.method === "HEAD") &&
+    request.headers.get("host")?.toLowerCase() === "lityfied.com" &&
+    request.nextUrl.search === "" &&
+    PUBLIC_INDEX_PATHS.has(request.nextUrl.pathname);
+}
+
 /**
  * Preview-only safety gate. No live customer purchase, webhook, lead capture
  * or cron may run on this Railway staging service before production signoff.
@@ -29,7 +53,7 @@ export function proxy(request: NextRequest) {
     );
   }
   const response = NextResponse.next();
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (!publicIndexRequest(request)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 export const config = { matcher: "/((?!_next/static|_next/image|favicon.ico).*)" };
