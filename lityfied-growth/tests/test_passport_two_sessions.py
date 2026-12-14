@@ -25,7 +25,7 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
     schema = "passport_isolated_" + uuid4().hex
     ident = sql.Identifier(schema)
     ids = [uuid4(), uuid4()]
-    tokens = ["passport-test-" + uuid4().hex for _ in range(3)]
+    tokens = ["passport-test-" + uuid4().hex for _ in range(4)]
     monkeypatch.setenv("TOKEN_PEPPER", "unrelated-test-only-pepper-passport-shelf-20261214")
     def digest(token):
         return clip.digest("clip-session:" + token)
@@ -37,6 +37,8 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
             yield conn
 
     with psycopg.connect(url, autocommit=True) as admin:
+        if admin.info.encoding.lower().replace("-", "") != "utf8":
+            pytest.fail("Initialize the isolated test database with UTF8 (e.g. initdb --encoding=UTF8); SQL_ASCII is unsupported")
         admin.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
     try:
         with testdb() as conn:
@@ -57,6 +59,10 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
                 "INSERT INTO clip_sessions VALUES(%s,%s,now()-interval '5 minutes')",
                 (digest(tokens[2]), ids[0]),
             )
+            conn.execute(
+                "INSERT INTO clip_sessions VALUES(%s,%s,now()+interval '5 minutes')",
+                (digest(tokens[3]), ids[0]),
+            )
         monkeypatch.setenv("PUBLIC_BASE_URL", "https://creator.example.test")
         monkeypatch.setenv("PASSPORT_ACCOUNT_SHELF_ENABLED", "true")
         monkeypatch.setattr(clip, "db", testdb)
@@ -67,7 +73,7 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
         headers = {"Origin": base}
         route = "/v1/account/passport"
         a, second_device, b, expired, anonymous = [TestClient(app, base_url=base) for _ in range(5)]
-        for client, index in ((a, 0), (second_device, 0), (b, 1), (expired, 2)):
+        for client, index in ((a, 0), (second_device, 3), (b, 1), (expired, 2)):
             client.cookies.set(clip.COOKIE, tokens[index])
         assert anonymous.get(route).status_code == 401
         assert expired.get(route).status_code == 401
