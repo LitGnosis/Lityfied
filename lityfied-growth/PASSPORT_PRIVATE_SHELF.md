@@ -1,0 +1,9 @@
+# Private Architect Passport shelf — non-production candidate
+
+The public Lityfied site has a local-only Passport. The existing email-verified Creator Lab signs in on the Growth API origin using a secure, HttpOnly host-only cookie; that cookie is not valid on the public apex. This candidate adds an optional shelf at Growth's own `/account/passport` and deliberately does not alter either sign-in system or the public site.
+
+- `PASSPORT_ACCOUNT_SHELF_ENABLED` must be literally true after isolated review; leave unset for production now. Neither endpoint is available when off.
+- Existing Clip cookie is validated against its unexpired hashed database record. PUT also checks the configured existing HTTPS `PUBLIC_BASE_URL` origin and JSON Content-Type, and caps body at 512 bytes. No bearer, email, browser owner ID, referral or workspace selector accepted here.
+- This is only a private, manual list of at most three known titles. No viewing telemetry, achievement/XP evidence, game state, subscription, payments, marketing, new login, or cross-site API calls. Empty/404/401 have no success claim. Removal touches only the signed-in workspace row.
+- Before release: run `python -m pytest tests/test_passport_shelf.py` under existing Growth dependencies; apply checked SQL only on a test database; assert two independently email-authenticated accounts cannot see/mutate one another; test resume from two browsers on the same authentic account, logout, expired cookie, absent/foreign Origin, CSP and responsive interaction; inspect no billing table writes or public indexing. Add a link from existing /unified only after these checks pass and deploy is authorized.
+- After verified enablement, roll back by unsetting the shelf flag and deploying prior known-good API configuration; no data deletion without separate approval. Do not migrate or enable from this PR alone.
