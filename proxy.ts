@@ -14,6 +14,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/universe/archetype-wars.html",
   "/universe/lantern-signal-es.html",
   "/universe/lantern-signal-pt-br.html",
+  "/universe/who-taught-you-what-counts-as-normal.html",
 ]);
 
 function publicIndexRequest(request: NextRequest) {

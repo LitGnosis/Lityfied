@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://lityfied.com/sitemap.xml
+Sitemap: https://lityfied.com/video-sitemap.xml

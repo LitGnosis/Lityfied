@@ -16,14 +16,14 @@ function call(path='/licensing',opts={}){
  return proxy({method,headers,nextUrl:{pathname:path,hostname,search}});
 }
 const noindex=r=>r.headers.get('X-Robots-Tag')==='noindex, nofollow';
-test('only the 13 exact sitemap endpoints are indexable for canonical signed-out GET and HEAD',()=>{
- assert.equal(fromSitemap.length,13);
+test('only the 14 exact sitemap endpoints are indexable for canonical signed-out GET and HEAD',()=>{
+ assert.equal(fromSitemap.length,14);
  for(const path of fromSitemap)for(const method of ['GET','HEAD']){
   const res=call(path,{method,hostname:"localhost"});
   assert.equal(res.status,200);
   assert.equal(res.headers.has('X-Robots-Tag'),false,path);
  }
- for(const search of ['?ref=campaign','?preview=1'])for(const method of ['GET','HEAD']) assert.ok(noindex(call('/licensing',{method,search})));
+ for(const path of fromSitemap)for(const search of ['?ref=campaign','?preview=1'])for(const method of ['GET','HEAD']) assert.ok(noindex(call(path,{method,search})));
  for(const p of ['/universe/licensing.html','/license-terms.html','/workspace','/member','/creator-lab/film-api','/licensing/evasion','/robots.txt']){
   assert.ok(noindex(call(p)),p);
  }

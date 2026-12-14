@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const get=f=>fs.readFileSync(path.join(__dirname,'../public',f),'utf8');
+const page=get("universe/who-taught-you-what-counts-as-normal.html"),xml=get('video-sitemap.xml'), tv=get('universe/tv.html');
+const o=JSON.parse(page.split('<script type="application/ld+json">')[1].split('</script>')[0]);
+assert.deepEqual(o,{"@context":"https://schema.org","@type":"VideoObject","name":"Who Taught You What Counts as Normal? | Lit Gnosis Documentary","description":"Who gets to decide what counts as normal? Follow one workplace example and try a simple way to separate what you value from what you learned to accept.","thumbnailUrl":["https://i.ytimg.com/vi/BjB2DN0iU8Y/maxresdefault.jpg"],"uploadDate":"2026-12-14T15:00:17Z","duration":"PT10M20S","embedUrl":"https://www.youtube-nocookie.com/embed/BjB2DN0iU8Y","url":"https://lityfied.com/universe/who-taught-you-what-counts-as-normal.html"});
+assert.ok(page.includes('<iframe src="'+o.embedUrl+'"')&&!page.includes('autoplay'));
+assert.ok(page.includes('referrerpolicy="strict-origin-when-cross-origin"'));
+assert.ok(page.includes('https://www.youtube.com/watch?v=BjB2DN0iU8Y'));
+assert.ok(page.includes('rel="canonical" href="'+o.url+'"'));
+for(const [tag,value] of Object.entries({"loc":"https://lityfied.com/universe/who-taught-you-what-counts-as-normal.html","video:thumbnail_loc":"https://i.ytimg.com/vi/BjB2DN0iU8Y/maxresdefault.jpg","video:title":"Who Taught You What Counts as Normal? | Lit Gnosis Documentary","video:description":"Who gets to decide what counts as normal? Follow one workplace example and try a simple way to separate what you value from what you learned to accept.","video:player_loc":"https://www.youtube-nocookie.com/embed/BjB2DN0iU8Y","video:duration":620,"video:publication_date":"2026-12-14T15:00:17Z"}))assert.ok(xml.includes('<'+tag+'>'+value+'</'+tag+'>'));
+assert.equal(xml.split('<video:video>').length,2);
+assert.ok(get('robots.txt').includes('Sitemap: https://lityfied.com/video-sitemap.xml'));
+assert.ok(get('sitemap.xml').includes('<loc>'+o.url+'</loc>'));
+const featured=tv.split('<section aria-labelledby="featured-documentary-title">')[1].split('</section>')[0];
+assert.ok(featured.includes("/universe/who-taught-you-what-counts-as-normal.html")&&!featured.includes('Glowville')&&!featured.includes('After Dark'));
+console.log('One owned documentary: precise rights-safe discovery metadata, iframe and sitemap match.');
