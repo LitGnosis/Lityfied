@@ -3,7 +3,10 @@ const {readFileSync}=require('node:fs'),path=require('node:path'),vm=require('no
 const root=path.join(__dirname,'../public');
 const html=readFileSync(path.join(root,'glowville-game.html'),'utf8');
 const js=readFileSync(path.join(root,'glowville/realm.js'),'utf8');
-assert.doesNotMatch(html,/https?:|<a-text|<script>/);
+const vendor=readFileSync(path.join(root,'glowville/aframe-v1.7.1.min.js'),'utf8');
+assert.doesNotMatch(html,/https?:|<a-text|<script>|unsafe-eval/);
+assert.doesNotMatch(vendor,/new Function\s*\(/);
+assert.ok(vendor.includes('function d(t){return function(){return this["_"+t]}}'));
 assert.match(html,/connect-src 'none'/);assert.match(html,/font-src 'none'/);
 assert.match(html,/laser-controls="hand: right; model: false"/);
 assert.match(html,/src="\/glowville\/aframe-v1\.7\.1\.min\.js"/);
