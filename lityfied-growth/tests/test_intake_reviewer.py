@@ -128,3 +128,47 @@ def test_html_queue_is_private_escaped_and_negotiated(monkeypatch):
     assert "&amp; private" in rendered.text and constructed == [True]
     assert client.get(url).json() == {"items": [{"details": value}]}
     assert client.get(url, headers={"Accept": "text/html;q=0"}).json()["items"]
+
+
+def test_counts_stay_private_and_do_not_serialize_applicant_rows(monkeypatch):
+    service = FastAPI()
+    service.include_router(review.router)
+    client = TestClient(service)
+    calls = []
+    def deny(request):
+        raise HTTPException(404, "Not found", headers=review.PRIVATE)
+    monkeypatch.setattr(review, "reviewer", deny)
+    expected = {"total": 2, "by_kind": {"guild": 2, "wholesale": 0, "licensing": 0, "events": 0}, "window_days": 30}
+    monkeypatch.setattr(review, "queue", lambda aggregate=False: calls.append(aggregate) or expected)
+    url = "/v1/intake-review/counts"
+    assert client.get(url).status_code == 404 and calls == []
+    monkeypatch.setattr(review, "reviewer", lambda request: None)
+    result = client.get(url)
+    assert result.json() == expected and calls == [True]
+    assert "no-store" in result.headers["cache-control"] and "noindex" in result.headers["x-robots-tag"]
+    assert not any(k in result.text for k in ("email", "details", "reference"))
+
+def test_counts_use_the_review_view_and_fixed_adult_kinds(monkeypatch):
+    from contextlib import contextmanager
+    monkeypatch.setenv("LITYFIED_INTAKE_REVIEW_DATABASE_ROLE", "test_reader")
+    monkeypatch.setenv("LITYFIED_INTAKE_REVIEW_DATABASE_URL", "test_dsn")
+    monkeypatch.setattr(review, "conninfo_to_dict", lambda dsn: {"user":"test_reader","dbname":"lityfied","host":review.EXPECTED_HOST})
+    queries = []
+    @contextmanager
+    def connect(*args, **kwargs):
+        class Conn:
+            def execute(self, query, params=None):
+                queries.append(query)
+                return self
+            def fetchone(self):
+                return {"database_name":"lityfied","role_name":"test_reader","reviewer":True,
+                        "view_read":True,"base_access":False,"view_write":False}
+            def fetchall(self):
+                return [{"kind":"events","count":4}, {"kind":"unexpected","count":19}]
+        yield Conn()
+    monkeypatch.setattr(review.psycopg, "connect", connect)
+    got = review.queue(aggregate=True)
+    assert got["total"] == 4 and got["by_kind"]["events"] == 4 and got["by_kind"]["wholesale"] == 0
+    assert queries[0] == "SET TRANSACTION READ ONLY"
+    assert 'FROM lityfied_intake.owner_queue' in queries[-1] and 'GROUP BY kind' in queries[-1]
+    assert 'email' not in queries[-1] and 'details' not in queries[-1]
