@@ -1,0 +1,1 @@
+:root{color-scheme:dark;font:1.1rem/1.6 system-ui;background:#160f24;color:#fff4ec}main{max-width:44rem;padding:2rem;margin:auto}h1{font-size:clamp(2rem,8vw,4rem);line-height:1.05;color:#ffdc92}li{padding:.5rem 0}a,summary{color:#ffdc92}summary{cursor:pointer}:focus-visible{outline:3px solid #ffdc92;outline-offset:4px}

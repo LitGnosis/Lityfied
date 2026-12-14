@@ -1,0 +1,25 @@
+{
+  "id": "/daily-ritual/",
+  "name": "Lityfied Daily Ritual",
+  "short_name": "Daily Ritual",
+  "lang": "en",
+  "start_url": "/daily-ritual/index.html",
+  "scope": "/daily-ritual/",
+  "display": "standalone",
+  "background_color": "#160f24",
+  "theme_color": "#221536",
+  "icons": [
+    {
+      "src": "/daily-ritual/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/daily-ritual/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}
