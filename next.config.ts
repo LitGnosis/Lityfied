@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/read', destination: '/universe/tales.html', permanent: false },
+    { source: '/shop', destination: 'https://lit-gnosis.printify.me/products', permanent: false },
     { source: '/watch', destination: '/universe/tv.html', permanent: false },
     { source: '/play', destination: '/universe/arcade.html', permanent: false },
     { source: '/codex', destination: '/universe/continuum.html', permanent: false },
