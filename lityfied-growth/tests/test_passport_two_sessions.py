@@ -37,7 +37,10 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
             yield conn
 
     with psycopg.connect(url, autocommit=True) as admin:
-        if admin.info.encoding.lower().replace("-", "") != "utf8":
+        encoding = admin.execute("SHOW server_encoding").fetchone()[0]
+        if isinstance(encoding, bytes):
+            encoding = encoding.decode("ascii")
+        if encoding.upper().replace("-", "") != "UTF8":
             pytest.fail("Initialize the isolated test database with UTF8 (e.g. initdb --encoding=UTF8); SQL_ASCII is unsupported")
         admin.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
     try:
