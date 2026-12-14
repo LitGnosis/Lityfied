@@ -1,0 +1,164 @@
+name: Co-located worker image verification
+on:
+  push:
+    branches: [staging/lityfied-no-new-cost-workers]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build the pinned co-located worker image
+        run: docker build --pull --tag "lityfied-colocated:$GITHUB_SHA" --file lityfied-growth/Dockerfile.colocated-workers lityfied-growth
+      - name: Verify image entrypoint and runtime without network or credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="lityfied-colocated:$GITHUB_SHA"
+          test "$(docker image inspect --format '{{json .Config.Entrypoint}}' "$image")" = '["python","-m","tools.colocated_workers"]'
+          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = app
+          args=(--rm --network none --cpus 1 --memory 2g --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges:true)
+          set +e
+          timeout 30s docker run "${args[@]}" "$image" > startup.log 2>&1
+          status=$?
+          set -e
+          cat startup.log
+          test "$status" = 1
+          grep -Fq 'FAIL CLOSED: shared worker startup failed' startup.log
+          timeout 60s docker run "${args[@]}" --entrypoint python "$image" -m tools.colocated_worker_smoke
+      - name: Verify read-only startup preflight against disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="lityfied-colocated:$GITHUB_SHA"
+          net="lityfied-fixture-$GITHUB_RUN_ID"
+          pg="lityfied-fixture-pg-$GITHUB_RUN_ID"
+          docker pull postgres:16-bookworm
+          docker network create --internal "$net"
+          trap 'docker rm -f "$pg" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true' EXIT
+          fixture_pass="$(openssl rand -hex 16)"
+          reader_pass="$(openssl rand -hex 16)"
+          printf '::add-mask::%s\n' "$fixture_pass" "$reader_pass"
+          docker run -d --name "$pg" --network "$net" --network-alias postgres \
+            -e POSTGRES_PASSWORD="$fixture_pass" -e POSTGRES_DB=lityfied_fixture postgres:16-bookworm
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec "$pg" pg_isready -h 127.0.0.1 -U postgres -d lityfied_fixture >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          db="postgresql://postgres:$fixture_pass@postgres/lityfied_fixture"
+          reader="postgresql://schema_reader:$reader_pass@postgres/lityfied_fixture"
+          timeout 120s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$db" "$image" -m app.startup --migrate-only
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture -v "reader_pass=$reader_pass" <<'SQL'
+          CREATE ROLE schema_reader LOGIN PASSWORD :'reader_pass' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          GRANT USAGE ON SCHEMA public TO schema_reader;
+          GRANT SELECT ON TABLE public.schema_migrations, public.leaddesk_alembic_version TO schema_reader;
+          SQL
+          timeout 30s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$reader" "$image" -m tools.worker_schema_preflight
+          # With no lead or destination the approved owner_email lane is a
+          # no-op. It still must be claimed and settled once through real SQL.
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          WITH w AS (INSERT INTO workspaces(name,owner_email) VALUES ('Fixture','fixture@example.invalid') RETURNING id)
+          INSERT INTO jobs(workspace_id,kind,payload,dedupe,attempts)
+          SELECT w.id,k.kind,'{}'::jsonb,k.dedupe,k.attempts FROM w CROSS JOIN (VALUES
+             ('owner_email','approved-noop',0),('marketing_email','denied',0),('owner_email','previous-attempt',1)
+          ) AS k(kind,dedupe,attempts);
+          SQL
+          runner="lityfied-fixture-supervisor-$GITHUB_RUN_ID"
+          trap 'docker rm -f "$runner" "$pg" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$runner" --network "$net" --cpus 1 --memory 2g \
+            -e DATABASE_URL="$db" -e LITYFIED_PREFLIGHT_DATABASE_URL="$reader" \
+            -e LITYFIED_COLOCATED_WORKERS=reviewed-and-authorized \
+            -e LITYFIED_AUTOMATION_PROCESSING=reviewed-and-authorized \
+            -e LITYFIED_AUTOMATION_JOB_KINDS=owner_email \
+            -e LITYFIED_MEDIA_PROVIDER_FENCE=true \
+            -e LITYFIED_COLOCATED_MEDIA_MODE=synthetic-local-only "$image"
+          ready=0
+          for attempt in $(seq 1 35); do
+            if docker logs "$runner" 2>&1 | grep -F 'media canary finished and automation database polling progressed' >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          docker logs "$runner"
+          test "$ready" = 1
+          docker stop --timeout 28 "$runner"
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$runner")" = 0
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          DO $check$
+          BEGIN
+             IF NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe='approved-noop' AND state='done' AND attempts=1)
+                OR NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe='denied' AND state='queued' AND attempts=0)
+                OR NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe='previous-attempt' AND state='queued' AND attempts=1)
+                OR EXISTS (SELECT 1 FROM notification_deliveries) THEN
+                RAISE EXCEPTION 'isolated queue scope or idempotency failure';
+             END IF;
+          END $check$;
+          SQL
+          echo 'PASS: one approved no-delivery job settled, excluded jobs unchanged, zero notifications, graceful stop'
+          docker rm "$runner"
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,credits)
+          SELECT gen_random_uuid(),id,gen_random_uuid(),'music',
+            '{"kind":"music","rights":true,"instrumental":true,"seconds":15,"prompt":"Original local fixture cue"}',2
+          FROM workspaces WHERE owner_email='fixture@example.invalid';
+          INSERT INTO unified_jobs(id,workspace_id,request_id,kind,payload,credits)
+          SELECT t.id::uuid,w.id,gen_random_uuid(),'voice',jsonb_build_object('kind','voice','rights',true,'prompt',t.prompt),1
+          FROM workspaces w CROSS JOIN (VALUES
+            ('eaf59bf5-98a2-4948-b58b-a838966f6a75','The lantern is steady. The path is clear.'),
+            ('eaf59bf5-98a2-4948-b58b-a838966f6a76','An unreviewed queued voice request.')
+          ) AS t(id,prompt) WHERE w.owner_email='fixture@example.invalid';
+          SQL
+          reviewed_digest="$(printf '%s' 'The lantern is steady. The path is clear.' | sha256sum | cut -d' ' -f1)"
+          docker run -d --name "$runner" --network "$net" --cpus 1 --memory 2g \
+            -e DATABASE_URL="$db" -e LITYFIED_PREFLIGHT_DATABASE_URL="$reader" \
+            -e LITYFIED_COLOCATED_WORKERS=reviewed-and-authorized \
+            -e LITYFIED_AUTOMATION_PROCESSING=reviewed-and-authorized -e LITYFIED_AUTOMATION_JOB_KINDS=owner_email \
+            -e LITYFIED_MEDIA_PROVIDER_FENCE=true -e LITYFIED_COLOCATED_MEDIA_MODE=native-owner-audio \
+            -e LITYFIED_REVIEWED_VOICE_JOB_ID=eaf59bf5-98a2-4948-b58b-a838966f6a75 \
+            -e LITYFIED_REVIEWED_VOICE_PROMPT_SHA256="$reviewed_digest" \
+            -e NATIVE_AUDIO_ENABLED=true -e PREPAYMENT_MODE=true -e PREPAYMENT_INVITE_EMAILS=fixture@example.invalid "$image"
+          done_count=0
+          for attempt in $(seq 1 35); do
+            done_count=$(docker exec -e PGPASSWORD="$fixture_pass" "$pg" psql -X -At -h 127.0.0.1 -U postgres -d lityfied_fixture \
+              -c "SELECT count(*) FROM unified_jobs j JOIN native_assets a ON a.job_id=j.id AND a.workspace_id=j.workspace_id WHERE j.state='complete' AND ((j.kind='music' AND a.name='track.mp3' AND octet_length(a.data)>50000) OR (j.id='eaf59bf5-98a2-4948-b58b-a838966f6a75' AND ((a.name='voice.mp3' AND octet_length(a.data)>1000) OR (a.name='captions.srt' AND octet_length(a.data)>20))))")
+            if [[ "$done_count" == 3 ]]; then break; fi
+            sleep 1
+          done
+          docker logs "$runner"
+          test "$done_count" = 3
+          docker stop --timeout 28 "$runner"
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$runner")" = 0
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          DO $check$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM unified_jobs WHERE id='eaf59bf5-98a2-4948-b58b-a838966f6a76' AND state='queued' AND started_at IS NULL)
+               OR EXISTS (SELECT 1 FROM native_assets WHERE job_id='eaf59bf5-98a2-4948-b58b-a838966f6a76') THEN
+               RAISE EXCEPTION 'unreviewed voice must stay queued';
+            END IF;
+          END $check$;
+          SQL
+          echo 'PASS: private instrumental MP3 and reviewed local voice MP3/SRT committed; unreviewed voice stayed queued'
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          DO $check$
+          BEGIN
+             IF has_table_privilege('schema_reader','public.schema_migrations','INSERT,UPDATE,DELETE,TRUNCATE')
+                OR has_table_privilege('schema_reader','public.jobs','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+                OR has_schema_privilege('schema_reader','public','CREATE') THEN
+                RAISE EXCEPTION 'unexpected fixture reader privilege';
+             END IF;
+          END $check$;
+          INSERT INTO public.schema_migrations(name) VALUES ('unreviewed_fixture_migration.sql');
+          SQL
+          set +e
+          timeout 30s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$reader" "$image" -m tools.worker_schema_preflight > unexpected.log 2>&1
+          status=$?
+          set -e
+          cat unexpected.log
+          test "$status" = 1
+          grep -Fq 'FAIL CLOSED: worker schema not verified' unexpected.log

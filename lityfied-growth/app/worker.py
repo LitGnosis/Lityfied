@@ -9,11 +9,30 @@ from app.communications import mail, sms, dispatch_hook, safe_retry
 
 logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
 # Non-idempotent SMS and AI are never blindly retried after an ambiguous outcome.
+COLOCATED_KINDS=frozenset(('webhook','render_webhook','owner_email','reply_email','render_email'))
 KINDS=('owner_email','reply_email','marketing_email','webhook','owner_sms','reply_sms','marketing_sms','ai','render_email','render_webhook','social_publish')
 
 
-def claim():
+def authorized_scope(approved_kinds):
+    kinds=tuple(approved_kinds)
+    if not kinds or len(kinds)!=len(set(kinds)) or not set(kinds)<=COLOCATED_KINDS:
+        raise ValueError('Unapproved co-located automation kind')
+    return kinds
+
+
+def claim(approved_kinds=None):
+    kinds=KINDS if approved_kinds is None else authorized_scope(approved_kinds)
     with db() as c:
+        if approved_kinds is not None:
+            # Ambiguous deliveries are not replayed; previously claimed jobs
+            # are not touched by this lane. Reconcile them separately.
+            return c.execute('''WITH j AS (
+                SELECT id FROM jobs
+                WHERE state='queued' AND attempts=0 AND run_at<=now() AND kind=ANY(%s)
+                  AND NOT EXISTS (SELECT 1 FROM notification_deliveries d WHERE d.job_id=jobs.id)
+                ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT 1)
+                UPDATE jobs SET state='running',attempts=1,lease_until=now()+interval '3 minutes'
+                FROM j WHERE jobs.id=j.id RETURNING jobs.*''',(list(kinds),)).fetchone()
         c.execute("""UPDATE jobs j SET state=CASE WHEN j.attempts<5 AND (j.kind IN ('webhook','render_webhook') OR (j.kind IN ('owner_email','reply_email','marketing_email','render_email') AND j.created_at>now()-interval '23 hours' AND NOT EXISTS (SELECT 1 FROM notification_deliveries d WHERE d.job_id=j.id AND d.provider<>'resend' AND d.accepted_at IS NULL))) THEN 'queued' ELSE 'uncertain' END,lease_until=NULL,error='lease expired' WHERE j.state='running' AND j.lease_until<now() AND j.kind=ANY(%s)""",(list(KINDS),))
         c.execute("UPDATE campaigns SET state='draft' FROM jobs WHERE jobs.kind='ai' AND jobs.state='uncertain' AND campaigns.id::text=jobs.payload->>'campaign_id' AND campaigns.workspace_id=jobs.workspace_id AND campaigns.state='ai_pending'")
         return c.execute('''WITH j AS (SELECT id FROM jobs WHERE state='queued' AND run_at<=now() AND kind=ANY(%s) ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT 1)
@@ -27,7 +46,9 @@ def finish(j,state,error=None):
             c.execute("UPDATE campaigns SET state='draft' WHERE workspace_id=%s AND id=%s AND state='ai_pending'",(j['workspace_id'],j['payload']['campaign_id']))
 
 
-def execute(j):
+def execute(j, approved_kinds=None):
+    if approved_kinds is not None and j['kind'] not in authorized_scope(approved_kinds):
+        raise ValueError('Unapproved co-located automation dispatch')
     p=j['payload']; wid=j['workspace_id']; kind=j['kind']
     with db() as c:
         w=c.execute('SELECT * FROM workspaces WHERE id=%s',(wid,)).fetchone()
@@ -94,18 +115,23 @@ def execute(j):
     raise ValueError('Unknown job type')
 
 
-def run():
-    while True:
+def run(approved_kinds=None, *, stopping=None, progress=None):
+    if approved_kinds is not None: approved_kinds=authorized_scope(approved_kinds)
+    stopping=stopping or (lambda:False)
+    while not stopping():
         try:
-            j=claim()
+            j=claim(approved_kinds)
+            if progress: progress('claim')
             if not j: wait('automation'); continue
-            try: execute(j); finish(j,'done')
+            try:
+                execute(j,approved_kinds); finish(j,'done')
+                if progress: progress('completed')
             except Exception as exc:
                 # Avoid PII, provider response bodies, tokens or URLs in logs.
                 status=exc.response.status_code if isinstance(exc,httpx.HTTPStatusError) else None
-                safe=safe_retry(j)
+                safe=approved_kinds is None and safe_retry(j)
                 retry=safe and j['attempts']<5 and (status is None or status==429 or status>=500)
-                state='queued' if retry else ('uncertain' if not safe and (status is None or status>=500 or status in (408,429)) else 'dead')
+                state='queued' if retry else ('uncertain' if approved_kinds is not None or (not safe and (status is None or status>=500 or status in (408,429))) else 'dead')
                 finish(j,state,type(exc).__name__+(f' HTTP {status}' if status else ''))
                 logging.warning('Job %s %s %s',j['id'],j['kind'],state)
         except Exception: logging.error('Worker database/loop failure'); time.sleep(3)
