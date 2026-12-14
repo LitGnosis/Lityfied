@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
+const get=f=>fs.readFileSync(path.join(__dirname,'../public/universe',f),'utf8');
+const page=get('tv.html'), source=get('screening-filters.js');
+const area=page.match(/id="screening-cards" class="grid">([\s\S]*?)<\/div>/)[1];
+const cards=[...area.matchAll(/<article><small>([^<]+)<\/small><h3>([^<]+)<\/h3>/g)];
+assert.equal(cards.length,6);assert.ok(area.includes('I Said Friday'));assert.ok(!area.includes('Glowville')&&!area.includes('Illusion Breaker'));
+function element(){return {events:{},value:'',textContent:'',hidden:true,addEventListener(k,f){this.events[k]=f;},focus(){this.focused=true;}};}
+const names=['library-filters','screening-cards','library-search','library-category','library-clear','library-count'];
+const dom=Object.fromEntries(names.map(n=>[n,element()]));
+const fixtures=cards.map(([,category,title])=>({title,get hidden(){return this._hidden;},set hidden(v){this._hidden=v;},querySelector(t){return {textContent:t==='small'?category:title};}}));
+dom['screening-cards'].querySelectorAll=()=>fixtures;
+vm.runInNewContext(source,{document:{getElementById:id=>dom[id]}});
+const s=dom['library-search'], c=dom['library-category'], status=dom['library-count'];
+const titles=()=>fixtures.filter(a=>!a.hidden).map(a=>a.title);
+assert.equal(titles().length,6);
+assert.equal(dom['library-filters'].hidden,false);
+s.value='MÍRROR  nothing';s.events.input();assert.deepEqual(titles(),['The Mirror That Changed Nothing']);
+c.value='after dark short';c.events.change();assert.equal(titles().length,0);assert.match(status.textContent,/No titles match/);
+let prevent=false;s.events.keydown({key:'Escape',preventDefault(){prevent=true;}});
+assert.equal(prevent,true);assert.deepEqual(titles(),['I Said Friday. Not Every Friday.']);
+dom['library-clear'].events.click();assert.equal(titles().length,6);assert.equal(s.focused,true);
+assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage|sendBeacon|sessionStorage)\b/.test(source));
+assert.match(page,/id="library-filters"[^>]+hidden/);
+assert.match(page,/Playback saving is off on this page/);
+console.log('Six existing screening cards: filter, reset/focus, no-results, no tracking, and family separation passed.');
