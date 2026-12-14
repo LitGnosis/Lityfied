@@ -1,0 +1,32 @@
+-- REVIEW ONLY. Apply only to a separately authorized Lityfied intake database.
+BEGIN;
+CREATE SCHEMA lityfied_intake;
+REVOKE ALL ON SCHEMA lityfied_intake FROM PUBLIC;
+CREATE TABLE lityfied_intake.inquiries (
+ fingerprint text PRIMARY KEY CHECK (fingerprint ~ '^[0-9a-f]{64}$'),
+ kind text NOT NULL CHECK (kind IN ('licensing','wholesale','events')),
+ email text NOT NULL CHECK (length(email) BETWEEN 3 AND 254),
+ organization text NOT NULL CHECK (length(organization) BETWEEN 1 AND 120),
+ country text NOT NULL CHECK (country ~ '^[A-Z]{2}$'),
+ details text NOT NULL CHECK (length(details) BETWEEN 15 AND 750),
+ received_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX intake_received_at ON lityfied_intake.inquiries(received_at);
+REVOKE ALL ON lityfied_intake.inquiries FROM PUBLIC;
+CREATE FUNCTION lityfied_intake.submit(fp text,k text,e text,o text,c text,d text)
+RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog AS $$
+BEGIN
+ -- Serialize admission, including global and normalized-email caps.
+ PERFORM pg_advisory_xact_lock(702146,1);
+ IF EXISTS(SELECT 1 FROM lityfied_intake.inquiries WHERE fingerprint=fp) THEN RETURN 'duplicate'; END IF;
+ IF (SELECT count(*) FROM lityfied_intake.inquiries WHERE received_at>now()-interval '1 day')>=50
+ OR (SELECT count(*) FROM lityfied_intake.inquiries WHERE email=e AND received_at>now()-interval '1 day')>=3
+ THEN RETURN 'full'; END IF;
+ INSERT INTO lityfied_intake.inquiries(fingerprint,kind,email,organization,country,details) VALUES(fp,k,e,o,c,d);
+ RETURN 'received';
+END $$;
+REVOKE ALL ON FUNCTION lityfied_intake.submit(text,text,text,text,text,text) FROM PUBLIC;
+COMMIT;
+-- DBA separately grants schema USAGE and EXECUTE on submit only to the application
+-- role, and schema USAGE plus SELECT to a verified owner-only review role. Provide
+-- separate verified privileged retention job, purging records older than 30 days.
