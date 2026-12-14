@@ -3,6 +3,9 @@ import os
 import signal
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
+from threading import Event
 import time
 from urllib.parse import parse_qsl, unquote, urlsplit
 
@@ -24,6 +27,10 @@ def approved_kinds(env):
 
 def plan(env):
     kinds = approved_kinds(env)
+    if env.get('LITYFIED_MEDIA_PROVIDER_FENCE') != 'true':
+        raise ValueError('provider fence is required')
+    if env.get('LITYFIED_COLOCATED_MEDIA_MODE') != 'synthetic-local-only':
+        raise ValueError('production media is not clearance-tested')
     read, write = env.get('LITYFIED_PREFLIGHT_DATABASE_URL'), env.get('DATABASE_URL')
     if not read or not write:
         raise ValueError('database binding missing')
@@ -55,15 +62,27 @@ def automation_child():
     from app import worker
     if not set(kinds) <= set(worker.KINDS):
         raise RuntimeError('unsupported job kind')
-    worker.KINDS = kinds
-    worker.run()
+    stopped = Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stopped.set())
+    worker.run(kinds, stopping=stopped.is_set, progress=report_progress)
 
 
-def stop_children(children, timeout=15):
+def report_progress(event):
+    raw = os.environ.get('LITYFIED_COLOCATED_PROGRESS_PATH')
+    if not raw:
+        return
+    path = Path(raw)
+    scratch = path.with_suffix('.tmp')
+    scratch.write_text(event, encoding='utf-8')
+    scratch.replace(path)
+
+
+def stop_children(children, timeout=24):
     # Each child has its own process group, including any ffmpeg subprocesses.
     for child in children:
         try:
-            os.killpg(child.pid, signal.SIGTERM)
+            os.kill(child.pid, signal.SIGTERM)
         except ProcessLookupError:
             pass
     deadline = time.monotonic() + timeout
@@ -85,24 +104,42 @@ def supervise(env, *, preflight, spawn=subprocess.Popen):
         nonlocal stopping
         stopping = True
     old = {s: signal.signal(s, request_stop) for s in (signal.SIGTERM, signal.SIGINT)}
+    progress_dir = None
     try:
         read, _ = plan(env)
         preflight(read)
         # Both workers are direct run() invocations, not their migration entrypoints.
-        commands = ([sys.executable, '-c', 'from app.media_worker import run; run()'],
+        commands = ([sys.executable, '-m', 'tools.colocated_media'],
                     [sys.executable, '-m', 'tools.colocated_workers', '--automation-child'])
+        progress_dir = tempfile.TemporaryDirectory(prefix='lityfied-worker-progress-')
+        paths = [Path(progress_dir.name) / name for name in ('media', 'automation')]
         runtime_env = dict(env)
         runtime_env.pop('LITYFIED_PREFLIGHT_DATABASE_URL', None)
         # Both subprocesses receive the normal runtime binding, never the
         # preflight-only credential. The automation child rechecks its gates.
-        for command in commands:
+        for idx, command in enumerate(commands):
             if stopping:
                 return 0
-            children.append(spawn(command, env=dict(runtime_env), start_new_session=True))
-        print('PASS: shared worker processes launched; job completion not yet verified', flush=True)
+            child_env = dict(runtime_env) if idx else {
+                k: v for k, v in runtime_env.items()
+                if k in ('PATH','LANG','LC_ALL','LITYFIED_COLOCATED_WORKERS',
+                         'LITYFIED_COLOCATED_MEDIA_MODE','LITYFIED_MEDIA_PROVIDER_FENCE')
+            }
+            child_env['LITYFIED_COLOCATED_PROGRESS_PATH'] = str(paths[idx])
+            children.append(spawn(command, env=child_env, start_new_session=True))
+        deadline, ready = time.monotonic() + 35, False
         while not stopping:
             if any(c.poll() is not None for c in children):
                 return 1
+            present = [p.is_file() for p in paths]
+            if not ready and all(present):
+                ready = True
+                print('PASS: media canary finished and automation database polling progressed; not a production job test', flush=True)
+            if not ready and time.monotonic() > deadline:
+                raise RuntimeError('children did not make startup progress')
+            for p, exists, max_age in zip(paths, present, (330, 120)):
+                if ready and (not exists or time.time() - p.stat().st_mtime > max_age):
+                    raise RuntimeError('child progress stale')
             time.sleep(0.5)
         return 0
     except Exception:
@@ -110,6 +147,8 @@ def supervise(env, *, preflight, spawn=subprocess.Popen):
         return 1
     finally:
         stop_children(children)
+        if progress_dir is not None:
+            progress_dir.cleanup()
         for sig, handler in old.items():
             signal.signal(sig, handler)
 

@@ -62,6 +62,45 @@ jobs:
           GRANT SELECT ON TABLE public.schema_migrations, public.leaddesk_alembic_version TO schema_reader;
           SQL
           timeout 30s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$reader" "$image" -m tools.worker_schema_preflight
+          # With no lead or destination the approved owner_email lane is a
+          # no-op. It still must be claimed and settled once through real SQL.
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          WITH w AS (INSERT INTO workspaces(name,owner_email) VALUES ('Fixture','fixture@example.invalid') RETURNING id)
+          INSERT INTO jobs(workspace_id,kind,payload,dedupe,attempts)
+          SELECT w.id,k.kind,'{}'::jsonb,k.dedupe,k.attempts FROM w CROSS JOIN (VALUES
+             ('owner_email','approved-noop',0),('marketing_email','denied',0),('owner_email','previous-attempt',1)
+          ) AS k(kind,dedupe,attempts);
+          SQL
+          runner="lityfied-fixture-supervisor-$GITHUB_RUN_ID"
+          trap 'docker rm -f "$runner" "$pg" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true' EXIT
+          docker run -d --name "$runner" --network "$net" --cpus 1 --memory 2g \
+            -e DATABASE_URL="$db" -e LITYFIED_PREFLIGHT_DATABASE_URL="$reader" \
+            -e LITYFIED_COLOCATED_WORKERS=reviewed-and-authorized \
+            -e LITYFIED_AUTOMATION_PROCESSING=reviewed-and-authorized \
+            -e LITYFIED_AUTOMATION_JOB_KINDS=owner_email \
+            -e LITYFIED_MEDIA_PROVIDER_FENCE=true \
+            -e LITYFIED_COLOCATED_MEDIA_MODE=synthetic-local-only "$image"
+          ready=0
+          for attempt in $(seq 1 35); do
+            if docker logs "$runner" 2>&1 | grep -F 'media canary finished and automation database polling progressed' >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          docker logs "$runner"
+          test "$ready" = 1
+          docker stop --timeout 28 "$runner"
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$runner")" = 0
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          DO $check$
+          BEGIN
+             IF NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe='approved-noop' AND state='done' AND attempts=1)
+                OR NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe='denied' AND state='queued' AND attempts=0)
+                OR NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe='previous-attempt' AND state='queued' AND attempts=1)
+                OR EXISTS (SELECT 1 FROM notification_deliveries) THEN
+                RAISE EXCEPTION 'isolated queue scope or idempotency failure';
+             END IF;
+          END $check$;
+          SQL
+          echo 'PASS: one approved no-delivery job settled, excluded jobs unchanged, zero notifications, graceful stop'
           docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
           DO $check$
           BEGIN
