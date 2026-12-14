@@ -450,3 +450,6 @@ app.include_router(github_sync_router)
 
 from app.social_publish import router as social_router
 app.include_router(social_router)
+
+from app.passport_shelf import router as passport_shelf_router
+app.include_router(passport_shelf_router)
