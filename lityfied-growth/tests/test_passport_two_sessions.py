@@ -1,6 +1,5 @@
 """Opt-in real Postgres test; isolated temporary schema, never a production connection."""
 from contextlib import contextmanager
-from hashlib import sha256
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -20,13 +19,16 @@ from app import clip, passport_shelf
 def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch):
     url = os.environ["PASSPORT_TEST_DB_URL"]
     parsed = urlsplit(url)
-    if parsed.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed.path.rstrip("/").split("/")[-1] != "lityfied_test":
+    if (parsed.scheme not in {"postgres", "postgresql"} or parsed.query or parsed.fragment
+            or parsed.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed.path != "/lityfied_test"):
         pytest.fail("Passport integration tests require local-only lityfied_test database")
     schema = "passport_isolated_" + uuid4().hex
     ident = sql.Identifier(schema)
     ids = [uuid4(), uuid4()]
     tokens = ["passport-test-" + uuid4().hex for _ in range(3)]
-    digest = lambda token: sha256(("clip-session:"+token).encode()).hexdigest()
+    monkeypatch.setenv("TOKEN_PEPPER", "unrelated-test-only-pepper-passport-shelf-20261214")
+    def digest(token):
+        return clip.digest("clip-session:" + token)
 
     @contextmanager
     def testdb():
