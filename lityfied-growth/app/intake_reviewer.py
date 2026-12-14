@@ -48,7 +48,7 @@ def reviewer(request):
         raise HTTPException(403, "Reviewer authorization required", headers=PRIVATE)
 
 
-def queue():
+def queue(aggregate=False):
     dsn = env("LITYFIED_INTAKE_REVIEW_DATABASE_URL")
     role = env("LITYFIED_INTAKE_REVIEW_DATABASE_ROLE").strip()
     try:
@@ -73,6 +73,14 @@ def queue():
                     or not perms["reviewer"] or not perms["view_read"]
                     or perms["base_access"] or perms["view_write"]):
                 raise not_available()
+            if aggregate:
+                counts = conn.execute("""SELECT kind, count(*) AS count
+                    FROM lityfied_intake.owner_queue
+                    WHERE kind IN ('licensing','wholesale','events','guild')
+                    GROUP BY kind""").fetchall()
+                by_kind = {row["kind"]: row["count"] for row in counts}
+                result = {kind: int(by_kind.get(kind, 0)) for kind in ("licensing", "wholesale", "events", "guild")}
+                return {"total": sum(result.values()), "by_kind": result, "window_days": 30}
             rows = conn.execute("""SELECT received_at,reference,kind,email,organization,country,details
                                     FROM lityfied_intake.owner_queue
                                     ORDER BY received_at DESC, reference DESC LIMIT 40""").fetchall()
@@ -126,3 +134,9 @@ def review_queue(request: Request):
         headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         return HTMLResponse(review_html(items), headers=headers)
     return JSONResponse({"items": items}, headers=headers)
+
+
+@router.get("/v1/intake-review/counts")
+def review_counts(request: Request):
+    reviewer(request)
+    return JSONResponse(queue(aggregate=True), headers=PRIVATE)
