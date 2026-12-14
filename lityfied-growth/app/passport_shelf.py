@@ -90,3 +90,27 @@ async def change_shelf(request: Request):
                 (workspace_id, body.title, body.state),
             )
         return JSONResponse({"items": own_shelf(conn, workspace_id)}, headers=PRIVATE)
+
+
+@router.get("/v1/account/passport/export")
+def export_passport(request: Request):
+    enabled()
+    workspace_id = owner(request)
+    with db() as conn:
+        return JSONResponse({"scope": "manual-passport-shelf", "items": own_shelf(conn, workspace_id)},
+                            headers={**PRIVATE, "Content-Disposition": 'attachment; filename="passport-shelf.json"'})
+
+
+@router.delete("/v1/account/passport")
+def erase_passport(request: Request):
+    enabled()
+    try:
+        require_origin(request)
+    except HTTPException as exc:
+        raise HTTPException(exc.status_code, exc.detail, headers=PRIVATE) from None
+    workspace_id = owner(request)
+    if request.headers.get("X-Passport-Delete") != "manual-shelf":
+        raise HTTPException(400, "Explicit shelf deletion confirmation required", headers=PRIVATE)
+    with db() as conn:
+        conn.execute("DELETE FROM passport_private_shelf WHERE workspace_id=%s", (workspace_id,))
+    return JSONResponse({"scope": "manual-passport-shelf", "items": []}, headers=PRIVATE)
