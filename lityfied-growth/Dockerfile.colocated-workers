@@ -14,4 +14,5 @@ COPY --from=browsercheck /js-check-passed /tmp/js-check-passed
 USER app
 RUN python -m compileall -q app tools migrations && python -m tools.build_smoke && python -m unittest discover -s tests -p 'test_live_verify_contract.py' && python -m unittest discover -s tests -p 'test_creator_cloud_contract.py' && python -m unittest discover -s tests -p 'test_native_audio.py'
 RUN python -m unittest discover -s tests -p 'test_colocated_workers.py'
+RUN python -m tools.colocated_worker_smoke
 ENTRYPOINT ["python","-m","tools.colocated_workers"]
