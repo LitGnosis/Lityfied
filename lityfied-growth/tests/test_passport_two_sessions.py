@@ -91,6 +91,19 @@ def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch)
         assert a.get(route).json() == {"items": [item]}
         assert second_device.put(route, json={**item, "state": "remove"}, headers=headers).json() == {"items": []}
         assert a.get(route).json() == {"items": []}
+        # Erasure integration: the account deletion transaction must remove the
+        # workspace after revoking its sessions. The actual migration cascades
+        # only that workspace's shelf, never another workspace's shelf.
+        assert a.put(route, json=item, headers=headers).json() == {"items": [item]}
+        second_item = {"title": "archetype-wars", "state": "saved"}
+        assert b.put(route, json=second_item, headers=headers).json() == {"items": [second_item]}
+        with testdb() as conn:
+            conn.execute("DELETE FROM clip_sessions WHERE workspace_id=%s", (ids[0],))
+            conn.execute("DELETE FROM workspaces WHERE id=%s", (ids[0],))
+            assert conn.execute("SELECT count(*) AS n FROM passport_private_shelf WHERE workspace_id=%s", (ids[0],)).fetchone()["n"] == 0
+        assert a.get(route).status_code == 401
+        assert second_device.get(route).status_code == 401
+        assert b.get(route).json() == {"items": [second_item]}
     finally:
         with psycopg.connect(url, autocommit=True) as admin:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(ident))
