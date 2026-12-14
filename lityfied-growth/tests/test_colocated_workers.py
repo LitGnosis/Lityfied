@@ -12,7 +12,7 @@ class Tests(unittest.TestCase):
     def test_allowed_plan(self):
         self.assertEqual(m.plan(ENV)[1], ('render_email', 'webhook'))
     def test_reject_unapproved(self):
-        for key, value in [('LITYFIED_COLOCATED_WORKERS', ''), ('LITYFIED_AUTOMATION_PROCESSING', ''), ('LITYFIED_AUTOMATION_JOB_KINDS', ''), ('LITYFIED_AUTOMATION_JOB_KINDS', 'ai'), ('LITYFIED_AUTOMATION_JOB_KINDS','marketing_email'), ('LITYFIED_AUTOMATION_JOB_KINDS','owner_sms'), ('DATABASE_URL','postgresql://writer:y@wrong/growth'), ('DATABASE_URL','postgresql://writer:y@db/other'), ('LITYFIED_PREFLIGHT_DATABASE_URL','')]:
+        for key, value in [('LITYFIED_COLOCATED_WORKERS', ''), ('LITYFIED_AUTOMATION_PROCESSING', ''), ('LITYFIED_AUTOMATION_JOB_KINDS', ''), ('LITYFIED_AUTOMATION_JOB_KINDS', 'ai'), ('LITYFIED_AUTOMATION_JOB_KINDS','marketing_email'), ('LITYFIED_AUTOMATION_JOB_KINDS','owner_sms'), ('DATABASE_URL','postgresql://writer:y@wrong/growth'), ('DATABASE_URL','postgresql://writer:y@db/other'), ('DATABASE_URL','postgresql://reader:y@db/growth'), ('DATABASE_URL','postgresql://writer:y@db/growth?host=other'), ('LITYFIED_PREFLIGHT_DATABASE_URL','postgresql://reader:x@db/growth?options=-csearch_path=other'), ('LITYFIED_PREFLIGHT_DATABASE_URL','')]:
             with self.subTest(key=key,value=value):
                 with self.assertRaises(ValueError): m.plan(dict(ENV, **{key:value}))
     @patch.object(m, 'stop_children')
@@ -31,7 +31,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(m.supervise(ENV, preflight=pre, spawn=spawn), 1)
         pre.assert_called_once_with(ENV['LITYFIED_PREFLIGHT_DATABASE_URL'])
         self.assertEqual(spawn.call_count, 2)
-        self.assertNotIn('LITYFIED_PREFLIGHT_DATABASE_URL', spawn.call_args_list[0].kwargs['env'])
+        for call in spawn.call_args_list:
+            self.assertNotIn('LITYFIED_PREFLIGHT_DATABASE_URL', call.kwargs['env'])
         self.assertIn('--automation-child', spawn.call_args_list[1].args[0])
         stop.assert_called_once_with([first, second])
     @patch.object(m, 'stop_children')
