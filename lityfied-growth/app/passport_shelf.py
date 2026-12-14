@@ -114,3 +114,39 @@ def erase_passport(request: Request):
     with db() as conn:
         conn.execute("DELETE FROM passport_private_shelf WHERE workspace_id=%s", (workspace_id,))
     return JSONResponse({"scope": "manual-passport-shelf", "items": []}, headers=PRIVATE)
+
+
+# Answer order matches the first-party Chronicles Archive Mission (four scenes).
+# This evaluates a submitted answer sequence; it is not proof of human play.
+_ARCHIVE_CORRECT = (0, 1, 2, 1)
+
+
+@router.post("/v1/account/passport/archive-mission/evaluate")
+async def evaluate_archive_mission(request: Request):
+    enabled()
+    if not flag("PASSPORT_ARCHIVE_EVALUATION_ENABLED"):
+        raise HTTPException(404, "Not found", headers=PRIVATE)
+    try:
+        require_origin(request)
+    except HTTPException as exc:
+        raise HTTPException(exc.status_code, exc.detail, headers=PRIVATE) from None
+    owner(request)
+    pieces = bytearray()
+    async for part in request.stream():
+        if len(pieces) + len(part) > 128:
+            raise HTTPException(413, "Request too large", headers=PRIVATE)
+        pieces.extend(part)
+    try:
+        import json
+        data = json.loads(bytes(pieces))
+    except (ValueError, UnicodeError):
+        raise HTTPException(400, "Invalid mission answers", headers=PRIVATE) from None
+    answers = data.get("answers") if type(data) is dict and set(data) == {"answers"} else None
+    if type(answers) is not list or len(answers) != 4 or any(type(n) is not int or n not in (0, 1, 2) for n in answers):
+        raise HTTPException(400, "Invalid mission answers", headers=PRIVATE)
+    points = sum(a == b for a, b in zip(answers, _ARCHIVE_CORRECT))
+    return JSONResponse({
+        "mission": "archive-mission-v1", "clues": points, "total": 4,
+        "ending": "open-door" if points == 4 else "unfinished-archive",
+        "progress_saved": False,
+    }, headers=PRIVATE)
