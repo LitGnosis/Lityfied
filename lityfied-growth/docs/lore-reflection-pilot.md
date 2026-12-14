@@ -1,0 +1,7 @@
+# Private connected reflection pilot
+
+Not mounted or enabled. The public rule-based experience remains unchanged. No approved loopback model has been verified on Render. There is no commercial-provider fallback or automatic model update.
+
+The only intended mount after a verified no-cost loopback model and owner approval is `app.include_router(build_router(leaddesk_auth))` in `app/main.py`, reusing bearer identity and origin-protected clip sessions. In an isolated test process, explicitly supply `LORE_REFLECTION_ENABLED=1`, `LORE_REFLECTION_LOCAL_MODEL` set to the verified installed local model, and `LORE_REFLECTION_PILOT_WORKSPACE` set to the authorized test workspace ID. Do not set production values from this document.
+
+For a future authenticated UX: display `Describe a fictional situation (500 characters max). Do not enter real names or private details.` Render all returned text as plain text, list the two server-provided public references, and label generated output as an AI reflection that may be incorrect. On HTTP 503 say `Connected reflection is unavailable. Use the rule-based reflection instead.` Do not substitute a paid provider, capture prompts in analytics or send data to an outside host.
