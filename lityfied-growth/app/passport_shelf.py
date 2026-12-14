@@ -1,0 +1,92 @@
+"""Optional, private manual shelf on the existing Creator Lab account origin."""
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from app.clip import require_origin, session
+from app.core import db, flag
+
+router = APIRouter()
+PRIVATE = {"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow"}
+Title = Literal["archetype-wars", "lantern-signal", "perception-lab"]
+State = Literal["saved", "started", "finished", "remove"]
+
+
+class ShelfChange(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    title: Title
+    state: State
+
+
+def enabled():
+    if not flag("PASSPORT_ACCOUNT_SHELF_ENABLED"):
+        raise HTTPException(404, "Not found", headers=PRIVATE)
+
+
+def owner(request):
+    try:
+        return session(request)["id"]
+    except HTTPException as exc:
+        raise HTTPException(exc.status_code, exc.detail, headers=PRIVATE) from None
+
+
+def own_shelf(dbconn, workspace_id):
+    rows = dbconn.execute(
+        """SELECT title_id, state FROM passport_private_shelf
+           WHERE workspace_id=%s ORDER BY title_id""",
+        (workspace_id,),
+    ).fetchall()
+    return [{"title": row["title_id"], "state": row["state"]} for row in rows]
+
+
+@router.get("/account/passport", response_class=HTMLResponse)
+def passport_page():
+    enabled()
+    return HTMLResponse(Path("web/account-passport.html").read_text(encoding="utf-8"), headers={
+        **PRIVATE,
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+@router.get("/v1/account/passport")
+def load_shelf(request: Request):
+    enabled()
+    workspace_id = owner(request)
+    with db() as conn:
+        return JSONResponse({"items": own_shelf(conn, workspace_id)}, headers=PRIVATE)
+
+
+@router.put("/v1/account/passport")
+async def change_shelf(request: Request):
+    enabled()
+    try:
+        require_origin(request)
+    except HTTPException as exc:
+        raise HTTPException(exc.status_code, exc.detail, headers=PRIVATE) from None
+    workspace_id = owner(request)
+    pieces = bytearray()
+    async for part in request.stream():
+        if len(pieces) + len(part) > 512:
+            raise HTTPException(413, "Request too large", headers=PRIVATE)
+        pieces.extend(part)
+    try:
+        body = ShelfChange.model_validate_json(bytes(pieces))
+    except ValidationError:
+        raise HTTPException(400, "Invalid shelf request", headers=PRIVATE) from None
+    with db() as conn:
+        if body.state == "remove":
+            conn.execute("DELETE FROM passport_private_shelf WHERE workspace_id=%s AND title_id=%s",
+                         (workspace_id, body.title))
+        else:
+            conn.execute(
+                """INSERT INTO passport_private_shelf(workspace_id,title_id,state)
+                   VALUES(%s,%s,%s) ON CONFLICT(workspace_id,title_id)
+                   DO UPDATE SET state=EXCLUDED.state""",
+                (workspace_id, body.title, body.state),
+            )
+        return JSONResponse({"items": own_shelf(conn, workspace_id)}, headers=PRIVATE)
