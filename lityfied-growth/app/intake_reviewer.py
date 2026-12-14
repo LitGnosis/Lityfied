@@ -1,11 +1,12 @@
 """Owner-only review of Lityfied intake. No public integration or dispatch."""
+from html import escape
 from uuid import UUID
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.clip import session
 from app.core import env, flag
@@ -83,7 +84,45 @@ def queue():
         raise not_available() from None
 
 
+def accepts_html(value):
+    for offer in value.split(","):
+        media, *params = offer.split(";")
+        if media.strip().lower() != "text/html":
+            continue
+        try:
+            if all(0 < float(part.split("=", 1)[1].strip()) <= 1 for part in params
+                   if part.strip().lower().startswith("q=")):
+                return True
+        except (IndexError, ValueError):
+            continue
+    return False
+
+
+def review_html(items):
+    fields = (("Received (UTC)", "received_at"), ("Reference", "reference"),
+              ("Kind", "kind"), ("Email", "email"), ("Organization", "organization"),
+              ("Country", "country"), ("Details", "details"))
+    def value(item, key):
+        raw = item.get(key)
+        return escape(str(raw) if raw is not None else "", quote=True)
+    cards = "".join(
+        "<article><h2>Inquiry " + str(index) + "</h2><dl>" +
+        "".join("<dt>" + label + "</dt><dd>" + value(item, key) + "</dd>" for label, key in fields) +
+        "</dl></article>" for index, item in enumerate(items, 1))
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>Private Lityfied inquiry queue</title></head><body><main>'
+            '<h1>Private Lityfied inquiry queue</h1>'
+            '<p>Owner only. Read-only view of the latest 40 eligible inquiries received within 30 days.</p>'
+            + (cards or '<p>No eligible inquiries.</p>') + '</main></body></html>')
+
+
 @router.get("/v1/intake-review/queue")
 def review_queue(request: Request):
     reviewer(request)
-    return JSONResponse({"items": queue()}, headers=PRIVATE)
+    items = queue()
+    headers = {**PRIVATE, "Vary": "Accept"}
+    if accepts_html(request.headers.get("accept", "")):
+        headers["Content-Security-Policy"] = "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        return HTMLResponse(review_html(items), headers=headers)
+    return JSONResponse({"items": items}, headers=headers)
