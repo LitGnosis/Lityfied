@@ -1,0 +1,95 @@
+'use strict';
+(()=>{
+ const data=[
+  [
+    "normal",
+    "Who Taught You What Counts as Normal?",
+    "documentary",
+    "/universe/who-taught-you-what-counts-as-normal.html"
+  ],
+  [
+    "mirror",
+    "The Mirror That Changed Nothing",
+    "essay",
+    "https://share.descript.com/view/ND4ACnigmyO"
+  ],
+  [
+    "old-rule",
+    "The Old Rule You Never Agreed To",
+    "essay",
+    "https://share.descript.com/view/O76QEeoEeNu"
+  ],
+  [
+    "thoughts",
+    "Stop Believing Every Thought",
+    "essay",
+    "https://share.descript.com/view/NyIGFNDkh2g"
+  ],
+  [
+    "lore",
+    "Lit Gnosis Lore Exhibition",
+    "lore",
+    "https://share.descript.com/view/L08VsA4yhMk"
+  ],
+  [
+    "lantern-signal",
+    "Lantern Signal: The Night the Beacons Went Dark",
+    "short",
+    "https://www.youtube.com/watch?v=SfLYuW_xACI"
+  ]
+];
+ const find=id=>document.getElementById(id), panel=find('watchlist-app'), format=find('watchlist-format'), picks=find('watchlist-picks'), list=find('watchlist-saved'), remember=find('watchlist-remember'), clear=find('watchlist-clear'), status=find('watchlist-status');
+ if([panel,format,picks,list,remember,clear,status].some(x=>!x))return;
+ const key='lityfied.watchlist.v1';
+ let chosen=new Set(), enabled=false;
+ try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.enabled===true&&Array.isArray(saved.ids)){enabled=true;chosen=new Set(data.map(x=>x[0]).filter(id=>saved.ids.includes(id)));}}catch{}
+ remember.checked=enabled;
+ function persist(){
+  if(!enabled)return true;
+  try{localStorage.setItem(key,JSON.stringify({enabled:true,ids:[...chosen]}));return true;}
+  catch{enabled=false;remember.checked=false;status.textContent='Could not save on this browser. Your changes are available for this visit only.';return false;}
+ }
+ function stopStoring(){
+  enabled=false;remember.checked=false;
+  try{localStorage.removeItem(key);return true;}
+  catch{try{localStorage.setItem(key,JSON.stringify({enabled:false}));return true;}catch{return false;}}
+ }
+ function row(id,title,href,buttonText,action){
+  const li=document.createElement('li'), link=document.createElement('a'), button=document.createElement('button');
+  link.href=href; link.textContent=title; button.type='button'; button.textContent=buttonText;
+  button.setAttribute('aria-label',buttonText+' '+title+(buttonText==='Add'?' to watchlist':' from watchlist'));
+  button.addEventListener('click',()=>action(button));li.append(link,button);return li;
+ }
+ function drawSaved(){
+  list.replaceChildren();
+  for(const [id,title,,href] of data)if(chosen.has(id))list.append(row(id,title,href,'Remove',btn=>{
+   const parent=btn.parentElement, next=parent?.nextElementSibling||parent?.previousElementSibling;
+   // Keep a stable navigation target when this control disappears.
+   chosen.delete(id);const stored=persist();
+   parent?.remove();if(!chosen.size){drawSaved();clear.focus();}else (next?.querySelector('button')||clear).focus();
+   if(stored)status.textContent='Removed '+title+'.';
+  }));
+  if(!chosen.size){const li=document.createElement('li');li.textContent='No saved titles yet.';list.append(li);}
+ }
+ function drawPicks(){
+  picks.replaceChildren();
+  for(const [id,title,category,href] of data){
+   if(format.value!=='all'&&format.value!==category)continue;
+   picks.append(row(id,title,href,'Add',()=>{
+    if(chosen.has(id)){status.textContent=title+' is already in your watchlist.';return;}
+    chosen.add(id);drawSaved();if(persist())status.textContent='Added '+title+'.';
+   }));
+  }
+ }
+ format.addEventListener('change',()=>{drawPicks();status.textContent=picks.children.length+' suggestions shown.';});
+ remember.addEventListener('change',()=>{
+  if(remember.checked){enabled=true;if(persist())status.textContent='Watchlist saving is on for this browser.';}
+  else status.textContent=stopStoring()?'Browser saving is off. Your watchlist is available for this visit.':'Saving is off on this page, but stored data could not be removed. Clear this site’s browser data to remove it.';
+ });
+ clear.addEventListener('click',()=>{
+  chosen.clear();drawSaved();
+  if(enabled){if(persist())status.textContent='Cleared your watchlist.';}
+  else status.textContent=stopStoring()?'Cleared your watchlist.':'This visit’s watchlist was cleared, but browser storage could not be removed.';
+ });
+ drawPicks();drawSaved();panel.hidden=false;
+})();
