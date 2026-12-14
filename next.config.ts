@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
+  rewrites: async () => [
+    { source: '/licensing', destination: '/universe/licensing.html' },
+    { source: '/academy', destination: '/universe/academy.html' },
+    { source: '/events', destination: '/universe/events.html' },
+    { source: '/wholesale', destination: '/universe/wholesale.html' },
+    { source: '/community', destination: '/universe/community.html' },
+  ],
   redirects: async () => [
     { source: '/watch', destination: '/universe/tv.html', permanent: false },
     { source: '/play', destination: '/universe/arcade.html', permanent: false },
