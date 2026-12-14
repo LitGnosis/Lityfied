@@ -32,3 +32,51 @@ jobs:
           test "$status" = 1
           grep -Fq 'FAIL CLOSED: shared worker startup failed' startup.log
           timeout 60s docker run "${args[@]}" --entrypoint python "$image" -m tools.colocated_worker_smoke
+      - name: Verify read-only startup preflight against disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="lityfied-colocated:$GITHUB_SHA"
+          net="lityfied-fixture-$GITHUB_RUN_ID"
+          pg="lityfied-fixture-pg-$GITHUB_RUN_ID"
+          docker pull postgres:16-bookworm
+          docker network create --internal "$net"
+          trap 'docker rm -f "$pg" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true' EXIT
+          fixture_pass="$(openssl rand -hex 16)"
+          reader_pass="$(openssl rand -hex 16)"
+          printf '::add-mask::%s\n' "$fixture_pass" "$reader_pass"
+          docker run -d --name "$pg" --network "$net" --network-alias postgres \
+            -e POSTGRES_PASSWORD="$fixture_pass" -e POSTGRES_DB=lityfied_fixture postgres:16-bookworm
+          ready=0
+          for attempt in $(seq 1 60); do
+            if docker exec "$pg" pg_isready -h 127.0.0.1 -U postgres -d lityfied_fixture >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          db="postgresql://postgres:$fixture_pass@postgres/lityfied_fixture"
+          reader="postgresql://schema_reader:$reader_pass@postgres/lityfied_fixture"
+          timeout 120s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$db" "$image" -m app.startup --migrate-only
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture -v "reader_pass=$reader_pass" <<'SQL'
+          CREATE ROLE schema_reader LOGIN PASSWORD :'reader_pass' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          GRANT USAGE ON SCHEMA public TO schema_reader;
+          GRANT SELECT ON TABLE public.schema_migrations, public.leaddesk_alembic_version TO schema_reader;
+          SQL
+          timeout 30s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$reader" "$image" -m tools.worker_schema_preflight
+          docker exec -i -e PGPASSWORD="$fixture_pass" "$pg" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d lityfied_fixture <<'SQL'
+          DO $check$
+          BEGIN
+             IF has_table_privilege('schema_reader','public.schema_migrations','INSERT,UPDATE,DELETE,TRUNCATE')
+                OR has_table_privilege('schema_reader','public.jobs','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+                OR has_schema_privilege('schema_reader','public','CREATE') THEN
+                RAISE EXCEPTION 'unexpected fixture reader privilege';
+             END IF;
+          END $check$;
+          INSERT INTO public.schema_migrations(name) VALUES ('unreviewed_fixture_migration.sql');
+          SQL
+          set +e
+          timeout 30s docker run --rm --network "$net" --entrypoint python -e DATABASE_URL="$reader" "$image" -m tools.worker_schema_preflight > unexpected.log 2>&1
+          status=$?
+          set -e
+          cat unexpected.log
+          test "$status" = 1
+          grep -Fq 'FAIL CLOSED: worker schema not verified' unexpected.log
