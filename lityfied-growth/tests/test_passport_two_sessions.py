@@ -1,0 +1,85 @@
+"""Opt-in real Postgres test; isolated temporary schema, never a production connection."""
+from contextlib import contextmanager
+from hashlib import sha256
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import psycopg
+from psycopg import sql
+from psycopg.rows import dict_row
+import pytest
+
+from app import clip, passport_shelf
+
+
+@pytest.mark.skipif(not os.getenv("PASSPORT_TEST_DB_URL"), reason="Dedicated test Postgres not configured")
+def test_real_cookie_lookup_two_isolated_accounts_and_second_device(monkeypatch):
+    url = os.environ["PASSPORT_TEST_DB_URL"]
+    parsed = urlsplit(url)
+    if parsed.hostname not in {"localhost", "127.0.0.1", "::1"} or parsed.path.rstrip("/").split("/")[-1] != "lityfied_test":
+        pytest.fail("Passport integration tests require local-only lityfied_test database")
+    schema = "passport_isolated_" + uuid4().hex
+    ident = sql.Identifier(schema)
+    ids = [uuid4(), uuid4()]
+    tokens = ["passport-test-" + uuid4().hex for _ in range(3)]
+    digest = lambda token: sha256(("clip-session:"+token).encode()).hexdigest()
+
+    @contextmanager
+    def testdb():
+        with psycopg.connect(url, row_factory=dict_row) as conn:
+            conn.execute(sql.SQL("SET LOCAL search_path TO {}").format(ident))
+            yield conn
+
+    with psycopg.connect(url, autocommit=True) as admin:
+        admin.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
+    try:
+        with testdb() as conn:
+            conn.execute("CREATE TABLE workspaces(id uuid PRIMARY KEY)")
+            conn.execute("""CREATE TABLE clip_sessions (
+                digest text PRIMARY KEY,
+                workspace_id uuid NOT NULL REFERENCES workspaces(id),
+                expires_at timestamptz NOT NULL)""")
+            mig = Path(__file__).resolve().parents[1] / "sql" / "20261214_passport_private_shelf.sql"
+            conn.execute(mig.read_text())
+            for i in range(2):
+                conn.execute("INSERT INTO workspaces(id) VALUES(%s)", (ids[i],))
+                conn.execute(
+                    "INSERT INTO clip_sessions VALUES(%s,%s,now()+interval '5 minutes')",
+                    (digest(tokens[i]), ids[i]),
+                )
+            conn.execute(
+                "INSERT INTO clip_sessions VALUES(%s,%s,now()-interval '5 minutes')",
+                (digest(tokens[2]), ids[0]),
+            )
+        monkeypatch.setenv("PUBLIC_BASE_URL", "https://creator.example.test")
+        monkeypatch.setenv("PASSPORT_ACCOUNT_SHELF_ENABLED", "true")
+        monkeypatch.setattr(clip, "db", testdb)
+        monkeypatch.setattr(passport_shelf, "db", testdb)
+        app = FastAPI()
+        app.include_router(passport_shelf.router)
+        base = "https://creator.example.test"
+        headers = {"Origin": base}
+        route = "/v1/account/passport"
+        a, second_device, b, expired, anonymous = [TestClient(app, base_url=base) for _ in range(5)]
+        for client, index in ((a, 0), (second_device, 0), (b, 1), (expired, 2)):
+            client.cookies.set(clip.COOKIE, tokens[index])
+        assert anonymous.get(route).status_code == 401
+        assert expired.get(route).status_code == 401
+        item = {"title": "lantern-signal", "state": "started"}
+        assert a.put(route, json=item, headers=headers).json() == {"items": [item]}
+        assert second_device.get(route).json() == {"items": [item]}
+        assert b.get(route).json() == {"items": []}
+        assert b.put(route, json={**item, "workspace_id": str(ids[0])}, headers=headers).status_code == 400
+        assert b.put(route, json={**item, "xp": 999}, headers=headers).status_code == 400
+        assert b.put(route, json=item, headers={"Origin": "https://other.example.test"}).status_code == 403
+        assert b.put(route, json={**item, "state": "remove"}, headers=headers).json() == {"items": []}
+        assert a.get(route).json() == {"items": [item]}
+        assert second_device.put(route, json={**item, "state": "remove"}, headers=headers).json() == {"items": []}
+        assert a.get(route).json() == {"items": []}
+    finally:
+        with psycopg.connect(url, autocommit=True) as admin:
+            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(ident))
