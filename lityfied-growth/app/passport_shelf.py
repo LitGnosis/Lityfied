@@ -10,7 +10,12 @@ from app.clip import require_origin, session
 from app.core import db, flag
 
 router = APIRouter()
-PRIVATE = {"Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow"}
+PRIVATE = {
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
 Title = Literal["archetype-wars", "lantern-signal", "perception-lab"]
 State = Literal["saved", "started", "finished", "remove"]
 
@@ -43,13 +48,12 @@ def own_shelf(dbconn, workspace_id):
 
 
 @router.get("/account/passport", response_class=HTMLResponse)
-def passport_page():
+def passport_page(request: Request):
     enabled()
+    owner(request)
     return HTMLResponse(Path("web/account-passport.html").read_text(encoding="utf-8"), headers={
         **PRIVATE,
         "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
-        "Referrer-Policy": "no-referrer",
-        "X-Content-Type-Options": "nosniff",
     })
 
 
