@@ -15,7 +15,7 @@
   "dependencies": {
     "@neondatabase/serverless": "latest",
     "@vercel/analytics": "latest",
-    "next": "latest",
+    "next": "16.4.5",
     "react": "latest",
     "react-dom": "latest",
     "stripe": "latest",
