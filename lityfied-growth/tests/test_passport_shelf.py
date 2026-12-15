@@ -75,3 +75,40 @@ def test_private_scoped_manual_markers_and_isolated_removal(monkeypatch):
     assert client.put(route, json={**payload, "large": "x"*520}, headers=headers).status_code == 413
     assert client.put(route, json={**payload, "state": "remove"}, headers=headers).json() == {"items": []}
     assert rows == {("account-a", "archetype-wars"): "finished"}
+
+
+def test_private_html_does_not_read_template_until_enabled_and_authenticated(monkeypatch):
+    from fastapi import FastAPI, HTTPException
+    from fastapi.testclient import TestClient
+    from app import passport_shelf as shelf
+    app = FastAPI()
+    app.include_router(shelf.router)
+    client = TestClient(app)
+    state = {"enabled": False, "owner": False}
+    reads = []
+    monkeypatch.setattr(shelf, "flag", lambda key: state["enabled"])
+    def session(request):
+        if not state["owner"]:
+            raise HTTPException(401, "Sign in required")
+        return {"id": "synthetic-workspace"}
+    monkeypatch.setattr(shelf, "session", session)
+    class Template:
+        def __init__(self, path):
+            assert path == "web/account-passport.html"
+        def read_text(self, *, encoding):
+            reads.append(encoding)
+            return "<h1>Private Passport fixture</h1>"
+    monkeypatch.setattr(shelf, "Path", Template)
+    url = "/account/passport"
+    assert client.get(url).status_code == 404 and not reads
+    state["enabled"] = True
+    denied = client.get(url)
+    assert denied.status_code == 401 and "fixture" not in denied.text and not reads
+    assert denied.headers["cache-control"] == "private, no-store"
+    state["owner"] = True
+    allowed = client.get(url)
+    assert allowed.status_code == 200 and "Private Passport fixture" in allowed.text
+    assert reads == ["utf-8"]
+    assert allowed.headers["referrer-policy"] == "no-referrer"
+    assert allowed.headers["x-content-type-options"] == "nosniff"
+    assert "frame-ancestors 'none'" in allowed.headers["content-security-policy"]
