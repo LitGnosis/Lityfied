@@ -14,7 +14,9 @@ try{
  const config={price_fixture:{enabled:true,sku:'synthetic',paymentLink:'plink_fixture',amountMinor:900,currency:'usd'}};
  let part=1;const session=()=>({id:'cs_test_Fixture'+part,object:'checkout.session',livemode:false,status:'complete',mode:'payment',payment_status:'paid',currency:'usd',amount_total:900,payment_intent:'pi_Fixture'+part,payment_link:'plink_fixture',customer_details:{email:'nobody@example.invalid'}});
  const pi=()=>({id:'pi_Fixture'+part,object:'payment_intent',livemode:false,status:'succeeded',currency:'usd',amount_received:900,latest_charge:{id:'ch_Fixture'+part,object:'charge',livemode:false,payment_intent:'pi_Fixture'+part,currency:'usd',amount:900,amount_captured:900,paid:true,captured:true,refunded:false,disputed:false,amount_refunded:0}});
- const stripe={webhooks:sdk.webhooks,checkout:{sessions:{retrieve:async()=>session(),listLineItems:async()=>({has_more:false,data:[{price:{id:'price_fixture',type:'one_time',currency:'usd',unit_amount:900},quantity:1,amount_subtotal:900,amount_discount:0}]})}},paymentIntents:{retrieve:async()=>pi()}};
+ let canonicalRefund=true,canonicalDispute=false;
+ const stripe={charges:{retrieve:async id=>({...pi().latest_charge,id,amount_refunded:canonicalRefund?1:0,disputed:canonicalDispute})},
+ disputes:{retrieve:async id=>({id,object:'dispute',livemode:false,charge:pi().latest_charge.id})},webhooks:sdk.webhooks,checkout:{sessions:{retrieve:async()=>session(),listLineItems:async()=>({has_more:false,data:[{price:{id:'price_fixture',type:'one_time',currency:'usd',unit_amount:900},quantity:1,amount_subtotal:900,amount_discount:0}]})}},paymentIntents:{retrieve:async()=>pi()}};
  const app=createFulfillment({stripe,pool,webhookSecret:secret,catalog:config,privateRoot:'/placeholder',live:false});
  const event=(n,typ,object)=>({id:'evt_Fixture'+n,object:'event',type:typ,livemode:false,data:{object}});
  const bytes=e=>JSON.stringify(e);
@@ -28,7 +30,11 @@ try{
  assert.equal(pair.filter(x=>x.duplicate).length,1);
  await inject(event(2,'checkout.session.async_payment_succeeded',{id:session().id}));
  assert.deepEqual(await counts(),{events:2,orders:1,messages:1});
- await inject(event(3,'charge.refunded',{payment_intent:session().payment_intent}));
+ canonicalRefund=false;
+ await assert.rejects(inject(event(8,"charge.refunded",{id:pi().latest_charge.id,object:"charge",amount_refunded:900})),/confirmation pending/);
+ assert.deepEqual(await counts(),{events:2,orders:1,messages:1});
+ canonicalRefund=true;
+ await inject(event(3,'charge.refunded',{id:pi().latest_charge.id,object:'charge',payment_intent:'pi_wrongSnapshotIgnored'}));
  let sendCalls=0;
  const tx=async()=>{sendCalls++;return {accepted:true};};
  const dispatch=sendMessage=>dispatchOne({pool,sendMessage,portalUrl:'https://example.invalid/private'});
@@ -39,7 +45,7 @@ try{
  let observedRace=false;
  const result=await dispatch(async m=>{
    assert.match(m.subject,/ready/);
-   await inject(event(5,'charge.refunded',{payment_intent:session().payment_intent}));
+   await inject(event(5,'charge.refunded',{id:pi().latest_charge.id,object:'charge',payment_intent:'pi_wrongSnapshotIgnored'}));
    assert.equal((await q("SELECT status FROM lgu_fulfillment.orders WHERE session_id=$1",[session().id])).rows[0].status,'held');
    observedRace=true;return {accepted:true};
  });
@@ -48,8 +54,14 @@ try{
  assert.deepEqual(await dispatch(tx),{accepted:true});
  part=3;await inject(event(6,'checkout.session.completed',{id:session().id}));
  let beforeProvider=false;
- pool.query=async(sql,args)=>{if(sql.startsWith('SELECT 1 FROM lgu_fulfillment.orders'))await inject(event(7,'charge.refunded',{payment_intent:session().payment_intent}));return q(sql,args);};
+ pool.query=async(sql,args)=>{if(sql.startsWith('SELECT 1 FROM lgu_fulfillment.orders'))await inject(event(7,'charge.refunded',{id:pi().latest_charge.id,object:'charge',payment_intent:'pi_wrongSnapshotIgnored'}));return q(sql,args);};
  const suppressed=await dispatch(async()=>{beforeProvider=true;return {accepted:true};});
  assert.equal(beforeProvider,false);assert.deepEqual(suppressed,{suppressed:true});
- console.log('PASS: actual Stripe SDK raw signing/tamper, disposable PostgreSQL duplicate/no extra grant+outbox, refund-before-claim suppression; hold during mocked acceptance goes to manual review without success settlement. Concurrent JS callbacks share one serial fixture connection; multi-session PostgreSQL lock behavior untested.');
+ pool.query=q;
+ part=4;await inject(event(9,'checkout.session.completed',{id:session().id}));
+ const dispute=event(10,'charge.dispute.created',{id:'dp_Fixture',object:'dispute'});
+ await assert.rejects(inject(dispute),/confirmation pending/);
+ canonicalDispute=true;await inject(dispute);
+ assert.equal((await q("SELECT status FROM lgu_fulfillment.orders WHERE session_id=$1",[session().id])).rows[0].status,'held');
+ console.log('PASS: stale refund/dispute snapshots rejected and canonical provider hold applied; actual Stripe SDK raw signing/tamper, disposable PostgreSQL duplicate/no extra grant+outbox, refund-before-claim suppression; hold during mocked acceptance goes to manual review without success settlement. Concurrent JS callbacks share one serial fixture connection; multi-session PostgreSQL lock behavior untested.');
 }finally{await db.close();}
