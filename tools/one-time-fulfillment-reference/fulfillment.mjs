@@ -57,9 +57,22 @@ export function createFulfillment({stripe,pool,webhookSecret,catalog,live=false,
    });
   }
   // Holds precede or follow a checkout event safely. Partial refunds/disputes need manual review.
-  const obj=e.data.object;let pi=strid(obj.payment_intent);
-  if(!pi && e.type==='charge.dispute.created' && strid(obj.charge))pi=strid((await stripe.charges.retrieve(strid(obj.charge))).payment_intent);
-  if(!pi)throw fail(503,'Payment reference unavailable');
+  const obj=e.data?.object;
+  const type=e.type==='charge.refunded'?'charge':'dispute';
+  const prefix=type==='charge'?'ch_':'dp_';
+  if(obj?.object!==type||!sameId(obj.id,prefix))throw fail(400,'Wrong payment update identity');
+  let chargeId=obj.id;
+  if(type==='dispute'){
+   const dispute=await stripe.disputes.retrieve(obj.id);
+   if(dispute?.object!=='dispute'||dispute.id!==obj.id||dispute.livemode!==live||
+      !sameId(strid(dispute.charge),'ch_'))throw fail(503,'Dispute confirmation pending');
+   chargeId=strid(dispute.charge);
+  }
+  const charge=await stripe.charges.retrieve(chargeId);
+  const pi=strid(charge?.payment_intent);
+  if(charge?.object!=='charge'||charge.id!==chargeId||charge.livemode!==live||!sameId(pi,'pi_')||
+     (type==='charge'?(!Number.isSafeInteger(charge.amount_refunded)||charge.amount_refunded<=0):charge.disputed!==true))
+   throw fail(503,'Payment update confirmation pending');
   return tx(pool,async c=>{await lock(c,pi);if(!await mark(c,e))return {duplicate:true};
    await c.query(`INSERT INTO ${schema}.holds(payment_intent,reason) VALUES($1,$2) ON CONFLICT DO NOTHING`,[pi,e.type]);
    const r=await c.query(`UPDATE ${schema}.orders SET status='held' WHERE payment_intent=$1 RETURNING session_id`,[pi]);
