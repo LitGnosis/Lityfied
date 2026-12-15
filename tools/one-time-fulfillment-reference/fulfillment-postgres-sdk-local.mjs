@@ -63,5 +63,16 @@ try{
  await assert.rejects(inject(dispute),/confirmation pending/);
  canonicalDispute=true;await inject(dispute);
  assert.equal((await q("SELECT status FROM lgu_fulfillment.orders WHERE session_id=$1",[session().id])).rows[0].status,'held');
- console.log('PASS: stale refund/dispute snapshots rejected and canonical provider hold applied; actual Stripe SDK raw signing/tamper, disposable PostgreSQL duplicate/no extra grant+outbox, refund-before-claim suppression; hold during mocked acceptance goes to manual review without success settlement. Concurrent JS callbacks share one serial fixture connection; multi-session PostgreSQL lock behavior untested.');
+ // Inject a genuine PostgreSQL constraint failure after inbox/order writes.
+ part=5;
+ const rollbackEvent=event(11,'checkout.session.completed',{id:session().id});
+ const beforeRollback=await counts();
+ await db.exec("ALTER TABLE lgu_fulfillment.outbox ADD CONSTRAINT fixture_reject_outbox CHECK (session_id <> 'cs_test_Fixture5')");
+ await assert.rejects(inject(rollbackEvent),e=>e.code==='23514');
+ assert.deepEqual(await counts(),beforeRollback);
+ await db.exec("ALTER TABLE lgu_fulfillment.outbox DROP CONSTRAINT fixture_reject_outbox");
+ assert.deepEqual(await inject(rollbackEvent),{accepted:true});
+ assert.deepEqual(await inject(rollbackEvent),{duplicate:true});
+ assert.deepEqual(await counts(),{events:beforeRollback.events+1,orders:beforeRollback.orders+1,messages:beforeRollback.messages+1});
+ console.log('PASS: outbox SQL failure rolls back event and order, then exact signed event recovers once; stale refund/dispute snapshots rejected and canonical provider hold applied; actual Stripe SDK raw signing/tamper, disposable PostgreSQL duplicate/no extra grant+outbox, refund-before-claim suppression; hold during mocked acceptance goes to manual review without success settlement. Concurrent JS callbacks share one serial fixture connection; multi-session PostgreSQL lock behavior untested.');
 }finally{await db.close();}
