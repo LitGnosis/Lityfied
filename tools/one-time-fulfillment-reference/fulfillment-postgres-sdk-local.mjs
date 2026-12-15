@@ -12,11 +12,11 @@ try{
  const pool={query:q,connect:async()=>{let release;const old=gate;gate=new Promise(r=>{release=r;});await old;return {query:q,release};}};
  const secret='whsec_fixture_no_network';
  const config={price_fixture:{enabled:true,sku:'synthetic',paymentLink:'plink_fixture',amountMinor:900,currency:'usd'}};
- let part=1;const session=()=>({id:'cs_test_Fixture'+part,object:'checkout.session',livemode:false,status:'complete',mode:'payment',payment_status:'paid',currency:'usd',amount_total:900,payment_intent:'pi_Fixture'+part,payment_link:'plink_fixture',customer_details:{email:'nobody@example.invalid'}});
+ let part=1;const session=()=>({id:'cs_test_Fixture'+part,object:'checkout.session',livemode:false,status:'complete',mode:checkoutMode,payment_status:'paid',currency:'usd',amount_total:900,payment_intent:'pi_Fixture'+part,payment_link:'plink_fixture',customer_details:{email:'nobody@example.invalid'}});
  const pi=()=>({id:'pi_Fixture'+part,object:'payment_intent',livemode:false,status:'succeeded',currency:'usd',amount_received:900,latest_charge:{id:'ch_Fixture'+part,object:'charge',livemode:false,payment_intent:'pi_Fixture'+part,currency:'usd',amount:900,amount_captured:900,paid:true,captured:true,refunded:false,disputed:false,amount_refunded:0}});
- let canonicalRefund=true,canonicalDispute=false;
+ let canonicalRefund=true,canonicalDispute=false,checkoutMode='payment',priceType='one_time',intentReads=0,checkoutReads=0;
  const stripe={charges:{retrieve:async id=>({...pi().latest_charge,id,amount_refunded:canonicalRefund?1:0,disputed:canonicalDispute})},
- disputes:{retrieve:async id=>({id,object:'dispute',livemode:false,charge:pi().latest_charge.id})},webhooks:sdk.webhooks,checkout:{sessions:{retrieve:async()=>session(),listLineItems:async()=>({has_more:false,data:[{price:{id:'price_fixture',type:'one_time',currency:'usd',unit_amount:900},quantity:1,amount_subtotal:900,amount_discount:0}]})}},paymentIntents:{retrieve:async()=>pi()}};
+ disputes:{retrieve:async id=>({id,object:'dispute',livemode:false,charge:pi().latest_charge.id})},webhooks:sdk.webhooks,checkout:{sessions:{retrieve:async()=>{checkoutReads++;return session();},listLineItems:async()=>({has_more:false,data:[{price:{id:'price_fixture',type:priceType,currency:'usd',unit_amount:900},quantity:1,amount_subtotal:900,amount_discount:0}]})}},paymentIntents:{retrieve:async()=>{intentReads++;return pi();}}};
  const app=createFulfillment({stripe,pool,webhookSecret:secret,catalog:config,privateRoot:'/placeholder',live:false});
  const event=(n,typ,object)=>({id:'evt_Fixture'+n,object:'event',type:typ,livemode:false,data:{object}});
  const bytes=e=>JSON.stringify(e);
@@ -25,6 +25,21 @@ try{
  const counts=async()=> (await q('SELECT (SELECT count(*)::int FROM lgu_fulfillment.events) events,(SELECT count(*)::int FROM lgu_fulfillment.orders) orders,(SELECT count(*)::int FROM lgu_fulfillment.outbox) messages')).rows[0];
  const e=event(1,'checkout.session.completed',{id:session().id});
  await assert.rejects(app.handle(Buffer.from(bytes(e)+' '),sign(bytes(e))),/Invalid webhook signature/);
+ assert.deepEqual(await counts(),{events:0,orders:0,messages:0});
+ // Real signed events: recurring traffic must not be processed by this one-time adapter.
+ checkoutMode='subscription';
+ assert.deepEqual(await inject(event(12,'checkout.session.completed',{id:session().id})),{ignored:true});
+ assert.deepEqual(await inject(event(13,'checkout.session.async_payment_succeeded',{id:session().id})),{ignored:true});
+ checkoutMode='payment';priceType='recurring';
+ assert.deepEqual(await inject(event(14,'checkout.session.completed',{id:session().id})),{ignored:true});
+ priceType='one_time';
+ for(const [offset,type] of ['invoice.paid','invoice.payment_failed','customer.subscription.updated','customer.subscription.deleted'].entries()){
+   const object=type.startsWith('invoice.') ? {id:'in_Fixture',object:'invoice',livemode:false,subscription:'sub_Fixture'} : {id:'sub_Fixture',object:'subscription',livemode:false};
+   assert.deepEqual(await inject(event(15+offset,type,object)),{ignored:true});
+ }
+ assert.equal(checkoutReads,3);
+ assert.equal(intentReads,0);
+ assert.equal((await q('SELECT count(*)::int AS holds FROM lgu_fulfillment.holds')).rows[0].holds,0);
  assert.deepEqual(await counts(),{events:0,orders:0,messages:0});
  const pair=await Promise.all([inject(e),inject(e)]);
  assert.equal(pair.filter(x=>x.duplicate).length,1);
@@ -74,5 +89,5 @@ try{
  assert.deepEqual(await inject(rollbackEvent),{accepted:true});
  assert.deepEqual(await inject(rollbackEvent),{duplicate:true});
  assert.deepEqual(await counts(),{events:beforeRollback.events+1,orders:beforeRollback.orders+1,messages:beforeRollback.messages+1});
- console.log('PASS: outbox SQL failure rolls back event and order, then exact signed event recovers once; stale refund/dispute snapshots rejected and canonical provider hold applied; actual Stripe SDK raw signing/tamper, disposable PostgreSQL duplicate/no extra grant+outbox, refund-before-claim suppression; hold during mocked acceptance goes to manual review without success settlement. Concurrent JS callbacks share one serial fixture connection; multi-session PostgreSQL lock behavior untested.');
+ console.log('PASS: seven signed recurring-path negatives cause no intent fetch, events, orders, holds or outbox writes; outbox SQL failure rolls back event and order, then exact signed event recovers once; stale refund/dispute snapshots rejected and canonical provider hold applied; actual Stripe SDK raw signing/tamper, disposable PostgreSQL duplicate/no extra grant+outbox, refund-before-claim suppression; hold during mocked acceptance goes to manual review without success settlement. Concurrent JS callbacks share one serial fixture connection; multi-session PostgreSQL lock behavior untested.');
 }finally{await db.close();}
