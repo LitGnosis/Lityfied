@@ -92,9 +92,22 @@ export async function dispatchOne({pool,sendMessage,portalUrl}){
   await c.query(`UPDATE ${schema}.outbox SET claimed_at=now() WHERE id=$1`,[r.id]);return r;
  });if(!row||row.suppressed)return row||{empty:true};
  const ready=row.message_type==='download_ready';
+ const expected=ready?'granted':'held';
+ // Recheck authoritative access just before dispatch. Provider acceptance cannot
+ // be made atomic with an external refund; recheck again during settlement.
+ const pre=await pool.query(`SELECT 1 FROM ${schema}.orders WHERE session_id=$1 AND status=$2`,[row.session_id,expected]);
+ if(!pre.rowCount){await pool.query(`UPDATE ${schema}.outbox SET suppressed_at=now() WHERE id=$1 AND sent_at IS NULL`,[row.id]);return {suppressed:true};}
  try{
   const receipt=await sendMessage({idempotencyKey:`lgu-fulfillment-${row.id}`,to:row.buyer_email,subject:ready?'Your digital purchase is ready':'Update on your digital purchase',text:ready?`Thank you for your purchase. Sign in using your verified purchase email to access your files: ${portal.href}\nIf you need help, use the support contact on the official site.`:`Your purchase is under review following a payment update. Access may be temporarily unavailable. Please contact support through ${portal.href} for assistance.`});
   if(receipt?.accepted!==true)throw new Error('Delivery unconfirmed');
-  await pool.query(`UPDATE ${schema}.outbox SET sent_at=now() WHERE id=$1`,[row.id]);return {accepted:true};
+  const settled=await pool.query(`UPDATE ${schema}.outbox o SET sent_at=now()
+   FROM ${schema}.orders p WHERE o.id=$1 AND o.session_id=p.session_id AND o.sent_at IS NULL AND p.status=$2 RETURNING o.id`,[row.id,expected]);
+  if(!settled.rowCount){
+   // Acceptance raced with a hold. The email may already have been accepted;
+   // never resend. Its generic portal URL still requires current entitlement.
+   await pool.query(`UPDATE ${schema}.outbox SET failed_at=now() WHERE id=$1 AND sent_at IS NULL`,[row.id]);
+   return {manualReview:true};
+  }
+  return {accepted:true};
  }catch{await pool.query(`UPDATE ${schema}.outbox SET failed_at=now() WHERE id=$1`,[row.id]);return {manualReview:true}} // Do not expose buyer, secrets, provider error or message content in logs.
 }
