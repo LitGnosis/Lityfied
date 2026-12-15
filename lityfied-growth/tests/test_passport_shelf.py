@@ -94,7 +94,7 @@ def test_private_html_does_not_read_template_until_enabled_and_authenticated(mon
     monkeypatch.setattr(shelf, "session", session)
     class Template:
         def __init__(self, path):
-            assert path == "web/account-passport.html"
+            assert path == "templates/account-passport.html"
         def read_text(self, *, encoding):
             reads.append(encoding)
             return "<h1>Private Passport fixture</h1>"
@@ -112,3 +112,23 @@ def test_private_html_does_not_read_template_until_enabled_and_authenticated(mon
     assert allowed.headers["referrer-policy"] == "no-referrer"
     assert allowed.headers["x-content-type-options"] == "nosniff"
     assert "frame-ancestors 'none'" in allowed.headers["content-security-policy"]
+
+def test_passport_private_template_not_publicly_static(monkeypatch):
+    from pathlib import Path
+    from fastapi.staticfiles import StaticFiles
+    from app import passport_shelf as shelf
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    app = FastAPI()
+    app.mount("/assets", StaticFiles(directory="web"), name="assets")
+    app.include_router(shelf.router)
+    client = TestClient(app)
+    monkeypatch.setattr(shelf, "flag", lambda key: True)
+    def anonymous(req):
+        raise HTTPException(401, "Authentication required")
+    monkeypatch.setattr(shelf, "session", anonymous)
+    assert client.get("/assets/account-passport.html").status_code == 404
+    assert client.get("/assets/account-passport.js").status_code == 200
+    assert client.get("/account/passport").status_code == 401
+    monkeypatch.setattr(shelf, "session", lambda req: {"id": "fixture"})
+    assert client.get("/account/passport").status_code == 200

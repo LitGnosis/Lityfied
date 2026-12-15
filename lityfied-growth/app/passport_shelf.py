@@ -51,7 +51,7 @@ def own_shelf(dbconn, workspace_id):
 def passport_page(request: Request):
     enabled()
     owner(request)
-    return HTMLResponse(Path("web/account-passport.html").read_text(encoding="utf-8"), headers={
+    return HTMLResponse(Path("templates/account-passport.html").read_text(encoding="utf-8"), headers={
         **PRIVATE,
         "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     })
