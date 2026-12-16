@@ -4,12 +4,16 @@
     {
       "@type": "Organization",
       "@id": "https://lityfied.com/#organization",
-      "name": "Lityfied",
+      "name": "Lityfied Studio",
       "url": "https://lityfied.com/",
-      "description": "Creative technology, spatial computing, interactive entertainment and media distribution brand.",
+      "description": "Entertainment and creative technology studio within the Lit Gnosis Universe, with public screenings, browser games, original storytelling and projects in development.",
       "founder": {
         "@id": "https://litgnosis.com/about.html#joey-sosa"
-      }
+      },
+      "parentOrganization": {
+        "@id": "https://litgnosis.com/#organization"
+      },
+      "alternateName": "Lityfied"
     },
     {
       "@type": "Organization",
@@ -19,11 +23,12 @@
       "founder": {
         "@id": "https://litgnosis.com/about.html#joey-sosa"
       },
-      "brand": [
-        {
-          "@id": "https://litgnosis.com/#lil-lit"
-        }
-      ]
+      "subOrganization": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "brand": {
+        "@id": "https://litgnosis.com/#lil-lit"
+      }
     },
     {
       "@type": "WebSite",
@@ -62,7 +67,7 @@
           "@id": "https://lityfied.com/universe/metaverse.html#game"
         },
         {
-          "@id": "https://litgnosis.com/#podcast"
+          "@id": "https://litgnosis.com/podcast.xml#series"
         }
       ]
     },
@@ -94,13 +99,126 @@
     },
     {
       "@type": "PodcastSeries",
-      "@id": "https://litgnosis.com/#podcast",
+      "@id": "https://litgnosis.com/podcast.xml#series",
       "name": "L.I.T. Tactical Dispatch",
-      "url": "https://podcasts.apple.com/us/podcast/l-i-t-tactical-dispatch/id6845738586",
+      "url": "https://litgnosis.com/podcast.xml",
       "webFeed": "https://litgnosis.com/podcast.xml",
       "publisher": {
         "@id": "https://litgnosis.com/#organization"
       }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://litgnosis.com/about.html#joey-sosa",
+      "name": "Joey Sosa",
+      "alternateName": "JoeyGotMeLit",
+      "url": "https://litgnosis.com/joey-sosa",
+      "jobTitle": [
+        "Author",
+        "Speaker",
+        "Entrepreneur",
+        "Creator",
+        "Publisher",
+        "Spiritual Philosopher"
+      ],
+      "description": "Joey Sosa aka JoeyGotMeLit is an author, speaker, entrepreneur, creator, publisher, spiritual philosopher, and founder of the Lit Gnosis Universe.",
+      "sameAs": [
+        "https://www.goodreads.com/author/show/71953611.Joey_Sosa",
+        "https://www.librarything.com/a/33157305/Joey-Sosa"
+      ],
+      "worksFor": {
+        "@id": "https://litgnosis.com/#organization"
+      },
+      "subjectOf": [
+        {
+          "@type": "Article",
+          "name": "Beyond the Pages: A Conversation with Joey Sosa",
+          "url": "https://www.pyrrhicpress.org/author-spotlight/beyond-the-pages-author-interview-series/3491086_beyond-the-pages-a-conversation-with-joey-sosa",
+          "datePublished": "2026-12-14",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Pyrrhic Press Publishing"
+          }
+        }
+      ],
+      "affiliation": [
+        {
+          "@id": "https://litgnosis.com/#organization"
+        },
+        {
+          "@id": "https://lityfied.com/#organization"
+        }
+      ],
+      "knowsAbout": [
+        "Living Intentionally Today (L.I.T. Method)",
+        "Intentional living",
+        "Self-awareness",
+        "Personal boundaries",
+        "Wealth consciousness",
+        "Independent publishing",
+        "Original storytelling"
+      ]
+    },
+    {
+      "@type": "Brand",
+      "@id": "https://litgnosis.com/#lil-lit",
+      "name": "Lil Lit",
+      "url": "https://litgnosis.com/lil-lit-classroom.html",
+      "description": "Separate family and children's literacy brand, with illustrated stories and educational activities."
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://lityfied.com/universe/arcade.html#lantern-signal",
+      "name": "Lantern Signal",
+      "url": "https://litgnosisllc.itch.io/lantern-signal",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "gamePlatform": "Web browser"
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://lityfied.com/universe/arcade.html#illusion-breaker",
+      "name": "Illusion Breaker",
+      "url": "https://litgnosisllc.itch.io/illusion-breaker",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "gamePlatform": "Web browser"
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://lityfied.com/universe/arcade.html#seven-gates-of-discernment",
+      "name": "Seven Gates of Discernment",
+      "url": "https://litgnosisllc.itch.io/seven-gates-of-discernment",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "gamePlatform": "Web browser"
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://litgnosis.com/glowville-game.html#game",
+      "name": "Glowville Bubble Guardians",
+      "url": "https://litgnosis.com/glowville-game.html",
+      "publisher": {
+        "@id": "https://litgnosis.com/#organization"
+      },
+      "audience": {
+        "@type": "PeopleAudience",
+        "suggestedMinAge": 3,
+        "suggestedMaxAge": 6
+      }
+    },
+    {
+      "@type": "Movie",
+      "@id": "https://lityfied.com/universe/tv.html#lantern-signal-film",
+      "name": "Lantern Signal: The Night the Beacons Went Dark",
+      "url": "https://www.youtube.com/watch?v=SfLYuW_xACI",
+      "productionCompany": {
+        "@id": "https://lityfied.com/#organization"
+      },
+      "description": "Original short film listed by the Lityfied Screening Network."
     },
     {
       "@type": "ProfilePage",
@@ -110,40 +228,6 @@
       "mainEntity": {
         "@id": "https://litgnosis.com/about.html#joey-sosa"
       }
-    },
-    {
-      "@type": "Person",
-      "@id": "https://litgnosis.com/about.html#joey-sosa",
-      "name": "Joey Sosa",
-      "alternateName": "JoeyGotMeLit",
-      "url": "https://litgnosis.com/joey-sosa"
-    },
-    {
-      "@type": "Brand",
-      "@id": "https://litgnosis.com/#lil-lit",
-      "name": "Lil Lit",
-      "url": "https://litgnosis.com/lil-lit-classroom.html"
-    },
-    {
-      "@type": "VideoGame",
-      "@id": "https://litgnosisllc.itch.io/lantern-signal#game",
-      "name": "Lantern Signal",
-      "url": "https://litgnosisllc.itch.io/lantern-signal",
-      "gamePlatform": "Web browser"
-    },
-    {
-      "@type": "VideoGame",
-      "@id": "https://litgnosisllc.itch.io/seven-gates-of-discernment#game",
-      "name": "Seven Gates of Discernment",
-      "url": "https://litgnosisllc.itch.io/seven-gates-of-discernment",
-      "gamePlatform": "Web browser"
-    },
-    {
-      "@type": "VideoGame",
-      "@id": "https://litgnosisllc.itch.io/illusion-breaker#game",
-      "name": "Illusion Breaker",
-      "url": "https://litgnosisllc.itch.io/illusion-breaker",
-      "gamePlatform": "Web browser"
     }
   ]
 }
