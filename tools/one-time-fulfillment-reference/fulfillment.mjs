@@ -85,7 +85,7 @@ export function createFulfillment({stripe,pool,webhookSecret,catalog,live=false,
   // identity MUST come from trusted server-side auth middleware, never query/body/headers supplied by buyer.
   if(!identity?.emailVerified || !identity?.adultBuyer || !email(identity.email))throw fail(401,'Verified adult buyer account required');
   const cfg=Object.values(catalog).find(c=>c.sku===sku&&c.enabled);
-  if(!cfg||!Object.hasOwn(cfg.files,fileKey))throw fail(404,'File not found');
+  if(!cfg||!cfg.files||typeof cfg.files!=='object'||Array.isArray(cfg.files)||typeof fileKey!=='string'||!Object.hasOwn(cfg.files,fileKey)||typeof cfg.files[fileKey]!=='string'||!cfg.files[fileKey])throw fail(404,'File not found');
   const found=await pool.query(`SELECT 1 FROM ${schema}.orders WHERE buyer_email=$1 AND sku=$2 AND status='granted' LIMIT 1`,[email(identity.email),sku]);
   if(!found.rowCount)throw fail(403,'Purchase access required');
   if(typeof readPrivateAsset==='function'){
