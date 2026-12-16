@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/sell-sheet', destination: 'https://litgnosis.com/sell-sheet', permanent: true },
     { source: '/universe', destination: '/universe.html', permanent: true },
     { source: '/glowville-game.html', destination: 'https://litgnosis.com/glowville-game.html', permanent: false },
     { source: '/creator-lab', destination: '/creator-lab/landing.html', permanent: true },
