@@ -161,6 +161,48 @@
         "Wealth consciousness",
         "Independent publishing",
         "Original storytelling"
+      ],
+      "image": [
+        {
+          "@type": "ImageObject",
+          "@id": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-founder-lit-gnosis-official-portrait.jpg#image",
+          "url": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-founder-lit-gnosis-official-portrait.jpg",
+          "contentUrl": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-founder-lit-gnosis-official-portrait.jpg",
+          "caption": "Joey Sosa, founder of Lit Gnosis.",
+          "encodingFormat": "image/jpeg",
+          "width": 1162,
+          "height": 1552
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-author-entrepreneur-white-suit.jpg#image",
+          "url": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-author-entrepreneur-white-suit.jpg",
+          "contentUrl": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-author-entrepreneur-white-suit.jpg",
+          "caption": "Joey Sosa in a white suit.",
+          "encodingFormat": "image/jpeg",
+          "width": 1095,
+          "height": 1630
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-lityfied-studio-black-suit.jpg#image",
+          "url": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-lityfied-studio-black-suit.jpg",
+          "contentUrl": "https://litgnosis.com/images/press/joey-sosa-joeygotmelit-lityfied-studio-black-suit.jpg",
+          "caption": "A black-suit portrait of Joey Sosa for Lityfied.",
+          "encodingFormat": "image/jpeg",
+          "width": 1095,
+          "height": 1623
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://litgnosis.com/images/press/joey-sosa-lit-gnosis-books-author-joeygotmelit.jpg#image",
+          "url": "https://litgnosis.com/images/press/joey-sosa-lit-gnosis-books-author-joeygotmelit.jpg",
+          "contentUrl": "https://litgnosis.com/images/press/joey-sosa-lit-gnosis-books-author-joeygotmelit.jpg",
+          "caption": "Promotional graphic featuring Joey Sosa and three Lit Gnosis books.",
+          "encodingFormat": "image/jpeg",
+          "width": 1179,
+          "height": 1215
+        }
       ]
     },
     {
