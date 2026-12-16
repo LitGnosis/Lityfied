@@ -1,0 +1,36 @@
+BEGIN;
+SET LOCAL search_path=pg_catalog;
+SET LOCAL lock_timeout='3s';
+SET LOCAL statement_timeout='10s';
+SELECT set_config('lgu.intake_dispatcher_role', :'dispatcher_role',true) IS NOT NULL AS role_argument_set
+\gset
+SELECT set_config('lgu.intake_verifier_role', :'verifier_role',true) IS NOT NULL AS verifier_argument_set
+\gset
+DO $guard$
+DECLARE
+ intake constant text:='lityfied_intake_service_20261214';
+ dispatcher text:=current_setting('lgu.intake_dispatcher_role',true);
+ principal text;
+ verifier text:=current_setting('lgu.intake_verifier_role',true);
+ target text;
+ p oid;
+ ns oid:=to_regnamespace('lityfied_intake');
+BEGIN
+ IF current_database()<>'lityfied' OR ns IS NULL OR dispatcher IS NULL
+    OR dispatcher !~ '^lityfied_intake_dispatch_[a-z0-9_]{1,35}$' OR dispatcher=intake
+    OR verifier IS NULL OR verifier !~ '^lityfied_intake_verifier_[a-z0-9_]{1,35}$' OR verifier IN (intake,dispatcher)
+ THEN RAISE EXCEPTION 'Wrong intake database or missing dedicated dispatcher mapping'; END IF;
+ FOREACH principal IN ARRAY ARRAY[intake,dispatcher,verifier] LOOP
+  IF NOT EXISTS(SELECT 1 FROM pg_roles r WHERE r.rolname=principal AND r.rolcanlogin AND NOT
+   (r.rolsuper OR r.rolcreaterole OR r.rolcreatedb OR r.rolreplication OR r.rolbypassrls))
+  THEN RAISE EXCEPTION 'Expected dedicated login role is missing or privileged'; END IF;
+ END LOOP;
+ FOREACH target IN ARRAY ARRAY['submit_with_ack(text,text,text,text,text,text,boolean,text)','claim_ack(text)','record_ack_verdict(text,boolean)','settle_ack(text,uuid,text,text)'] LOOP
+  p:=to_regprocedure('lityfied_intake.'||target);
+  IF p IS NULL THEN RAISE EXCEPTION 'Missing rollout function'; END IF;
+  principal:=CASE WHEN target LIKE 'submit_with_ack(%' THEN intake WHEN target LIKE 'record_ack_verdict(%' THEN verifier ELSE dispatcher END;
+  EXECUTE format('REVOKE EXECUTE ON FUNCTION lityfied_intake.%s FROM %I',target,principal);
+  IF has_function_privilege(principal,p,'EXECUTE') THEN RAISE EXCEPTION 'Effective access survives rollback; review inherited grants'; END IF;
+ END LOOP;
+END $guard$;
+COMMIT;
