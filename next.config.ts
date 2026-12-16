@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     { source: '/shop', destination: 'https://lit-gnosis.printify.me/products', permanent: false },
     { source: '/watch', destination: '/universe/tv.html', permanent: false },
     { source: '/listen', destination: '/universe/tv.html#listen', permanent: false },
+    { source: '/live', destination: '/universe/tv.html', permanent: false },
     { source: '/play', destination: '/universe/arcade.html', permanent: false },
     { source: '/codex', destination: '/universe/continuum.html', permanent: false },
     { source: '/studios', destination: '/universe/studio.html', permanent: false },
