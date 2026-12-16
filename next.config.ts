@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/guild', destination: '/creator-coop.html' },
     { source: '/es/continuum', destination: '/universe/continuum-es.html' },
     { source: '/pt/continuum', destination: '/universe/continuum-pt.html' },
     { source: '/hi/continuum', destination: '/universe/continuum-hi.html' },
@@ -44,7 +45,6 @@ const nextConfig: NextConfig = {
     { source: '/play', destination: '/universe/arcade.html', permanent: false },
     { source: '/codex', destination: '/universe/continuum.html', permanent: false },
     { source: '/studios', destination: '/universe/studio.html', permanent: false },
-    { source: '/guild', destination: '/creator-coop.html', permanent: false },
     { source: '/products/:path*', destination: '/', permanent: false },
     { source: '/cart', destination: '/', permanent: false },
     { source: '/checkout/:path*', destination: '/', permanent: false },
