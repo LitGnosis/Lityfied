@@ -33,7 +33,7 @@
 - [Public sitemap](https://lityfied.com/sitemap.xml): Canonical public page URLs; inclusion is not proof of search indexing.
 
 ## Founder identity
-- [Joey Sosa (JoeyGotMeLit): official biography](https://litgnosis.com/joey-sosa)
+- [Joey Sosa (JoeyGotMeLit): official biography](https://litgnosis.com/about.html)
 - [Lityfied founder profile and public portfolio](https://lityfied.com/founder)
 - [Spanish](https://litgnosis.com/joey-sosa-es.html) and [Portuguese](https://litgnosis.com/joey-sosa-pt.html) profiles.
 - [Pyrrhic Press author interview](https://www.pyrrhicpress.org/author-spotlight/beyond-the-pages-author-interview-series/3491086_beyond-the-pages-a-conversation-with-joey-sosa): independent editorial source.
