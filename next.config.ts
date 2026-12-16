@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     { source: '/shop/deck-previews', destination: '/universe/deck-previews.html' },
     { source: '/schema.json', destination: '/universe/entity-schema.jsonld' },
     { source: '/licensing', destination: '/universe/licensing.html' },
+    { source: '/certify', destination: '/universe/certify.html' },
     { source: '/academy', destination: '/universe/academy.html' },
     { source: '/events', destination: '/universe/events.html' },
     { source: '/wholesale', destination: '/universe/wholesale.html' },
