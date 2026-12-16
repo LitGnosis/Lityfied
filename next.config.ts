@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/invest', destination: '/universe/invest.html' },
     { source: '/rights', destination: '/universe/rights.html' },
     { source: '/guild', destination: '/creator-coop.html' },
     { source: '/es/continuum', destination: '/universe/continuum-es.html' },
