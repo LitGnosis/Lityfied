@@ -6,7 +6,7 @@
       "@id": "https://lityfied.com/#organization",
       "name": "Lityfied Studio",
       "url": "https://lityfied.com/",
-      "description": "Entertainment and creative technology studio within the Lit Gnosis Universe, with public screenings, browser games, original storytelling and projects in development.",
+      "description": "Entertainment and creative technology studio within the Dallas-based independent publishing, philosophy and multimedia organization Lit Gnosis. Its public work includes screenings, browser games and original storytelling, alongside projects in development.",
       "founder": {
         "@id": "https://litgnosis.com/about.html#joey-sosa"
       },
@@ -31,7 +31,8 @@
       },
       "sameAs": [
         "https://www.wikidata.org/wiki/Q142616946"
-      ]
+      ],
+      "description": "Dallas-based independent publishing, philosophy and multimedia organization founded by Joey Sosa. Lit Gnosis publishes original nonfiction and educational resources; Lityfied Studio is its entertainment and creative technology studio."
     },
     {
       "@type": "WebSite",
@@ -124,7 +125,7 @@
         "Publisher",
         "Spiritual Philosopher"
       ],
-      "description": "Joey Sosa aka JoeyGotMeLit is an author, speaker, entrepreneur, creator, publisher, spiritual philosopher, and founder of the Lit Gnosis Universe.",
+      "description": "Joey Sosa, also known as JoeyGotMeLit, is a writer, publisher, creator and founder of Lit Gnosis, a Dallas-based independent publishing, philosophy and multimedia organization.",
       "sameAs": [
         "https://www.goodreads.com/author/show/71953611.Joey_Sosa",
         "https://www.librarything.com/a/33157305/Joey-Sosa",
