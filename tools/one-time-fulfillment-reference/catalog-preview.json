@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "status": "disabled_preview",
+  "products": [
+    {
+      "sku": "IB54",
+      "amountMinor": 1499,
+      "currency": "usd",
+      "deliveryType": "private_pdf",
+      "enabled": false
+    },
+    {
+      "sku": "SO60",
+      "amountMinor": 1999,
+      "currency": "usd",
+      "deliveryType": "private_pdf",
+      "enabled": false
+    }
+  ]
+}
