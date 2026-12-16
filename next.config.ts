@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   rewrites: async () => [
     { source: '/invest', destination: '/universe/invest.html' },
     { source: '/rights', destination: '/universe/rights.html' },
-    { source: '/guild', destination: '/creator-coop.html' },
+    { source: '/guild', destination: '/universe/guild.html' },
     { source: '/lil-lit', destination: '/universe/lil-lit.html' },
     { source: '/es/continuum', destination: '/universe/continuum-es.html' },
     { source: '/pt/continuum', destination: '/universe/continuum-pt.html' },
@@ -54,3 +54,4 @@ const nextConfig: NextConfig = {
   ],
 };
 export default nextConfig;
+

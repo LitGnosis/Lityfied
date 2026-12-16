@@ -21,7 +21,7 @@
 - [Lil Lit: Glowville Realm](https://lityfied.com/glowville-game.html): Caregiver-friendly browser activity; separate from adult discussion and fiction.
 
 ## Learn and inquire
-- [Lityfied Guild](https://lityfied.com/guild): Creator Co-Op and two proposed recurring Guild tiers ($19 and $49); no paid enrollment is open. Optional public credit is consented and subject to verification.
+- [Lityfied Guild](https://lityfied.com/guild): Dedicated $29/month Founding Patron proposal; early screenings, beta games, monthly Q&As and optional public credit. No paid enrollment is open. Creator Co-Op is separate.
 - [Academy](https://lityfied.com/academy): Free self-guided activities, including L.I.T. Method, a creative storyboard lesson and a separate caregiver-led activity; not accredited.
 - [Licensing](https://lityfied.com/licensing): Ask about possible rights or partnership terms; no rights are granted by browsing or submitting a request.
 - [Corporate Development & Partnerships](https://lityfied.com/invest): Nonbinding corporate development, underwriting and potential fiscal sponsorship inquiries; no payment, donations, or investment commitments are accepted through this page.
@@ -51,3 +51,4 @@
 - [Lil Lit family hub](https://lityfied.com/lil-lit): Family and caregiver-facing story and classroom resources. No child data or paid enrollment is collected.
 - [L.I.T. Awakening Quest](https://litgnosis.com/quest): 21 timed listening and action practices, with original media links.
 - [Daily L.I.T. Tactical Principles](https://litgnosis.com/daily-principles): 30 free practices and a confirmed opt-in series.
+
