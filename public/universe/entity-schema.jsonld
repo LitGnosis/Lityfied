@@ -7,8 +7,8 @@
       "name": "Lityfied",
       "url": "https://lityfied.com/",
       "description": "Creative technology, spatial computing, interactive entertainment and media distribution brand.",
-      "brand": {
-        "@id": "https://litgnosis.com/#lityfied-studio"
+      "founder": {
+        "@id": "https://litgnosis.com/about.html#joey-sosa"
       }
     },
     {
@@ -17,12 +17,9 @@
       "name": "Lit Gnosis",
       "url": "https://litgnosis.com/",
       "founder": {
-        "@id": "https://litgnosis.com/#joey-sosa"
+        "@id": "https://litgnosis.com/about.html#joey-sosa"
       },
       "brand": [
-        {
-          "@id": "https://litgnosis.com/#lityfied-studio"
-        },
         {
           "@id": "https://litgnosis.com/#lil-lit"
         }
@@ -111,21 +108,15 @@
       "url": "https://lityfied.com/founder",
       "name": "Joey Sosa | Lityfied",
       "mainEntity": {
-        "@id": "https://litgnosis.com/#joey-sosa"
+        "@id": "https://litgnosis.com/about.html#joey-sosa"
       }
     },
     {
       "@type": "Person",
-      "@id": "https://litgnosis.com/#joey-sosa",
+      "@id": "https://litgnosis.com/about.html#joey-sosa",
       "name": "Joey Sosa",
       "alternateName": "JoeyGotMeLit",
       "url": "https://litgnosis.com/joey-sosa"
-    },
-    {
-      "@type": "Brand",
-      "@id": "https://litgnosis.com/#lityfied-studio",
-      "name": "Lityfied",
-      "url": "https://lityfied.com/"
     },
     {
       "@type": "Brand",
