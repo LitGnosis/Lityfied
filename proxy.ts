@@ -5,6 +5,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/licensing",
   "/partners",
   "/press",
+  "/founder",
   "/wholesale",
   "/academy",
   "/events",
