@@ -15,6 +15,7 @@
 - [Lit Gnosis](https://litgnosis.com/): Official publishing and education site.
 
 ## Founder identity
+- Lit Gnosis is a Dallas-based independent publishing, philosophy and multimedia organization founded by Joey Sosa (JoeyGotMeLit). Lityfied Studio is its entertainment and creative technology studio, with a separate public identity. Dallas describes the operating base, not legal formation.
 - [Joey Sosa on Wikidata](https://www.wikidata.org/wiki/Q142616517)
 - [Lit Gnosis LLC on Wikidata](https://www.wikidata.org/wiki/Q142616946)
 - [Joey Sosa (JoeyGotMeLit): official biography](https://litgnosis.com/about.html)
