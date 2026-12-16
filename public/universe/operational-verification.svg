@@ -1,0 +1,266 @@
+<svg width="371pt" height="1101pt"
+ viewBox="0.00 0.00 371.28 1101.28" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(8.64 1092.64)">
+<title>LitGnosisVerificationChecklist</title>
+<polygon fill="#121212" stroke="transparent" points="-8.64,8.64 -8.64,-1092.64 362.64,-1092.64 362.64,8.64 -8.64,8.64"/>
+<!-- Header -->
+<g id="node1" class="node">
+<title>Header</title>
+<path fill="#2c1e4a" stroke="#d4af37" stroke-width="2.2" d="M343.33,-1084C343.33,-1084 10.67,-1084 10.67,-1084 5.33,-1084 0,-1078.67 0,-1073.33 0,-1073.33 0,-1062.67 0,-1062.67 0,-1057.33 5.33,-1052 10.67,-1052 10.67,-1052 343.33,-1052 343.33,-1052 348.67,-1052 354,-1057.33 354,-1062.67 354,-1062.67 354,-1073.33 354,-1073.33 354,-1078.67 348.67,-1084 343.33,-1084"/>
+<text text-anchor="middle" x="177" y="-1065" font-family="DejaVu Sans" font-size="12.50" fill="#ffffff">LIT GNOSIS OPERATIONAL VERIFICATION CHECKLIST</text>
+</g>
+<!-- Item1 -->
+<g id="node3" class="node">
+<title>Item1</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-1034C339.33,-1034 14.67,-1034 14.67,-1034 9.33,-1034 4,-1028.67 4,-1023.33 4,-1023.33 4,-1012.67 4,-1012.67 4,-1007.33 9.33,-1002 14.67,-1002 14.67,-1002 339.33,-1002 339.33,-1002 344.67,-1002 350,-1007.33 350,-1012.67 350,-1012.67 350,-1023.33 350,-1023.33 350,-1028.67 344.67,-1034 339.33,-1034"/>
+<text text-anchor="middle" x="177" y="-1015.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;1. Original IP ownership and protection</text>
+</g>
+<!-- Header&#45;&gt;Item1 -->
+<g id="edge1" class="edge">
+<title>Header&#45;&gt;Item1</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-1051.9C177,-1051.9 177,-1040.07 177,-1040.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-1040.07 177,-1034.07 174.9,-1040.07 179.1,-1040.07"/>
+</g>
+<!-- Footer -->
+<g id="node2" class="node">
+<title>Footer</title>
+<path fill="#161616" stroke="#666666" stroke-width="1.5" d="M338.67,-34C338.67,-34 15.33,-34 15.33,-34 9.67,-34 4,-28.33 4,-22.67 4,-22.67 4,-11.33 4,-11.33 4,-5.67 9.67,0 15.33,0 15.33,0 338.67,0 338.67,0 344.33,0 350,-5.67 350,-11.33 350,-11.33 350,-22.67 350,-22.67 350,-28.33 344.33,-34 338.67,-34"/>
+<text text-anchor="middle" x="177" y="-19.4" font-family="DejaVu Sans" font-size="9.50" fill="#cccccc">Mark each category only after its operational</text>
+<text text-anchor="middle" x="177" y="-9.4" font-family="DejaVu Sans" font-size="9.50" fill="#cccccc">requirements have been verified.</text>
+</g>
+<!-- Item2 -->
+<g id="node4" class="node">
+<title>Item2</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-984C339.33,-984 14.67,-984 14.67,-984 9.33,-984 4,-978.67 4,-973.33 4,-973.33 4,-962.67 4,-962.67 4,-957.33 9.33,-952 14.67,-952 14.67,-952 339.33,-952 339.33,-952 344.67,-952 350,-957.33 350,-962.67 350,-962.67 350,-973.33 350,-973.33 350,-978.67 344.67,-984 339.33,-984"/>
+<text text-anchor="middle" x="177" y="-965.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;2. Worldwide publishing and audiobooks</text>
+</g>
+<!-- Item1&#45;&gt;Item2 -->
+<g id="edge2" class="edge">
+<title>Item1&#45;&gt;Item2</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-1001.9C177,-1001.9 177,-990.07 177,-990.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-990.07 177,-984.07 174.9,-990.07 179.1,-990.07"/>
+</g>
+<!-- Item3 -->
+<g id="node5" class="node">
+<title>Item3</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-934C339.33,-934 14.67,-934 14.67,-934 9.33,-934 4,-928.67 4,-923.33 4,-923.33 4,-912.67 4,-912.67 4,-907.33 9.33,-902 14.67,-902 14.67,-902 339.33,-902 339.33,-902 344.67,-902 350,-907.33 350,-912.67 350,-912.67 350,-923.33 350,-923.33 350,-928.67 344.67,-934 339.33,-934"/>
+<text text-anchor="middle" x="177" y="-915.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;3. Film, anime and entertainment</text>
+</g>
+<!-- Item2&#45;&gt;Item3 -->
+<g id="edge3" class="edge">
+<title>Item2&#45;&gt;Item3</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-951.9C177,-951.9 177,-940.07 177,-940.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-940.07 177,-934.07 174.9,-940.07 179.1,-940.07"/>
+</g>
+<!-- Item4 -->
+<g id="node6" class="node">
+<title>Item4</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-884C339.33,-884 14.67,-884 14.67,-884 9.33,-884 4,-878.67 4,-873.33 4,-873.33 4,-862.67 4,-862.67 4,-857.33 9.33,-852 14.67,-852 14.67,-852 339.33,-852 339.33,-852 344.67,-852 350,-857.33 350,-862.67 350,-862.67 350,-873.33 350,-873.33 350,-878.67 344.67,-884 339.33,-884"/>
+<text text-anchor="middle" x="177" y="-865.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;4. Gaming and interactive experiences</text>
+</g>
+<!-- Item3&#45;&gt;Item4 -->
+<g id="edge4" class="edge">
+<title>Item3&#45;&gt;Item4</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-901.9C177,-901.9 177,-890.07 177,-890.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-890.07 177,-884.07 174.9,-890.07 179.1,-890.07"/>
+</g>
+<!-- Item5 -->
+<g id="node7" class="node">
+<title>Item5</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-834C339.33,-834 14.67,-834 14.67,-834 9.33,-834 4,-828.67 4,-823.33 4,-823.33 4,-812.67 4,-812.67 4,-807.33 9.33,-802 14.67,-802 14.67,-802 339.33,-802 339.33,-802 344.67,-802 350,-807.33 350,-812.67 350,-812.67 350,-823.33 350,-823.33 350,-828.67 344.67,-834 339.33,-834"/>
+<text text-anchor="middle" x="177" y="-815.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;5. Merchandise and global commerce</text>
+</g>
+<!-- Item4&#45;&gt;Item5 -->
+<g id="edge5" class="edge">
+<title>Item4&#45;&gt;Item5</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-851.9C177,-851.9 177,-840.07 177,-840.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-840.07 177,-834.07 174.9,-840.07 179.1,-840.07"/>
+</g>
+<!-- Item6 -->
+<g id="node8" class="node">
+<title>Item6</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-784C339.33,-784 14.67,-784 14.67,-784 9.33,-784 4,-778.67 4,-773.33 4,-773.33 4,-762.67 4,-762.67 4,-757.33 9.33,-752 14.67,-752 14.67,-752 339.33,-752 339.33,-752 344.67,-752 350,-757.33 350,-762.67 350,-762.67 350,-773.33 350,-773.33 350,-778.67 344.67,-784 339.33,-784"/>
+<text text-anchor="middle" x="177" y="-765.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;6. Proprietary technology and software</text>
+</g>
+<!-- Item5&#45;&gt;Item6 -->
+<g id="edge6" class="edge">
+<title>Item5&#45;&gt;Item6</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-801.9C177,-801.9 177,-790.07 177,-790.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-790.07 177,-784.07 174.9,-790.07 179.1,-790.07"/>
+</g>
+<!-- Item7 -->
+<g id="node9" class="node">
+<title>Item7</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-734C339.33,-734 14.67,-734 14.67,-734 9.33,-734 4,-728.67 4,-723.33 4,-723.33 4,-712.67 4,-712.67 4,-707.33 9.33,-702 14.67,-702 14.67,-702 339.33,-702 339.33,-702 344.67,-702 350,-707.33 350,-712.67 350,-712.67 350,-723.33 350,-723.33 350,-728.67 344.67,-734 339.33,-734"/>
+<text text-anchor="middle" x="177" y="-715.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;7. International educational distribution</text>
+</g>
+<!-- Item6&#45;&gt;Item7 -->
+<g id="edge7" class="edge">
+<title>Item6&#45;&gt;Item7</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-751.9C177,-751.9 177,-740.07 177,-740.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-740.07 177,-734.07 174.9,-740.07 179.1,-740.07"/>
+</g>
+<!-- Item8 -->
+<g id="node10" class="node">
+<title>Item8</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-684C339.33,-684 14.67,-684 14.67,-684 9.33,-684 4,-678.67 4,-673.33 4,-673.33 4,-662.67 4,-662.67 4,-657.33 9.33,-652 14.67,-652 14.67,-652 339.33,-652 339.33,-652 344.67,-652 350,-657.33 350,-662.67 350,-662.67 350,-673.33 350,-673.33 350,-678.67 344.67,-684 339.33,-684"/>
+<text text-anchor="middle" x="177" y="-665.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;8. Multilingual localization</text>
+</g>
+<!-- Item7&#45;&gt;Item8 -->
+<g id="edge8" class="edge">
+<title>Item7&#45;&gt;Item8</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-701.9C177,-701.9 177,-690.07 177,-690.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-690.07 177,-684.07 174.9,-690.07 179.1,-690.07"/>
+</g>
+<!-- Item9 -->
+<g id="node11" class="node">
+<title>Item9</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-634C339.33,-634 14.67,-634 14.67,-634 9.33,-634 4,-628.67 4,-623.33 4,-623.33 4,-612.67 4,-612.67 4,-607.33 9.33,-602 14.67,-602 14.67,-602 339.33,-602 339.33,-602 344.67,-602 350,-607.33 350,-612.67 350,-612.67 350,-623.33 350,-623.33 350,-628.67 344.67,-634 339.33,-634"/>
+<text text-anchor="middle" x="177" y="-615.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;9. Global media and public relations</text>
+</g>
+<!-- Item8&#45;&gt;Item9 -->
+<g id="edge9" class="edge">
+<title>Item8&#45;&gt;Item9</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-651.9C177,-651.9 177,-640.07 177,-640.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-640.07 177,-634.07 174.9,-640.07 179.1,-640.07"/>
+</g>
+<!-- Item10 -->
+<g id="node12" class="node">
+<title>Item10</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-584C339.33,-584 14.67,-584 14.67,-584 9.33,-584 4,-578.67 4,-573.33 4,-573.33 4,-562.67 4,-562.67 4,-557.33 9.33,-552 14.67,-552 14.67,-552 339.33,-552 339.33,-552 344.67,-552 350,-557.33 350,-562.67 350,-562.67 350,-573.33 350,-573.33 350,-578.67 344.67,-584 339.33,-584"/>
+<text text-anchor="middle" x="177" y="-565.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;10. International licensing and royalties</text>
+</g>
+<!-- Item9&#45;&gt;Item10 -->
+<g id="edge10" class="edge">
+<title>Item9&#45;&gt;Item10</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-601.9C177,-601.9 177,-590.07 177,-590.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-590.07 177,-584.07 174.9,-590.07 179.1,-590.07"/>
+</g>
+<!-- Item11 -->
+<g id="node13" class="node">
+<title>Item11</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-534C339.33,-534 14.67,-534 14.67,-534 9.33,-534 4,-528.67 4,-523.33 4,-523.33 4,-512.67 4,-512.67 4,-507.33 9.33,-502 14.67,-502 14.67,-502 339.33,-502 339.33,-502 344.67,-502 350,-507.33 350,-512.67 350,-512.67 350,-523.33 350,-523.33 350,-528.67 344.67,-534 339.33,-534"/>
+<text text-anchor="middle" x="177" y="-515.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;11. Corporate sales and procurement</text>
+</g>
+<!-- Item10&#45;&gt;Item11 -->
+<g id="edge11" class="edge">
+<title>Item10&#45;&gt;Item11</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-551.9C177,-551.9 177,-540.07 177,-540.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-540.07 177,-534.07 174.9,-540.07 179.1,-540.07"/>
+</g>
+<!-- Item12 -->
+<g id="node14" class="node">
+<title>Item12</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-484C339.33,-484 14.67,-484 14.67,-484 9.33,-484 4,-478.67 4,-473.33 4,-473.33 4,-462.67 4,-462.67 4,-457.33 9.33,-452 14.67,-452 14.67,-452 339.33,-452 339.33,-452 344.67,-452 350,-457.33 350,-462.67 350,-462.67 350,-473.33 350,-473.33 350,-478.67 344.67,-484 339.33,-484"/>
+<text text-anchor="middle" x="177" y="-465.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;12. Customer acquisition and retention</text>
+</g>
+<!-- Item11&#45;&gt;Item12 -->
+<g id="edge12" class="edge">
+<title>Item11&#45;&gt;Item12</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-501.9C177,-501.9 177,-490.07 177,-490.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-490.07 177,-484.07 174.9,-490.07 179.1,-490.07"/>
+</g>
+<!-- Item13 -->
+<g id="node15" class="node">
+<title>Item13</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-434C339.33,-434 14.67,-434 14.67,-434 9.33,-434 4,-428.67 4,-423.33 4,-423.33 4,-412.67 4,-412.67 4,-407.33 9.33,-402 14.67,-402 14.67,-402 339.33,-402 339.33,-402 344.67,-402 350,-407.33 350,-412.67 350,-412.67 350,-423.33 350,-423.33 350,-428.67 344.67,-434 339.33,-434"/>
+<text text-anchor="middle" x="177" y="-415.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;13. Global ambassador network</text>
+</g>
+<!-- Item12&#45;&gt;Item13 -->
+<g id="edge13" class="edge">
+<title>Item12&#45;&gt;Item13</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-451.9C177,-451.9 177,-440.07 177,-440.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-440.07 177,-434.07 174.9,-440.07 179.1,-440.07"/>
+</g>
+<!-- Item14 -->
+<g id="node16" class="node">
+<title>Item14</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-384C339.33,-384 14.67,-384 14.67,-384 9.33,-384 4,-378.67 4,-373.33 4,-373.33 4,-362.67 4,-362.67 4,-357.33 9.33,-352 14.67,-352 14.67,-352 339.33,-352 339.33,-352 344.67,-352 350,-357.33 350,-362.67 350,-362.67 350,-373.33 350,-373.33 350,-378.67 344.67,-384 339.33,-384"/>
+<text text-anchor="middle" x="177" y="-365.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;14. Government and institutional resources</text>
+</g>
+<!-- Item13&#45;&gt;Item14 -->
+<g id="edge14" class="edge">
+<title>Item13&#45;&gt;Item14</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-401.9C177,-401.9 177,-390.07 177,-390.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-390.07 177,-384.07 174.9,-390.07 179.1,-390.07"/>
+</g>
+<!-- Item15 -->
+<g id="node17" class="node">
+<title>Item15</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-334C339.33,-334 14.67,-334 14.67,-334 9.33,-334 4,-328.67 4,-323.33 4,-323.33 4,-312.67 4,-312.67 4,-307.33 9.33,-302 14.67,-302 14.67,-302 339.33,-302 339.33,-302 344.67,-302 350,-307.33 350,-312.67 350,-312.67 350,-323.33 350,-323.33 350,-328.67 344.67,-334 339.33,-334"/>
+<text text-anchor="middle" x="177" y="-315.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;15. Grants, sponsors and investors</text>
+</g>
+<!-- Item14&#45;&gt;Item15 -->
+<g id="edge15" class="edge">
+<title>Item14&#45;&gt;Item15</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-351.9C177,-351.9 177,-340.07 177,-340.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-340.07 177,-334.07 174.9,-340.07 179.1,-340.07"/>
+</g>
+<!-- Item16 -->
+<g id="node18" class="node">
+<title>Item16</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-284C339.33,-284 14.67,-284 14.67,-284 9.33,-284 4,-278.67 4,-273.33 4,-273.33 4,-262.67 4,-262.67 4,-257.33 9.33,-252 14.67,-252 14.67,-252 339.33,-252 339.33,-252 344.67,-252 350,-257.33 350,-262.67 350,-262.67 350,-273.33 350,-273.33 350,-278.67 344.67,-284 339.33,-284"/>
+<text text-anchor="middle" x="177" y="-265.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;16. Automated operations</text>
+</g>
+<!-- Item15&#45;&gt;Item16 -->
+<g id="edge16" class="edge">
+<title>Item15&#45;&gt;Item16</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-301.9C177,-301.9 177,-290.07 177,-290.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-290.07 177,-284.07 174.9,-290.07 179.1,-290.07"/>
+</g>
+<!-- Item17 -->
+<g id="node19" class="node">
+<title>Item17</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-234C339.33,-234 14.67,-234 14.67,-234 9.33,-234 4,-228.67 4,-223.33 4,-223.33 4,-212.67 4,-212.67 4,-207.33 9.33,-202 14.67,-202 14.67,-202 339.33,-202 339.33,-202 344.67,-202 350,-207.33 350,-212.67 350,-212.67 350,-223.33 350,-223.33 350,-228.67 344.67,-234 339.33,-234"/>
+<text text-anchor="middle" x="177" y="-215.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;17. Payment and fulfillment reliability</text>
+</g>
+<!-- Item16&#45;&gt;Item17 -->
+<g id="edge17" class="edge">
+<title>Item16&#45;&gt;Item17</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-251.9C177,-251.9 177,-240.07 177,-240.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-240.07 177,-234.07 174.9,-240.07 179.1,-240.07"/>
+</g>
+<!-- Item18 -->
+<g id="node20" class="node">
+<title>Item18</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-184C339.33,-184 14.67,-184 14.67,-184 9.33,-184 4,-178.67 4,-173.33 4,-173.33 4,-162.67 4,-162.67 4,-157.33 9.33,-152 14.67,-152 14.67,-152 339.33,-152 339.33,-152 344.67,-152 350,-157.33 350,-162.67 350,-162.67 350,-173.33 350,-173.33 350,-178.67 344.67,-184 339.33,-184"/>
+<text text-anchor="middle" x="177" y="-165.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;18. Financial controls and profitability</text>
+</g>
+<!-- Item17&#45;&gt;Item18 -->
+<g id="edge18" class="edge">
+<title>Item17&#45;&gt;Item18</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-201.9C177,-201.9 177,-190.07 177,-190.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-190.07 177,-184.07 174.9,-190.07 179.1,-190.07"/>
+</g>
+<!-- Item19 -->
+<g id="node21" class="node">
+<title>Item19</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-134C339.33,-134 14.67,-134 14.67,-134 9.33,-134 4,-128.67 4,-123.33 4,-123.33 4,-112.67 4,-112.67 4,-107.33 9.33,-102 14.67,-102 14.67,-102 339.33,-102 339.33,-102 344.67,-102 350,-107.33 350,-112.67 350,-112.67 350,-123.33 350,-123.33 350,-128.67 344.67,-134 339.33,-134"/>
+<text text-anchor="middle" x="177" y="-115.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;19. International compliance and security</text>
+</g>
+<!-- Item18&#45;&gt;Item19 -->
+<g id="edge19" class="edge">
+<title>Item18&#45;&gt;Item19</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-151.9C177,-151.9 177,-140.07 177,-140.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-140.07 177,-134.07 174.9,-140.07 179.1,-140.07"/>
+</g>
+<!-- Item20 -->
+<g id="node22" class="node">
+<title>Item20</title>
+<path fill="#1e1e1e" stroke="#d4af37" stroke-width="1.5" d="M339.33,-84C339.33,-84 14.67,-84 14.67,-84 9.33,-84 4,-78.67 4,-73.33 4,-73.33 4,-62.67 4,-62.67 4,-57.33 9.33,-52 14.67,-52 14.67,-52 339.33,-52 339.33,-52 344.67,-52 350,-57.33 350,-62.67 350,-62.67 350,-73.33 350,-73.33 350,-78.67 344.67,-84 339.33,-84"/>
+<text text-anchor="middle" x="177" y="-65.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">☐ &#160;20. Acquisition readiness and business continuity</text>
+</g>
+<!-- Item19&#45;&gt;Item20 -->
+<g id="edge20" class="edge">
+<title>Item19&#45;&gt;Item20</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-101.9C177,-101.9 177,-90.07 177,-90.07"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-90.07 177,-84.07 174.9,-90.07 179.1,-90.07"/>
+</g>
+<!-- Item20&#45;&gt;Footer -->
+<g id="edge21" class="edge">
+<title>Item20&#45;&gt;Footer</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.2" d="M177,-51.86C177,-51.86 177,-40.27 177,-40.27"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.2" points="179.1,-40.27 177,-34.27 174.9,-40.27 179.1,-40.27"/>
+</g>
+</g>
+</svg>
