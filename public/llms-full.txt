@@ -31,3 +31,9 @@
 ## Machine-readable reference
 - [Entity schema](https://lityfied.com/schema.json): Read the existing canonical JSON-LD graph.
 - [Public sitemap](https://lityfied.com/sitemap.xml): Canonical public page URLs; inclusion is not proof of search indexing.
+
+## Founder identity
+- [Joey Sosa (JoeyGotMeLit): canonical biography](https://litgnosis.com/about.html)
+- [Spanish](https://litgnosis.com/joey-sosa-es.html) and [Portuguese](https://litgnosis.com/joey-sosa-pt.html) profiles.
+- [Pyrrhic Press author interview](https://www.pyrrhicpress.org/author-spotlight/beyond-the-pages-author-interview-series/3491086_beyond-the-pages-a-conversation-with-joey-sosa): independent editorial source.
+- Lityfied Studio has the same founder identity as Lit Gnosis; Lil Lit is the separate family line. The studio catalog is first-party evidence; availability varies.
