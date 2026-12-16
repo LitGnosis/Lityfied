@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     { source: '/invest', destination: '/universe/invest.html' },
     { source: '/rights', destination: '/universe/rights.html' },
     { source: '/guild', destination: '/creator-coop.html' },
+    { source: '/lil-lit', destination: '/universe/lil-lit.html' },
     { source: '/es/continuum', destination: '/universe/continuum-es.html' },
     { source: '/pt/continuum', destination: '/universe/continuum-pt.html' },
     { source: '/hi/continuum', destination: '/universe/continuum-hi.html' },

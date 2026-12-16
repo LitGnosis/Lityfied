@@ -3,6 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_INDEX_PATHS = new Set([
   "/",
   "/licensing",
+  "/guild",
+  "/lil-lit",
+  "/rights",
+  "/invest",
   "/partners",
   "/press",
   "/founder",
