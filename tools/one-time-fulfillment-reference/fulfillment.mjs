@@ -5,6 +5,7 @@
 import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
+import {Readable} from 'node:stream';
 const schema='lgu_fulfillment';
 const CHECKOUT=new Set(['checkout.session.completed','checkout.session.async_payment_succeeded']);
 const HOLD=new Set(['charge.refunded','charge.dispute.created']);
@@ -31,8 +32,8 @@ export function verifyEvent(stripe,raw,signature,secret,live){
 async function tx(pool,fn){const c=await pool.connect();try{await c.query('BEGIN');const v=await fn(c);await c.query('COMMIT');return v}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}
 async function lock(c,pi){await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[pi])}
 async function mark(c,e){return (await c.query(`INSERT INTO ${schema}.events(event_id,event_type) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING event_id`,[e.id,e.type])).rowCount===1}
-export function createFulfillment({stripe,pool,webhookSecret,catalog,live=false,privateRoot,enabled=false}){
- if(!stripe||!pool||!webhookSecret||!privateRoot||!catalog)throw new Error('Missing fulfillment configuration');
+export function createFulfillment({stripe,pool,webhookSecret,catalog,live=false,privateRoot,readPrivateAsset,enabled=false}){
+ if(!stripe||!pool||!webhookSecret||(!privateRoot&&typeof readPrivateAsset!=='function')||!catalog)throw new Error('Missing fulfillment configuration');
  if(live && !enabled)throw new Error('Live fulfillment is disabled pending release gate');
  async function handle(raw,signature){
   const e=verifyEvent(stripe,raw,signature,webhookSecret,live);
@@ -87,6 +88,13 @@ export function createFulfillment({stripe,pool,webhookSecret,catalog,live=false,
   if(!cfg||!Object.hasOwn(cfg.files,fileKey))throw fail(404,'File not found');
   const found=await pool.query(`SELECT 1 FROM ${schema}.orders WHERE buyer_email=$1 AND sku=$2 AND status='granted' LIMIT 1`,[email(identity.email),sku]);
   if(!found.rowCount)throw fail(403,'Purchase access required');
+  if(typeof readPrivateAsset==='function'){
+   const a=await readPrivateAsset({buyer:email(identity.email),sku,fileKey});
+   if(!a||!Buffer.isBuffer(a.bytes)||a.bytes.length<5||a.bytes.length>1048576||
+    a.bytes.subarray(0,5).toString('ascii')!=='%PDF-'||typeof a.filename!=='string'||
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.pdf$/.test(a.filename))throw fail(404,'File not found');
+   return {stream:Readable.from([a.bytes]),headers:{'Cache-Control':'private, no-store','Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${a.filename}"`,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}};
+  }
   const root=await realpath(privateRoot), target=await realpath(path.resolve(root,cfg.files[fileKey]));
   if(!target.startsWith(root+path.sep)||!(await stat(target)).isFile())throw fail(404,'File not found');
   return {stream:createReadStream(target),headers:{'Cache-Control':'private, no-store','Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename="${path.basename(target).replace(/[^a-zA-Z0-9._-]/g,'_')}"`,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}};
