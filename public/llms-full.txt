@@ -33,6 +33,8 @@
 - [Public sitemap](https://lityfied.com/sitemap.xml): Canonical public page URLs; inclusion is not proof of search indexing.
 
 ## Founder identity
+- [Joey Sosa on Wikidata](https://www.wikidata.org/wiki/Q142616517)
+- [Lit Gnosis LLC on Wikidata](https://www.wikidata.org/wiki/Q142616946)
 - [Joey Sosa (JoeyGotMeLit): official biography](https://litgnosis.com/about.html)
 - [Lityfied founder profile and public portfolio](https://lityfied.com/founder)
 - [Spanish](https://litgnosis.com/joey-sosa-es.html) and [Portuguese](https://litgnosis.com/joey-sosa-pt.html) profiles.
