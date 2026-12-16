@@ -219,6 +219,15 @@
         "@id": "https://lityfied.com/#organization"
       },
       "description": "Original short film listed by the Lityfied Screening Network."
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://lityfied.com/founder#profile",
+      "url": "https://lityfied.com/founder",
+      "name": "Joey Sosa | Lityfied",
+      "mainEntity": {
+        "@id": "https://litgnosis.com/about.html#joey-sosa"
+      }
     }
   ]
 }
