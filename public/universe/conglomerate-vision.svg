@@ -1,0 +1,108 @@
+<svg width="1003pt" height="284pt"
+ viewBox="0.00 0.00 1003.04 284.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 272.52)">
+<title>LitGnosisConglomerate</title>
+<polygon fill="#121212" stroke="transparent" points="-11.52,11.52 -11.52,-272.52 991.52,-272.52 991.52,11.52 -11.52,11.52"/>
+<!-- Apex -->
+<g id="node1" class="node">
+<title>Apex</title>
+<path fill="#2c1e4a" stroke="#d4af37" stroke-width="2.5" d="M575,-261C575,-261 201,-261 201,-261 195,-261 189,-255 189,-249 189,-249 189,-225 189,-225 189,-219 195,-213 201,-213 201,-213 575,-213 575,-213 581,-213 587,-219 587,-225 587,-225 587,-249 587,-249 587,-255 581,-261 575,-261"/>
+<text text-anchor="middle" x="388" y="-240.8" font-family="DejaVu Sans" font-size="14.00" fill="#ffffff">LIT GNOSIS GLOBAL CONGLOMERATE</text>
+<text text-anchor="middle" x="388" y="-225.8" font-family="DejaVu Sans" font-size="14.00" fill="#ffffff">Long&#45;term vision for capital, acquisitions &amp; original IP</text>
+</g>
+<!-- Finance -->
+<g id="node2" class="node">
+<title>Finance</title>
+<path fill="#4a1e3a" stroke="#d4af37" stroke-width="1.8" d="M200,-162C200,-162 12,-162 12,-162 6,-162 0,-156 0,-150 0,-150 0,-120 0,-120 0,-114 6,-108 12,-108 12,-108 200,-108 200,-108 206,-108 212,-114 212,-120 212,-120 212,-150 212,-150 212,-156 206,-162 200,-162"/>
+<text text-anchor="middle" x="106" y="-144.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Financing Concepts</text>
+<text text-anchor="middle" x="106" y="-132.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Slate financing, IP&#45;backed funding</text>
+<text text-anchor="middle" x="106" y="-120.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">&amp; production incentives</text>
+</g>
+<!-- Apex&#45;&gt;Finance -->
+<g id="edge1" class="edge">
+<title>Apex&#45;&gt;Finance</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M322.95,-212.93C282.35,-198.54 229.77,-179.89 186.55,-164.56"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="187.37,-162.07 179.42,-162.04 185.61,-167.02 187.37,-162.07"/>
+</g>
+<!-- MA -->
+<g id="node3" class="node">
+<title>MA</title>
+<path fill="#4a1e3a" stroke="#d4af37" stroke-width="1.8" d="M400.5,-162C400.5,-162 249.5,-162 249.5,-162 243.5,-162 237.5,-156 237.5,-150 237.5,-150 237.5,-120 237.5,-120 237.5,-114 243.5,-108 249.5,-108 249.5,-108 400.5,-108 400.5,-108 406.5,-108 412.5,-114 412.5,-120 412.5,-120 412.5,-150 412.5,-150 412.5,-156 406.5,-162 400.5,-162"/>
+<text text-anchor="middle" x="325" y="-144.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Mergers &amp; Acquisitions</text>
+<text text-anchor="middle" x="325" y="-132.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Potential studio, publishing</text>
+<text text-anchor="middle" x="325" y="-120.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">&amp; retail acquisitions</text>
+</g>
+<!-- Apex&#45;&gt;MA -->
+<g id="edge2" class="edge">
+<title>Apex&#45;&gt;MA</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M373.39,-212.81C365.13,-199.7 354.67,-183.1 345.59,-168.69"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="347.75,-167.19 341.53,-162.24 343.31,-169.99 347.75,-167.19"/>
+</g>
+<!-- Tech -->
+<g id="node4" class="node">
+<title>Tech</title>
+<path fill="#1e293b" stroke="#d4af37" stroke-width="1.8" d="M650.5,-156C650.5,-156 449.5,-156 449.5,-156 443.5,-156 437.5,-150 437.5,-144 437.5,-144 437.5,-126 437.5,-126 437.5,-120 443.5,-114 449.5,-114 449.5,-114 650.5,-114 650.5,-114 656.5,-114 662.5,-120 662.5,-126 662.5,-126 662.5,-144 662.5,-144 662.5,-150 656.5,-156 650.5,-156"/>
+<text text-anchor="middle" x="550" y="-138.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Technology &amp; Hardware</text>
+<text text-anchor="middle" x="550" y="-126.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Lore&#45;focused AI, NFC &amp; AR concepts</text>
+</g>
+<!-- Apex&#45;&gt;Tech -->
+<g id="edge3" class="edge">
+<title>Apex&#45;&gt;Tech</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M425.57,-212.81C451.25,-196.96 485.2,-176 511.14,-159.99"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="512.55,-162.2 517.56,-156.03 509.8,-157.73 512.55,-162.2"/>
+</g>
+<!-- Sovereign -->
+<g id="node5" class="node">
+<title>Sovereign</title>
+<path fill="#1e293b" stroke="#d4af37" stroke-width="1.8" d="M860.5,-162C860.5,-162 699.5,-162 699.5,-162 693.5,-162 687.5,-156 687.5,-150 687.5,-150 687.5,-120 687.5,-120 687.5,-114 693.5,-108 699.5,-108 699.5,-108 860.5,-108 860.5,-108 866.5,-108 872.5,-114 872.5,-120 872.5,-120 872.5,-150 872.5,-150 872.5,-156 866.5,-162 860.5,-162"/>
+<text text-anchor="middle" x="780" y="-144.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Cultural Partnerships</text>
+<text text-anchor="middle" x="780" y="-132.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Museums, tourism programs</text>
+<text text-anchor="middle" x="780" y="-120.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">&amp; venue concepts</text>
+</g>
+<!-- Apex&#45;&gt;Sovereign -->
+<g id="edge4" class="edge">
+<title>Apex&#45;&gt;Sovereign</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M478.42,-212.93C538.61,-197.58 617.73,-177.4 679.82,-161.56"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="680.69,-164.04 687.31,-159.65 679.39,-158.96 680.69,-164.04"/>
+</g>
+<!-- Ops -->
+<g id="node6" class="node">
+<title>Ops</title>
+<path fill="#1e3a2f" stroke="#d4af37" stroke-width="2.2" d="M601,-57C601,-57 273,-57 273,-57 267,-57 261,-51 261,-45 261,-45 261,-12 261,-12 261,-6 267,0 273,0 273,0 601,0 601,0 607,0 613,-6 613,-12 613,-12 613,-45 613,-45 613,-51 607,-57 601,-57"/>
+<text text-anchor="middle" x="437" y="-38.4" font-family="DejaVu Sans" font-size="12.00" fill="#ffffff">LONG&#45;TERM OPERATING MODEL</text>
+<text text-anchor="middle" x="437" y="-25.4" font-family="DejaVu Sans" font-size="12.00" fill="#ffffff">Publishing, studio, animation, films, games, streaming,</text>
+<text text-anchor="middle" x="437" y="-12.4" font-family="DejaVu Sans" font-size="12.00" fill="#ffffff">merchandise fulfillment &amp; international licensing</text>
+</g>
+<!-- Finance&#45;&gt;Ops -->
+<g id="edge5" class="edge">
+<title>Finance&#45;&gt;Ops</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M188.67,-107.9C235.39,-93.15 293.97,-74.66 342.5,-59.33"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="343.53,-61.76 349.89,-57 341.95,-56.76 343.53,-61.76"/>
+</g>
+<!-- MA&#45;&gt;Ops -->
+<g id="edge6" class="edge">
+<title>MA&#45;&gt;Ops</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M352.97,-107.9C367.75,-94.12 386.02,-77.06 401.76,-62.38"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="403.73,-64.13 407.43,-57.09 400.15,-60.29 403.73,-64.13"/>
+</g>
+<!-- Tech&#45;&gt;Ops -->
+<g id="edge7" class="edge">
+<title>Tech&#45;&gt;Ops</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M528.21,-113.85C512.4,-99.23 490.67,-79.14 472.39,-62.23"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="474.13,-60.26 466.84,-57.09 470.56,-64.11 474.13,-60.26"/>
+</g>
+<!-- Sovereign&#45;&gt;Ops -->
+<g id="edge8" class="edge">
+<title>Sovereign&#45;&gt;Ops</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M694.33,-107.9C645.82,-93.12 584.97,-74.58 534.62,-59.24"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="535.2,-56.68 527.27,-57 533.67,-61.7 535.2,-56.68"/>
+</g>
+<!-- Ops&#45;&gt;Apex -->
+<g id="edge9" class="edge">
+<title>Ops&#45;&gt;Apex</title>
+<path fill="none" stroke="#d4af37" stroke-width="2" stroke-dasharray="5,2" d="M594,-57.01C723.14,-79.64 885,-108 885,-108 885,-108 885,-162 885,-162 885,-162 695.28,-190.25 550.27,-211.84"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="2" points="549.56,-209.29 542.53,-212.99 550.33,-214.48 549.56,-209.29"/>
+<text text-anchor="middle" x="932.5" y="-132.7" font-family="DejaVu Sans" font-size="8.50" fill="#ead398">Potential reinvestment</text>
+</g>
+</g>
+</svg>
