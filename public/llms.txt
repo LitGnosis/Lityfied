@@ -13,3 +13,7 @@
 - [Sitemap](https://lityfied.com/sitemap.xml): Canonical public resource routes.
 - [Extended public directory](https://lityfied.com/llms-full.txt): Curated public references and clear scope.
 - [Lit Gnosis](https://litgnosis.com/): Official publishing and education site.
+
+## Founder and public portfolio
+- [Joey Sosa, Lityfied founder profile](https://lityfied.com/founder): Public games, screenings, and stories.
+- [Official Joey Sosa biography](https://litgnosis.com/joey-sosa): First-party profile on Lit Gnosis.

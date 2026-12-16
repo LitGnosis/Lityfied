@@ -31,3 +31,7 @@
 ## Machine-readable reference
 - [Entity schema](https://lityfied.com/schema.json): Read the existing canonical JSON-LD graph.
 - [Public sitemap](https://lityfied.com/sitemap.xml): Canonical public page URLs; inclusion is not proof of search indexing.
+
+## Founder and public portfolio
+- [Joey Sosa, Lityfied founder profile](https://lityfied.com/founder): Public games, screenings, and stories.
+- [Official Joey Sosa biography](https://litgnosis.com/joey-sosa): First-party profile on Lit Gnosis.

@@ -6,13 +6,27 @@
       "@id": "https://lityfied.com/#organization",
       "name": "Lityfied",
       "url": "https://lityfied.com/",
-      "description": "Creative technology, spatial computing, interactive entertainment and media distribution brand."
+      "description": "Creative technology, spatial computing, interactive entertainment and media distribution brand.",
+      "brand": {
+        "@id": "https://litgnosis.com/#lityfied-studio"
+      }
     },
     {
       "@type": "Organization",
       "@id": "https://litgnosis.com/#organization",
       "name": "Lit Gnosis",
-      "url": "https://litgnosis.com/"
+      "url": "https://litgnosis.com/",
+      "founder": {
+        "@id": "https://litgnosis.com/#joey-sosa"
+      },
+      "brand": [
+        {
+          "@id": "https://litgnosis.com/#lityfied-studio"
+        },
+        {
+          "@id": "https://litgnosis.com/#lil-lit"
+        }
+      ]
     },
     {
       "@type": "WebSite",
@@ -90,6 +104,55 @@
       "publisher": {
         "@id": "https://litgnosis.com/#organization"
       }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://lityfied.com/founder#profile",
+      "url": "https://lityfied.com/founder",
+      "name": "Joey Sosa | Lityfied",
+      "mainEntity": {
+        "@id": "https://litgnosis.com/#joey-sosa"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://litgnosis.com/#joey-sosa",
+      "name": "Joey Sosa",
+      "alternateName": "JoeyGotMeLit",
+      "url": "https://litgnosis.com/joey-sosa"
+    },
+    {
+      "@type": "Brand",
+      "@id": "https://litgnosis.com/#lityfied-studio",
+      "name": "Lityfied",
+      "url": "https://lityfied.com/"
+    },
+    {
+      "@type": "Brand",
+      "@id": "https://litgnosis.com/#lil-lit",
+      "name": "Lil Lit",
+      "url": "https://litgnosis.com/lil-lit-classroom.html"
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://litgnosisllc.itch.io/lantern-signal#game",
+      "name": "Lantern Signal",
+      "url": "https://litgnosisllc.itch.io/lantern-signal",
+      "gamePlatform": "Web browser"
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://litgnosisllc.itch.io/seven-gates-of-discernment#game",
+      "name": "Seven Gates of Discernment",
+      "url": "https://litgnosisllc.itch.io/seven-gates-of-discernment",
+      "gamePlatform": "Web browser"
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://litgnosisllc.itch.io/illusion-breaker#game",
+      "name": "Illusion Breaker",
+      "url": "https://litgnosisllc.itch.io/illusion-breaker",
+      "gamePlatform": "Web browser"
     }
   ]
 }
