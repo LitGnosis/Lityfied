@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/es/continuum', destination: '/universe/continuum-es.html' },
+    { source: '/pt/continuum', destination: '/universe/continuum-pt.html' },
+    { source: '/hi/continuum', destination: '/universe/continuum-hi.html' },
+    { source: '/ja/continuum', destination: '/universe/continuum-ja.html' },
+    { source: '/fr/continuum', destination: '/universe/continuum-fr.html' },
     { source: '/founder', destination: '/universe/founder.html' },
     { source: '/partners', destination: '/universe/partners.html' },
     { source: '/press', destination: '/universe/press.html' },
@@ -26,6 +31,7 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/universe', destination: '/universe.html', permanent: true },
     { source: '/glowville-game.html', destination: 'https://litgnosis.com/glowville-game.html', permanent: false },
     { source: '/creator-lab', destination: '/creator-lab/landing.html', permanent: true },
     { source: '/universe/creator-lab.html', destination: '/creator-lab/landing.html', permanent: true },
