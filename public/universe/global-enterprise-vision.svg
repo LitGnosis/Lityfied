@@ -1,0 +1,199 @@
+<svg width="1047pt" height="674pt"
+ viewBox="0.00 0.00 1046.82 674.24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(33.12 641.12)">
+<title>LitGnosisGlobalEnterprise</title>
+<polygon fill="#121212" stroke="transparent" points="-33.12,33.12 -33.12,-641.12 1013.7,-641.12 1013.7,33.12 -33.12,33.12"/>
+<text text-anchor="middle" x="490.29" y="-588" font-family="DejaVu Sans" font-size="20.00" fill="#ead398">LIT GNOSIS &#160;| &#160;GLOBAL ENTERPRISE</text>
+<text text-anchor="middle" x="490.29" y="-566" font-family="DejaVu Sans" font-size="20.00" fill="#ead398">Vision map · proposed capabilities, channels and revenue paths</text>
+<text text-anchor="middle" x="490.29" y="-544" font-family="DejaVu Sans" font-size="20.00" fill="#ead398"> </text>
+<!-- HoldCo -->
+<g id="node1" class="node">
+<title>HoldCo</title>
+<path fill="#2c1e4a" stroke="#d4af37" stroke-width="2.5" d="M517.5,-534C517.5,-534 240.5,-534 240.5,-534 234.5,-534 228.5,-528 228.5,-522 228.5,-522 228.5,-482 228.5,-482 228.5,-476 234.5,-470 240.5,-470 240.5,-470 517.5,-470 517.5,-470 523.5,-470 529.5,-476 529.5,-482 529.5,-482 529.5,-522 529.5,-522 529.5,-528 523.5,-534 517.5,-534"/>
+<text text-anchor="middle" x="379" y="-512.6" font-family="DejaVu Sans" font-size="13.00" fill="#ffffff">LIT GNOSIS LLC &#160;| &#160;IP VAULT</text>
+<text text-anchor="middle" x="379" y="-498.6" font-family="DejaVu Sans" font-size="13.00" fill="#ffffff">Story bible and rights records</text>
+<text text-anchor="middle" x="379" y="-484.6" font-family="DejaVu Sans" font-size="13.00" fill="#ffffff">International trademark filings: proposed</text>
+</g>
+<!-- AI_Engine -->
+<g id="node2" class="node">
+<title>AI_Engine</title>
+<path fill="#4a1e3a" stroke="#d4af37" stroke-width="1.8" d="M415,-400C415,-400 173,-400 173,-400 167,-400 161,-394 161,-388 161,-388 161,-354 161,-354 161,-348 167,-342 173,-342 173,-342 415,-342 415,-342 421,-342 427,-348 427,-354 427,-354 427,-388 427,-388 427,-394 421,-400 415,-400"/>
+<text text-anchor="middle" x="294" y="-380.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">AI &amp; Automation Backbone</text>
+<text text-anchor="middle" x="294" y="-368.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Lore tools, clipping workflows and</text>
+<text text-anchor="middle" x="294" y="-356.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">multilingual dubbing (20+ language target)</text>
+</g>
+<!-- HoldCo&#45;&gt;AI_Engine -->
+<g id="edge1" class="edge">
+<title>HoldCo&#45;&gt;AI_Engine</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M358.42,-469.77C345.89,-450.75 329.85,-426.4 316.91,-406.76"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="318.97,-405.12 312.65,-400.3 314.58,-408.01 318.97,-405.12"/>
+<text text-anchor="middle" x="369" y="-432.8" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">IP &amp; Lore Feed</text>
+</g>
+<!-- Licensing_Agencies -->
+<g id="node8" class="node">
+<title>Licensing_Agencies</title>
+<path fill="#1e3a2f" stroke="#d4af37" stroke-width="1.8" d="M638,-400C638,-400 474,-400 474,-400 468,-400 462,-394 462,-388 462,-388 462,-354 462,-354 462,-348 468,-342 474,-342 474,-342 638,-342 638,-342 644,-342 650,-348 650,-354 650,-354 650,-388 650,-388 650,-394 644,-400 638,-400"/>
+<text text-anchor="middle" x="556" y="-380.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Global Licensing Agencies</text>
+<text text-anchor="middle" x="556" y="-368.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Target: retail, collaborations,</text>
+<text text-anchor="middle" x="556" y="-356.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">gaming and toy royalties</text>
+</g>
+<!-- HoldCo&#45;&gt;Licensing_Agencies -->
+<g id="edge2" class="edge">
+<title>HoldCo&#45;&gt;Licensing_Agencies</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M408.06,-469.81C421.11,-456.7 437.13,-441.78 453,-430 465.53,-420.69 479.71,-411.8 493.44,-403.89"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="494.92,-406.07 500.14,-400.09 492.33,-401.51 494.92,-406.07"/>
+<text text-anchor="middle" x="487" y="-432.8" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">Rights Portfolio</text>
+</g>
+<!-- NA_EU -->
+<g id="node3" class="node">
+<title>NA_EU</title>
+<path fill="#1e293b" stroke="#d4af37" stroke-width="1.8" d="M238,-281C238,-281 12,-281 12,-281 6,-281 0,-275 0,-269 0,-269 0,-247 0,-247 0,-241 6,-235 12,-235 12,-235 238,-235 238,-235 244,-235 250,-241 250,-247 250,-247 250,-269 250,-269 250,-275 244,-281 238,-281"/>
+<text text-anchor="middle" x="125" y="-261.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">North America &amp; Europe</text>
+<text text-anchor="middle" x="125" y="-249.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Direct retail, theatrical and e&#45;commerce</text>
+</g>
+<!-- AI_Engine&#45;&gt;NA_EU -->
+<g id="edge3" class="edge">
+<title>AI_Engine&#45;&gt;NA_EU</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M251.35,-341.99C224.85,-324.58 191,-302.35 165.01,-285.28"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="166.29,-282.98 158.58,-281.05 163.41,-287.37 166.29,-282.98"/>
+</g>
+<!-- APAC -->
+<g id="node4" class="node">
+<title>APAC</title>
+<path fill="#1e293b" stroke="#d4af37" stroke-width="1.8" d="M551,-281C551,-281 297,-281 297,-281 291,-281 285,-275 285,-269 285,-269 285,-247 285,-247 285,-241 291,-235 297,-235 297,-235 551,-235 551,-235 557,-235 563,-241 563,-247 563,-247 563,-269 563,-269 563,-275 557,-281 551,-281"/>
+<text text-anchor="middle" x="424" y="-261.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Asia&#45;Pacific (JP, KR, IN, SEA)</text>
+<text text-anchor="middle" x="424" y="-249.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Anime co&#45;production, mobile games and toys</text>
+</g>
+<!-- AI_Engine&#45;&gt;APAC -->
+<g id="edge4" class="edge">
+<title>AI_Engine&#45;&gt;APAC</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M326.8,-341.99C346.93,-324.8 372.57,-302.91 392.46,-285.93"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="394.17,-287.92 398.17,-281.05 390.76,-283.93 394.17,-287.92"/>
+</g>
+<!-- LATAM_MENA -->
+<g id="node5" class="node">
+<title>LATAM_MENA</title>
+<path fill="#1e293b" stroke="#d4af37" stroke-width="1.8" d="M810,-281C810,-281 610,-281 610,-281 604,-281 598,-275 598,-269 598,-269 598,-247 598,-247 598,-241 604,-235 610,-235 610,-235 810,-235 810,-235 816,-235 822,-241 822,-247 822,-247 822,-269 822,-269 822,-275 816,-281 810,-281"/>
+<text text-anchor="middle" x="710" y="-261.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Latin America &amp; MENA</text>
+<text text-anchor="middle" x="710" y="-249.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Streaming, dubbing and streetwear</text>
+</g>
+<!-- AI_Engine&#45;&gt;LATAM_MENA -->
+<g id="edge5" class="edge">
+<title>AI_Engine&#45;&gt;LATAM_MENA</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M398.97,-341.99C467.11,-323.81 554.99,-300.36 619.94,-283.03"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="620.78,-285.52 627.35,-281.05 619.42,-280.45 620.78,-285.52"/>
+</g>
+<!-- FAST_Media -->
+<g id="node6" class="node">
+<title>FAST_Media</title>
+<path fill="#3b1e2e" stroke="#d4af37" stroke-width="1.8" d="M264,-174C264,-174 64,-174 64,-174 58,-174 52,-168 52,-162 52,-162 52,-128 52,-128 52,-122 58,-116 64,-116 64,-116 264,-116 264,-116 270,-116 276,-122 276,-128 276,-128 276,-162 276,-162 276,-168 270,-174 264,-174"/>
+<text text-anchor="middle" x="164" y="-154.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Global Media, Streaming &amp; FAST TV</text>
+<text text-anchor="middle" x="164" y="-142.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Target channels: YouTube, Netflix,</text>
+<text text-anchor="middle" x="164" y="-130.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Tubi, Pluto TV and Spotify</text>
+</g>
+<!-- NA_EU&#45;&gt;FAST_Media -->
+<g id="edge6" class="edge">
+<title>NA_EU&#45;&gt;FAST_Media</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M132.8,-234.8C138.17,-219.53 145.41,-198.9 151.57,-181.38"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="154.12,-182.03 154.13,-174.08 149.17,-180.29 154.12,-182.03"/>
+</g>
+<!-- Local_3PL -->
+<g id="node7" class="node">
+<title>Local_3PL</title>
+<path fill="#1e3a2f" stroke="#d4af37" stroke-width="1.8" d="M629.5,-168C629.5,-168 394.5,-168 394.5,-168 388.5,-168 382.5,-162 382.5,-156 382.5,-156 382.5,-134 382.5,-134 382.5,-128 388.5,-122 394.5,-122 394.5,-122 629.5,-122 629.5,-122 635.5,-122 641.5,-128 641.5,-134 641.5,-134 641.5,-156 641.5,-156 641.5,-162 635.5,-168 629.5,-168"/>
+<text text-anchor="middle" x="512" y="-148.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Localized Global Commerce</text>
+<text text-anchor="middle" x="512" y="-136.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Regional stores, local print and fulfillment</text>
+</g>
+<!-- NA_EU&#45;&gt;Local_3PL -->
+<g id="edge9" class="edge">
+<title>NA_EU&#45;&gt;Local_3PL</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M201.92,-234.94C267.21,-216.21 360.74,-189.38 427.98,-170.1"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="428.74,-172.61 435.22,-168.02 427.29,-167.57 428.74,-172.61"/>
+</g>
+<!-- APAC&#45;&gt;FAST_Media -->
+<g id="edge7" class="edge">
+<title>APAC&#45;&gt;FAST_Media</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M284.93,-238.05C258.35,-230.46 231.75,-219.85 209,-205 199.36,-198.71 190.96,-189.62 184.12,-180.45"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="186.12,-178.72 179.64,-174.12 181.83,-181.76 186.12,-178.72"/>
+</g>
+<!-- APAC&#45;&gt;Local_3PL -->
+<g id="edge10" class="edge">
+<title>APAC&#45;&gt;Local_3PL</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M441.6,-234.8C455.39,-217.41 474.67,-193.09 489.56,-174.3"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="491.83,-175.67 494.43,-168.16 487.72,-172.4 491.83,-175.67"/>
+</g>
+<!-- LATAM_MENA&#45;&gt;FAST_Media -->
+<g id="edge8" class="edge">
+<title>LATAM_MENA&#45;&gt;FAST_Media</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M597.69,-237.45C591.71,-236.58 585.79,-235.76 580,-235 437.05,-216.29 393.44,-251.58 257,-205 239.11,-198.89 221.16,-188.7 205.88,-178.49"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="207.17,-176.2 199.5,-174.13 204.2,-180.53 207.17,-176.2"/>
+</g>
+<!-- LATAM_MENA&#45;&gt;Local_3PL -->
+<g id="edge11" class="edge">
+<title>LATAM_MENA&#45;&gt;Local_3PL</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M670.41,-234.8C638.03,-216.65 592.21,-190.96 558.17,-171.88"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="559.35,-169.54 551.52,-168.16 556.78,-174.11 559.35,-169.54"/>
+</g>
+<!-- FAST_Media&#45;&gt;HoldCo -->
+<g id="edge16" class="edge">
+<title>FAST_Media&#45;&gt;HoldCo</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="5,2" d="M217.17,-174.08C241.95,-185.8 272.26,-198.24 301,-205 359.39,-218.74 798.78,-191.42 840,-235 854.05,-249.85 852.52,-264.83 840,-281 807.4,-323.11 766.99,-279.58 724,-311 686.27,-338.58 704.49,-370.81 668,-400 626.4,-433.28 605.28,-422.39 555,-440 529.47,-448.94 501.84,-458.55 476.2,-467.44"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.8" points="475.25,-464.99 469.03,-469.92 476.97,-469.95 475.25,-464.99"/>
+<text text-anchor="middle" x="281.71" y="-211.25" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">Ad &amp; Streaming Revenue</text>
+</g>
+<!-- Brand_Deals -->
+<g id="node9" class="node">
+<title>Brand_Deals</title>
+<path fill="#3b1e2e" stroke="#d4af37" stroke-width="1.8" d="M250.5,-46C250.5,-46 77.5,-46 77.5,-46 71.5,-46 65.5,-40 65.5,-34 65.5,-34 65.5,-12 65.5,-12 65.5,-6 71.5,0 77.5,0 77.5,0 250.5,0 250.5,0 256.5,0 262.5,-6 262.5,-12 262.5,-12 262.5,-34 262.5,-34 262.5,-40 256.5,-46 250.5,-46"/>
+<text text-anchor="middle" x="164" y="-26.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">B2B Sponsorships</text>
+<text text-anchor="middle" x="164" y="-14.2" font-family="DejaVu Sans" font-size="11.00" fill="#ffffff">Product placement and events</text>
+</g>
+<!-- FAST_Media&#45;&gt;Brand_Deals -->
+<g id="edge12" class="edge">
+<title>FAST_Media&#45;&gt;Brand_Deals</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M164,-115.87C164,-97.23 164,-72.83 164,-53.86"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="166.63,-53.85 164,-46.35 161.38,-53.85 166.63,-53.85"/>
+<text text-anchor="middle" x="200.5" y="-78.8" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">Audience Reach</text>
+</g>
+<!-- Local_3PL&#45;&gt;HoldCo -->
+<g id="edge17" class="edge">
+<title>Local_3PL&#45;&gt;HoldCo</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="5,2" d="M641.78,-153.12C762.84,-162.8 930.78,-185.04 972,-235 985.01,-250.77 981.22,-262.76 972,-281 918.21,-387.38 865.91,-393.86 756,-440 687.43,-468.79 606.58,-484.06 537.37,-492.13"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.8" points="537,-489.53 529.85,-492.99 537.6,-494.75 537,-489.53"/>
+<text text-anchor="middle" x="660.32" y="-483.06" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">Direct Retail Margin</text>
+</g>
+<!-- Licensing_Agencies&#45;&gt;HoldCo -->
+<g id="edge18" class="edge">
+<title>Licensing_Agencies&#45;&gt;HoldCo</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="5,2" d="M548.52,-400.01C543.69,-413.55 536.18,-429.17 525,-440 514.23,-450.43 501.42,-459.18 487.93,-466.5"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.8" points="486.69,-464.19 481.25,-469.98 489.12,-468.84 486.69,-464.19"/>
+<text text-anchor="middle" x="478.92" y="-445.69" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">Licensing Royalties</text>
+</g>
+<!-- Licensing_Agencies&#45;&gt;NA_EU -->
+<g id="edge13" class="edge">
+<title>Licensing_Agencies&#45;&gt;NA_EU</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M461.95,-345.78C389.51,-327.12 289.89,-301.47 217.77,-282.89"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="218.36,-280.33 210.44,-281 217.05,-285.42 218.36,-280.33"/>
+</g>
+<!-- Licensing_Agencies&#45;&gt;APAC -->
+<g id="edge14" class="edge">
+<title>Licensing_Agencies&#45;&gt;APAC</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M522.69,-341.99C502.25,-324.8 476.22,-302.91 456.03,-285.93"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="457.66,-283.87 450.23,-281.05 454.28,-287.89 457.66,-283.87"/>
+</g>
+<!-- Licensing_Agencies&#45;&gt;LATAM_MENA -->
+<g id="edge15" class="edge">
+<title>Licensing_Agencies&#45;&gt;LATAM_MENA</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.4" d="M594.86,-341.99C618.91,-324.66 649.6,-302.54 673.24,-285.49"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.4" points="674.85,-287.57 679.4,-281.05 671.78,-283.31 674.85,-287.57"/>
+</g>
+<!-- Brand_Deals&#45;&gt;HoldCo -->
+<g id="edge19" class="edge">
+<title>Brand_Deals&#45;&gt;HoldCo</title>
+<path fill="none" stroke="#d4af37" stroke-width="1.8" stroke-dasharray="5,2" d="M200.48,-46.18C214.62,-55.09 230.8,-65.69 245,-76 251.97,-81.06 357.08,-170.63 365,-174 469,-218.28 795.02,-150.41 870,-235 883.56,-250.3 879.21,-262.75 870,-281 807.29,-405.34 732.6,-397.45 600,-440 569.74,-449.71 536.85,-459.3 505.93,-467.89"/>
+<polygon fill="#d4af37" stroke="#d4af37" stroke-width="1.8" points="505.06,-465.41 498.53,-469.94 506.46,-470.47 505.06,-465.41"/>
+<text text-anchor="middle" x="334.04" y="-180.52" font-family="DejaVu Sans" font-size="9.00" fill="#ead398">Sponsor Retainers</text>
+</g>
+</g>
+</svg>
+
