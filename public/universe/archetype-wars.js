@@ -88,7 +88,10 @@ function render(focus=false){
  }
  if(focus)el('title').focus();
 }
-el('restart').onclick=()=>{state={role:null,picks:[],badges:state.badges};save();render(true);};
+el('restart').onclick=()=>{
+ if(state.picks.length>0&&state.picks.length<gates.length&&!window.confirm('Start from another viewpoint? This will replace the decisions in your current journey. Your badges and Passport seal will stay.'))return;
+ state={role:null,picks:[],badges:state.badges};save();render(true);
+};
 el('seal-save').onclick=()=>{
  if(!state.badges.includes('First Awakening'))return;
  try {
