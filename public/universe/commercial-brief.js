@@ -10,21 +10,49 @@
   const output = document.getElementById("brief-preview");
   const copy = document.getElementById("brief-copy");
   const feedback = document.getElementById("brief-feedback");
-  if (!output || !copy || !feedback || fields.some(([field]) => !field)) return;
+  const primary = document.getElementById("portfolio-email-brief");
+  const openEmail = document.getElementById("brief-open-email");
+  const editor = document.getElementById("brief-fields");
+  const panel = document.getElementById("brief-builder");
+  if (!output || !copy || !feedback || !primary || !openEmail || !editor || !panel || fields.some(([field]) => !field)) return;
+
+  const originalEmail = primary.getAttribute("href");
+  const subject = "Lityfied creative brief";
+  const maxMailtoLength = 1800;
 
   const update = () => {
     output.value = fields.map(([field, label]) => {
       const value = field.value.trim();
       return label + ":" + (value ? " " + value.replace(/\r?\n/g, "\n  ") : "");
     }).join("\n");
+
+    const hasDetail = fields.some(([field]) => field.value.trim() !== "");
+    const params = new URLSearchParams({ subject, body: output.value.replace(/\n/g, "\r\n") });
+    const emailUrl = "mailto:litgnosisllc@gmail.com?" + params.toString().replace(/\+/g, "%20");
+    const tooLong = hasDetail && emailUrl.length > maxMailtoLength;
+    primary.setAttribute("href", tooLong ? "#brief-builder" : hasDetail ? emailUrl : originalEmail);
+    primary.textContent = tooLong ? "Copy this brief for webmail" : "Email a project brief";
+    openEmail.hidden = !hasDetail || tooLong;
+    if (openEmail.hidden) openEmail.removeAttribute("href");
+    else openEmail.setAttribute("href", emailUrl);
+    return tooLong;
   };
 
+  primary.addEventListener("click", () => {
+    if (primary.getAttribute("href") === "#brief-builder") {
+      panel.open = true;
+      copy.focus();
+      feedback.textContent = "This brief is too long for an email link. Copy it into webmail instead.";
+    }
+  });
+
   fields.forEach(([field]) => field.addEventListener("input", () => {
-    update();
-    feedback.textContent = "Ready to copy.";
+    const tooLong = update();
+    feedback.textContent = tooLong ? "This brief is too long for an email link. Copy it into webmail instead." : "Ready to open in email or copy.";
   }));
   window.addEventListener("pageshow", update);
   update();
+  editor.hidden = false;
   copy.hidden = false;
   copy.addEventListener("click", async () => {
     update();
