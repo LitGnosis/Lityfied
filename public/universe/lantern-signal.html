@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="canonical" href="https://lityfied.com/universe/lantern-signal.html"><link rel="alternate" hreflang="es" href="https://lityfied.com/universe/lantern-signal-es.html"><link rel="alternate" hreflang="pt-BR" href="https://lityfied.com/universe/lantern-signal-pt-br.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Lantern Signal · Lit Gnosis</title>
+<style>
+:root{color-scheme:dark;background:#140d1f;color:#fff6e9;font:1rem/1.55 system-ui,sans-serif;--panel:#251935;--gold:#ffd47a;--text:#fff6e9;--muted:#dfd0ed;--quiet:#a08ab9;--alert:#ffb1ae}
+*{box-sizing:border-box}body{margin:0}main{max-width:45rem;margin:auto;padding:1rem clamp(.65rem,3.1vw,1.7rem) 3rem}h1,h2{line-height:1.13;margin:.4rem 0 .7rem}h1{font-size:clamp(2rem,9vw,3.65rem);letter-spacing:.01em}.eyebrow{font-weight:700;letter-spacing:.08em;color:var(--gold);margin-bottom:.2rem}.intro{max-width:38rem}.muted{color:var(--muted)}.controls{display:flex;gap:.45rem;flex-wrap:wrap;margin:.85rem 0}nav a{color:var(--gold);min-height:44px;display:inline-flex;align-items:center}button,select{font:inherit;color:var(--text);background:#302046;border:1px solid #a389b9;border-radius:.4rem;padding:.5rem .7rem;min-height:44px}button:not(:disabled){cursor:pointer}button:hover:not(:disabled){background:#483166}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}button:disabled{opacity:.58}button[hidden],section[hidden]{display:none!important}.panel{background:var(--panel);padding:clamp(.7rem,3vw,1.3rem);border:1px solid #745986;border-radius:.65rem}.board{display:grid;gap:clamp(2px,1.2vw,7px);width:min(100%,25rem);margin:1rem 0;user-select:none;touch-action:manipulation}.cell{width:100%;min-width:0;aspect-ratio:1;padding:0;display:grid;place-items:center;background:#312346;border-color:#88709f;min-height:0;position:relative;border-radius:.3rem}.cell svg{width:100%;height:100%;display:block}.void{opacity:.32;background:#302644;border:1px dashed #9a83a9;border-radius:.3rem;aspect-ratio:1}.wire{stroke:#c2accf;stroke-width:8;stroke-linecap:round;fill:none}.hub{fill:#e0caec}.powered{border:2px solid var(--gold)}.powered .wire,.source .wire{stroke:var(--gold)}.powered .hub,.source .hub{fill:var(--gold)}.trap{border-color:#e79a99}.trap .wire{stroke:#f4a8a2}.trap .hub{fill:#f4a8a2}.hint{outline:3px dashed white;outline-offset:0}.cell text{fill:#180e25;font:700 17px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}.cell .badge{fill:#eee0ff}.cell.powered .badge,.cell.source .badge{fill:var(--gold)}.cell.trap .badge{fill:#ffc0be}.status{margin:.1rem 0;min-height:3.1em}.warn{color:var(--alert)}.good{color:var(--gold)}details{margin-top:1rem}summary{cursor:pointer}.legend{margin:.5rem 0;padding-left:1.25rem}.legend li{margin-block:.2rem}.tiny{font-size:.9rem}
+</style><link rel="alternate" hreflang="en" href="https://lityfied.com/universe/lantern-signal.html"></head>
+<body><main><nav class="controls" aria-label="Game languages"><a href="/play">Back to Universe Arcade</a> <a href="/universe/lantern-signal.html" lang="en" aria-current="page">English</a> <a href="/universe/lantern-signal-es.html" lang="es">Español</a> <a href="/universe/lantern-signal-pt-br.html" lang="pt-BR">Português (Brasil)</a></nav>
+<h1>Lantern Signal</h1><p class="intro">During the Age of Borrowed Light, the Luminaries send a signal from the Lantern Sanctuary to the Illuminated Citadel. Light each receiver without powering the decoy beacons.</p><noscript><p>Enable JavaScript to play.</p></noscript>
+<section id="game" class="panel" aria-labelledby="leveltitle" hidden><h2 id="leveltitle" tabindex="-1"></h2><p id="brief" class="muted"></p><div class="controls"><label for="levels">Puzzle <select id="levels"></select></label><button id="reset" type="button">Reset puzzle</button><button id="hint" type="button">Hint</button></div><p id="playhelp">Tap a relay or press Enter to rotate it clockwise. Use Tab or the arrow keys to move between relays. The light source and receivers are fixed.</p><div id="board" class="board" role="group" aria-label="Signal relays and fixed points" aria-describedby="playhelp"></div><p id="status" class="status" role="status" aria-live="polite"></p><p id="hinttext" class="tiny muted" role="status" aria-live="polite"></p><button type="button" id="next" hidden>Next puzzle</button><details><summary>How to read the board</summary><ul class="legend"><li>L: light source. T: Lantern Table. A: Hidden Archives. B: decoy beacon.</li><li>Gold-bordered tiles carry the signal. A powered connection pointing to an empty or incompatible neighbor causes a leak.</li><li>Reach every receiver with no leaks or powered decoys. Disconnected relays do not count. The status also reports these conditions.</li></ul></details></section><p class="tiny muted">No account, analytics or stored game history.</p></main><script>
+'use strict';
+const LEVELS=[
+ {title:'1 · A quiet corridor',note:'Send a clean signal to the Lantern Table. There is one receiver and one decoy beacon.',size:4,tiles:[
+  [0,0,'source',2,2],[0,1,'wire',3,12],[1,1,'wire',6,3],[1,2,'wire',5,10],[1,3,'wire',9,12],[2,3,'table',1,1],[2,1,'trap',1,1]]},
+ {title:'2 · Through the old relay',note:'Split the signal between the Hidden Archives and the Lantern Table. Keep the decoys dark.',size:5,tiles:[
+  [2,0,'source',2,2],[2,1,'wire',7,11],[1,1,'wire',10,5],[0,1,'wire',3,6],[0,2,'archive',8,8],
+  [2,2,'wire',5,10],[2,3,'wire',9,12],[3,3,'wire',10,5],[4,3,'table',1,1],[2,4,'trap',8,8],[3,1,'trap',1,1]]},
+ {title:'3 · Festival of Light',note:'Reach both Lantern Tables and the Hidden Archives without powering the two decoys.',size:5,tiles:[
+  [0,0,'source',2,2],[0,1,'wire',6,12],[1,1,'wire',11,7],[1,2,'wire',5,10],[1,3,'wire',3,9],[0,3,'archive',4,4],
+  [2,1,'wire',12,3],[2,2,'wire',7,14],[2,3,'wire',5,10],[2,4,'table',8,8],[3,2,'wire',10,5],[4,2,'wire',6,3],[4,3,'table',8,8],
+  [3,1,'trap',1,1],[1,4,'trap',8,8]]}
+];
+const DIRS=[[1,-1,0,4,'north',32,0],[2,0,1,8,'east',64,32],[4,1,0,1,'south',32,64],[8,0,-1,2,'west',0,32]];
+const LABEL={source:'Light source',wire:'Relay',table:'Lantern Table receiver',archive:'Hidden Archives receiver',trap:'Decoy beacon'};
+const MARK={source:'L',table:'T',archive:'A',trap:'B'};
+const key=(r,c)=>r+','+c;
+const turn=mask=>((mask<<1)&15)|(mask>>3);
+const isGoal=type=>type==='table'||type==='archive';
+function mapBoard(level,solved=false){
+ return new Map(level.tiles.map(([r,c,type,start,answer])=>[key(r,c),{r,c,type,mask:solved?answer:start,answer}]));
+}
+function analyze(tiles){
+ const start=[...tiles.values()].find(t=>t.type==='source');
+ const visited=new Set(),queue=[start];
+ let leaks=0,received=0,traps=0;
+ while(queue.length){
+  const t=queue.shift(),id=key(t.r,t.c);
+  if(visited.has(id))continue;
+  visited.add(id);
+  if(isGoal(t.type))received++;
+  if(t.type==='trap')traps++;
+  for(const [bit,dr,dc,opposite] of DIRS){
+   if(!(t.mask&bit))continue;
+   const other=tiles.get(key(t.r+dr,t.c+dc));
+   if(!other||!(other.mask&opposite))leaks++;
+   else if(!visited.has(key(other.r,other.c)))queue.push(other);
+  }
+ }
+ const goals=[...tiles.values()].filter(t=>isGoal(t.type)).length;
+ return {visited,leaks,received,traps,goals,solved:goals>0&&received===goals&&traps===0&&leaks===0};
+}
+const $=id=>document.getElementById(id);
+let levelIndex=0,tiles,buttons=new Map(),hintId=null,moves=0,completed=new Set();
+const next=$('next'),status=$('status'),hinttext=$('hinttext'),select=$('levels');
+function svg(t){
+ const lines=DIRS.filter(d=>t.mask&d[0]).map(d=>'<path class="wire" d="M32 32 L'+d[5]+' '+d[6]+'"/>').join('');
+ return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+lines+
+  (MARK[t.type]?'<circle class="badge" cx="32" cy="32" r="15"/><text x="32" y="32">'+MARK[t.type]+'</text>':'<circle class="hub" cx="32" cy="32" r="5"/>')+'</svg>';
+}
+function paint(){
+ const a=analyze(tiles);
+ for(const [id,t] of tiles){
+  const e=buttons.get(id),power=a.visited.has(id);
+  e.classList.toggle('powered',power);e.classList.toggle('hint',hintId===id);
+  e.innerHTML=svg(t);
+  const ports=DIRS.filter(d=>t.mask&d[0]).map(d=>d[4]).join(', ');
+  e.setAttribute('aria-label',LABEL[t.type]+', row '+(t.r+1)+', column '+(t.c+1)+', '+ports+', '+(power?'powered':'unpowered'));
+ }
+ const details=a.received+' of '+a.goals+' receivers, '+a.leaks+' '+(a.leaks===1?'leak':'leaks')+', '+a.traps+' decoys powered. '+moves+' '+(moves===1?'turn':'turns')+'.';
+ status.className='status '+(a.solved?'good':a.traps?'warn':'');
+ if(a.solved){
+  completed.add(levelIndex);
+  status.textContent=(completed.size===LEVELS.length?'All three puzzles complete. ':'Signal received. ')+details;
+ }else status.textContent=details;
+ next.hidden=!a.solved||levelIndex===LEVELS.length-1;
+ $('hint').disabled=a.solved;
+}
+function load(index,focus=false){
+ levelIndex=index;select.value=String(levelIndex);
+ const l=LEVELS[index];
+ $('leveltitle').textContent=l.title;$('brief').textContent=l.note;
+ tiles=mapBoard(l);buttons=new Map();moves=0;hintId=null;hinttext.textContent='';
+ const board=$('board');board.replaceChildren();board.style.gridTemplateColumns='repeat('+l.size+',minmax(0,1fr))';
+ for(let r=0;r<l.size;r++)for(let c=0;c<l.size;c++){
+  const id=key(r,c),t=tiles.get(id),e=document.createElement(t?.type==='wire'?'button':'span');
+  if(!t){e.className='void';e.setAttribute('aria-hidden','true');}
+  else{
+   e.className='cell '+t.type;
+   if(t.type==='wire'){
+    e.type='button';
+    e.addEventListener('click',()=>{
+     const wasNextVisible=!next.hidden;
+     t.mask=turn(t.mask);moves++;hintId=null;hinttext.textContent='';paint();
+     if(!wasNextVisible&&!next.hidden)next.focus();
+    });
+    e.addEventListener('keydown',event=>{
+     const jump={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
+     if(!jump)return;
+     event.preventDefault();
+     let rr=t.r+jump[0],cc=t.c+jump[1];
+     while(rr>=0&&rr<l.size&&cc>=0&&cc<l.size){
+      if(tiles.get(key(rr,cc))?.type==='wire'){buttons.get(key(rr,cc)).focus();return;}
+      rr+=jump[0];cc+=jump[1];
+     }
+    });
+   }else e.setAttribute('role','img');
+   buttons.set(id,e);
+  }
+  board.append(e);
+ }
+ paint();
+ if(focus)$('leveltitle').focus();
+}
+LEVELS.forEach((l,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=l.title;select.append(option);});
+select.addEventListener('change',()=>load(Number(select.value),true));
+$('reset').addEventListener('click',()=>load(levelIndex));
+$('hint').addEventListener('click',()=>{
+ const first=[...tiles.entries()].find(([,t])=>t.type==='wire'&&t.mask!==t.answer);
+ if(!first)return;
+ const [id,t]=first;hintId=id;
+ const ports=DIRS.filter(d=>t.answer&d[0]).map(d=>d[4]).join(', ');
+ hinttext.textContent='Try row '+(t.r+1)+', column '+(t.c+1)+'. The connections should point '+ports+'.';
+ paint();buttons.get(id).focus();
+});
+next.addEventListener('click',()=>{if(!next.hidden&&levelIndex<LEVELS.length-1)load(levelIndex+1,true);});
+load(0);$('game').hidden=false;
+</script></body></html>
