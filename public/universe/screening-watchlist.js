@@ -1,43 +1,18 @@
 'use strict';
 (()=>{
- const data=[
-  [
-    "normal",
-    "Who Taught You What Counts as Normal?",
-    "documentary",
-    "/universe/who-taught-you-what-counts-as-normal.html"
-  ],
-  [
-    "mirror",
-    "The Mirror That Changed Nothing",
-    "essay",
-    "https://share.descript.com/view/ND4ACnigmyO"
-  ],
-  [
-    "old-rule",
-    "The Old Rule You Never Agreed To",
-    "essay",
-    "https://share.descript.com/view/O76QEeoEeNu"
-  ],
-  [
-    "thoughts",
-    "Stop Believing Every Thought",
-    "essay",
-    "https://share.descript.com/view/NyIGFNDkh2g"
-  ],
-  [
-    "lore",
-    "Lit Gnosis Lore Exhibition",
-    "lore",
-    "https://share.descript.com/view/L08VsA4yhMk"
-  ],
-  [
-    "lantern-signal",
-    "Lantern Signal: The Night the Beacons Went Dark",
-    "short",
-    "https://www.youtube.com/watch?v=SfLYuW_xACI"
-  ]
-];
+ const catalog=document.getElementById('screening-cards');
+ const ids=new Set();
+ // Draw suggestions from the public catalog, using stable ids for saved items.
+ // Keep the featured documentary first, as in existing saved lists.
+ const data=Array.from(catalog?.querySelectorAll('article[data-screening-id][data-screening-format]')||[]).flatMap(card=>{
+  const id=card.dataset.screeningId, category=card.dataset.screeningFormat;
+  const title=card.querySelector('h3')?.textContent?.trim(), href=card.querySelector('a[href]')?.getAttribute('href');
+  if(!id||ids.has(id)||!category||!title||!href||!/^\/(?!\/)|^https:\/\//.test(href))return [];
+  ids.add(id);
+  return [[id,title,category,href]];
+ });
+ const spotlight=data.findIndex(([id])=>id==='normal');
+ if(spotlight>0)data.unshift(...data.splice(spotlight,1));
  const find=id=>document.getElementById(id), panel=find('watchlist-app'), format=find('watchlist-format'), picks=find('watchlist-picks'), list=find('watchlist-saved'), remember=find('watchlist-remember'), clear=find('watchlist-clear'), status=find('watchlist-status');
  if([panel,format,picks,list,remember,clear,status].some(x=>!x))return;
  const key='lityfied.watchlist.v1';
