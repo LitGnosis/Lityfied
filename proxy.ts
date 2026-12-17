@@ -19,6 +19,8 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/events",
   "/community",
   "/universe/studio.html",
+  "/universe/tv.html",
+  "/commercial-studio.html",
   "/universe/arcade.html",
   "/universe/continuum.html",
   "/universe.html",
