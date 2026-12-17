@@ -52,10 +52,17 @@ def price_for(sku):
     if sku not in CATALOG: raise HTTPException(422,'Unknown SKU')
     mode,amount,units,var=CATALOG[sku]; pid=env(var)
     if not pid: raise HTTPException(503,'Stripe price not configured')
+    key=env('STRIPE_SECRET_KEY')
+    if not isinstance(key,str) or not key.startswith(('sk_test_','rk_test_','rkcs_test_','sk_live_','rk_live_')):
+        raise HTTPException(503,'Stripe billing mode not configured')
+    expected_live=key.startswith(('sk_live_','rk_live_'))
     p=stripe_call('GET','prices/'+pid)
-    if (not p['active'] or p['currency']!='usd' or p['unit_amount']!=amount or
-        p['type']!=('recurring' if mode=='subscription' else 'one_time') or
-        (mode=='subscription' and (p['recurring']['interval']!='month' or p['recurring']['interval_count']!=1 or p['recurring']['usage_type']!='licensed'))):
+    if not isinstance(p,dict) or p.get('id')!=pid or p.get('object')!='price' or p.get('livemode') is not expected_live:
+        raise HTTPException(503,'Stripe price identity or mode does not match')
+    recurring=p.get('recurring') if isinstance(p.get('recurring'),dict) else {}
+    if (p.get('active') is not True or p.get('currency')!='usd' or type(p.get('unit_amount')) is not int or p.get('unit_amount')!=amount or
+        p.get('type')!=('recurring' if mode=='subscription' else 'one_time') or
+        (mode=='subscription' and (recurring.get('interval')!='month' or type(recurring.get('interval_count')) is not int or recurring.get('interval_count')!=1 or recurring.get('usage_type')!='licensed'))):
         raise HTTPException(503,'Stripe price does not match the server catalog')
     return mode,amount,units,pid
 
