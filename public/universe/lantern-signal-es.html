@@ -19,7 +19,7 @@
 <button id="reset" type="button">Reiniciar rompecabezas</button>
 <button id="hint" type="button">Pista</button>
 </div>
-<p id="playhelp">Toca un interruptor o pulsa Intro para girarlo en el sentido de las agujas del reloj. Usa el tabulador o las flechas para moverte entre interruptores. La fuente y los receptores son fijos.</p>
+<p id="playhelp">Toca un interruptor o pulsa Intro para girarlo en el sentido de las agujas del reloj. Usa el tabulador o las flechas para moverte entre interruptores. La fuente y los receptores son fijos. Puedes elegir el rompecabezas extra en el menú.</p>
 <div id="board" class="board" role="group" aria-label="Interruptores y puntos fijos de la señal" aria-describedby="playhelp"></div>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <p id="hinttext" class="tiny muted" role="status" aria-live="polite"></p>
@@ -41,6 +41,12 @@ const LEVELS=[
   [2,1,'wire',12,3],[2,2,'wire',7,14],[2,3,'wire',5,10],[2,4,'table',8,8],[3,2,'wire',10,5],[4,2,'wire',6,3],[4,3,'table',8,8],
   [3,1,'trap',1,1],[1,4,'trap',8,8]]}
 ];
+const MAIN_PUZZLES=LEVELS.length;
+LEVELS.push({title:"Extra · La bifurcación silenciosa",note:"Dos receptores necesitan la misma señal: uno en los Archivos Ocultos y otro en una Mesa de los Faroles. Divide la señal en la primera bifurcación y mantén apagadas ambas balizas de luz prestada.",size:5,tiles:[
+ [2,0,'source',2,2],[2,1,'wire',7,11],[1,1,'wire',10,5],[0,1,'wire',3,6],[0,2,'archive',8,8],
+ [2,2,'wire',9,12],[3,2,'wire',12,3],[3,3,'wire',5,10],[3,4,'wire',3,9],[2,4,'table',4,4],
+ [1,3,'trap',4,4],[4,2,'trap',1,1]
+]});
 const DIRS=[[1,-1,0,4,'norte',32,0],[2,0,1,8,'este',64,32],[4,1,0,1,'sur',32,64],[8,0,-1,2,'oeste',0,32]];
 const LABEL={source:'Fuente de luz',wire:'Interruptor',table:'Receptor de la Mesa de los Faroles',archive:'Receptor de los Archivos Ocultos',trap:'baliza de luz prestada'};
 const MARK={source:'L',table:'T',archive:'A',trap:'B'};
@@ -90,10 +96,10 @@ function paint(){
  const details=a.received+' de '+a.goals+' receptores, '+a.leaks+' '+(a.leaks===1?'fuga':'fugas')+', '+a.traps+' balizas de luz prestada activadas. '+moves+' '+(moves===1?'giro':'giros')+'.';
  status.className='status '+(a.solved?'good':a.traps?'warn':'');
  if(a.solved){
-  completed.add(levelIndex);
-  status.textContent=(completed.size===LEVELS.length?'Completaste los tres rompecabezas. ':'Señal recibida. ')+details;
+  if(levelIndex<MAIN_PUZZLES)completed.add(levelIndex);
+  status.textContent=(levelIndex>=MAIN_PUZZLES?"Completaste el rompecabezas extra. ":completed.size===MAIN_PUZZLES?'Completaste los tres rompecabezas. ':'Señal recibida. ')+details;
  }else status.textContent=details;
- next.hidden=!a.solved||levelIndex===LEVELS.length-1;
+ next.hidden=!a.solved||levelIndex>=MAIN_PUZZLES-1;
  $('hint').disabled=a.solved;
 }
 function load(index,focus=false){
@@ -143,6 +149,6 @@ $('hint').addEventListener('click',()=>{
  hinttext.textContent='Prueba la fila '+(t.r+1)+', columna '+(t.c+1)+'. Las conexiones deben apuntar hacia '+ports+'.';
  paint();buttons.get(id).focus();
 });
-next.addEventListener('click',()=>{if(!next.hidden&&levelIndex<LEVELS.length-1)load(levelIndex+1,true);});
+next.addEventListener('click',()=>{if(!next.hidden&&levelIndex<MAIN_PUZZLES-1)load(levelIndex+1,true);});
 load(0);$('game').hidden=false;
 </script></body></html>
