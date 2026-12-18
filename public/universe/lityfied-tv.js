@@ -28,7 +28,7 @@
     next.textContent = nextEntry ? 'Next up: ' + nextEntry[0] : 'End of the lineup. Choose a title above to replay.';
     nextButton.disabled = !nextEntry;
   }
-  function choose(index) {
+  function choose(index, startAt = null) {
     const entry = entries[index];
     if (!entry) return;
     const request = ++playRequest;
@@ -44,11 +44,12 @@
     } else if (player.ended) {
       player.currentTime = 0;
     }
+    if (startAt !== null) player.currentTime = startAt;
     playing.textContent = entry[0] + ' · ' + entry[1];
     direct.href = entry[2];
     buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
     updateNext();
-    message('Selected: ' + entry[0] + '.');
+    message((startAt === null ? 'Selected: ' : 'Resuming: ') + entry[0] + '.');
     const errorCount = playerErrors;
     const attempt = player.play();
     if (attempt && typeof attempt.catch === 'function') {
@@ -86,6 +87,97 @@
       player.pause();
     }
   }, true);
+  const memoryPanel = root.querySelector('#lityfied-tv-resume-panel');
+  const remember = root.querySelector('#lityfied-tv-remember');
+  const resume = root.querySelector('#lityfied-tv-resume');
+  const forget = root.querySelector('#lityfied-tv-forget');
+  const memoryStatus = root.querySelector('#lityfied-tv-memory-status');
+  if ([memoryPanel, remember, resume, forget, memoryStatus].every(Boolean)) {
+    const key = 'lityfied-tv-place-v1';
+    let enabled = false;
+    let place = null;
+    let previousSecond = null;
+    const lastPlayableSecond = (entry) => Number.parseInt(entry[1], 10) - 3;
+    function renderMemory() {
+      remember.checked = enabled;
+      resume.hidden = !enabled || !place;
+      forget.hidden = !enabled || !place;
+      if (!place) return;
+      const minutes = Math.floor(place.second / 60);
+      const seconds = String(place.second % 60).padStart(2, '0');
+      resume.textContent = 'Resume ' + entries[place.index][0] + ' at ' + minutes + ':' + seconds;
+    }
+    function storeMemory() {
+      try {
+        if (enabled) window.localStorage.setItem(key, JSON.stringify({
+          enabled: true, media: place ? entries[place.index][2] : null, second: place?.second ?? null
+        }));
+        else window.localStorage.removeItem(key);
+        return true;
+      } catch {
+        enabled = false;
+        place = null;
+        renderMemory();
+        memoryStatus.textContent = 'This browser could not update saved playback. Manage it in your browser’s site data settings.';
+        return false;
+      }
+    }
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(key) || 'null');
+      if (stored?.enabled === true) {
+        enabled = true;
+        const index = entries.findIndex((entry) => entry[2] === stored.media);
+        if (index >= 0 && Number.isInteger(stored.second) && stored.second >= 5 &&
+            stored.second <= lastPlayableSecond(entries[index])) place = { index, second: stored.second };
+      }
+    } catch { /* Blocked or invalid storage must not affect playback. */ }
+    function savePlace(force) {
+      if (!enabled || player.error || player.ended || player.readyState < 1) return;
+      const second = Math.floor(player.currentTime);
+      if (!Number.isFinite(second) || second < 5 || second > lastPlayableSecond(entries[active])) return;
+      const sameEntry = place?.index === active;
+      if (sameEntry && second === previousSecond) return;
+      if (!force && sameEntry && previousSecond !== null && Math.abs(second - previousSecond) < 5) return;
+      place = { index: active, second };
+      previousSecond = second;
+      if (storeMemory()) renderMemory();
+    }
+    player.addEventListener('timeupdate', () => savePlace(false));
+    player.addEventListener('pause', () => savePlace(true));
+    window.addEventListener('pagehide', () => savePlace(true));
+    player.addEventListener('ended', () => {
+      // Run in capture phase, before the queue advances to the next title.
+      if (place?.index === active) {
+        place = null;
+        previousSecond = null;
+        if (storeMemory()) renderMemory();
+      }
+    }, true);
+    remember.addEventListener('change', () => {
+      enabled = remember.checked;
+      if (!enabled) place = null;
+      previousSecond = null;
+      if (storeMemory()) {
+        renderMemory();
+        memoryStatus.textContent = enabled ? 'This browser can now remember your place.' : 'Saved place cleared and remembering is off.';
+      }
+    });
+    resume.addEventListener('click', () => {
+      if (enabled && place) choose(place.index, place.second);
+    });
+    forget.addEventListener('click', () => {
+      enabled = false;
+      place = null;
+      previousSecond = null;
+      if (storeMemory()) {
+        renderMemory();
+        remember.focus();
+        memoryStatus.textContent = 'Saved place cleared and remembering is off.';
+      }
+    });
+    renderMemory();
+    memoryPanel.hidden = false;
+  }
   updateNext();
   controls.hidden = false;
 })();
