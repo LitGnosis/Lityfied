@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#160e21"><title>Studio &amp; Licensing | Lityfied Studio</title>
+<meta name="description" content="Request a screening, explore Lit Gnosis rights, brief Lityfied Studio, or inquire about educator and wholesale books.">
+<link rel="canonical" href="https://lityfied.com/studio-licensing">
+<link rel="icon" href="/creator-lab/icon.svg">
+<meta property="og:type" content="website"><meta property="og:title" content="Studio &amp; Licensing | Lityfied Studio">
+<meta property="og:url" content="https://lityfied.com/studio-licensing">
+<meta property="og:description" content="The first step for screenings, rights, production and book partnerships with Lit Gnosis and Lityfied Studio.">
+<meta property="og:image" content="https://lityfied.com/universe/studio-front/hero-studio.webp">
+<meta property="og:image:alt" content="A figure opens a door onto a gold-lit city in the Lityfied film concept The Programming">
+<link rel="stylesheet" href="/studio-licensing/portal.css"><script defer src="/studio-licensing/portal.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell mast">
+  <a href="/" aria-label="Lityfied homepage" class="wordmark"><img src="/creator-lab/icon.svg" alt="" width="34" height="34"> LITYFIED <span>INDEPENDENT STUDIO</span></a>
+  <nav aria-label="Studio portal"><a href="#partnerships">Partnerships</a><a href="#deck">Press deck</a><a href="#brief">Project brief</a></nav>
+</div></header>
+<main id="main">
+  <section class="shell hero" aria-labelledby="title">
+    <div><p class="kicker">LIT GNOSIS · STUDIO &amp; LICENSING</p>
+    <h1 id="title">Bring our worlds <em>to your audience.</em></h1>
+    <p>Request a conversation about a screening, license an original story, commission a production, or bring Lit Gnosis and Lil Lit to your shelves or classroom.</p>
+    <div class="actions"><a class="button primary" href="#brief">Start a project brief</a><a class="button secondary" href="/studio-licensing/lityfied-press-licensing-deck.pdf" download>Download the press deck <span>(PDF)</span></a></div></div>
+    <figure class="hero-art"><img src="/universe/studio-front/hero-studio.webp" width="1280" height="720" alt="A figure opens a door onto a gold-lit city in The Programming" fetchpriority="high"><figcaption>THE PROGRAMMING · ORIGINAL FILM CONCEPT</figcaption></figure>
+  </section>
+  <section class="shell path-section" id="partnerships" aria-labelledby="paths-title">
+    <p class="kicker">FOUR WAYS TO WORK TOGETHER</p><h2 id="paths-title">What are you building?</h2>
+    <div class="paths">
+      <article><p class="index">01</p><h3>Screening Network</h3><p>Request a title for a festival, library, campus, or community event. Tell us the format, audience and how people will watch.</p><a href="?track=screening#brief" data-track="screening">Plan a screening</a></article>
+      <article><p class="index">02</p><h3>IP &amp; Character Rights</h3><p>Describe the title, character or world, intended use, territory and term. Availability is reviewed one project at a time.</p><a href="?track=rights#brief" data-track="rights">Ask about rights</a></article>
+      <article><p class="index">03</p><h3>Commercial Studio</h3><p>Brief us on a short, animation, trailer or brand story. Include deliverables, intended channels and when you need them.</p><a href="?track=production#brief" data-track="production">Brief the studio</a></article>
+      <article><p class="index">04</p><h3>Educators &amp; Book Buyers</h3><p>Request title and format information for classrooms, libraries, stores or bulk orders. Family materials are handled separately.</p><a href="?track=educator#brief" data-track="educator">Request educator materials</a><a href="?track=wholesale#brief" data-track="wholesale">Ask about wholesale</a></article>
+    </div>
+  </section>
+  <section class="shell duo" aria-label="Press deck and inquiry brief">
+    <article class="panel deck" id="deck" aria-labelledby="deck-title">
+      <p class="kicker">PRESS &amp; PARTNERSHIP KIT</p>
+      <h2 id="deck-title">Take the studio into your next meeting.</h2>
+      <p>The downloadable deck brings together Lityfied originals, the Illumination Continuum, Lit Gnosis’s publishing catalog, and the ways our teams can work together.</p>
+      <a class="button primary" href="/studio-licensing/lityfied-press-licensing-deck.pdf" download>Download Studio Press &amp; Licensing Deck <span>(PDF)</span></a>
+      <p class="fine">For review and discussion. The deck does not grant asset usage, rights, access, or a screening license.</p>
+      <ul class="links">
+        <li><a href="/watch">Visit the Screening Network</a></li>
+        <li><a href="/franchise-encyclopedia">Explore the Franchise Encyclopedia</a></li>
+        <li><a href="/rights">Read rights and availability information</a></li>
+        <li><a href="/wholesale">Review wholesale information</a></li>
+      </ul>
+    </article>
+    <section class="panel brief" id="brief" aria-labelledby="brief-title">
+      <p class="kicker">FOR ADULT PROFESSIONAL REPRESENTATIVES</p><h2 id="brief-title" tabindex="-1">Tell us what you have in mind.</h2>
+      <p id="availability" role="status">Checking online intake…</p>
+      <noscript><p>For online intake, enable JavaScript. You can still open the deck or start an email draft below.</p></noscript>
+      <form id="studio-brief" method="post" action="/api/studio-licensing" aria-describedby="privacy-note" hidden>
+        <label for="track">Partnership type</label>
+        <select name="track" id="track" required>
+          <option value="">Choose a partnership type</option>
+          <option value="screening">Screening Network</option><option value="rights">IP and character licensing</option>
+          <option value="production">Commercial studio production</option><option value="educator">Educator and library inquiry</option>
+          <option value="wholesale">Book wholesale</option>
+        </select>
+        <div class="fields">
+          <div><label for="organization">Organization or professional name</label><input id="organization" name="organization" autocomplete="organization" maxlength="120" required></div>
+          <div><label for="country">Country code <span>(for example, US)</span></label><input id="country" name="country" autocomplete="country" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" autocapitalize="characters" required></div>
+        </div>
+        <label for="email">Business email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="project" id="project-label">Title, project or book</label><input id="project" name="project" maxlength="100" required>
+        <label for="audience" id="audience-label">Audience, venue or market <span>(optional)</span></label><input id="audience" name="audience" maxlength="100">
+        <label for="timeline" id="timeline-label">Timing <span>(optional)</span></label><input id="timeline" name="timeline" maxlength="70">
+        <label for="notes" id="notes-label">What would you like to do?</label>
+        <textarea name="notes" id="notes" rows="4" minlength="20" maxlength="320" required aria-describedby="examples privacy-note"></textarea>
+        <p id="examples" class="fine">Describe the scope and intended use in 20–320 characters.</p>
+        <div hidden><label for="website">Leave this blank</label><input id="website" name="website" autocomplete="off" tabindex="-1"></div>
+        <p id="privacy-note" class="fine">Please don’t include personal information about children, files, links, payment details, or confidential material. We use your details to review this request, not to subscribe you to marketing. <a href="/legal/privacy">Privacy notice</a></p>
+        <label class="check"><input type="checkbox" name="adultRepresentative" required><span>I’m an adult professional representative.</span></label>
+        <label class="check"><input type="checkbox" name="consent" required><span>I agree to Lit Gnosis using these details to review and respond to this request.</span></label>
+        <button type="submit" class="button primary" id="submit-brief" disabled>Send brief for review</button>
+      </form>
+      <p id="form-status" role="status" aria-live="polite"></p>
+      <p class="fine fallback"><a href="mailto:litgnosisllc@gmail.com?subject=Lityfied%20Studio%20%26%20Licensing%20Inquiry">Open an email draft instead</a>. A request does not grant rights, confirm availability, reserve a date, or accept an order.</p>
+    </section>
+  </section>
+</main>
+<footer><div class="shell foot"><strong>LITYFIED STUDIO</strong><p>Lit Gnosis • Owned by Joey Sosa (@JoeyGotMeLit). Living Intentionally Today.</p><a href="/press">Press</a><a href="/legal/privacy">Privacy</a></div></footer>
+</body>
+</html>

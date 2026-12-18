@@ -8,6 +8,10 @@ const security = [
 const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: security },
+    { source: '/studio-licensing/:path*', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] },
     { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/lil-lit-family.html', headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
@@ -23,6 +27,7 @@ const nextConfig: NextConfig = {
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/studio-licensing', destination: '/studio-licensing/index.html' },
     { source: '/sandbox/passport', destination: '/sandbox/passport.html' },
     { source: '/franchise-encyclopedia', destination: '/franchise-encyclopedia/index.html' },
     { source: '/invest', destination: '/universe/invest.html' },

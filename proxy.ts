@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_INDEX_PATHS = new Set([
   "/",
   "/licensing",
+  "/studio-licensing",
   "/guild",
   "/lil-lit",
   "/lil-lit-family.html",
@@ -81,7 +82,13 @@ export function proxy(request: NextRequest) {
     "/api/sandbox/checkout", "/api/sandbox/stripe-webhook",
   ]);
   const sandboxAllowed = sandboxApi.has(path) && (request.method === "GET" || request.method === "POST");
-  if (intakeAllowed || resourcesAllowed || sandboxAllowed) {
+  const studioPortalAllowed = path === "/api/studio-licensing" && (
+    request.method === "GET" ||
+    (request.method === "POST" && request.headers.get("host")?.toLowerCase() === "lityfied.com" &&
+     process.env.ENABLE_LITYFIED_STUDIO_PORTAL === "true" &&
+     process.env.ENABLE_LITYFIED_INQUIRIES === "true")
+  );
+  if (intakeAllowed || resourcesAllowed || sandboxAllowed || studioPortalAllowed) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

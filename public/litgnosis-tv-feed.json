@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "title": "Lit Gnosis Screening Network",
   "language": "en",
   "type": "owned-site on-demand catalog",
@@ -10,10 +10,38 @@
       "title": "THE PROGRAMMING — Development Teaser",
       "kind": "development teaser",
       "page": "https://www.youtube.com/watch?v=hW6QqFws2i4",
-      "media": "https://assets.vidiq.com/compositions/b71f39bb-5b61-402f-bd1c-7ce56bd20f7f/zcdggyewylwpq900jlfvq06h.mp4",
+      "media": "https://lityfied.com/universe/studio-front/programming-teaser-inline.mp4",
       "durationSeconds": 28,
       "audience": "general",
-      "mediaAvailability": "external preview host; original listing is the fallback"
+      "mediaAvailability": "First-party MP4; on-demand only. Caption and subtitle files apply only to this edit.",
+      "hostedTextTracksVerified": true,
+      "textTracks": [
+        {
+          "kind": "captions",
+          "language": "en",
+          "label": "English (CC)",
+          "src": "https://lityfied.com/universe/studio-front/programming-teaser-en.vtt"
+        },
+        {
+          "kind": "subtitles",
+          "language": "es",
+          "label": "Español",
+          "src": "https://lityfied.com/universe/studio-front/programming-teaser-es.vtt"
+        }
+      ],
+      "spokenLanguage": "en",
+      "localizations": {
+        "en": {
+          "title": "THE PROGRAMMING — Development Teaser",
+          "kind": "Development teaser",
+          "description": "A man who keeps the peace at his own expense faces a choice. An original Lit Gnosis film concept, not a completed feature."
+        },
+        "es": {
+          "title": "THE PROGRAMMING — Avance en desarrollo",
+          "kind": "Avance en desarrollo",
+          "description": "Un hombre que mantiene la paz a costa de sí mismo se enfrenta a una decisión. Concepto cinematográfico original de Lit Gnosis; no es un largometraje terminado."
+        }
+      }
     },
     {
       "id": "lityfied-studio-ident",
@@ -22,50 +50,164 @@
       "page": "https://lityfied.com/universe/tv.html#studio-ident-title",
       "media": "https://lityfied.com/universe/lityfied-studio-ident.mp4",
       "durationSeconds": 19,
-      "mediaAvailability": "first-party MP4; on-demand only",
-      "audience": "general"
+      "mediaAvailability": "First-party MP4; on-demand only. Caption and subtitle files apply only to this edit.",
+      "audience": "general",
+      "hostedTextTracksVerified": true,
+      "textTracks": [
+        {
+          "kind": "captions",
+          "language": "en",
+          "label": "English (CC)",
+          "src": "https://lityfied.com/universe/lityfied-studio-ident-en.vtt"
+        },
+        {
+          "kind": "captions",
+          "language": "es",
+          "label": "Español",
+          "src": "https://lityfied.com/universe/lityfied-studio-ident-es.vtt"
+        }
+      ],
+      "spokenLanguage": null,
+      "localizations": {
+        "en": {
+          "title": "Lityfied Studio Ident",
+          "kind": "Studio signature",
+          "description": "A rotating portal and original instrumental score introduce Lityfied Studio."
+        },
+        "es": {
+          "title": "Identidad visual de Lityfied Studio",
+          "kind": "Identidad de estudio",
+          "description": "Un portal giratorio y una banda sonora instrumental original presentan Lityfied Studio."
+        }
+      }
     },
     {
       "id": "mirror",
       "title": "The Mirror That Changed Nothing",
       "kind": "independent visual essay",
       "page": "https://share.descript.com/view/ND4ACnigmyO",
-      "audience": "general"
+      "audience": "general",
+      "hostedTextTracksVerified": false
     },
     {
       "id": "old-rule",
       "title": "The Old Rule You Never Agreed To",
       "kind": "independent visual essay",
       "page": "https://share.descript.com/view/O76QEeoEeNu",
-      "audience": "general"
+      "audience": "general",
+      "hostedTextTracksVerified": false
     },
     {
       "id": "thoughts",
       "title": "Stop Believing Every Thought",
       "kind": "independent visual essay",
       "page": "https://share.descript.com/view/NyIGFNDkh2g",
-      "audience": "general"
+      "audience": "general",
+      "hostedTextTracksVerified": false
     },
     {
       "id": "lore",
       "title": "Lit Gnosis Lore Exhibition",
       "kind": "lore exhibition",
       "page": "https://share.descript.com/view/L08VsA4yhMk",
-      "audience": "general"
+      "audience": "general",
+      "hostedTextTracksVerified": false
     },
     {
       "id": "lantern-signal",
       "title": "Lantern Signal: The Night the Beacons Went Dark",
       "kind": "animated short",
       "page": "https://www.youtube.com/watch?v=SfLYuW_xACI",
-      "audience": "general"
+      "audience": "general",
+      "hostedTextTracksVerified": false
     },
     {
       "id": "i-said-friday",
       "title": "I Said Friday. Not Every Friday.",
       "kind": "After Dark short",
       "page": "https://www.dailymotion.com/video/xc50262",
-      "audience": "adult"
+      "audience": "adult",
+      "hostedTextTracksVerified": false
+    },
+    {
+      "id": "borrowed-door",
+      "title": "The Borrowed Door",
+      "kind": "animated short",
+      "page": "https://lityfied.com/universe/tv.html#borrowed-door-title",
+      "durationSeconds": 34,
+      "audience": "general",
+      "hostedTextTracksVerified": true,
+      "media": "https://lityfied.com/universe/the-borrowed-door.mp4",
+      "mediaAvailability": "First-party MP4; on-demand only. Caption and subtitle files apply only to this edit.",
+      "textTracks": [
+        {
+          "kind": "captions",
+          "language": "en",
+          "label": "English (CC)",
+          "src": "https://lityfied.com/universe/the-borrowed-door-en.vtt"
+        },
+        {
+          "kind": "captions",
+          "language": "es",
+          "label": "Español",
+          "src": "https://lityfied.com/universe/the-borrowed-door-es.vtt"
+        }
+      ],
+      "spokenLanguage": null,
+      "localizations": {
+        "en": {
+          "title": "The Borrowed Door",
+          "kind": "Animated micro-short",
+          "description": "Vesper Span has a door that opens for a memory. A traveler has to decide what it means to give one away."
+        },
+        "es": {
+          "title": "La puerta prestada",
+          "kind": "Micrometraje animado",
+          "description": "En Vesper Span hay una puerta que se abre a cambio de un recuerdo. Una viajera debe decidir qué significa entregarlo."
+        }
+      }
+    },
+    {
+      "id": "vespera-seventh-window",
+      "title": "Vespera and the Seventh Window",
+      "kind": "animated short",
+      "page": "https://lityfied.com/franchise-encyclopedia/vespera-and-the-seventh-window.html",
+      "durationSeconds": 60,
+      "audience": "general",
+      "hostedTextTracksVerified": true,
+      "media": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/short.mp4",
+      "mediaAvailability": "First-party MP4; on-demand only. Caption and subtitle files apply only to this edit.",
+      "textTracks": [
+        {
+          "kind": "captions",
+          "language": "en",
+          "label": "English (CC)",
+          "src": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/en.vtt"
+        },
+        {
+          "kind": "subtitles",
+          "language": "es",
+          "label": "Español",
+          "src": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/es.vtt"
+        }
+      ],
+      "spokenLanguage": "en",
+      "localizations": {
+        "en": {
+          "title": "Vespera and the Seventh Window",
+          "kind": "Friday Lore 01",
+          "description": "After six windows go dark in the Outer Ring, Vespera listens for the difference between a real plea and an imitation."
+        },
+        "es": {
+          "title": "Vespera y la séptima ventana",
+          "kind": "Crónicas del viernes 01",
+          "description": "Cuando seis ventanas se apagan en el Anillo Exterior, Vespera escucha con atención para distinguir una súplica real de una imitación."
+        }
+      }
     }
+  ],
+  "metadataLanguages": [
+    "en",
+    "es"
   ]
 }
