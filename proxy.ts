@@ -75,7 +75,13 @@ export function proxy(request: NextRequest) {
     (request.method === "POST" && request.headers.get("host")?.toLowerCase() === "lityfied.com" &&
      process.env.ENABLE_LITYFIED_RESOURCE_SIGNUP === "true")
   );
-  if (intakeAllowed || resourcesAllowed) {
+  // Dedicated handlers all enforce sandbox host and disabled-by-default flags.
+  const sandboxApi = new Set([
+    "/api/sandbox/passport-auth", "/api/sandbox/passport",
+    "/api/sandbox/checkout", "/api/sandbox/stripe-webhook",
+  ]);
+  const sandboxAllowed = sandboxApi.has(path) && (request.method === "GET" || request.method === "POST");
+  if (intakeAllowed || resourcesAllowed || sandboxAllowed) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Architect Passport · Lityfied Studio Sandbox</title>
+<meta name="theme-color" content="#160d24">
+<link rel="icon" href="/creator-lab/icon.svg">
+<link rel="stylesheet" href="/sandbox/passport.css">
+<script defer src="/sandbox/passport.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast"><a href="/universe/passport.html">LITYFIED <span> / </span> Architect Passport</a><strong>SANDBOX · NOT LIVE</strong></div></header>
+<main id="main" class="wrap">
+  <section class="intro">
+    <p class="eyebrow">THE ILLUMINATION CONTINUUM</p>
+    <h1>Take your Passport <em>with you.</em></h1>
+    <p>Save your exploration and game badges to a test account. Use the same account on another device to see your progress. This sandbox does not charge real money, ship books, or grant live membership.</p>
+    <a href="/universe/passport.html">Continue with this browser’s Passport</a>
+  </section>
+  <p id="notice" role="status" aria-live="polite">Checking sandbox access…</p>
+  <noscript><p>JavaScript is required for the test account. The browser-only Passport still works.</p></noscript>
+  <section class="panel" id="signin" hidden aria-labelledby="signin-title">
+    <p class="eyebrow">SIGN IN</p>
+    <h2 id="signin-title">Use an invited test account.</h2>
+    <form id="auth-request">
+      <label for="auth-email">Test email address</label>
+      <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <button type="submit">Send a sign-in code</button>
+    </form>
+    <form id="auth-verify" hidden>
+      <label for="auth-code">Six-digit code from your email</label>
+      <input id="auth-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+      <button type="submit">Open my Passport</button>
+      <button id="change-email" class="quiet" type="button">Use a different email</button>
+    </form>
+  </section>
+  <div id="dashboard" hidden>
+    <section class="panel receipt" aria-labelledby="dash-title">
+      <p class="eyebrow">ACCOUNT SUMMARY</p>
+      <h2 id="dash-title" tabindex="-1">Your Architect Passport</h2>
+      <div class="metrics">
+        <div><h3>Exploration</h3><p id="xp">Not loaded</p></div>
+        <div><h3>Sovereign Pass</h3><p id="tier">Not loaded</p></div>
+      </div>
+      <h3>Unlocked lore and game badges</h3>
+      <ul id="badges"></ul>
+      <div class="import"><p>Saving adds eligible adult experiences and badges from this browser. It won’t erase them here or change a paid membership.</p>
+      <div class="buttons"><button id="save-progress" type="button">Save this browser’s progress</button><button id="refresh" class="quiet" type="button">Refresh account</button><button id="signout" class="quiet" type="button">Sign out of sandbox</button></div></div>
+    </section>
+    <section class="panel" aria-labelledby="checkout-title">
+      <p class="eyebrow">TEST PAYMENTS ONLY</p><h2 id="checkout-title">Try sandbox checkout.</h2>
+      <p>Stripe displays a test price in an eligible local currency when available. No price is set on this page. Use only Stripe-provided test payment details.</p>
+      <form id="start-checkout"><label for="sku">Choose a test product</label>
+      <select id="sku" required>
+        <option value="">Select an option</option>
+        <optgroup label="Lityfied+ / Sovereign Pass">
+          <option value="sovereign-monthly">Sovereign Pass monthly</option><option value="sovereign-annual">Sovereign Pass annual</option>
+        </optgroup>
+        <optgroup label="Books">
+          <option value="book-where-illusions-end">Where Illusions End and Illumination Begins</option>
+          <option value="book-nice-gets-played">Nice Gets Played, Lit Gets Respected</option>
+          <option value="book-why-being-poor">Why Being Poor Is Expensive</option>
+          <option value="book-lantern-valley">Lil Lit: Adventures from Lantern Valley (grown-ups only)</option>
+        </optgroup>
+        <optgroup label="Digital and merchandise">
+          <option value="digital-audio">Lit Gnosis digital audio</option><option value="digital-workbook">Lit Gnosis digital workbook</option><option value="merch">Official merch</option>
+        </optgroup>
+      </select>
+      <button type="submit">Open Stripe test checkout</button></form>
+      <p id="checkout-notice" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<footer class="wrap">Lit Gnosis • Owned by Joey Sosa (@JoeyGotMeLit). Living Intentionally Today.</footer>
+</body>
+</html>
