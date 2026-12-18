@@ -14,9 +14,16 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    { source: '/sandbox/:path*', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/sandbox/passport', destination: '/sandbox/passport.html' },
     { source: '/franchise-encyclopedia', destination: '/franchise-encyclopedia/index.html' },
     { source: '/invest', destination: '/universe/invest.html' },
     { source: '/rights', destination: '/universe/rights.html' },
