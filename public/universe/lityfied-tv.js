@@ -2,79 +2,105 @@
   'use strict';
   const root = document.getElementById('lityfied-tv');
   if (!root) return;
-  const player = root.querySelector('#lityfied-tv-player');
-  const track = root.querySelector('#lityfied-tv-captions');
-  const status = root.querySelector('#lityfied-tv-status');
-  const playing = root.querySelector('#lityfied-tv-now');
-  const direct = root.querySelector('#lityfied-tv-direct');
-  const continuous = root.querySelector('#lityfied-tv-continuous');
-  const controls = root.querySelector('#lityfied-tv-controls');
-  const buttons = Array.from(root.querySelectorAll('button[data-tv-program]'));
-  const entries = [
-    ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt'],
-    ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt'],
-    ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt']
-  ];
-  if (![player, track, status, playing, direct, continuous, controls].every(Boolean) || buttons.length !== entries.length) return;
-  const firstPoster = player.poster;
-  let active = 0;
-  let playRequest = 0;
-  let playerErrors = 0;
-  const message = (value) => { status.textContent = value; };
-  function choose(index) {
-    const entry = entries[index];
-    if (!entry) return;
-    const request = ++playRequest;
-    if (active !== index || player.error) {
-      const captionMode = track.track && track.track.mode;
-      player.pause();
-      active = index;
-      track.src = entry[3];
-      if (captionMode && track.track) track.track.mode = captionMode;
-      player.poster = index === 0 ? firstPoster : index === 1 ? '/universe/studio-front/ident.webp' : '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg';
-      player.src = entry[2];
-      player.load();
-    } else if (player.ended) {
-      player.currentTime = 0;
-    }
-    playing.textContent = entry[0] + ' · ' + entry[1];
-    direct.href = entry[2];
-    buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
-    message('Selected: ' + entry[0] + '.');
-    const errorCount = playerErrors;
-    const attempt = player.play();
-    if (attempt && typeof attempt.catch === 'function') {
-      attempt.catch((error) => {
-        if (request !== playRequest || errorCount !== playerErrors || error.name === 'AbortError') return;
-        message('Press play in the video player to start ' + entry[0] + '.');
-      });
+  const byId = id => root.querySelector('#'+id);
+  const player = byId('lityfied-tv-player'), caption = byId('lityfied-tv-caption-language'),
+    language = byId('lityfied-tv-metadata-language'), status = byId('lityfied-tv-status'),
+    playing = byId('lityfied-tv-now'), direct = byId('lityfied-tv-direct'),
+    continuous = byId('lityfied-tv-continuous'), controls = byId('lityfied-tv-controls'),
+    catalog = byId('lityfied-tv-catalog'), picker = byId('lityfied-tv-language'),
+    local = byId('lityfied-tv-description'), name = byId('lityfied-tv-local-title'),
+    summary = byId('lityfied-tv-local-summary');
+  const buttons = [...root.querySelectorAll('button[data-tv-program]')];
+  if (![player,caption,language,status,playing,direct,continuous,controls,catalog,picker,local,name,summary].every(Boolean)) return;
+  let entries;
+  try { entries = JSON.parse(catalog.textContent); } catch { return; }
+  const safePath = p => typeof p==='string' && /^\/universe\/[a-z0-9./_-]+$/i.test(p) && !p.includes('..');
+  if (!Array.isArray(entries) || entries.length!==buttons.length ||
+      !entries.every(e=>e && safePath(e.media) && Number.isFinite(e.durationSeconds) &&
+        (!e.poster||safePath(e.poster)) && Array.isArray(e.tracks) &&
+        e.tracks.every(t=>safePath(t.src)&&['captions','subtitles'].includes(t.kind)))) return;
+  const poster=player.poster;
+  let active = 0, request = 0, errors = 0;
+  const storage = (option,key,valid) => {
+    try {
+      const value=localStorage.getItem('lityfied.tv.'+key);
+      if (valid.includes(value)) option.value=value;
+    } catch {}
+    option.addEventListener('change',()=>{
+      try { localStorage.setItem('lityfied.tv.'+key,option.value); } catch {}
+    });
+  };
+  storage(caption,'caption.v1',['off','en','es']);
+  storage(language,'metadata.v1',['en','es']);
+  function syncTracks(){
+    const wanted=caption.value;
+    for (const track of player.textTracks) track.mode=track.language===wanted?'showing':'disabled';
+  }
+  function copy(){
+    const entry=entries[active];
+    const t=entry.localizations?.[language.value]||entry.localizations?.en;
+    if (!t) return;
+    local.lang=language.value;
+    name.textContent=t.title;
+    summary.textContent=' '+(t.description||'');
+    const suffix=language.value==='es'?' segundos':' seconds';
+    playing.textContent=t.title+' · '+entry.durationSeconds+suffix;
+    direct.href=entry.media;
+  }
+  function installTracks(entry){
+    player.querySelectorAll('track').forEach(node=>node.remove());
+    for(const item of entry.tracks){
+      const node=document.createElement('track');
+      node.kind=item.kind;
+      node.srclang=item.language;
+      node.label=item.label;
+      node.src=item.src;
+      player.append(node);
     }
   }
-  buttons.forEach((button, index) => {
-    button.addEventListener('click', () => { playerErrors = 0; choose(index); });
-  });
-  player.addEventListener('ended', () => {
-    if (continuous.checked) {
-      playerErrors = 0;
-      choose((active + 1) % entries.length);
-    } else {
-      message('Finished: ' + entries[active][0] + '.');
-    }
-  });
-  player.addEventListener('error', () => {
-    playerErrors += 1;
-    message('This video could not load. Try the direct video link or choose another title.');
-  });
-  document.addEventListener('play', (event) => {
-    const other = event.target;
-    if (String(other.tagName).toUpperCase() !== 'VIDEO') return;
-    if (other === player) {
-      document.querySelectorAll('video').forEach((video) => {
-        if (video !== player && !video.paused) video.pause();
-      });
-    } else if (!player.paused) {
+  function choose(i){
+    const entry=entries[i];if(!entry)return;
+    const id=++request;
+    if (i!==active || player.error) {
       player.pause();
-    }
-  }, true);
-  controls.hidden = false;
+      active=i;
+      player.poster=entry.poster||poster;
+      player.src=entry.media;
+      installTracks(entry);
+      player.load();
+      syncTracks();
+    } else if (player.ended) player.currentTime=0;
+    copy();
+    buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+    status.textContent=(language.value==='es'?'Selección: ':'Selected: ')+name.textContent+'.';
+    const before=errors;
+    const attempt=player.play();
+    if(attempt) attempt.catch(err=>{
+      if(id!==request||errors!==before||err.name==='AbortError')return;
+      status.textContent=language.value==='es'?'Pulsa reproducir en el reproductor.':'Press play in the video player.';
+    });
+  }
+  caption.addEventListener('change',syncTracks);
+  language.addEventListener('change',copy);
+  player.addEventListener('loadedmetadata',syncTracks);
+  player.addEventListener('loadstart',syncTracks);
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+  player.addEventListener('ended',()=>{
+    if(continuous.checked)choose((active+1)%entries.length);
+    else status.textContent=(language.value==='es'?'Terminó: ':'Finished: ')+name.textContent+'.';
+  });
+  player.addEventListener('error',()=>{
+    errors++;
+    status.textContent=language.value==='es'?'No se pudo cargar el video. Prueba el enlace directo o elige otro título.':'This video could not load. Try the direct link or choose another title.';
+  });
+  document.addEventListener('play',event=>{
+    const other=event.target;
+    if(String(other.tagName).toUpperCase()!=='VIDEO')return;
+    if(other===player)document.querySelectorAll('video').forEach(video=>{if(video!==player&&!video.paused)video.pause();});
+    else if(!player.paused)player.pause();
+  },true);
+  controls.hidden=false;
+  picker.hidden=false;
+  copy();
+  syncTracks();
 })();
