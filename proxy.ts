@@ -5,6 +5,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/licensing",
   "/guild",
   "/lil-lit",
+  "/lil-lit-family.html",
   "/rights",
   "/invest",
   "/partners",
@@ -69,7 +70,12 @@ export function proxy(request: NextRequest) {
     request.method === "GET" ||
     (request.method === "POST" && process.env.ENABLE_LITYFIED_INQUIRIES === "true")
   );
-  if (intakeAllowed) {
+  const resourcesAllowed = path === "/api/intentional-resources" && (
+    request.method === "GET" ||
+    (request.method === "POST" && request.headers.get("host")?.toLowerCase() === "lityfied.com" &&
+     process.env.ENABLE_LITYFIED_RESOURCE_SIGNUP === "true")
+  );
+  if (intakeAllowed || resourcesAllowed) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
