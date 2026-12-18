@@ -8,6 +8,10 @@ const security = [
 const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: security },
+    { source: '/studio-licensing/:path*', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] },
     { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
@@ -29,6 +33,7 @@ const nextConfig: NextConfig = {
     { source: '/shop/deck-previews', destination: '/universe/deck-previews.html' },
     { source: '/schema.json', destination: '/universe/entity-schema.jsonld' },
     { source: '/licensing', destination: '/universe/licensing.html' },
+    { source: '/studio-licensing', destination: '/studio-licensing/index.html' },
     { source: '/certify', destination: '/universe/certify.html' },
     { source: '/academy', destination: '/universe/academy.html' },
     { source: '/events', destination: '/universe/events.html' },
