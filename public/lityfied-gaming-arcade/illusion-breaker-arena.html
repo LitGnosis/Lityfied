@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Illusion Breaker Arena | Lityfied Gaming Arcade</title><style>
+:root{color-scheme:dark;--gold:#f9d47e;--p:#251735}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#392050,#110b1b 70%);color:#faf3ff;font:16px/1.45 system-ui,sans-serif}main{max-width:940px;margin:auto;padding:clamp(12px,4vw,36px)}h1{font:700 clamp(2.25rem,7vw,4.5rem)/1 Georgia;margin:.2em 0}p{margin:.55em 0}.kicker{color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.65rem 0}button,a{color:var(--gold)}button{min-height:44px;padding:.55rem .75rem;background:#302143;border:1px solid #a080bc;border-radius:.45rem;font:inherit;color:#fff;cursor:pointer}button[aria-pressed=true],#start{background:var(--gold);color:#1b1123;border-color:var(--gold)}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #8be2ff;outline-offset:3px}.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:.4rem}.hud div{padding:.44rem .6rem;background:var(--p);border-radius:.4rem}.hud strong{display:block;color:var(--gold)}.frame{position:relative;margin:.55rem 0}canvas{display:block;width:100%;height:auto;border:1px solid #84679e;border-radius:.55rem}#boss{padding:.3rem .58rem;background:var(--p);margin:.4rem 0}progress{width:100%;accent-color:var(--gold)}#status{min-height:1.5em}.touch{justify-content:space-between}.touch button,#stick{touch-action:none;user-select:none}.touch button{min-height:58px}.touchControls{display:flex;gap:.4rem}#stick{display:grid;place-items:center;width:84px;height:84px;border:2px solid #9876b1;border-radius:50%;background:#2a183c}#knob{width:26px;height:26px;border-radius:50%;background:var(--gold);pointer-events:none}footer{margin-top:1rem;color:#dfcde7}
+</style></head><body><main><header><p class="kicker">Lityfied Gaming Arcade · Adult real-time prototype</p><h1>Illusion Breaker Arena</h1><p>Owned by Joey Sosa (@JoeyGotMeLit)</p></header><p id="help">Survive 10 waves. Move with WASD or arrows; hold Space to fire at the nearest illusion; press Shift to activate your shield. Touch controls are below the arena.</p><div class="row" id="roster" aria-label="Character selection"></div><p id="lore"></p><div class="row"><button id="start">Start run</button><button id="mute" aria-pressed="false">Mute</button><button id="upgrade">Upgrade power · 8 shards</button><span id="wallet"></span></div>
+<div class="hud"><div>Wave<strong id="wave">0 / 10</strong></div><div>Focus<strong id="focus">—</strong></div><div>Score<strong id="score">0</strong></div><div>Shield<strong id="shield-meter">Ready</strong></div></div><div id="boss" hidden><strong id="boss-name"></strong><progress id="boss-hp" value="0" max="1" aria-label="Boss focus"></progress></div>
+<div class="frame"><canvas id="arena" width="880" height="520" tabindex="0" aria-label="Real-time arena" aria-describedby="help">Canvas is required to play.</canvas></div><div class="row touch"><div id="stick" role="img" aria-label="Touch movement joystick"><i id="knob"></i></div><div class="touchControls"><button id="fire">Hold to fire</button><button id="shield">Shield</button></div></div>
+<p id="status" role="status"></p><footer><p>Earned shards and scores stay in this browser. No account, purchase, or cash value.</p><p><a href="https://litgnosis.com/shop.html">Lit Gnosis adult shop</a> · <a href="https://litgnosis.com/#books">Browse the Lit Gnosis catalog</a></p></footer></main><script>
+'use strict';
+const W=880,H=520, KEY='lityfied.arcade.v1', TWO=Math.PI*2;
+const R=[
+ {name:'The Architect',color:'#f6d079',hp:130,speed:195,dmg:24,cd:.24,shield:2.2,lore:'Builds the boundary before the room can define it.'},
+ {name:'Vespera',color:'#df7af6',hp:94,speed:295,dmg:23,cd:.18,shield:.85,lore:'Moves through doubt faster than it can harden.'},
+ {name:'Cipher-9',color:'#6af6e3',hp:108,speed:220,dmg:31,cd:.32,shield:1.15,lore:'Traces the patterns an illusion tries to hide.'}
+];
+const BOSSES={3:['Mirror Phantom',310,'Copies certainty. Watch its wide spread.'],6:['Energy Leech',390,'Feeds on momentum. Its orbs punish stillness.'],9:['Scarcity Warden',490,'Turns fear of loss into a wall of fire.']};
+const within=(n,a,b)=>Math.max(a,Math.min(n,b)), unit=(x,y)=>{const m=Math.hypot(x,y);return m?[x/m,y/m]:[0,0]};
+function readRecord(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}}
+function record(fn){const write=()=>{const doc=readRecord(),next=fn(doc.arena||{});localStorage.setItem(KEY,JSON.stringify({...doc,arena:next}));return next};
+ try {return globalThis.navigator?.locks?.request?globalThis.navigator.locks.request(KEY,write):Promise.resolve(write())}catch(e){return Promise.reject(e)}}
+function make(role=0,boost=0,seed=Math.random){const r=R[role]; return {role,r,boost,seed,p:{x:W/2,y:H/2,hp:r.hp,shot:0,shield:0,cool:0,immune:0},wave:0,queue:[],enemies:[],shots:[],bad:[],facing:[0,-1],wait:.25,phase:'playing',reward:0,score:0,notice:'Ready',sound:[]}}
+function spawn(s,w){const boss=BOSSES[w],n=2+w; s.enemies=[];s.shots=[];s.bad=[];s.queue=Array.from({length:n},(_,i)=>({i,boss:false,t:.12+i*.34})); if(boss)s.queue.push({i:n,boss:true,t:.65});s.wave=w;s.wait=.15;s.notice=boss?boss[0]+' · '+boss[2]:w===10?'Final wave · Hold your line':'Wave '+w;}
+function enemy(s,q){const edge=(q.i+s.wave)%4,pos=60+s.seed()*380;const xy=[[pos,22],[W-22,pos],[W-pos,H-22],[22,H-pos]][edge];const boss=BOSSES[s.wave];let max=q.boss?boss[1]:28+s.wave*5;return {x:xy[0],y:xy[1],hp:max,max,boss:q.boss,name:q.boss?boss[0]:'Fragment',r:q.boss?29:13,t:.6+s.seed()*.8};}
+function bullet(arr,x,y,a,speed,damage,r){arr.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage,r,life:3.5});}
+function step(s,dt,i){if(s.phase!=='playing')return;const p=s.p,r=s.r; s.wait-=dt;if(s.wave===0&&s.wait<=0)spawn(s,1);
+ if(s.wave===0)return;
+ p.shot-=dt;p.shield=Math.max(0,p.shield-dt);p.cool=Math.max(0,p.cool-dt);p.immune=Math.max(0,p.immune-dt);
+ const [x,y]=unit(i.x,i.y); if(x||y)s.facing=[x,y];p.x=within(p.x+x*r.speed*dt,15,W-15);p.y=within(p.y+y*r.speed*dt,15,H-15);
+ if(i.shield&&p.cool<=0){p.shield=r.shield;p.cool=r.shield+3.1;s.sound.push(310)}
+ if(i.fire&&p.shot<=0){let a=Math.atan2(s.facing[1],s.facing[0]);let nearest=s.enemies.reduce((b,e)=>!b||Math.hypot(e.x-p.x,e.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?e:b,null);if(nearest)a=Math.atan2(nearest.y-p.y,nearest.x-p.x);
+  bullet(s.shots,p.x,p.y,a,s.role===2?660:530,r.dmg+s.boost*4,4);p.shot=r.cd;s.sound.push(650)}
+ for(const q of s.queue)q.t-=dt;
+ for(const q of s.queue.filter(q=>q.t<=0))s.enemies.push(enemy(s,q));
+ s.queue=s.queue.filter(q=>q.t>0);
+ const hurt=damage=>{if(p.shield<=0&&p.immune<=0){p.hp=Math.max(0,p.hp-damage);p.immune=.42;s.sound.push(130)}};
+ for(const e of s.enemies){const a=Math.atan2(p.y-e.y,p.x-e.x),d=Math.hypot(p.x-e.x,p.y-e.y);let speed=e.boss?44:60+s.wave*3;if(d>(e.boss?115:35)){e.x+=Math.cos(a)*speed*dt;e.y+=Math.sin(a)*speed*dt}if(d<e.r+13)hurt(e.boss?19:11);
+  e.t-=dt;if(e.t<=0){const angles=e.boss?(s.wave===3?[-.42,0,.42]:s.wave===6?[-.65,-.24,.24,.65]:[-.78,-.39,0,.39,.78]):[0];for(const d of angles)bullet(s.bad,e.x,e.y,a+d,e.boss?210:145+s.wave*5,e.boss?15:8,e.boss?7:4);e.t=e.boss?.92:Math.max(1.1,2.3-s.wave*.08)+s.seed()*.5}}
+ for(const list of [s.bad,s.shots])for(const b of list){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.x<0||b.x>W||b.y<0||b.y>H)b.life=0}
+ for(const b of s.bad)if(b.life>0&&Math.hypot(b.x-p.x,b.y-p.y)<12+b.r){hurt(b.damage);b.life=0}
+ for(const b of s.shots)if(b.life>0)for(const e of s.enemies)if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r){e.hp-=b.damage;b.life=0;if(e.hp<=0){s.score+=e.boss?150:10;s.sound.push(e.boss?880:510)}break}
+ s.bad=s.bad.filter(b=>b.life>0);s.shots=s.shots.filter(b=>b.life>0); s.enemies=s.enemies.filter(e=>e.hp>0);
+ if(!p.hp){s.phase='lost';s.notice='Focus depleted. Retry with a new approach.';return}
+ if(!s.enemies.length&&!s.queue.length&&s.wait<=0){s.reward+=BOSSES[s.wave]?5:2;if(s.wave===10){s.reward+=10;s.phase='won';s.notice='All ten waves cleared. The arena is yours.'}
+ else {p.hp=Math.min(r.hp,p.hp+(s.role===2?23:14));spawn(s,s.wave+1)}}
+}
+function reward(old,s){return {...old,wave:Math.max(Number(old.wave)||0,s.wave),highScore:Math.max(Number(old.highScore)||0,s.score),badges:[...new Set([...(Array.isArray(old.badges)?old.badges.filter(b=>typeof b==='string'):[]),...(s.phase==='won'?['illusion-breaker']:[])])],shards:(Number(old.shards)||0)+s.reward,wins:(Number(old.wins)||0)+(s.phase==='won'?1:0),lastCharacter:s.r.name}}
+function upgrade(old){const level=within(Number(old.upgrade)||0,0,3),shards=Number(old.shards)||0;if(level>=3||shards<8)return old;return {...old,upgrade:level+1,shards:shards-8}}
+
+const g=x=>document.getElementById(x), cvs=g('arena'), ctx=cvs.getContext('2d');
+let ch=0,s=null,prev=0,runSave=false,keys=new Set,joy=[0,0],touch={fire:false,shield:false}, audio=null, muted=false;
+function tone(hz){if(muted||!audio||audio.state!=='running')return;const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=hz;v.gain.setValueAtTime(.035,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.085)}
+function profile(){const a=readRecord().arena||{};g('wallet').textContent=(Number(a.shards)||0)+' shards · Upgrade '+(Number(a.upgrade)||0)+'/3';g('upgrade').disabled=s?.phase==='playing'||Number(a.shards)<8||!a.shards||Number(a.upgrade)>=3;}
+function setCharacter(i){ch=i; const r=R[ch];g('lore').textContent=r.lore+' '+['Longer shields and higher focus.','Fastest movement and firing.','Heavy shots and stronger between-wave recovery.'][ch];[...g('roster').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.name;b.onclick=()=>setCharacter(i);g('roster').append(b)});setCharacter(0);profile();
+g('start').onclick=()=>{if(s?.phase==='playing'||runSave)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{})}catch{};s=make(ch,within(Number(readRecord().arena?.upgrade)||0,0,3));g('start').disabled=true;g('upgrade').disabled=true;for(const b of g('roster').children)b.disabled=true;g('status').textContent='Run started';cvs.focus();};
+g('upgrade').onclick=async()=>{g('upgrade').disabled=true;try{await record(upgrade);g('status').textContent='Upgrade checked.'}catch{g('status').textContent='Local progress is unavailable.'}profile()};
+g('mute').onclick=()=>{muted=!muted;g('mute').setAttribute('aria-pressed',muted)};
+const kset=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight']);
+window.addEventListener('keydown',e=>{if(s?.phase==='playing'&&kset.has(e.code)&&(!(e.target instanceof HTMLButtonElement)||e.code!=='Space')){e.preventDefault();keys.add(e.code)}});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();joy=[0,0];touch={fire:false,shield:false}});
+function hold(el,active,update,end){let id=null;el.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);active(e)};el.onpointermove=e=>{if(e.pointerId===id)update(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id){id=null;end()}}}
+const stick=g('stick'),knob=g('knob');function stickMove(e){const b=stick.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/(b.width*.34),y=(e.clientY-b.top-b.height/2)/(b.height*.34);joy=Math.hypot(x,y)<.16?[0,0]:unit(x,y);knob.style.transform='translate('+joy[0]*23+'px,'+joy[1]*23+'px)'};
+hold(stick,stickMove,stickMove,()=>{joy=[0,0];knob.style.transform='' });
+for(const k of ['fire','shield']){const b=g(k);hold(b,()=>touch[k]=true,()=>{},()=>touch[k]=false);b.onclick=e=>{if(e.detail===0){touch[k]=true;setTimeout(()=>touch[k]=false,140)}}}
+function orb(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,TWO);ctx.fillStyle=color;ctx.fill()}
+function draw(){
+ ctx.fillStyle='#100a20';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#2c1d40';ctx.lineWidth=1;
+ for(let x=20;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=20;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ if(!s){ctx.textAlign='center';ctx.fillStyle='#f6d582';ctx.font='bold 34px Georgia';ctx.fillText('Hold your line.',W/2,H/2);ctx.textAlign='start';return}
+ for(const b of s.bad)orb(b.x,b.y,b.r,'#ff846e');for(const b of s.shots)orb(b.x,b.y,b.r,s.r.color);
+ for(const e of s.enemies){orb(e.x,e.y,e.r,e.boss?'#b83be0':'#895bb2');orb(e.x,e.y,e.boss?11:5,'#fbceff');}
+ const p=s.p;orb(p.x,p.y,13,p.immune>0?'#fff':s.r.color);
+ if(p.shield){ctx.beginPath();ctx.arc(p.x,p.y,23,0,TWO);ctx.lineWidth=3;ctx.strokeStyle='#a7edff';ctx.stroke()}
+}
+function tick(t){const dt=Math.min(.034,(t-(prev||t))/1e3);prev=t;
+ if(s?.phase==='playing'){
+ const key=(...a)=>a.some(k=>keys.has(k));step(s,dt,{x:+key('ArrowRight','KeyD')-+key('ArrowLeft','KeyA')+joy[0],y:+key('ArrowDown','KeyS')-+key('ArrowUp','KeyW')+joy[1],fire:key('Space')||touch.fire,shield:key('ShiftLeft','ShiftRight')||touch.shield});s.sound.splice(0).slice(-2).forEach(tone);
+ g('wave').textContent=s.wave+' / 10';g('focus').textContent=Math.ceil(s.p.hp)+' / '+s.r.hp;g('score').textContent=s.score;g('shield-meter').textContent=s.p.cool>0?s.p.cool.toFixed(1)+'s':'Ready';
+ if(g('status').textContent!==s.notice)g('status').textContent=s.notice;const b=s.enemies.find(e=>e.boss);g('boss').hidden=!b;if(b){g('boss-name').textContent=b.name;g('boss-hp').max=b.max;g('boss-hp').value=b.hp};
+ if(s.phase!=='playing'){runSave=true;const ended=s;record(a=>reward(a,ended)).then(()=>g('status').textContent=ended.notice+' +'+ended.reward+' local shards.').catch(()=>g('status').textContent=ended.notice+' Local saving is unavailable.').finally(()=>{runSave=false;g('start').disabled=false;for(const b of g('roster').children)b.disabled=false;profile()})}
+ }draw();requestAnimationFrame(tick)}
+window.addEventListener('storage',e=>{if(e.key===KEY)profile()});requestAnimationFrame(tick);
+</script></body></html>
