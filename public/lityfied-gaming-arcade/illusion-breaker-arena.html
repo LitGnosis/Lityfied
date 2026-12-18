@@ -45,21 +45,22 @@ function reward(old,s){return {...old,wave:Math.max(Number(old.wave)||0,s.wave),
 function upgrade(old){const level=within(Number(old.upgrade)||0,0,3),shards=Number(old.shards)||0;if(level>=3||shards<8)return old;return {...old,upgrade:level+1,shards:shards-8}}
 
 const g=x=>document.getElementById(x), cvs=g('arena'), ctx=cvs.getContext('2d');
-let ch=0,s=null,prev=0,runSave=false,keys=new Set,joy=[0,0],touch={fire:false,shield:false}, audio=null, muted=false;
+let ch=0,s=null,prev=0,runSave=false,keys=new Set,joy=[0,0],touch={fire:false,shield:false}, pressed={fire:false,shield:false}, audio=null, muted=false;
 function tone(hz){if(muted||!audio||audio.state!=='running')return;const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=hz;v.gain.setValueAtTime(.035,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.085)}
 function profile(){const a=readRecord().arena||{};g('wallet').textContent=(Number(a.shards)||0)+' shards · Upgrade '+(Number(a.upgrade)||0)+'/3';g('upgrade').disabled=s?.phase==='playing'||Number(a.shards)<8||!a.shards||Number(a.upgrade)>=3;}
 function setCharacter(i){ch=i; const r=R[ch];g('lore').textContent=r.lore+' '+['Longer shields and higher focus.','Fastest movement and firing.','Heavy shots and stronger between-wave recovery.'][ch];[...g('roster').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 R.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.name;b.onclick=()=>setCharacter(i);g('roster').append(b)});setCharacter(0);profile();
-g('start').onclick=()=>{if(s?.phase==='playing'||runSave)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{})}catch{};s=make(ch,within(Number(readRecord().arena?.upgrade)||0,0,3));g('start').disabled=true;g('upgrade').disabled=true;for(const b of g('roster').children)b.disabled=true;g('status').textContent='Run started';cvs.focus();};
+g('start').onclick=()=>{if(s?.phase==='playing'||runSave)return;pressed={fire:false,shield:false};try{audio??=new (window.AudioContext||window.webkitAudioContext)();void audio.resume().catch(()=>{})}catch{};s=make(ch,within(Number(readRecord().arena?.upgrade)||0,0,3));g('start').disabled=true;g('upgrade').disabled=true;for(const b of g('roster').children)b.disabled=true;g('status').textContent='Run started';cvs.focus();};
 g('upgrade').onclick=async()=>{g('upgrade').disabled=true;try{await record(upgrade);g('status').textContent='Upgrade checked.'}catch{g('status').textContent='Local progress is unavailable.'}profile()};
 g('mute').onclick=()=>{muted=!muted;g('mute').setAttribute('aria-pressed',muted)};
 const kset=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight']);
-window.addEventListener('keydown',e=>{if(s?.phase==='playing'&&kset.has(e.code)&&(!(e.target instanceof HTMLButtonElement)||e.code!=='Space')){e.preventDefault();keys.add(e.code)}});
-window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();joy=[0,0];touch={fire:false,shield:false}});
-function hold(el,active,update,end){let id=null;el.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);active(e)};el.onpointermove=e=>{if(e.pointerId===id)update(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id){id=null;end()}}}
+window.addEventListener('keydown',e=>{if(s?.phase==='playing'&&kset.has(e.code)&&(!(e.target instanceof HTMLButtonElement)||e.code!=='Space')){e.preventDefault();keys.add(e.code);if(!e.repeat){if(e.code==='Space')pressed.fire=true;else if(e.code==='ShiftLeft'||e.code==='ShiftRight')pressed.shield=true}}});
+window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();joy=[0,0];touch={fire:false,shield:false};pressed={fire:false,shield:false}});
+function hold(el,active,update,end){let id=null;el.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);active(e)};el.onpointermove=e=>{if(e.pointerId===id)update(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id){id=null;end(e)}}}
 const stick=g('stick'),knob=g('knob');function stickMove(e){const b=stick.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/(b.width*.34),y=(e.clientY-b.top-b.height/2)/(b.height*.34);joy=Math.hypot(x,y)<.16?[0,0]:unit(x,y);knob.style.transform='translate('+joy[0]*23+'px,'+joy[1]*23+'px)'};
 hold(stick,stickMove,stickMove,()=>{joy=[0,0];knob.style.transform='' });
-for(const k of ['fire','shield']){const b=g(k);hold(b,()=>touch[k]=true,()=>{},()=>touch[k]=false);b.onclick=e=>{if(e.detail===0){touch[k]=true;setTimeout(()=>touch[k]=false,140)}}}
+// Preserve a quick press until a gameplay frame sees it, even if touch ends first.
+for(const k of ['fire','shield']){const b=g(k);hold(b,()=>{if(s?.phase==='playing'){touch[k]=true;pressed[k]=true}},()=>{},e=>{touch[k]=false;if(e.type==='pointercancel')pressed[k]=false});b.onclick=e=>{if(e.detail===0&&s?.phase==='playing')pressed[k]=true}}
 function orb(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,TWO);ctx.fillStyle=color;ctx.fill()}
 function draw(){
  ctx.fillStyle='#100a20';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#2c1d40';ctx.lineWidth=1;
@@ -72,7 +73,7 @@ function draw(){
 }
 function tick(t){const dt=Math.min(.034,(t-(prev||t))/1e3);prev=t;
  if(s?.phase==='playing'){
- const key=(...a)=>a.some(k=>keys.has(k));step(s,dt,{x:+key('ArrowRight','KeyD')-+key('ArrowLeft','KeyA')+joy[0],y:+key('ArrowDown','KeyS')-+key('ArrowUp','KeyW')+joy[1],fire:key('Space')||touch.fire,shield:key('ShiftLeft','ShiftRight')||touch.shield});s.sound.splice(0).slice(-2).forEach(tone);
+ const key=(...a)=>a.some(k=>keys.has(k));step(s,dt,{x:+key('ArrowRight','KeyD')-+key('ArrowLeft','KeyA')+joy[0],y:+key('ArrowDown','KeyS')-+key('ArrowUp','KeyW')+joy[1],fire:key('Space')||touch.fire||pressed.fire,shield:key('ShiftLeft','ShiftRight')||touch.shield||pressed.shield});if(s.wave>0){pressed.fire=false;pressed.shield=false}s.sound.splice(0).slice(-2).forEach(tone);
  g('wave').textContent=s.wave+' / 10';g('focus').textContent=Math.ceil(s.p.hp)+' / '+s.r.hp;g('score').textContent=s.score;g('shield-meter').textContent=s.p.cool>0?s.p.cool.toFixed(1)+'s':'Ready';
  if(g('status').textContent!==s.notice)g('status').textContent=s.notice;const b=s.enemies.find(e=>e.boss);g('boss').hidden=!b;if(b){g('boss-name').textContent=b.name;g('boss-hp').max=b.max;g('boss-hp').value=b.hp};
  if(s.phase!=='playing'){runSave=true;const ended=s;record(a=>reward(a,ended)).then(()=>g('status').textContent=ended.notice+' +'+ended.reward+' local shards.').catch(()=>g('status').textContent=ended.notice+' Local saving is unavailable.').finally(()=>{runSave=false;g('start').disabled=false;for(const b of g('roster').children)b.disabled=false;profile()})}
