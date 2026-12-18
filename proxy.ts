@@ -27,6 +27,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/franchise-encyclopedia",
   "/franchise-encyclopedia/architect.html",
   "/franchise-encyclopedia/vespera.html",
+  "/franchise-encyclopedia/vespera-and-the-seventh-window.html",
   "/franchise-encyclopedia/cipher-9.html",
   "/franchise-encyclopedia/midas-zero.html",
   "/franchise-encyclopedia/mirror-phantom.html",
