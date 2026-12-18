@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boundary Blitz | Lityfied Gaming Arcade</title>
+<style>
+:root{color-scheme:dark;background:#130d21;color:#f7edff;font:16px/1.5 system-ui}*{box-sizing:border-box}main{max-width:56rem;margin:auto;padding:1rem}a{color:#f7d585}button{font:inherit;min-height:44px;color:#f7edff;background:#33224f;border:1px solid #be9ce7;border-radius:.6rem;padding:.45rem .65rem}button:disabled{opacity:.55}button[aria-pressed=true]{background:#f7d585;color:#130d21}button:focus-visible,a:focus-visible{outline:3px solid #ffd78a;outline-offset:3px}canvas{width:100%;height:auto;display:block;background:#1e1531;border:1px solid #74579d;border-radius:.7rem;touch-action:pan-y}.controls{display:flex;gap:.5rem;flex-wrap:wrap;margin:.65rem 0}.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.4rem}.readout div{padding:.4rem .6rem;background:#242037;border-radius:.5rem}.readout dt{font-weight:700}.readout dd{margin:0}.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}.lanes button{padding:.45rem .1rem}.hint{color:#ddd0ef}h1,p{margin:.5rem 0}
+</style>
+<main>
+<nav aria-label="Arcade navigation"><a href="/play">Universe Arcade</a> · <a href="/codex">Franchise Codex</a></nav>
+<p class="hint">Lityfied Gaming Arcade · Adult prototype</p>
+<h1>Boundary Blitz</h1>
+<p>Protect the Sovereignty Core across ten waves. Four fictional threats move toward the right edge. Choose a lane, time your shield, and use a beacon to recover.</p>
+<p><strong>No Barrier</strong> clears a node. <strong>Harmonic Reflector</strong> blocks one hit within 2.4 seconds. <strong>Clarity Beacon</strong> restores 10 percentage points every 10 seconds while at least one is active; beacons do not stack or block hits.</p>
+<p class="hint">Threat markers: F = Fake Favors; G = Guilt Trips; E = Energy Drains; D = Distractions.</p>
+<p id="keys" class="hint">Keys while playing: 1–4 or arrows select lanes; Q clears, W reflects, E places a beacon, and P pauses. Touch players can use the lane and action buttons or tap a lane on the field.</p>
+<div class="controls"><button id="start">Start game</button><button id="pause" disabled>Pause</button><button id="audio" aria-pressed="false">Sound off</button></div>
+<dl class="readout"><div><dt>Core</dt><dd id="core">100%</dd></div><div><dt>Wave</dt><dd id="wave">Ready</dd></div><div><dt>Selected lane</dt><dd id="selected">1</dd></div><div><dt>Local achievement</dt><dd id="badge">Not earned</dd></div></dl>
+<canvas id="field" width="800" height="310" role="img" aria-label="Four attack lanes leading toward the Sovereignty Core" aria-describedby="keys">Four attack lanes. Use the lane buttons and status readout below.</canvas>
+<div class="lanes" aria-label="Select lane"><button data-lane="0" aria-pressed="true">Lane 1</button><button data-lane="1" aria-pressed="false">Lane 2</button><button data-lane="2" aria-pressed="false">Lane 3</button><button data-lane="3" aria-pressed="false">Lane 4</button></div>
+<div class="controls" aria-label="Deploy defense"><button data-node="none" disabled>No Barrier</button><button data-node="reflect" disabled>Harmonic Reflector</button><button data-node="beacon" disabled>Clarity Beacon</button></div>
+<p class="hint" id="laneInfo">No Barrier in selected lane.</p>
+<p id="status" role="status" aria-live="polite">Select Start game when ready.</p>
+<p class="hint">The achievement stays in this browser when storage is available. No accounts, purchases, or external requests.</p>
+</main>
+<script>
+'use strict';
+// Deterministic model; all timings are gameplay seconds, not wall-clock counters.
+const threats=[
+ {name:'Fake Favors',mark:'F',color:'#faacbe',damage:8},
+ {name:'Guilt Trips',mark:'G',color:'#ffd182',damage:10},
+ {name:'Energy Drains',mark:'E',color:'#c7a6ff',damage:12},
+ {name:'Distractions',mark:'D',color:'#91dad3',damage:7}
+];
+const empty=()=>({kind:'none',until:0});
+const fresh=()=>({phase:'ready',wave:0,core:100,time:0,spawned:0,nextSpawn:0,nextHeal:null,waveEnd:null,blocks:0,hits:0,lanes:Array.from({length:4},empty),active:[]});
+const plan=(wave,i)=>({lane:(i+wave-1+Math.floor(i/4))%4,type:(i*3+wave-1)%4,trip:Math.max(3.6,6.0-(wave-1)*.25)});
+function beginWave(s){s.wave++;s.spawned=0;s.nextSpawn=s.time+.4;s.waveEnd=null}
+function deploy(s,lane,kind){
+ if(s.phase!=='playing'||lane<0||lane>3||!['none','reflect','beacon'].includes(kind))return false;
+ const prev=s.lanes[lane];if(kind===prev.kind)return false;
+ s.lanes[lane]={kind,until:kind==='reflect'?s.time+2.4:0};
+ if(s.lanes.some(n=>n.kind==='beacon')){if(s.nextHeal===null)s.nextHeal=s.time+10}else{s.nextHeal=null}
+ return true;
+}
+function step(s,seconds,say=()=>{}){
+ if(s.phase!=='playing')return;
+ s.time+=seconds;
+ for(let l=0;l<4;l++)if(s.lanes[l].kind==='reflect'&&s.lanes[l].until<s.time)s.lanes[l]=empty();
+ if(s.nextHeal!==null&&s.time>=s.nextHeal){const before=s.core;s.core=Math.min(100,s.core+10);s.nextHeal+=10;if(before!==s.core)say('Clarity Beacon restored '+(s.core-before)+' percentage points.','heal')}
+ const count=s.wave+3,gap=1.42-(s.wave-1)*.062;
+ if(s.spawned<count&&s.time>=s.nextSpawn){const a=plan(s.wave,s.spawned++);s.active.push({...a,start:s.time,end:s.time+a.trip});s.nextSpawn+=gap}
+ const keep=[];
+ for(const a of s.active){
+  if(a.end>s.time){keep.push(a);continue}
+  if(s.lanes[a.lane].kind==='reflect'){s.blocks++;s.lanes[a.lane]=empty();say(threats[a.type].name+' reflected in lane '+(a.lane+1)+'.','block')}
+  else{s.hits++;s.core=Math.max(0,s.core-threats[a.type].damage);say(threats[a.type].name+' hit in lane '+(a.lane+1)+'. Core '+s.core+'%.','hit')}
+  if(s.core===0){s.phase='lost';s.active=[];say('Core depleted. No achievement earned this run.','lost');return}
+ }
+ s.active=keep;
+ if(s.spawned===count&&!s.active.length){
+  if(s.wave===10){s.phase='won';say('Ten waves cleared. Sovereign Protector earned.','won');return}
+  if(s.waveEnd===null){s.waveEnd=s.time+1.5;say('Wave '+s.wave+' clear.','wave')}
+  else if(s.time>=s.waveEnd){beginWave(s);say('Wave '+s.wave+' of 10.','wave')}
+ }
+}
+const KEY='lityfied.arcade.v1';
+function object(value){return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}
+function load(storage){try{return object(JSON.parse(storage.getItem(KEY)))}catch{return {}}}
+function reward(storage,s){
+ if(s.phase!=='won'||s.wave!==10||s.core<=0)return false;
+ try{const data=load(storage), prior=object(data.blitz), cleared=Number.isSafeInteger(prior.clears)&&prior.clears>=0?prior.clears:0;
+  const badges=Array.isArray(prior.badges)?prior.badges.filter(b=>typeof b==='string'):[];
+  data.blitz={...prior,achievement:'Sovereign Protector',wave:10,highScore:Math.max(s.core*10+s.blocks*25,Number.isFinite(prior.highScore)?prior.highScore:0),badges:[...new Set([...badges,'sovereign-protector'])],clears:Math.min(cleared+1,Number.MAX_SAFE_INTEGER),bestCore:Math.max(s.core,Number.isFinite(prior.bestCore)?Math.min(100,prior.bestCore):0)};
+  storage.setItem(KEY,JSON.stringify(data));return true
+ }catch{return false}
+}
+// UI
+let s=fresh(),lane=0,sound=null,soundOn=false,previous=null;
+const $=id=>document.getElementById(id), canvas=$('field'),c=canvas.getContext('2d'),laneButtons=[...document.querySelectorAll('[data-lane]')],nodeButtons=[...document.querySelectorAll('[data-node]')];
+let storage;try{storage=window.localStorage}catch{}
+let lastUi=0, earned=Array.isArray(object(load(storage).blitz).badges)&&load(storage).blitz.badges.includes('sovereign-protector');
+function tone(kind){
+ if(!soundOn||!sound)return;
+ const t=sound.currentTime,o=sound.createOscillator(),v=sound.createGain();
+ const f={block:550,hit:145,heal:410,wave:330,won:740,lost:100};
+ o.type='sine';o.frequency.setValueAtTime(f[kind]||260,t);v.gain.setValueAtTime(.075,t);v.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(v);v.connect(sound.destination);o.start(t);o.stop(t+.16)
+}
+function message(text,kind){$('status').textContent=text;tone(kind)}
+function select(l){lane=(l+4)%4;show()}
+function set(kind){if(deploy(s,lane,kind)){message(({none:'Node cleared',reflect:'Reflector active for 2.4 seconds',beacon:'Clarity Beacon placed'})[kind]+' in lane '+(lane+1)+'.');show()}}
+function start(){
+ s=fresh();s.phase='playing';previous=null;beginWave(s);message('Wave 1 of 10.','wave');show();$('pause').focus();
+}
+function pause(){
+ if(s.phase==='playing'){s.phase='paused';message('Paused. Press P or Resume when ready.')}
+ else if(s.phase==='paused'){s.phase='playing';previous=null;message('Resumed. Wave '+s.wave+' of 10.')}
+ show();
+}
+function show(){
+ $('core').textContent=s.core+'%';$('wave').textContent=s.wave?s.wave+' / 10':'Ready';$('selected').textContent=lane+1;
+ const own=s.phase==='won'||earned;$('badge').textContent=own?'Sovereign Protector':'Not earned';
+ const n=s.lanes[lane],next=s.active.find(a=>a.lane===lane);
+ $('laneInfo').textContent=({none:'No Barrier',reflect:'Harmonic Reflector ('+Math.max(0,n.until-s.time).toFixed(1)+' s)',beacon:'Clarity Beacon'})[n.kind]+(next?' · '+threats[next.type].name+' will hit in '+Math.max(0,next.end-s.time).toFixed(1)+' s.':' · Lane clear.');
+ $('pause').disabled=!['playing','paused'].includes(s.phase);$('pause').textContent=s.phase==='paused'?'Resume':'Pause';
+ $('start').disabled=['playing','paused'].includes(s.phase);$('start').textContent=['lost','won'].includes(s.phase)?'Play again':'Start game';
+ laneButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===lane));nodeButtons.forEach(b=>b.disabled=s.phase!=='playing');
+}
+function draw(){
+ if(!c)return;
+ c.clearRect(0,0,800,310);c.font='bold 17px system-ui';c.textBaseline='middle';
+ for(let i=0;i<4;i++){const y=42+i*73,n=s.lanes[i];c.fillStyle=i===lane?'#422959':'#2b2141';c.fillRect(10,y-28,780,56);c.fillStyle='#ffffff';c.fillText(String(i+1),22,y);
+  c.strokeStyle='#c8a4ee';c.lineWidth=2;c.beginPath();c.moveTo(64,y+20);c.lineTo(710,y+20);c.stroke();
+  c.fillStyle=n.kind==='reflect'?'#f5cc78':n.kind==='beacon'?'#81e4c0':'#a28fb3';c.fillRect(720,y-18,56,36);
+  c.fillStyle='#140d21';c.fillText(n.kind==='reflect'?'R':n.kind==='beacon'?'B':'–',741,y);
+ }
+ for(const a of s.active){const y=42+a.lane*73, ratio=Math.max(0,Math.min(1,(s.time-a.start)/a.trip)),x=70+ratio*635,t=threats[a.type];
+ c.fillStyle=t.color;c.beginPath();c.arc(x,y,15,0,2*Math.PI);c.fill();c.fillStyle='#140d21';c.fillText(t.mark,x-6,y)
+ }
+}
+function frame(t){
+ const was=s.phase;if(previous!==null)step(s,Math.min(.1,(t-previous)/1000),message);previous=t;
+ if(was==='playing'&&s.phase==='won'){earned=true;if(!reward(storage,s))$('status').textContent='Sovereign Protector earned. Browser storage is unavailable; this result lasts only for this page.';show();$('start').focus()}
+ else if(was==='playing'&&s.phase==='lost'){show();$('start').focus()}
+ else if(s.phase==='playing'&&t-lastUi>=150){show();lastUi=t}
+ draw();requestAnimationFrame(frame)
+}
+$('start').onclick=start;$('pause').onclick=pause;
+$('audio').onclick=async()=>{if(!soundOn){
+ try{sound=sound||new (window.AudioContext||window.webkitAudioContext)();await sound.resume();soundOn=true;tone('block')}catch{message('Sound unavailable in this browser.')}
+ }else{soundOn=false}
+ $('audio').setAttribute('aria-pressed',soundOn);$('audio').textContent=soundOn?'Sound on':'Sound off';
+};
+laneButtons.forEach((b,i)=>b.onclick=()=>select(i));nodeButtons.forEach(b=>b.onclick=()=>set(b.dataset.node));
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();if(r.height>0)select(Math.min(3,Math.max(0,Math.floor(((e.clientY-r.top)*310/r.height-6)/73))))});
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase();if(k==='p'&&['paused','playing'].includes(s.phase)){e.preventDefault();pause();return}
+ if(s.phase!=='playing')return;
+ if(['1','2','3','4'].includes(k)){e.preventDefault();select(+k-1)}
+ else if(k==='arrowup'||k==='arrowdown'){e.preventDefault();select(lane+(k==='arrowup'?-1:1))}
+ else if(['q','w','e'].includes(k)){e.preventDefault();set(({q:'none',w:'reflect',e:'beacon'})[k])}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&s.phase==='playing')pause()});
+show();requestAnimationFrame(frame);
+</script>
+</html>
