@@ -12,7 +12,8 @@
   const buttons = Array.from(root.querySelectorAll('button[data-tv-program]'));
   const entries = [
     ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt'],
-    ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt']
+    ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt'],
+    ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt']
   ];
   if (![player, track, status, playing, direct, continuous, controls].every(Boolean) || buttons.length !== entries.length) return;
   const firstPoster = player.poster;
@@ -30,7 +31,7 @@
       active = index;
       track.src = entry[3];
       if (captionMode && track.track) track.track.mode = captionMode;
-      player.poster = index === 0 ? firstPoster : '/universe/studio-front/ident.webp';
+      player.poster = index === 0 ? firstPoster : index === 1 ? '/universe/studio-front/ident.webp' : '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg';
       player.src = entry[2];
       player.load();
     } else if (player.ended) {
