@@ -1,0 +1,79 @@
+(() => {
+  'use strict';
+  const root = document.getElementById('lityfied-tv');
+  if (!root) return;
+  const player = root.querySelector('#lityfied-tv-player');
+  const track = root.querySelector('#lityfied-tv-captions');
+  const status = root.querySelector('#lityfied-tv-status');
+  const playing = root.querySelector('#lityfied-tv-now');
+  const direct = root.querySelector('#lityfied-tv-direct');
+  const continuous = root.querySelector('#lityfied-tv-continuous');
+  const controls = root.querySelector('#lityfied-tv-controls');
+  const buttons = Array.from(root.querySelectorAll('button[data-tv-program]'));
+  const entries = [
+    ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt'],
+    ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt']
+  ];
+  if (![player, track, status, playing, direct, continuous, controls].every(Boolean) || buttons.length !== entries.length) return;
+  const firstPoster = player.poster;
+  let active = 0;
+  let playRequest = 0;
+  let playerErrors = 0;
+  const message = (value) => { status.textContent = value; };
+  function choose(index) {
+    const entry = entries[index];
+    if (!entry) return;
+    const request = ++playRequest;
+    if (active !== index || player.error) {
+      const captionMode = track.track && track.track.mode;
+      player.pause();
+      active = index;
+      track.src = entry[3];
+      if (captionMode && track.track) track.track.mode = captionMode;
+      player.poster = index === 0 ? firstPoster : '/universe/studio-front/ident.webp';
+      player.src = entry[2];
+      player.load();
+    } else if (player.ended) {
+      player.currentTime = 0;
+    }
+    playing.textContent = entry[0] + ' · ' + entry[1];
+    direct.href = entry[2];
+    buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
+    message('Selected: ' + entry[0] + '.');
+    const errorCount = playerErrors;
+    const attempt = player.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch((error) => {
+        if (request !== playRequest || errorCount !== playerErrors || error.name === 'AbortError') return;
+        message('Press play in the video player to start ' + entry[0] + '.');
+      });
+    }
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => { playerErrors = 0; choose(index); });
+  });
+  player.addEventListener('ended', () => {
+    if (continuous.checked) {
+      playerErrors = 0;
+      choose((active + 1) % entries.length);
+    } else {
+      message('Finished: ' + entries[active][0] + '.');
+    }
+  });
+  player.addEventListener('error', () => {
+    playerErrors += 1;
+    message('This video could not load. Try the direct video link or choose another title.');
+  });
+  document.addEventListener('play', (event) => {
+    const other = event.target;
+    if (String(other.tagName).toUpperCase() !== 'VIDEO') return;
+    if (other === player) {
+      document.querySelectorAll('video').forEach((video) => {
+        if (video !== player && !video.paused) video.pause();
+      });
+    } else if (!player.paused) {
+      player.pause();
+    }
+  }, true);
+  controls.hidden = false;
+})();
