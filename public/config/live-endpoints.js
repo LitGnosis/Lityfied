@@ -188,3 +188,6 @@ export const clipperGuildEndpoints = Object.freeze({
   RAW_CLIPPING_DRIVE_URL: Object.freeze({ approvedPublicKit: false, url: '' }),
   AFFILIATE_SIGNUP_URL: '',
 });
+
+// Verified editorial archive mirrored in the crawlable founder profile.
+export const INTERVIEW_PRESS_LINKS = Object.freeze([{"name":"Beyond the Pages: A Conversation with Joey Sosa","url":"https://www.pyrrhicpress.org/author-spotlight/beyond-the-pages-author-interview-series/3491086_beyond-the-pages-a-conversation-with-joey-sosa"}]);
