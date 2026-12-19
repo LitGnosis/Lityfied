@@ -48,12 +48,12 @@ Use the [existing Lit Gnosis publisher profile](https://litgnosisllc.itch.io/). 
 
 ### Lil Lit: Glowville Bubble Guardians
 
-**Short description:** A short, colorful bubble-guarding game from the standalone Lil Lit family world.
+**Short description:** A short, grown-up-led choice game for ages 3–6, set in the standalone Lil Lit family world.
 
-**Description:** Visit Glowville and try the Bubble Guardians challenge. Play together or take turns and see how you do. This is a separate family game, not an adult Arcade account or Passport challenge. No Lit Gnosis login is needed to play the first-party version.
+**Description:** Visit Glowville and decide what to do in short scenes about personal space and asking first. A grown-up can read the story, then a young player can pick what happens next. Choices reset when you leave. This is a separate family game, not an adult Arcade account or Passport challenge. No Lit Gnosis login is needed to play the first-party version.
 
-**Controls:** Use the on-screen game controls and read the start instructions. List keyboard bindings only after confirming the actual packaged build.  
-**Tags:** HTML5, Browser, Family Friendly, Casual, Short.  
+**Controls:** Select a visible choice such as **Ask first** or **Wave and watch**, then select **Next story**. **Start again** restarts the experience. List additional bindings only after confirming the actual packaged build.  
+**Tags:** HTML5, Browser, Family Friendly, Interactive Fiction, Short.  
 **Family-only link:** [Play the original Glowville Bubble Guardians](https://litgnosis.com/glowville-game.html). Do not include adult links, promotional codes, tracking parameters, recruitment forms, or purchase prompts. The standalone site’s privacy claims cannot be applied to the itch.io host or its iframe without a separate review. [Lanterns of the Valley](https://lityfied.com/universe/glowville-lanterns.html) is a separate illustrated story, not the arcade game packaged here.
 
 ## 3. Technical breakdown for the studio devlog
