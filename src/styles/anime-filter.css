@@ -1,0 +1,6 @@
+/* Only lightweight decorative surfaces; avoid caption, controls and layout effects. */
+.anime-frame-image, .anime-frame-video { display:block; width:100%; height:auto; }
+.anime-filter-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ .anime-frame-image[data-effect="ink"] { filter:contrast(1.10) saturate(1.08); }
+}
