@@ -1,0 +1,52 @@
+/* Original Lit Gnosis finish. Decorative layers never cover content or capture input. */
+:root {
+  --void-obsidian:#05060b; --indigo-shadow:#0d1021; --arcane-teal:#00f0ff;
+  --sovereign-gold:#f5b041; --gnosis-crimson:#ff2a85; --parchment-light:#f4efe6; --muted-astral:#9499b5;
+}
+.metal-home,.metal-watch {
+  background: radial-gradient(ellipse at 18% 20%,#132935 0,transparent 45rem),
+    radial-gradient(ellipse at 91% 13%,#392332 0,transparent 53rem), var(--void-obsidian);
+}
+.arcane-panel {
+  position:relative; isolation:isolate;
+  border:1px solid #f5b04159;
+  background:linear-gradient(145deg,#101326eb,#070810f5);
+  box-shadow:inset 0 1px 0 #00f0ff40,0 12px 30px #0008;
+}
+.arcane-panel::after {
+  content:""; position:absolute;inset:5px;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:
+    linear-gradient(90deg,#c9944c,transparent) left top/20px 1px no-repeat,
+    linear-gradient(180deg,#c9944c,transparent) left top/1px 20px no-repeat,
+    linear-gradient(270deg,#c9944c,transparent) right bottom/20px 1px no-repeat,
+    linear-gradient(0deg,#c9944c,transparent) right bottom/1px 20px no-repeat;
+}
+.lity-shader-defs {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.arcane-grain {position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.05;background:#ad9bc3;filter:url(#arcane-brush-grain)}
+.anime-display-title {color:var(--parchment-light);text-shadow:2px 3px #05060b,0 0 24px #f5b04140}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  .anime-display-title em {background-image:linear-gradient(144deg,#fff3d1,#f5b041 60%,#ffe5ae);background-clip:text;-webkit-background-clip:text;color:transparent}
+}
+.ki-aura-hover:is(:hover,:focus-visible){box-shadow:0 0 18px #f5b04173,0 0 38px #00f0ff40}
+.ki-hero{position:relative;isolation:isolate}
+.ki-particles{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.ki-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;border:1px solid #7bcfd9;filter:url(#dbz-ki-turbulence)}
+@keyframes impact-shake {0%,100%{transform:translateX(0)}35%{transform:translate(-2px,1px)}70%{transform:translateX(1px)}}
+@keyframes single-impact{0%{opacity:.24;transform:scale(.98)}100%{opacity:0;transform:scale(1.03)}}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ .impact-button[data-impact="on"]{animation:impact-shake 140ms ease-out}
+ .ki-hero[data-impact="on"] .ki-ring{animation:single-impact 185ms ease-out; background:repeating-conic-gradient(from 8deg at 66% 49%,#ffe5a93b 0 .55deg,transparent .6deg 14deg)}
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active),(prefers-reduced-data:reduce) {
+ .ki-particles,.ki-ring,.arcane-grain{display:none}
+ .ki-aura-hover:is(:hover,:focus-visible){box-shadow:none}
+ .anime-display-title em{background:none;color:inherit}
+}
+.studio-extras{margin-top:.9rem;display:flex;flex-wrap:wrap;gap:.65rem 1.1rem}
+.studio-extras a{color:#ead5a5;text-underline-offset:.23em;font-size:.9rem}
+.studio-extras a:focus-visible{outline:2px solid #9be8e9;outline-offset:.2rem}
+.codex-board{margin:1.3rem 0;padding:clamp(.85rem,2.5vw,1.6rem);border-radius:.8rem}
+.codex-controls{display:flex;flex-wrap:wrap;gap:.6rem 1rem}
+.codex-controls label{display:grid;gap:.25rem;flex:1 1 13rem}
+.codex-controls input,.codex-controls select{background:#111326;color:#f4efe6;min-height:44px;border:1px solid #a688a8;border-radius:.4rem;padding:.5rem;font:inherit;max-width:100%}
+.codex-controls :focus-visible{outline:2px solid #84e1e4;outline-offset:3px}
