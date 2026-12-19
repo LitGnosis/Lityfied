@@ -20,3 +20,7 @@ sent_journal.json
 
 # Generated local Capacitor web bundle; never deploy as the website.
 /dist/
+
+# Python launch wizard and release checks
+__pycache__/
+*.py[cod]
