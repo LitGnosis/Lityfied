@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "prebuild": "node --check public/creator-lab/screenplay.js && node scripts/screenplay-smoke.cjs && node scripts/books-smoke.cjs && node scripts/digital-editions-smoke.mjs"
+    "prebuild": "node --check public/creator-lab/screenplay.js && node scripts/screenplay-smoke.cjs && node scripts/books-smoke.cjs && node scripts/digital-editions-smoke.mjs && node scripts/global-alliances-smoke.cjs"
   },
   "engines": {
     "node": "24.x"
