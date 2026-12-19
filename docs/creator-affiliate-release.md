@@ -5,7 +5,7 @@
 - The closed defaults in `public/config/live-endpoints.js` are intentional. To enable a specific 50% offer, confirm the owner approved it, verify the identified product’s public page and real fulfillment, verify commission with the merchant, and verify the corresponding provider application. Then configure the complete verified record for that single Gumroad merchant. This portal does not create/alter provider offers, payouts or tracking terms. Previously approved offers should be removed if invalidated.
 - The Creator Guild's proposed 70% creator / 30% Lityfied contribution arrangement remains separate and is governed by its own individually signed agreement for eligible licensed work. Founding Patron remains unenrolled pending its existing release gates.
 - The worldwide directory links individually verified listings. Unverified, invite-only and not-yet-published platforms are unlinked. Spotify show-format narrated book editions are not paid audiobook catalog entries or a Tactical Dispatch RSS directory. Confirm exact channel ownership and listing type before additions.
-- The adult portal and matrix are not linked from Lil Lit. Use `node scripts/creator-affiliate-smoke.mjs` for guarded configuration, six locale assets, directory scope and printed family-boundary checks.
+- The adult portal and matrix are not linked from Lil Lit. Use `node scripts/creator-affiliate-smoke.mjs` for guarded configuration, ten locale assets, directory scope and printed family-boundary checks.
 
 ## Exact configuration keys
 

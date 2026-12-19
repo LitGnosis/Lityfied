@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from global_localize import Cue, render_dub
+from global_localize import argos_code, default_voice, Cue, render_dub
 
 SCRIPT = Path(__file__).with_name("global_localize.py")
 SRT = "\ufeff7\r\n00:00:01,050 --> 00:00:02,275\r\nShadows & <b>light</b>\r\n\r\n8\r\n00:00:02.275 --> 00:00:03,750\r\nLantern Valley\r\n"
@@ -17,6 +17,22 @@ class Localize(unittest.TestCase):
         return subprocess.run([sys.executable, str(SCRIPT), str(source),
                                "--target", "en", "--out", str(out), *args],
                               text=True, capture_output=True)
+
+    def test_ten_voice_defaults_respect_regions(self):
+        self.assertEqual(default_voice("en"), "en-US-GuyNeural")
+        self.assertEqual(default_voice("ja-JP"), "ja-JP-KeitaNeural")
+        self.assertEqual(default_voice("ko-KR"), "ko-KR-SunHiNeural")
+        self.assertEqual(default_voice("id-ID"), "id-ID-GadisNeural")
+        self.assertEqual(default_voice("pt-br"), "pt-BR-AntonioNeural")
+        self.assertIsNone(default_voice("pt-PT"))
+        self.assertIsNone(default_voice("es-ES"))
+        for locale in ("en", "es", "pt-BR", "fr", "hi", "ja", "ar", "de", "ko", "id"):
+            self.assertIsNotNone(default_voice(locale))
+
+    def test_argos_brazilian_model_is_not_generic_portuguese(self):
+        self.assertEqual(argos_code("pt-br"), "pb")
+        self.assertEqual(argos_code("pt-PT"), "pt")
+        self.assertEqual(argos_code("es-MX"), "es")
 
     def test_srt_and_vtt_keep_timing(self):
         with tempfile.TemporaryDirectory() as d:

@@ -34,7 +34,7 @@
           <div><label for="creator-handle">Creator handle <span aria-hidden="true">*</span></label><input id="creator-handle" type="text" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="@yourhandle"></div>
           <div><label for="creator-platform">Primary platform</label><select id="creator-platform"><option>TikTok</option><option>YouTube</option><option>Kick</option><option>Rumble</option><option>Telegram</option><option>Instagram</option><option>Other public creator channel</option></select></div>
           <div><label for="creator-region">Country / region <span aria-hidden="true">*</span></label><input id="creator-region" type="text" maxlength="80" autocomplete="off" required placeholder="Country or broad region"></div>
-          <div><label for="creator-language">Preferred language</label><select id="creator-language"><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="ja">日本語</option></select></div>
+          <div><label for="creator-language">Preferred language</label><select id="creator-language"><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="ja">日本語</option><option value="ar" lang="ar">العربية</option><option value="de" lang="de">Deutsch</option><option value="ko" lang="ko">한국어</option><option value="id" lang="id">Bahasa Indonesia</option></select></div>
         </div>
         <div class="actions"><button id="affiliate-draft" class="button" type="button">Prepare email draft</button><button id="affiliate-reset" class="button secondary" type="button">Clear details</button></div>
       </fieldset>
@@ -60,10 +60,14 @@
       <li><a href="/kits/creator/fr.txt" download lang="fr">Français</a></li>
       <li><a href="/kits/creator/hi.txt" download lang="hi">हिन्दी</a></li>
       <li><a href="/kits/creator/ja.txt" download lang="ja">日本語</a></li>
+      <li><a href="/kits/creator/ar.txt" download lang="ar">العربية</a></li>
+      <li><a href="/kits/creator/de.txt" download lang="de">Deutsch</a></li>
+      <li><a href="/kits/creator/ko.txt" download lang="ko">한국어</a></li>
+      <li><a href="/kits/creator/id.txt" download lang="id">Bahasa Indonesia</a></li>
     </ul>
     <div id="kit-picker" hidden>
       <label for="kit-language">Preview language</label>
-      <div class="actions"><select id="kit-language"><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="ja">日本語</option></select><button class="button secondary" id="kit-preview" type="button">Preview kit</button><button class="button secondary" id="kit-copy" type="button" hidden>Copy kit</button></div>
+      <div class="actions"><select id="kit-language"><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="ja">日本語</option><option value="ar" lang="ar">العربية</option><option value="de" lang="de">Deutsch</option><option value="ko" lang="ko">한국어</option><option value="id" lang="id">Bahasa Indonesia</option></select><button class="button secondary" id="kit-preview" type="button">Preview kit</button><button class="button secondary" id="kit-copy" type="button" hidden>Copy kit</button></div>
       <p class="muted" id="kit-status" role="status" aria-live="polite"></p>
       <pre id="kit-text" tabindex="0" hidden></pre>
     </div>

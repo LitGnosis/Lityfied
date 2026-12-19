@@ -2,7 +2,7 @@ import { verifiedCreatorAffiliateOffer } from '/config/live-endpoints.js';
 const $ = id => document.getElementById(id);
 const affiliate = $('affiliate-draft-builder');
 const platforms = ['TikTok','YouTube','Kick','Rumble','Telegram','Instagram','Other public creator channel'];
-const langs = Object.freeze({en:'English',es:'Español',pt:'Português (Brasil)',fr:'Français',hi:'हिन्दी',ja:'日本語'});
+const langs = Object.freeze({en:'English',es:'Español',pt:'Português (Brasil)',fr:'Français',hi:'हिन्दी',ja:'日本語',ar:'العربية',de:'Deutsch',ko:'한국어',id:'Bahasa Indonesia'});
 const offer = verifiedCreatorAffiliateOffer();
 if (offer && $('offer-status') && $('offer-active') && $('offer-apply')) {
   $('offer-status').textContent = `${offer.commissionPercent}% commission applies only to eligible tracked sales of ${offer.offerLabel}, after acceptance under the verified provider’s terms. No sales or earnings are guaranteed.`;
@@ -111,6 +111,7 @@ if (kit) {
       if (current!==generation) return;
       $('kit-text').textContent=text;
       $('kit-text').lang=lang==='pt'?'pt-BR':lang;
+      $('kit-text').dir=lang==='ar'?'rtl':'ltr';
       $('kit-text').hidden=false;
       $('kit-copy').hidden=false;
       $('kit-status').textContent=`${langs[lang]} kit ready.`;

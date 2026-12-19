@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const key = 'lityfied:adult-home-language';
-  const paths = new Set(['/', '/es', '/pt', '/fr', '/hi', '/ja']);
+  const paths = new Set(['/', '/es', '/pt', '/fr', '/hi', '/ja', '/ar', '/de', '/ko', '/id']);
   if (!paths.has(location.pathname)) return;
   const nav = document.querySelector('[data-adult-home-language]');
   if (!nav) return;

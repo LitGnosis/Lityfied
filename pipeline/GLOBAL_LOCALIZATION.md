@@ -40,3 +40,15 @@ The exporter only reads the repository's theater configuration. Its keys also in
 For SRT sources, add `--title "Approved title" --description "Approved description"` to produce localized YouTube title and description candidates in `<out>/publishing/localized_youtube_metadata.json`. After language and rights review, you can copy that file to `publishing/localized_youtube_metadata.json`. Deliver reviewed dubs in `public/media/audio/dubs/<episode>/<locale>.mp3` only if public hosting rights are cleared. Files are not published automatically. Use SRT where a signed-in publisher supports file import; for social editors without that option, create a burned-caption cut or use the platform's native captions and review against the same timing. Availability of separate audio languages depends on the video and YouTube channel permissions.
 
 Treat all automatic translations as drafts. Review matching shot timing, cultural idiom, names, and subtitle reading speed in each target language. Keep Glowville's audience setting and family experience separate.
+
+## Ten-language package and voice notes
+
+The English lane can run without an Argos model. The first-party [Argos model index](https://github.com/argosopentech/argospm-index/blob/main/index.json) lists these directions: en to es, pb (Brazilian Portuguese), fr, hi, ja, ar, de, ko, and id. Install the corresponding translate-en_CODE models via argospm; use locale pt-BR to select pb. The maintainer [states the published model binary license is MIT/CC0](https://github.com/argosopentech/argos-translate/issues/533); dataset terms and provenance can differ. Do not bundle models or claim commercial clearance merely from the repository license. Review the exact artifact, relevant attribution, and translated script before release.
+
+Defaults: en-US, es-MX, pt-BR, fr-FR, hi-IN, ja-JP, ar-SA, de-DE, ko-KR, id-ID. An explicit non-default locale does not silently fall back to a different accent. [Microsoft Azure voice listings](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts) are not a commitment that the unofficial Edge client can use those voices or that commercial redistribution is permitted. No rights or live endpoint availability is asserted.
+
+## Vertical social review export (local, no posting)
+
+    ./pipeline/export_social_vertical.py /path/to/approved-master.mp4 --start 13 --duration 20 --framing fit --out /tmp/hook-review
+
+The tool requires FFmpeg and ffprobe. Fit retains all action within a dark portrait canvas; crop fills portrait and should only be used if the shot was framed for it. It validates 1080×1920 H.264/yuv420p, AAC if source audio is present, duration, and records a JSON manifest. It does not auto-caption, re-time captions, tag a platform, or publish. Inspect composition, captions, audio and rights against the exact export; apply manually edited clip-time captions before delivery.

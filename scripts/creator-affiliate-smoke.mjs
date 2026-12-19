@@ -29,7 +29,7 @@ assert.match(guild,/id="affiliate-onboarding"/);
 assert.match(guild,/70% creator \/ 30% Lityfied/);
 assert.doesNotMatch(guild,/50%/);
 assert.doesNotMatch(guild,/<form|<iframe/);
-for(const locale of ['en','es','pt','fr','hi','ja']) {
+for(const locale of ['en','es','pt','fr','hi','ja','ar','de','ko','id']) {
   assert.ok(read(`public/kits/creator/${locale}.txt`).includes('https://lityfied.com/books'));
   assert.ok(guild.includes(`/kits/creator/${locale}.txt`));
 }
@@ -46,4 +46,4 @@ for (const f of ['public/universe/lil-lit.html','public/lil-lit.html','public/gl
   try { html=read(f); } catch (error) { if(error.code!=='ENOENT') throw error; continue; }
   assert.doesNotMatch(html,/channel-matrix|CreatorAffiliateGuild|creator-affiliate|#affiliate-onboarding/);
 }
-console.log('Creator affiliate: closed by default; strict test offer; six locales; listing categories and family isolation pass');
+console.log('Creator affiliate: closed by default; strict test offer; ten locales; listing categories and family isolation pass');

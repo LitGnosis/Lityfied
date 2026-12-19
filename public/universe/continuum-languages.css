@@ -9,3 +9,10 @@
 
 .codex-languages a[data-preferred="true"] { border-style: dashed; }
 .locale-scope-note { color: #eadff6; font-size: .875rem; }
+
+.compact-codex { background: #180f23; color: #fff4ff; font: 1.05rem/1.7 system-ui,sans-serif; margin: 0; }
+.compact-codex :is(main,header,footer,.codex-languages) { box-sizing: border-box; max-width: 48rem; margin-inline: auto; padding: 1.25rem; }
+.compact-codex a { color: #ffce81; }
+.compact-codex .codex-languages a[aria-current="page"] { color: #20132c; }
+[dir="rtl"] .hero-copy, [dir="rtl"] .card-copy, [dir="rtl"] .passport-panel { text-align: start; }
+[dir="rtl"] .hero h1 { letter-spacing: normal; }

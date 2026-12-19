@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {reconcile} from './affiliate-reconcile.mjs';
+const coverage={from:'2026-01-01',through:'2026-01-31',sales:'reviewed-export',payouts:'reviewed-export'};
+const order={orderRef:'synthetic_order_1',day:'2026-01-04',audience:'adult',campaign:'synthetic-campaign',currency:'USD',gross:2000,refund:500,feeNet:300,commissionNet:600,taxNet:0,sellerNet:600};
+const payout={payoutRef:'synthetic_payout_1',day:'2026-01-12',currency:'USD',amount:600,providerState:'disbursed',settlementEvidenceRef:'synthetic_receipt_1',settlementAmount:600,settlementCurrency:'USD'};
+const run=(o=[order],p=[payout],c=coverage)=>reconcile({version:1,provider:'gumroad',coverage:c,orders:o,payouts:p});
+let r=run();
+assert.equal(r.attributions[0].sellerNet,600);assert.equal(r.attributions[0].refunds,1);assert.equal(r.merchantPayouts[0].matchedSettlement,600);
+assert.equal(run([order,{...order,orderRef:'synthetic_order_2',currency:'EUR'}]).attributions.length,2);
+assert.equal(run([order], [{...payout,settlementEvidenceRef:null,settlementAmount:null,settlementCurrency:null}]).merchantPayouts[0].unmatchedDisbursed,600);
+assert.equal(run([],[],{...coverage,sales:'unverified',payouts:'unverified'}).merchantPayouts,null);
+for(const edit of [{audience:'family'},{sellerNet:250},{day:'2026-01-32'},{orderRef:'customer@example.com'},{buyer:'hidden'}]) assert.throws(()=>run([{...order,...edit}]));
+assert.throws(()=>run([order,order]));
+assert.throws(()=>run([order],[payout,{...payout,payoutRef:'other'}]));
+assert.throws(()=>run([order],[{...payout,settlementAmount:599}]));
+console.log('Offline affiliate reconciliation passed: evidence states, child exclusion, refunds, duplicate denial, settlement matching and currency separation');

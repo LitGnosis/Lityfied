@@ -125,11 +125,15 @@ const copy = {
     "コンティニュアムに広がる世界、その起源や神話を紹介します。",
     "ホームページの言語",
     "一部のコンテンツと資料は引き続き英語で提供されています。"
-  ]
+  ],
+  "ar": ["ar", "العربية", "حكايات يمكنك أن تدخل عالمها.", "ادخل إلى عالم استمرارية الإشراق. شاهد عملًا أصليًا، أو استكشف عالمًا عبر اللعب، أو اصنع عالمك مع Lityfied Studios.", "شاهد العرض", "ادخل صالة الألعاب", "شاهد", "العب", "الموسوعة", "الكتب", "الخزانة والمبدعون", "جواز المعماري", "يظل تقدّمك السابق محفوظًا على هذا الجهاز. وتتابع تحديات جواز المعماري أهداف اللعب والمشاهدات والتأملات كلًا على حدة.", "افتح تحديات جواز المعماري", "اختر تجربتك التالية.", "شبكة العروض", "أفلام قصيرة أصلية ومقاطع دعائية وعروض الاستوديو.", "صالة ألعاب الكون", "العب في متصفحك واستكشف قصصًا تتفرّع بحسب اختياراتك.", "الموسوعة الكونية", "تعرّف على عوالم الاستمرارية وأصولها وأساطيرها.", "لغة الصفحة الرئيسية", "لا تزال بعض التجارب والمواد متاحة باللغة الإنجليزية."],
+  "de": ["de", "Deutsch", "Geschichten, in die du eintauchen kannst.", "Betritt das Illumination Continuum. Schau dir ein Original an, erkunde eine Welt im Spiel oder erschaffe deine eigene mit Lityfied Studios.", "Vorführung ansehen", "Zur Spielhalle", "Ansehen", "Spielen", "Kodex", "Bücher", "Tresor und Kreative", "Architektenpass", "Dein bisheriger Fortschritt bleibt auf diesem Gerät. Die Prüfungen des Architektenpasses erfassen Spielziele, Vorführungen und Reflexionen getrennt.", "Prüfungen des Architektenpasses öffnen", "Wähle dein nächstes Erlebnis.", "Vorführnetzwerk", "Originale Kurzfilme, Trailer und Studiovorführungen.", "Universum-Spielhalle", "Spiele im Browser und entdecke Geschichten mit verzweigten Handlungen.", "Kosmischer Kodex", "Entdecke die Reiche, Ursprünge und Mythen des Continuums.", "Sprache der Startseite", "Einige Erlebnisse und Materialien sind weiterhin auf Englisch verfügbar."],
+  "ko": ["ko", "한국어", "직접 들어가 볼 수 있는 이야기.", "일루미네이션 컨티뉴엄에 들어오세요. 오리지널 작품을 감상하고, 게임으로 세계를 탐험하거나 Lityfied Studios와 나만의 세계를 만들어 보세요.", "상영작 보기", "아케이드 입장", "감상", "플레이", "설정집", "도서", "보관함과 창작자", "아키텍트 패스포트", "이전 진행 상황은 이 기기에 남습니다. 아키텍트 패스포트의 도전 과제는 게임 목표, 작품 감상, 성찰 활동을 따로 기록합니다.", "패스포트 도전 과제 열기", "다음 경험을 선택하세요.", "상영 네트워크", "오리지널 단편, 예고편, 스튜디오 상영작을 만나 보세요.", "유니버스 아케이드", "브라우저 게임과 선택에 따라 달라지는 이야기를 즐겨 보세요.", "코스믹 코덱스", "컨티뉴엄의 여러 세계와 기원, 신화를 알아보세요.", "홈페이지 언어", "일부 콘텐츠와 자료는 아직 영어로 제공됩니다."],
+  "id": ["id", "Bahasa Indonesia", "Cerita yang bisa kamu masuki.", "Masuki Illumination Continuum. Tonton karya orisinal, jelajahi dunia lewat permainan, atau ciptakan duniamu sendiri bersama Lityfied Studios.", "Tonton pemutaran", "Masuk ke arkade", "Tonton", "Mainkan", "Kodeks", "Buku", "Brankas dan Kreator", "Paspor Arsitek", "Progres sebelumnya tetap tersimpan di perangkat ini. Ujian Paspor Arsitek mencatat tujuan permainan, tontonan, dan refleksi secara terpisah.", "Buka ujian Paspor Arsitek", "Pilih pengalaman berikutnya.", "Jaringan Pemutaran", "Film pendek orisinal, cuplikan, dan pemutaran studio.", "Arkade Semesta", "Mainkan gim di peramban dan jelajahi cerita bercabang.", "Kodeks Kosmik", "Kenali dunia, asal-usul, dan mitologi Continuum.", "Bahasa halaman utama", "Beberapa pengalaman dan materi masih tersedia dalam bahasa Inggris."]
 } as const;
 type AdultHomeLocale = keyof typeof copy;
 const origin = "https://lityfied.com";
-const ogLocale = { es: "es_ES", pt: "pt_BR", fr: "fr_FR", hi: "hi_IN", ja: "ja_JP" } as const;
+const ogLocale = { es: "es_ES", pt: "pt_BR", fr: "fr_FR", hi: "hi_IN", ja: "ja_JP", ar: "ar_SA", de: "de_DE", ko: "ko_KR", id: "id_ID" } as const;
 const escapeHTML = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 export function isAdultHomeLocale(locale: string): locale is AdultHomeLocale {
@@ -148,7 +152,7 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
   const canonical = origin + path;
   const title = heading + " | Lityfied Studio";
   const replacements = [
-    ['<html lang="en">', '<html lang="' + lang + '">'],
+    ['<html lang="en">', '<html lang="' + lang + '"' + (locale === 'ar' ? ' dir="rtl"' : '') + '>'],
     ['https://lityfied.com/"><link rel="icon"', canonical + '"><link rel="icon"'],
     ['property="og:url" content="https://lityfied.com/"', 'property="og:url" content="' + canonical + '"'],
     ['>Watch</a>', '>' + watch + '</a>'],

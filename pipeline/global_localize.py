@@ -15,9 +15,27 @@ from pathlib import Path
 STAMP = r"(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})"
 TIMING = re.compile(rf"^{STAMP}[ \t]*-->[ \t]*{STAMP}$")
 LANG = re.compile(r"^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$")
-VOICES = dict(es="es-MX-JorgeNeural", pt="pt-BR-AntonioNeural",
-              fr="fr-FR-HenriNeural", de="de-DE-KatjaNeural",
-              ar="ar-SA-ZariyahNeural", hi="hi-IN-MadhurNeural", ja="ja-JP-KeitaNeural")
+VOICES = {
+    "en-us": "en-US-GuyNeural", "es-mx": "es-MX-JorgeNeural",
+    "pt-br": "pt-BR-AntonioNeural", "fr-fr": "fr-FR-HenriNeural",
+    "de-de": "de-DE-KatjaNeural", "ar-sa": "ar-SA-ZariyahNeural",
+    "hi-in": "hi-IN-MadhurNeural", "ja-jp": "ja-JP-KeitaNeural",
+    "ko-kr": "ko-KR-SunHiNeural", "id-id": "id-ID-GadisNeural",
+}
+
+
+def argos_code(locale):
+    normalized = locale.lower()
+    return "pb" if normalized == "pt-br" else normalized.split("-")[0]
+
+
+def default_voice(locale):
+    normalized = locale.lower()
+    if "-" in normalized:
+        return VOICES.get(normalized)
+    return next((voice for key, voice in VOICES.items()
+                 if key.startswith(normalized + "-")), None)
+
 
 
 @dataclass(frozen=True)
@@ -111,9 +129,9 @@ def validate(cues, dub):
 
 
 def translator(source, target):
-    if source == target:
+    if source.lower() == target.lower():
         return lambda text: text
-    src, dst = [code.split("-")[0] for code in (source, target)]
+    src, dst = map(argos_code, (source, target))
     if src == dst:
         raise ValueError("Regional variants require a human-reviewed translation, not relabeling")
     try:
@@ -259,13 +277,13 @@ def main(argv=None):
                     youtube_keywords[locale] = metadata["keywords"]
                 (local / "metadata.json").write_text(json.dumps({
                     "schemaVersion": 1, "sourceLanguage": a.source, "language": locale,
-                    "processing": "identity" if locale == a.source else "argos",
+                    "processing": "identity" if locale.lower() == a.source.lower() else "argos",
                     "dub": "narration.mp3" if a.dub else None,
                     "status": "review_required", "metadata": metadata,
                     "cues": [{"startMs": c.start, "endMs": c.end, "text": c.text} for c in track],
                 }, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
                 if a.dub:
-                    voice = a.voice or VOICES.get(locale.split("-")[0])
+                    voice = a.voice or default_voice(locale)
                     if not voice:
                         raise ValueError(f"No default voice for {locale}; use --voice")
                     work = workspace / f"audio-{locale}"

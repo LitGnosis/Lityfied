@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.LITYFIED_SMOKE_URL || 'http://127.0.0.1:4883';
-const otherLanguages = ['es', 'pt', 'fr', 'hi', 'ja'];
+const otherLanguages = ['es', 'pt', 'fr', 'hi', 'ja', 'ar', 'de', 'ko', 'id'];
 const familyPages = ['/universe/glowville-lanterns.html', '/universe/glowville-game.html'];
 const otherOrigin = raw => new URL(raw).origin !== new URL(base).origin;
 (async () => {
@@ -32,6 +32,9 @@ const otherOrigin = raw => new URL(raw).origin !== new URL(base).origin;
         assert.match(await p.locator('html').getAttribute('lang'),new RegExp('^'+locale+'(?:-|$)','i'));
         assert(await p.locator('link[rel="canonical"]').count());
         assert(await p.locator('link[hreflang="x-default"]').count());
+        if(locale==='ar') assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
+        const desc = await p.locator('[data-story-copy=programming]').innerText();
+        assert(!/^A signal interrupts/.test(desc), 'Untranslated screening synopsis: '+locale);
         const layout=await p.evaluate(() => ({fits:document.documentElement.scrollWidth<=innerWidth,shift:globalSmokeShifts.reduce((x,y)=>x+y,0)}));
         assert(layout.fits,'Horizontal overflow '+locale+' at '+width);
         assert(layout.shift<0.1,'Unexpected layout shift '+locale+' at '+width+' ('+layout.shift+')');
