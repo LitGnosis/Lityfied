@@ -7,9 +7,10 @@
   const days=Object.freeze(Array.from({length:21},(_,i)=>dayId(i+1)));
   const inviteKinds=Object.freeze({share:'invite:share',welcome:'invite:welcome'});
   const retired=id=>id+':redeemed';
+  const quizId='quiz:illumination-complete';
   const xp=Object.freeze(Object.fromEntries([
     ['theater:programming-complete',25],['theater:illusion-breaker-complete',25],['core:first-surge',30],
-    [inviteKinds.share,50],[inviteKinds.welcome,10],
+    [inviteKinds.share,50],[inviteKinds.welcome,10],[quizId,35],[retired(quizId),0],
     ...Object.values(inviteKinds).map(id=>[retired(id),0]),...days.map(id=>[id,20])
   ]));
   const allowed=id=>typeof id==='string'&&Object.hasOwn(xp,id);
@@ -55,12 +56,13 @@
     try{
       const a=read();
       if(!a.available){w.localStorage.removeItem(key);signal();return true;}
-      // XP resets, but invite bonuses do not become repeatable.
+      // XP resets, but one-time invite and quiz rewards stay redeemed.
       const kept=Object.keys(inviteKinds).filter(kind=>inviteClaimed(kind,a)).map(kind=>retired(inviteKinds[kind]));
+      if(a.ids.includes(quizId)||a.ids.includes(retired(quizId))) kept.push(retired(quizId));
       if(kept.length)w.localStorage.setItem(key,JSON.stringify(kept));
       else w.localStorage.removeItem(key);
       signal();return true;
     }catch{return false;}
   }
-  w.LityfiedScouter=Object.freeze({key,days,milestones,read,record:id=>allowed(id)&&!id.startsWith('invite:')&&set(id,true),inviteClaimed,claimInvite,setDay:(id,complete)=>days.includes(id)&&set(id,complete),reset});
+  w.LityfiedScouter=Object.freeze({key,days,milestones,read,record:id=>allowed(id)&&!id.startsWith('invite:')&&id!==retired(quizId)&&(id!==quizId||!read().ids.includes(retired(quizId)))&&set(id,true),inviteClaimed,claimInvite,setDay:(id,complete)=>days.includes(id)&&set(id,complete),reset});
 })(window);
