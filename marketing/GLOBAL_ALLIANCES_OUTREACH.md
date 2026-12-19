@@ -4,7 +4,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 
 ## First pass: build a shortlist, not a blast
 
-1. Pick one project, one territory or language, and one decision you want the recipient to make. Search LinkedIn with the strings below (use its country filter), then verify the person’s role and the submission route on the organization’s own site. Do not scrape LinkedIn or send to guessed or private addresses.
+1. Pick one project, one territory or language, and one decision you want the recipient to make. Use the search phrases below in a web search with a country or official-domain filter, then verify the person’s role and submission route on the organization’s own site. Do not scrape private data or send to guessed or private addresses.
 2. Check the existing pipeline and sent threads by organization, domain, contact, project and territory before drafting. **Mindvalley and Insight Timer are existing leads.** A new program on the same domain is not a reason to resend an old pitch. Resume the existing thread or dashboard when there is a substantive update. If a submission or send is uncertain, reconcile it before retrying.
 3. Customize the subject and replace every bracketed field with a verified fact. Use one public link and one clear ask. Keep the message and recipient in the private review queue. Confirm local outreach rules, obtain approval for the exact draft and recipient before sending unless a documented standing rule covers them, and respect all opt-outs. Use official forms where requested; do not submit new fees, terms, rights or commitments.
 4. Log date, source, language, territory, category, prior outreach, status, next action and actual evidence in the existing private tracker. Use one follow-up at most, after 7–10 business days when appropriate; don’t follow up on a closed, opted-out or already-resolved route.
@@ -23,7 +23,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 
 - **Mindvalley**: [collaboration help](https://help.mindvalley.com/hc/en-us/articles/57788190321307-How-to-collaborate-with-Mindvalley) directs teacher, author and podcast pitches to the application section on its contact page; [Book Club author route](https://www.mindvalley.com/bookclub/authors) is separate. Reconcile existing pitch first. No eligibility, relationship, or placement implied.
 - **Insight Timer**: [teacher onboarding](https://help.insighttimer.com/support/solutions/articles/67000664779-how-do-i-become-a-teacher-on-insight-timer-) and [content guidance](https://help.insighttimer.com/support/solutions/articles/67000664794-what-kind-of-content-can-i-publish-on-insight-timer-). Use the existing teacher account/submission where available. Uploading is not approval or publication. Respect teacher/content rules and confirm recording/music permissions; send links only once they’re approved for sharing.
-- **LinkedIn**: `("Teacher Relations" OR "Content Partnerships" OR "Author Partnerships") AND ("Mindvalley" OR "Insight Timer")`.
+- **Public web search**: `("Teacher Relations" OR "Content Partnerships" OR "Author Partnerships") AND ("Mindvalley" OR "Insight Timer")`.
 
 **Subject:** Lit Gnosis: a short guided-reflection review
 
@@ -40,7 +40,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 - **Curtis Brown UK**: the [agency’s translation-rights role description](https://api.curtisbrown.co.uk/uploads/68b191dad7635-Translation%20Rights%20Executive%20JD%20Aug%20%2725.pdf) confirms a dedicated rights function, not an invitation to pitch. Verify the current book agent’s list and submission route through the agency before approaching; direct intake was not verified. Do not use the permissions desk as a way around a closed list; confirm the foreign-rights route before sending.
 - **Casanovas & Lynch**: the [agency’s contact page](https://www.casanovaslynch.com/contact.html) says it is not actively seeking new authors; its [foreign clients page](https://www.casanovaslynch.com/foreign-clients.html) distinguishes international co-agency. Do not send an unsolicited manuscript. If an authorized introduction is offered, ask about appropriate co-agency procedures rather than presuming interest.
 - **Watkins**: consult the [publisher’s trade contact directory](https://www.watkinsmediacatalogue.com/contacts) to identify the proper imprint and current submission route; don't assume a sales or publicity address accepts submissions.
-- **LinkedIn**: `("Translation Rights" OR "Foreign Rights" OR "Literary Scout" OR "derechos internacionales") AND ("Curtis Brown" OR "Casanovas" OR "Watkins" OR "London" OR "Barcelona")`.
+- **Public web search**: `("Translation Rights" OR "Foreign Rights" OR "Literary Scout" OR "derechos internacionales") AND ("Curtis Brown" OR "Casanovas" OR "Watkins" OR "London" OR "Barcelona")`.
 
 **Subject:** [Language or territory] translation-rights inquiry | Lit Gnosis
 
@@ -65,7 +65,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 - **Annecy Mifa**: [market overview](https://www.annecyfestival.com/en/the-mifa/mifa-presentation), [exhibition](https://www.annecyfestival.com/en/the-mifa/mifa-exhibition) and [accreditation](https://www.annecyfestival.com/en/take-part/accreditations/mifa-accreditation). Separate market matchmaking, project pitches, screenings and festival submissions. Some directory/market access is paid; check dates, format and eligibility on the applicable edition page.
 - **MIPCOM / MIPJUNIOR**: [MIPCOM Cannes](https://www.mipcom.com/en-gb.html) for broad audiovisual distribution; [MIPJUNIOR](https://www.mipjunior.com/) for kids and family only. Use public participant research and direct introductions first. No registration, travel, screening purchase or accreditation without budget approval.
 - **ASIFA**: use the [official chapter directory](https://asifa.net/who-we-are/chapters/) for a producer referral. A professional association introduction is not a submission or festival selection. For Korea, the [KOCCA company directory](https://welcon.kocca.kr/en/directory/company) is a useful way to look up studio work.
-- **LinkedIn**: `("Animation Producer" OR "Co-Production" OR "Dubbing Producer" OR "Acquisitions") AND ("Annecy" OR "Mifa" OR "MIPCOM" OR "MIPJUNIOR" OR "ASIFA")`.
+- **Public web search**: `("Animation Producer" OR "Co-Production" OR "Dubbing Producer" OR "Acquisitions") AND ("Annecy" OR "Mifa" OR "MIPCOM" OR "MIPJUNIOR" OR "ASIFA")`.
 
 **Subject:** Exploratory [co-production / dubbing] pilot for [one title]
 
@@ -84,7 +84,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 - **WEBTOON Global**: [CANVAS rules](https://www.webtoons.com/en/terms/canvasTermsOfUsePolicy) and [uploading guidelines](https://www.webtoons.com/en/notice/detail?noticeNo=2534). CANVAS self-publishing is not an official series commission. The posting license matters even when ownership stays with the creator; do not upload without approval.
 - **Tapas**: [how to publish](https://help.tapas.io/hc/en-us/articles/115005476687-How-do-I-publish-on-Tapas) for self-publishing and [Premium overview](https://www.creators.tapas.io/premium) for its different commercial program. Do not represent editorial support or monetization as guaranteed.
 - **MANGA Plus Creators**: [Monthly Awards rules](https://mangaplus-creators.jp/mom/about) cover language and eligibility, including the potential exclusion of previously commercially published work. Posting eligible episodes may automatically enter an award. Review both platform terms and contest rights before uploading.
-- **LinkedIn**: `("Webtoon Editor" OR "Comics Acquisitions" OR "Creator Partnerships" OR "Manga Editor") AND ("WEBTOON" OR "Tapas" OR "Shueisha" OR "MANGA Plus")`.
+- **Public web search**: `("Webtoon Editor" OR "Comics Acquisitions" OR "Creator Partnerships" OR "Manga Editor") AND ("WEBTOON" OR "Tapas" OR "Shueisha" OR "MANGA Plus")`.
 
 **Subject:** [The Programming / Illusion Breaker]: vertical-scroll pilot route
 
@@ -101,7 +101,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 - **CcHUB**: [Creative Economy Practice](https://cchub.africa/creative-economy-practice-at-cchub-expands-the-cep-entertainment-hub-to-lagos-empowering-nigerian-storytellers/) matches regional storyteller referrals. Check active cohorts before treating an announcement as an application.
 - **AfricArena**: [official application index](https://www.africarena.com/applications) is primarily an innovation/startup route. Confirm stage, location and fit; seek a sector introduction instead of an ineligible founder application.
 - **Pixelatl / Brazil Games**: use [Pixelatl programs and public roster](https://www.pixelatl.com/es-MX) for animation contacts in Mexico and [Brazil Games](https://brazilgames.org/en/about/) for Brazilian game studios and creator introductions. Do not imply an official affiliate, sponsor, or grant relationship.
-- **LinkedIn**: `("Creative Economy" OR "Animation Producer" OR "Creator Partnerships" OR "Indie Games") AND ("CcHUB" OR "AfricArena" OR "Pixelatl" OR "Brazil Games" OR "Lagos" OR "Nairobi" OR "Cape Town" OR "São Paulo")`.
+- **Public web search**: `("Creative Economy" OR "Animation Producer" OR "Creator Partnerships" OR "Indie Games") AND ("CcHUB" OR "AfricArena" OR "Pixelatl" OR "Brazil Games" OR "Lagos" OR "Nairobi" OR "Cape Town" OR "São Paulo")`.
 
 **Subject:** Introduction request: [city] creator for a small [format] pilot
 
