@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-brand="lityfied">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5b041">
+<meta name="description" content="Reflect on five everyday choices and discover your stage in the Continuum. Free, private by default, and no account required.">
+<title>60-Second Illumination Quiz | Lityfied Studio</title>
+<link rel="canonical" href="https://lityfied.com/illumination/index.html" id="quiz-canonical">
+<link rel="manifest" href="/illumination/manifest.webmanifest">
+<link rel="stylesheet" href="/illumination/quiz.css">
+<script type="module" src="/illumination/quiz.js"></script>
+<script defer src="/illumination/install.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the quiz</a>
+<header class="site-head"><a id="brand-home" href="https://lityfied.com/">Lityfied Studio</a><span>Awaken · Protect · Evolve</span></header>
+<main id="main" class="layout">
+<section aria-labelledby="intro-heading" id="intro">
+<p class="eyebrow">An Illumination Continuum reflection</p>
+<h1 id="intro-heading">Discover your stage in the Continuum</h1>
+<p id="brand-intro">Five choices. One minute. See how you move through the world of the Lit Gnosis Universe.</p>
+<p>Free. No account or email required. Your answers stay on this page.</p>
+<button type="button" class="primary" id="begin" hidden>Start the quiz</button>
+<noscript><p>The interactive quiz needs JavaScript. You can still <a href="https://litgnosis.com/guides/seven-realizations.pdf">read the free guide</a>.</p></noscript>
+</section>
+<section aria-labelledby="prompt" id="question" hidden>
+<p class="eyebrow" id="step-label">Question</p>
+<progress id="quiz-progress" max="5" value="0" aria-label="Questions answered"></progress>
+<h2 tabindex="-1" id="prompt"></h2>
+<div id="answers" role="group" aria-labelledby="prompt"></div>
+<button type="button" class="quiet" id="back">Back</button>
+</section>
+<section aria-labelledby="stage" id="outcome" hidden>
+<p class="eyebrow">Your reflection result</p>
+<h2 tabindex="-1" id="stage"></h2>
+<p id="result-copy"></p>
+<p id="result-xp" role="status" hidden></p>
+<p class="subtle">This fictional archetype reflects your answers today. It is not a diagnosis or measure of spiritual worth.</p>
+<div class="actions">
+<button type="button" class="primary" id="share">Share result</button>
+<button type="button" class="quiet" id="restart">Retake quiz</button>
+</div>
+<p id="share-status" role="status"></p>
+<label id="share-manual" hidden>Share text and link <textarea readonly id="share-text" rows="3"></textarea></label>
+</section>
+<section id="resources" aria-labelledby="resources-title" hidden>
+<h2 id="resources-title">Keep the reflection going</h2>
+<p id="resource-note">Use the free guide and 30-Day Tracker without signing up.</p>
+<ol class="resource-list">
+<li><a href="https://litgnosis.com/guides/seven-realizations.pdf" id="free-guide">Read the free Seven Realizations guide</a></li>
+<li><a href="/illumination/tracker.html" id="quiz-tracker">Open the 30-Day Tracker</a></li>
+</ol>
+<p id="hosted-signup" hidden><a class="primary" id="hosted-link">Get optional welcome emails</a></p>
+<form id="email-form" hidden method="post" action="/api/illumination/subscribe">
+<label for="email">Email address</label>
+<input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+<label class="optin"><input id="optin" name="marketingConsent" type="checkbox" value="true"> Also send me the optional welcome series and offers. I can unsubscribe anytime.</label>
+<p class="subtle">We send your email and optional consent to the mailing service only when you submit. Your answers and result are not sent. See our <a id="privacy-link" href="https://litgnosis.com/privacy.html">privacy notice</a>.</p>
+<button type="submit" class="primary">Email my workbook &amp; tracker</button>
+<p id="email-status" role="status"></p>
+</form>
+</section>
+<section id="books" aria-labelledby="books-title" hidden>
+<h2 id="books-title">Explore the books and audio</h2>
+<a href="https://litgnosis.com/books.html" id="book-link" class="primary">Browse the book catalog</a>
+</section>
+</main>
+<footer><a id="footer-home" href="https://lityfied.com/">Back to Lityfied Studio</a><a href="/embed/ritual">Daily Ritual</a></footer>
+</body>
+</html>
