@@ -24,7 +24,7 @@
    const name=document.createElement('h3');name.textContent=title;
    const detail=document.createElement('p');detail.textContent=meta;
    const play=document.createElement('a');
-   play.className='button';play.href='#lityfied-tv';play.textContent='Play in Lityfied TV';
+   play.className='button';play.href=button.dataset.tvSlug ? '/universe/tv.html?title='+encodeURIComponent(button.dataset.tvSlug)+'#lityfied-tv' : '#lityfied-tv';play.textContent='Play in Lityfied TV';
    play.setAttribute('aria-label','Play '+title+' in Lityfied TV');
    play.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||tvControls.hidden)return;
