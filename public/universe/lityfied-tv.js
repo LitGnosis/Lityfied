@@ -4,6 +4,7 @@
   if (!root) return;
   const player = root.querySelector('#lityfied-tv-player');
   const track = root.querySelector('#lityfied-tv-captions');
+  const share = root.querySelector('#lityfied-tv-share');
   const status = root.querySelector('#lityfied-tv-status');
   const playing = root.querySelector('#lityfied-tv-now');
   const direct = root.querySelector('#lityfied-tv-direct');
@@ -29,7 +30,7 @@
     next.textContent = nextEntry ? 'Next up: ' + nextEntry[0] : 'End of the lineup. Choose a title above to replay.';
     nextButton.disabled = !nextEntry;
   }
-  function choose(index, startAt = null) {
+  function choose(index, startAt = null, shouldPlay = true) {
     const entry = entries[index];
     if (!entry) return;
     const request = ++playRequest;
@@ -59,10 +60,12 @@
     if (startAt !== null && (!cinema || !reload)) player.currentTime = startAt;
     playing.textContent = entry[0] + ' · ' + entry[1];
     direct.href = entry[2];
+    if (share && buttons[index].dataset.tvSlug) share.href = '/universe/tv.html?title=' + encodeURIComponent(buttons[index].dataset.tvSlug) + '#lityfied-tv';
     buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
     updateNext();
     message((startAt === null ? 'Selected: ' : 'Resuming: ') + entry[0] + '.');
     if (cinema && manifest && cinema.mode !== 'mp4') return;
+    if (!shouldPlay) return;
     const errorCount = playerErrors;
     const attempt = player.play();
     if (attempt && typeof attempt.catch === 'function') {
@@ -195,6 +198,9 @@
     memoryPanel.hidden = false;
   }
   updateNext();
+  const requested = new URLSearchParams(window.location.search).getAll('title');
+  const selection = requested.length === 1 && requested[0] ? buttons.findIndex(button => button.dataset.tvSlug === requested[0]) : -1;
+  if (selection > 0) choose(selection, null, false);
   controls.hidden = false;
 })();
 
