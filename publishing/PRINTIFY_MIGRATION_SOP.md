@@ -1,0 +1,8 @@
+# Lit Gnosis merchandise cutover
+
+The Lityfied shopping links open its first-party shop; it sends shoppers to the first-party Lit Gnosis store. Existing orders, products and clearly labeled external purchase options on Lit Gnosis stay intact until equivalent fulfillment is proven. Do not remove the only working purchase path, or describe the slide-out bag as payable before checkout is operational.
+
+1. Map the existing listing to the exact fulfillment SKU, garment and artwork variant. Confirm stock, size chart, print location, landed cost, return ownership, tax treatment, shipment tracking and each available country. Price and availability must come from the verified merchant catalog; unverified designs are not orderable.
+2. Verify the fulfillment account and what a recipient actually sees on the carton, customs paperwork, sender label, and packing slip. Use [the fulfillment guide](WHITE_LABEL_FULFILLMENT_GUIDE.md) and obtain a supplier proof before claiming branded packaging, insert placement, or custom labels. Keep pay-per-order fees, storage costs, and fallback facilities explicit.
+3. Validate single-item and mixed orders in a sandbox. Use authenticated server-side prices and shipping, verify payment exactly once, and keep automatic manufacturing off until refunds, duplicate events and provider failures are tested. Reconcile each paid order with its supplier or hold it for manual review.
+4. Make one verified product available at a time. Only retire its retailer fallback after the owner has verified the complete buying and fulfillment flow. Do not change old orders or payment settings. A test charge, a quote, and an unshipped order do not establish production readiness.

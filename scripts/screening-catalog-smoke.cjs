@@ -68,7 +68,10 @@ for(const item of feed.items){
   const url=new URL(href);
   assert.equal(url.protocol,'https:');
   assert.equal(url.username,'');assert.equal(url.password,'');
-  assert.ok(page.includes(url.hostname==='lityfied.com'?(url.hash.slice(1)||url.pathname):href));
+  if(item.id==='the-programming-teaser'&&href===item.media){
+   const local='/universe/studio-front/programming-teaser-inline.mp4';
+   assert.ok(page.includes(local)&&fs.statSync(path.join(root,local)).size>1000);
+  }else assert.ok(page.includes(url.hostname==='lityfied.com'?(url.hash.slice(1)||url.pathname):href),href);
  }
 }
 console.log('Screening catalog passes: eight allowlisted public entries; no new rights, credentials, private media, or broadcast schedule.');
