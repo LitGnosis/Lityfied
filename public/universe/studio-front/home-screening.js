@@ -5,7 +5,7 @@
   const progress = window.ArchitectProgress;
   if (!progress || !rankLabel) return;
   const saved = progress.read();
-  const rank = [...progress.ranks].reverse().find(([required]) => saved.ids.length >= required);
+  const rank = typeof progress.stageFor === 'function' ? progress.stageFor(saved.ids.length) : null;
   rankLabel.textContent = saved.available && rank ? rank[1] + ' · Local' : 'Local';
  }
  showLocalRank();
