@@ -38,7 +38,9 @@
   stage:$('arcane-stage'),art:$('art'),character:$('character-art'),foreground:$('foreground-art'),
   count:$('act-count'),title:$('act-name'),copy:$('act-copy'),comic:section,status:$('comic-status'),reading:$('comic-treatment'),
   previous:$('previous'),next:$('next'),cycle:$('cycle'),sound:$('sound'),step:$('step-motion'),tilt:$('tilt-motion'),
-  transcript:$('comic-transcript'),story:stories.original,reward:stories.original.reward
+  transcript:$('comic-transcript'),edition:$('comic-edition'),captionBox:$('comic-caption'),captionToggle:$('comic-caption-toggle'),
+  voiceToggle:$('comic-voice-toggle'),scoreToggle:$('comic-score-toggle'),mediaStatus:$('comic-media-status'),
+  story:stories.original,reward:stories.original.reward
  });
  function setStory(key) {
   const story=stories[key]||stories.original;

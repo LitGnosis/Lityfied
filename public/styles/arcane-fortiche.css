@@ -23,3 +23,6 @@
 #comic details li{margin-bottom:.75rem}
 @media(prefers-reduced-motion:reduce){#panel .arcane-plane[data-depth]{transform:none;will-change:auto}}
 @media(forced-colors:active){.arcane-rims,.arcane-grain,.arcane-filigree,.arcane-canvas-stage{filter:none}.arcane-reading .arcane-word{opacity:1}}
+.arcane-edition{display:inline-block;padding:.35rem .68rem;border:1px solid #95764a;border-radius:.28rem;color:#f5dfb4}
+#comic .arcane-caption{margin:.7rem 0 0;padding:.5rem .72rem;background:#070811;color:#faf3e8;border-inline-start:3px solid #c9a36c}
+#comic .arcane-comic-controls button[hidden],#comic .arcane-edition[hidden],#comic .arcane-caption[hidden],#comic #comic-media-status[hidden]{display:none}

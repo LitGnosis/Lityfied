@@ -48,5 +48,7 @@ window.LityfiedCodexLanternComic=Object.freeze({
   ])
  });
  const lantern=Object.freeze({...window.LityfiedCodexLanternComic,descriptor:'2.5D motion comic · Cosmic Codex',look:'lantern',reward:null});
- window.LityfiedComicCatalog=Object.freeze({original,pilot,'illusion-breaker':illusion,lantern});
+ const titles={original,pilot,'illusion-breaker':illusion,lantern};
+ window.LityfiedComicCatalog=Object.freeze(Object.fromEntries(Object.entries(titles).map(([key,story])=>
+   [key,window.LityfiedApprovedEditions?.apply(key,story)??story])));
 })();

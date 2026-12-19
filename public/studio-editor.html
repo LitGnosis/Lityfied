@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow">
+ <title>2.5D Scene Studio | Lityfied</title>
+ <link rel="stylesheet" href="./studio-editor/editor.css">
+ <script defer src="./studio-editor/scene-schema.js"></script>
+ <script defer src="./studio-editor/SceneStudioEditor.js"></script>
+</head>
+<body>
+ <header class="mast">
+  <div><p class="eyebrow">LITYFIED STUDIO <span> / </span> CREATOR TOOLS</p><h1>2.5D Scene Studio</h1></div>
+  <span class="badge">Local workspace</span>
+ </header>
+ <main>
+  <p class="introduction">Build, time and preview illustrated episodes. Preview files stay in this browser tab. <strong>The six-beat Programming pilot is loaded.</strong> Its two existing Lityfied illustrations are temporary previews, not new scene artwork.</p>
+  <div class="workbench">
+   <section class="panel viewer" aria-labelledby="preview-title">
+    <header class="panel-head"><div><p class="eyebrow">01 / FRAME</p><h2 id="preview-title">Cinema preview</h2></div><span id="format-label" class="tag">2.39:1</span></header>
+    <div class="preview-options">
+     <label>Preview framing <select id="framing"><option value="wide">Cinema 2.39:1</option><option value="vertical">Vertical 9:16</option></select></label>
+     <button id="fullscreen-preview" type="button" hidden>Fullscreen preview</button>
+    </div>
+    <div class="preview-frame" id="preview-frame">
+    <div class="stage" id="stage" aria-hidden="true">
+     <div id="camera" class="camera">
+      <div class="plane" data-layer="background"><img alt="" id="visual-background" hidden></div>
+      <div class="mist"></div>
+      <div class="plane" data-layer="character"><img alt="" id="visual-character" hidden></div>
+      <div class="plane" data-layer="foreground"><img alt="" id="visual-foreground" hidden></div>
+     </div>
+     <div class="rims"></div><div class="grain"></div><div class="filigree"></div><div class="impact-layer"></div>
+     <div class="captive"><strong id="stage-title"></strong><span id="stage-caption"></span></div>
+    </div>
+    </div>
+    <div class="transport">
+     <button id="play" class="primary" type="button">Play full sequence</button>
+     <button id="stop" type="button" disabled>Stop</button>
+     <button id="sound" type="button" aria-pressed="false">Sound off</button><audio id="voice-audio" preload="none" hidden></audio><audio id="score-audio" preload="none" hidden></audio>
+     <output id="countdown" aria-label="Time remaining">0:00</output>
+    </div>
+    <progress id="sequence-progress" value="0" max="1" aria-label="Sequence progress"></progress>
+    <p id="live-beat" class="readout" aria-live="polite"></p>
+    <p class="hint">Vertical is a preview, not a 1080×1920 video export. Capture separately with a screen recorder if needed.</p>
+    <svg class="noise-def" width="0" height="0" aria-hidden="true"><defs><filter id="paper-noise"><feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="3" seed="21" stitchTiles="stitch"/></filter></defs></svg>
+   </section>
+   <section class="panel layers" aria-labelledby="layers-title">
+    <header class="panel-head"><div><p class="eyebrow">02 / DEPTH</p><h2 id="layers-title">Shot layers</h2></div><span class="tag" id="layer-beat">Beat 1</span></header>
+    <p class="hint">Drop a PNG, WebP or JPG onto a layer or choose a file. Enter a site path to keep the layer in the export. Files chosen here are preview-only.</p>
+    <div id="layer-slots"></div>
+   </section>
+  </div>
+  <section class="panel timeline" aria-labelledby="timeline-title">
+   <header class="panel-head"><div><p class="eyebrow">03 / CUT</p><h2 id="timeline-title">Scene &amp; subtitle timeline</h2></div><span id="total" class="tag"></span></header>
+   <label class="title-field">Episode title <input id="episode-title" type="text" maxlength="120" autocomplete="off"></label>
+   <div class="timeline-scroll"><ol id="timeline"></ol></div>
+   <div class="actions"><button id="add" type="button">Add beat</button><button id="up" type="button">Move earlier</button><button id="down" type="button">Move later</button><button id="remove" type="button">Delete selected beat</button></div>
+   <div id="inspector">
+    <div class="fields">
+     <label>Act title <input id="beat-title" type="text" maxlength="120" autocomplete="off"></label>
+     <label>Duration (seconds) <input id="duration" type="number" min="1" max="120" step=".1"></label>
+     <label>Camera preset <select id="camera-preset"><option value="still">Still</option><option value="push">Slow push-in</option><option value="pull">Dramatic pull-back</option><option value="shake">Impact shake</option></select></label>
+     <label>Right rim light <select id="rim"><option value="gold">Teal / gold</option><option value="magenta">Teal / crimson</option><option value="off">Off</option></select></label>
+     <label>Ambient cue <select id="cue"><option value="hum">Sub-bass + static</option><option value="fracture">Impact resonance</option><option value="chord">Warm chord + air</option><option value="none">None</option></select></label>
+    </div>
+    <label>Dialogue / caption <textarea id="caption" maxlength="1600" rows="3"></textarea></label>
+    <div class="checks">
+     <label><input id="grain" type="checkbox"> Painterly grain</label>
+     <label><input id="twos" type="checkbox"> 12 fps on twos</label>
+     <label><input id="impact" type="checkbox"> Single impact accent</label>
+    </div>
+    <details id="production-audio"><summary>Production audio &amp; timed captions</summary>
+     <p class="hint">Set narration and score for the selected beat. Files preview locally; only registered site paths are saved in JSON. Enable Sound and press Play to listen.</p>
+     <div id="audio-slots"></div>
+     <label>Timed captions (optional)
+      <span class="hint">One line per cue: Start seconds | End seconds | Caption. Example: <code>0.25 | 2.5 | [A door closes]</code>. Cues cannot overlap. Outside a timed cue the playback caption is blank.</span>
+      <textarea id="caption-cues" rows="4" maxlength="32000" placeholder="0.25 | 2.5 | [A door closes]"></textarea>
+     </label>
+     <p class="hint" id="caption-cues-status" role="status"></p>
+    </details>
+   </div>
+  </section>
+  <section class="panel export" aria-labelledby="export-title">
+   <header class="panel-head"><div><p class="eyebrow">04 / HANDOFF</p><h2 id="export-title">Episode JSON</h2></div><span class="tag">No upload</span></header>
+   <p class="hint">Download or copy the timeline. Export contains site paths, never local files, passwords or image bytes. Import a prior episode to keep editing.</p>
+   <div class="actions"><button class="primary" id="download" type="button">Download episode JSON</button><button id="copy" type="button">Copy episode JSON</button><label class="import-button">Import episode JSON <input type="file" id="import" accept=".json,application/json"></label></div>
+   <div class="actions profile-actions"><button id="profile-save" type="button">Save project to this browser</button><button id="profile-restore" type="button">Restore saved project</button></div>
+   <details><summary>Inspect export</summary><textarea id="export-data" rows="8" aria-label="Episode JSON" readonly></textarea></details>
+  </section>
+  <p id="feedback" role="status"></p>
+ </main>
+ <footer>Local review only. Project saves and exports include path references, not local media files. Nothing is published.</footer>
+</body>
+</html>
