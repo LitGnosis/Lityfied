@@ -27,3 +27,7 @@ Use **Stay Lit.** as the shared short sign-off. Use **Too Lit to Quit.** as a ca
 - Keep creator recruitment, adult promotion, payouts, tracking, and advertising away from Lil Lit and Glowville. This guide adds no claims, rights, offers, placements, prices, or platform changes.
 
 Published reference: [Lit Gnosis founder](https://litgnosis.com/about.html#brand-lines) · [Lityfied founder](https://lityfied.com/founder#brand-lines)
+
+## Official visual marks
+
+Use the official Lit Gnosis logo and candle seal together where an adult brand lockup is appropriate. The original transparent PNGs are at `/assets/brand/official-lit-gnosis-logo.png` and `/assets/brand/official-candle-seal.png` on each site. Keep their pixels, aspect ratios, and alpha channels intact. Do not place either on an opaque box, redesign them, or replace social avatars or site icons without a separate request.
