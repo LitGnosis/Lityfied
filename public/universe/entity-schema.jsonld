@@ -13,7 +13,8 @@
       "parentOrganization": {
         "@id": "https://litgnosis.com/#organization"
       },
-      "alternateName": "Lityfied"
+      "alternateName": "Lityfied",
+      "areaServed": "Worldwide"
     },
     {
       "@type": "Organization",
@@ -35,7 +36,8 @@
         "https://www.tiktok.com/@litgnosis",
         "https://www.wikidata.org/wiki/Q142616946"
       ],
-      "description": "Dallas-based independent publishing, philosophy and multimedia organization founded by Joey Sosa. Lit Gnosis publishes original nonfiction and educational resources; Lityfied Studio is its entertainment and creative technology studio."
+      "description": "Dallas-based independent publishing, philosophy and multimedia organization founded by Joey Sosa. Lit Gnosis publishes original nonfiction and educational resources; Lityfied Studio is its entertainment and creative technology studio.",
+      "areaServed": "Worldwide"
     },
     {
       "@type": "WebSite",
