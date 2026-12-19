@@ -134,7 +134,7 @@ export const worldwideChannelListings = Object.freeze({
   jioSaavn: {released:false,url:''},
   audiomack: {released:false,url:''},
   boomplay: {released:false,url:''},
-  telegram: {released:false,url:''},
+  telegram: {released:true,url:'https://t.me/LitGnosisGlobal'},
   whatsAppChannel: {released:false,url:''},
   youtubeLitGnosis: {released:true,url:'https://www.youtube.com/channel/UCr3wNibi_s3Mck5GvwCV_pA'},
   youtubeJoey: {released:false,url:''}, youtubeEspanol: {released:false,url:''},
