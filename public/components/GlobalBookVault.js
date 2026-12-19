@@ -1,11 +1,16 @@
+import {setupEditionModal} from './UniversalBookEditionModal.js';
+import {setupBookSample} from './BookSamplePreview.js';
 import {books,labels} from '../data/books.js';
 import {endpoints,resources,releasedUrl} from '../config/live-endpoints.js';
 const el=(tag,content,cls)=>{const n=document.createElement(tag);if(content)n.textContent=content;if(cls)n.className=cls;return n;};
 const link=(label,url,cls='button secondary')=>{const a=el('a',label,cls);a.href=url;return a;};
 const root=document.getElementById('book-cards');
+const openEdition=setupEditionModal();
+setupBookSample();
 for(const book of books){
   const card=el('article');card.append(el('p',book.tag,'eyebrow'),el('h3',book.title),el('p',book.description),el('p','Planned formats: '+book.formats.join(' · '),'formats'));
   const channels=el('div',null,'channels');
+  const editions=el('button','Read & listen everywhere','button');editions.type='button';editions.setAttribute('aria-haspopup','dialog');editions.addEventListener('click',()=>openEdition(book,editions));channels.append(editions);
   for(const kind of book.channels){
     const url=releasedUrl(kind,endpoints[book.id]?.[kind]);
     channels.append(url?link(labels[kind],url,kind==='direct'?'button':'button secondary'):el('span',labels[kind]+' — listing not yet linked','unavailable'));

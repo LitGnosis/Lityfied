@@ -11,3 +11,6 @@ Keep auditions and unapproved recordings outside `public/`. Suggested cleared fi
 - `illusion-breaker-beat-01-voice.mp3` through `illusion-breaker-beat-03-voice.mp3`
 
 The editor accepts separate narration and score; export only approved relative public paths. For the existing theater a native voice/underscore cue starts at the beginning of its beat; trim/pad it in your audio editor and register actual duration. Caption cues are independent of audio presence. A native WAV/OGG/MP3 is not published automatically by naming it here. Do not publish a clone or a synthetic audition without the relevant commercial and voice rights. No new voice recordings are included.
+
+## Books
+Place a reviewed, rights-cleared narrated sample at lit-gnosis-sample.mp3 and set digitalEditions.core.sample.released to true. The public excerpt and optional locally generated ambient sound work without any MP3. Never publish a synthetic audition as an approved narration.
