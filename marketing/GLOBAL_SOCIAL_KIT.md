@@ -19,6 +19,27 @@ Use these for rights-cleared art or owned clips only. Link to the studio or book
  
 For Portugal, review PT-BR with a European Portuguese speaker before sending, e.g., “Conheça o universo Lit Gnosis no Lityfied Studio” and “edições em inglês”. Never translate a published title as though the translation were an available edition.
  
+| *The Programming* / teaser | A signal breaks through. The Seeker has one decision: listen, or look away. Explore *The Programming* at Lityfied Studio. | Una señal atraviesa el ruido. El Buscador debe decidir: escuchar o mirar hacia otro lado. Descubre *The Programming* en Lityfied Studio. | Um sinal rompe o ruído. O Buscador precisa decidir: ouvir ou desviar o olhar. Conheça *The Programming* no Lityfied Studio. |
+| *The Programming* / gate | The seventh door opens. There’s a lantern on the floor and no one to tell you what comes next. | Se abre la séptima puerta. Hay una linterna en el suelo y nadie que te diga qué viene después. | A sétima porta se abre. Há uma lanterna no chão e ninguém para dizer o que vem depois. |
+| *Illusion Breaker* / action | One question. One crack in the sky. See what happens when the Architect stops believing the cage. | Una pregunta. Una grieta en el cielo. Descubre qué pasa cuando el Arquitecto deja de creer en la jaula. | Uma pergunta. Uma rachadura no céu. Veja o que acontece quando o Arquiteto deixa de acreditar na prisão. |
+| *Illusion Breaker* / character | The fight isn’t just against what the Architect sees. It’s against what he wants to believe. | La lucha no es solo contra lo que el Arquitecto ve, sino contra lo que quiere creer. | A luta não é só contra o que o Arquiteto vê. É contra o que ele quer acreditar. |
+| *Glowville* / adults only | For families: in Glowville, the smallest light can show someone the way home. Explore this gentle Lil Lit story together. | Para las familias: en Glowville, hasta la luz más pequeña puede mostrarle a alguien el camino a casa. Descubran juntos esta historia de Lil Lit. | Para as famílias: em Glowville, até a menor luz pode mostrar o caminho de casa. Conheçam juntos esta história de Lil Lit. |
+| Personal mastery / prompts | Before you say yes, ask: am I choosing this, or just trying to avoid a difficult conversation? | Antes de decir que sí, pregúntate: ¿estoy eligiendo esto o solo evitando una conversación difícil? | Antes de dizer sim, pergunte a si mesmo: estou escolhendo isso ou só evitando uma conversa difícil? |
+
+For story-specific captions add the checked studio URL or approved live title link (never infer an episode slug or release).
+
+## Bios: three brands × six platforms
+Copy only to verified accounts if separately approved. Descriptions below do not imply an existing profile or streaming schedule. Keep Kick/Rumble branding adult studio or creator-focused; no kid-directed call to action.
+ 
+| Platform | JoeyGotMeLit | Lit Gnosis | Lityfied Studio |
+|---|---|---|---|
+| YouTube | Joey Sosa, author and creator. Stories and conversations about boundaries, awareness, and living intentionally. | Independent publishing on awareness, self-respect and wealth consciousness. Books and audio from Joey Sosa. | Original shorts, animation and interactive storytelling from the Lit Gnosis universe. |
+| TikTok | Joey Sosa. Author. Boundaries, awareness and short stories. | Books and ideas for living intentionally. | Original worlds in short form. Animation, lore and games. |
+| Instagram | Joey Sosa • Author & creator • Living Intentionally Today | Independent books • Awareness, boundaries & wealth consciousness | Independent studio • Original animation, stories & play |
+| Kick | Joey Sosa: author conversations and behind-the-scenes creative sessions. | Discussions about philosophy, publishing and personal mastery. | Creator sessions and behind the scenes from an independent story studio. |
+| Rumble | Joey Sosa: independent author interviews, commentary and storytelling. | Books, audio and conversations about living intentionally. | Independent films, world-building and creative process. |
+| X | Joey Sosa. Author and founder. Stories, self-respect, and the creative process. | Independent publishing. Awaken • Protect • Evolve. | Independent animation, interactive stories and original worlds. |
+
 ## Publish checklist
 1. Pick one CTA: watch or play an approved studio experience, read the book catalogue, or invite a business inquiry. Click through on mobile and desktop while signed out. Do not recycle a watch CTA for a teaser that is not live.
 2. For vertical releases, export 9:16; check title safe zones and picture; listen to the actual export. Add accurate captions and image alt text. Check third-party rights, title/format, no sales/ranking guarantees, language, age category and book availability.
