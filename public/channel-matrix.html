@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Worldwide Channels | Lityfied Studio and Lit Gnosis</title>
+  <meta name="description" content="Find confirmed Lit Gnosis and Joey Sosa listening, video and community channels, with clear status for unverified platform listings.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://lityfied.com/channel-matrix.html">
+  <link rel="stylesheet" href="/styles/creator-guild.css">
+  <script type="module" src="/components/WorldwideChannelMatrix.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="sitebar"><a href="/">Lityfied Studio</a><nav aria-label="Studio navigation"><a href="/watch">Watch</a><a href="/books">Books and audio</a><a href="/guild">Creator Guild</a></nav></header>
+<main id="main">
+  <section class="hero" aria-labelledby="matrix-title">
+    <p class="eyebrow">Lityfied Studio • International distribution</p>
+    <h1 id="matrix-title">Worldwide Channels</h1>
+    <p>Find official public titles and accounts. Links show the specific verified listing, not a platform homepage. Individual availability can vary by territory and account.</p>
+    <a class="button" href="#verified">Verified channels</a>
+    <a class="button secondary" href="#not-verified">Platforms not yet verified</a>
+  </section>
+
+  <section id="verified" class="panel" aria-labelledby="verified-title">
+    <h2 id="verified-title">Verified public listings</h2>
+    <p class="muted">Podcast episodes and book-length narrated editions are listed separately. A show-format book edition on Spotify is not a Tactical Dispatch podcast listing or a paid Spotify Audiobooks catalog entry.</p>
+    <div class="actions" id="channel-filter" hidden>
+      <label for="channel-type">Channel type</label>
+      <select id="channel-type"><option value="all">All types</option><option value="podcast">Podcast</option><option value="audio">Narrated book editions</option><option value="video">Video</option><option value="community">Community</option></select>
+    </div>
+    <p id="verified-empty" role="status" hidden>No verified links in this category yet. See platforms not yet verified below.</p>
+    <div class="matrix-grid" id="verified-list">
+      <article data-channel-type="podcast"><h3>Apple Podcasts</h3><p>L.I.T. Tactical Dispatch, the official Lit Gnosis podcast.</p><a data-channel-key="applePodcasts" href="https://podcasts.apple.com/us/podcast/l-i-t-tactical-dispatch/id6845738586" rel="noopener noreferrer" referrerpolicy="no-referrer">Listen on Apple Podcasts</a></article>
+      <article data-channel-type="podcast"><h3>Amazon Music</h3><p>L.I.T. Tactical Dispatch, the official podcast listing in a verified storefront.</p><a data-channel-key="amazonMusicPodcast" href="https://music.amazon.in/podcasts/5ee47edc-f5d1-4fd1-a6a2-3da6d5245275/l-i-t-tactical-dispatch" rel="noopener noreferrer" referrerpolicy="no-referrer">Listen on Amazon Music</a></article>
+      <article data-channel-type="audio"><h3>Spotify: narrated books</h3><p>Three separately published book-length audio editions, listed in Spotify’s show format.</p><ul>
+        <li><a data-channel-key="spotifyWhereIllusions" href="https://open.spotify.com/show/1skdOKa0WdvH9gU4IaXIpl" rel="noopener noreferrer" referrerpolicy="no-referrer">Where Illusions End and Illumination Begins</a></li>
+        <li><a data-channel-key="spotifyNice" href="https://open.spotify.com/show/10u3Ik3jkwZBypehyo6wu3" rel="noopener noreferrer" referrerpolicy="no-referrer">Nice Gets Played, Lit Gets Respected</a></li>
+        <li><a data-channel-key="spotifyWhy" href="https://open.spotify.com/show/5cNy7CylEaKUeywSEpnRKo" rel="noopener noreferrer" referrerpolicy="no-referrer">Why Being Poor Is Expensive</a></li>
+      </ul></article>
+      <article data-channel-type="community"><h3>Lit Gnosis on Instagram</h3><a data-channel-key="instagramLitGnosis" href="https://www.instagram.com/litgnosisllc/" rel="noopener noreferrer" referrerpolicy="no-referrer">@litgnosisllc on Instagram</a></article>
+      <article data-channel-type="community"><h3>Joey Sosa on X</h3><a data-channel-key="xJoey" href="https://x.com/joeygotmelit" rel="noopener noreferrer" referrerpolicy="no-referrer">@JoeyGotMeLit on X</a></article>
+      <article data-channel-type="video"><h3>Lit Gnosis on TikTok</h3><a data-channel-key="tiktokLitGnosis" href="https://www.tiktok.com/@litgnosis" rel="noopener noreferrer" referrerpolicy="no-referrer">@litgnosis on TikTok</a></article>
+      <article data-channel-type="video"><h3>Lit Gnosis on YouTube</h3><p>The official Lit Gnosis channel, owned by Joey Sosa (@JoeyGotMeLit). This link is not a separate Spanish channel.</p><a data-channel-key="youtubeLitGnosis" href="https://www.youtube.com/channel/UCr3wNibi_s3Mck5GvwCV_pA" rel="noopener noreferrer" referrerpolicy="no-referrer">Watch the official YouTube channel</a></article>
+      <article data-channel-type="video"><h3>Lityfied Studio on Rumble</h3><p>Specific release: the official Lityfied Studio ident. No separate personal or Spanish account is implied.</p><a data-channel-key="rumbleStudioIdent" href="https://rumble.com/v7jzxro-lityfied-studio-ident.html" rel="noopener noreferrer" referrerpolicy="no-referrer">Watch the studio ident on Rumble</a></article>
+    </div>
+  </section>
+
+  <section id="not-verified" class="panel" aria-labelledby="not-verified-title">
+    <h2 id="not-verified-title">Not yet verified for this directory</h2>
+    <p class="muted">No destination is linked here until its ownership, title and public availability can be checked. An existing account, hosting dashboard or distribution plan is not proof the content is public.</p>
+    <ul class="pending-list" id="pending-list">
+      <li data-pending-keys="spotifyDispatch"><b>Spotify for Creators:</b> publisher dashboard; no verified public L.I.T. Tactical Dispatch listening URL here. Use Apple Podcasts or Amazon Music.</li>
+      <li data-pending-keys="jioSaavn audiomack boomplay"><b>JioSaavn, Audiomack, Boomplay:</b> no verified title-specific public listings.</li>
+      <li data-pending-keys="telegram whatsAppChannel"><b>Telegram and WhatsApp Channels:</b> no verified public join link in this directory. This does not imply that private or invite-only channels are closed.</li>
+      <li data-pending-keys="youtubeJoey youtubeEspanol kickJoey kickEspanol rumbleJoey rumbleEspanol tiktokJoey tiktokEspanol"><b>JoeyGotMeLit, Lit Gnosis en español:</b> separate creator properties not currently verified on YouTube, Kick, Rumble or TikTok. Known public releases are listed above by exact scope.</li>
+      <li data-pending-keys="bilibiliJoey bilibiliEspanol niconicoJoey niconicoEspanol"><b>Bilibili and Niconico:</b> no verified official public creator page or release.</li>
+      <li data-pending-keys="instagramJoey xLitGnosis snapchatJoey snapchatLitGnosis">Joey’s Instagram, a separate Lit Gnosis X, and both Snapchat profiles: awaiting exact verified public links.</li>
+    </ul>
+    <p>Prefer to stay on our sites? <a href="/watch">Browse Lityfied screenings</a> or <a href="https://litgnosis.com/audio.html" rel="noopener noreferrer" referrerpolicy="no-referrer">see Lit Gnosis listening options</a>.</p>
+  </section>
+</main>
+<footer class="sitebar"><nav aria-label="Footer navigation"><a href="/">Studio</a><a href="/guild">Creator Guild</a><a href="/legal/privacy">Privacy</a></nav><p>Lit Gnosis • Owned by Joey Sosa (@JoeyGotMeLit). Living Intentionally Today.</p></footer>
+</body>
+</html>

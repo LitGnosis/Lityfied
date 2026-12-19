@@ -11,3 +11,8 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 @media(max-width:450px){.frame-number{font-size:.54rem;top:.45rem;right:.5rem}.feature-art img{object-position:69% center}.feature-caption strong{font-size:1.45rem}}
+/* Three entry points beneath the lineup; same grid rules on all adult home languages. */
+.story-intros {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.story-intros article {min-width:0;padding:.85rem 0}
+.story-intros h3 {margin:.2rem 0 .55rem}
+.story-intros p {margin:0;overflow-wrap:anywhere}

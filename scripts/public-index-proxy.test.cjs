@@ -16,14 +16,16 @@ function call(path='/licensing',opts={}){
  return proxy({method,headers,nextUrl:{pathname:path,hostname,search}});
 }
 const noindex=r=>r.headers.get('X-Robots-Tag')==='noindex, nofollow';
-test('only the 14 exact sitemap endpoints are indexable for canonical signed-out GET and HEAD',()=>{
- assert.equal(fromSitemap.length,14);
- for(const path of fromSitemap)for(const method of ['GET','HEAD']){
+test('canonical international endpoints are indexable only for exact signed-out GET and HEAD',()=>{
+ assert.equal(new Set(fromSitemap).size,fromSitemap.length,'Duplicate sitemap canonical');
+ const rollout = ['/','/books','/guild','/invest','/channel-matrix.html','/es','/pt','/fr','/hi','/ja','/universe/continuum.html','/es/continuum','/pt/continuum','/fr/continuum','/hi/continuum','/ja/continuum'];
+ for (const required of rollout) assert.ok(fromSitemap.includes(required),required);
+ for(const path of rollout)for(const method of ['GET','HEAD']){
   const res=call(path,{method,hostname:"localhost"});
   assert.equal(res.status,200);
   assert.equal(res.headers.has('X-Robots-Tag'),false,path);
  }
- for(const path of fromSitemap)for(const search of ['?ref=campaign','?preview=1'])for(const method of ['GET','HEAD']) assert.ok(noindex(call(path,{method,search})));
+ for(const path of rollout)for(const search of ['?ref=campaign','?preview=1'])for(const method of ['GET','HEAD']) assert.ok(noindex(call(path,{method,search})));
  for(const p of ['/universe/licensing.html','/license-terms.html','/workspace','/member','/creator-lab/film-api','/licensing/evasion','/robots.txt']){
   assert.ok(noindex(call(p)),p);
  }

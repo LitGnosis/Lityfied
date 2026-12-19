@@ -1,0 +1,11 @@
+.codex-language-home { padding-block: 1.25rem; }
+.codex-languages { max-width: 1180px; padding: .35rem clamp(.75rem, 3vw, 2rem); margin-inline: auto; }
+.codex-language-home .codex-languages { margin-inline: 0; padding-inline: 0; }
+.codex-languages ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+.codex-languages a { color: #ffe0a4; background: #22172c; border: 1px solid #725d7f; border-radius: .55rem; display: inline-flex; align-items: center; padding: .2rem .65rem; min-height: 44px; text-underline-offset: .18em; }
+.codex-languages a[aria-current="page"] { color: #20132c; background: #ffe0a4; text-decoration-thickness: .12em; }
+.codex-languages a:focus-visible { outline: 2px solid #ffe0a4; outline-offset: 3px; }
+.codex-languages li { margin: 0; }
+
+.codex-languages a[data-preferred="true"] { border-style: dashed; }
+.locale-scope-note { color: #eadff6; font-size: .875rem; }

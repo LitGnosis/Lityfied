@@ -1,0 +1,15 @@
+# Optional Cloudflare Pages static-asset profile. This is not a live rule update.
+# Stable media names must be revalidated. Never place private assets here.
+/media/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Use content hashes or immutable release versions in filenames; never overwrite.
+/media/fingerprinted/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/robots.txt
+  Cache-Control: public, max-age=300, must-revalidate
+
+/sitemap.xml
+  Cache-Control: public, max-age=300, must-revalidate
