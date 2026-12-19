@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/creator-services', destination: '/creator-services.html' },
     { source: '/books', destination: '/books.html' },
     { source: '/studio-editor', destination: '/studio-editor.html' },
     { source: '/franchise-encyclopedia', destination: '/franchise-encyclopedia/index.html' },
@@ -50,6 +51,7 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/creator-services.html', destination: '/creator-services', permanent: true },
     { source: '/investors', destination: '/invest', permanent: true },
     { source: '/flyer', destination: 'https://litgnosis.com/flyer', permanent: true },
     { source: '/educators', destination: 'https://litgnosis.com/educators', permanent: true },
