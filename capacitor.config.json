@@ -1,0 +1,17 @@
+{
+  "appId": "com.litgnosis.lityfied",
+  "appName": "Lit Gnosis & Lityfied",
+  "webDir": "dist",
+  "backgroundColor": "#05060b",
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#05060b",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#f5b041",
+      "overlaysWebView": false
+    }
+  }
+}
