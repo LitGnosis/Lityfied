@@ -1,0 +1,5 @@
+/* Official Lit Gnosis marks: retain native transparency and aspect ratios. */
+.lg-brand-marks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:clamp(.75rem,4vw,1.75rem);row-gap:.75rem;max-inline-size:100%;margin:.75rem auto 1rem;padding:0}
+.lg-brand-marks img{display:block;height:auto;max-width:100%;border:0;border-radius:0;box-shadow:none;background:transparent;object-fit:contain}
+.lg-brand-marks .lg-brand-mark-logo{width:clamp(5rem,24vw,7.125rem)}
+.lg-brand-marks .lg-brand-mark-seal{width:clamp(2.75rem,15vw,4rem)}
