@@ -11,6 +11,7 @@ for(const [tag,value] of Object.entries({"loc":"https://lityfied.com/universe/wh
 assert.equal(xml.split('<video:video>').length,2);
 assert.ok(get('robots.txt').includes('Sitemap: https://lityfied.com/video-sitemap.xml'));
 assert.ok(get('sitemap.xml').includes('<loc>'+o.url+'</loc>'));
-const featured=tv.split('<section aria-labelledby="featured-documentary-title">')[1].split('</section>')[0];
+const featured=tv.match(/<(aside|section)\b[^>]*aria-labelledby="featured-documentary-title"[^>]*>([\s\S]*?)<\/\1>/)?.[2];
+assert.ok(featured,'featured documentary landmark');
 assert.ok(featured.includes("/universe/who-taught-you-what-counts-as-normal.html")&&!featured.includes('Glowville')&&!featured.includes('After Dark'));
 console.log('One owned documentary: precise rights-safe discovery metadata, iframe and sitemap match.');
