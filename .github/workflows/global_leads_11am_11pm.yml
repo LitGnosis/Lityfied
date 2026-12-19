@@ -1,0 +1,31 @@
+name: Global leads Chicago schedule (counts only)
+on:
+  schedule:
+    - cron: '0 11 * * *'
+      timezone: America/Chicago
+    - cron: '0 23 * * *'
+      timezone: America/Chicago
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: global-lead-discovery-public
+  cancel-in-progress: false
+jobs:
+  discovery-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run tests and count available sources
+        env:
+          CRON_EXPRESSION: ${{ github.event.schedule }}
+        run: |
+          python3 automation/global_lead_engine.py --self-test
+          case "${CRON_EXPRESSION:-}" in
+            "0 11 * * *") python3 automation/global_lead_engine.py --summary-only --slot 11AM_CST ;;
+            "0 23 * * *") python3 automation/global_lead_engine.py --summary-only --slot 11PM_CST ;;
+            *) python3 automation/global_lead_engine.py --summary-only ;;
+          esac
