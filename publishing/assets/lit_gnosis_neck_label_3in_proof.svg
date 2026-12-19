@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3in" height="3in" viewBox="0 0 900 900" role="img" aria-labelledby="name desc">
+  <title id="name">Lit Gnosis 3-inch neck-label proof</title>
+  <desc id="desc">Official Lit Gnosis logo and candle seal on a three-inch artwork board; reserve the lower area for supplier-verified garment size, country of origin, fiber content, company identification and care. This is not an approved production tag.</desc>
+  <!-- Press proof only. Keep this warning on any unapproved export. Remove the proof mask only in the supplier's approved SKU-specific label template. -->
+  <rect width="900" height="900" fill="#141019"/>
+  <rect x="46" y="46" width="808" height="808" rx="15" fill="none" stroke="#bd965a" stroke-width="3"/>
+  <rect x="56" y="56" width="788" height="788" rx="10" fill="none" stroke="#5f4831" stroke-width="1.5"/>
+  <rect x="93" y="98" width="714" height="318" rx="14" fill="#f5eee3"/>
+  <image x="233" y="118" width="242" height="280" xlink:href="../../public/assets/brand/official-lit-gnosis-logo.png" preserveAspectRatio="xMidYMid meet"/>
+  <image x="495" y="169" width="156" height="168" xlink:href="../../public/assets/brand/official-candle-seal.png" preserveAspectRatio="xMidYMid meet"/>
+  <path stroke="#ba8b53" stroke-width="2" d="M148 440h604"/>
+  <text x="450" y="479" text-anchor="middle" font-family="sans-serif" font-size="27" font-weight="bold" letter-spacing="7" fill="#edc47f">STAY LIT.</text>
+  <g id="sku-details-reserved">
+    <rect x="110" y="513" width="680" height="233" rx="8" fill="none" stroke="#edc47f" stroke-width="2" stroke-dasharray="10 8"/>
+    <g fill="#f8eee2" font-family="sans-serif" text-anchor="middle">
+      <text x="450" y="558" font-size="21" font-weight="bold" letter-spacing="2">RESERVED FOR VERIFIED SKU DATA</text>
+      <text x="450" y="605" font-size="23">Size · Country of origin</text>
+      <text x="450" y="645" font-size="23">Fiber content · Responsible company or RN</text>
+      <text x="450" y="685" font-size="23">Care instructions where required</text>
+      <text x="450" y="718" font-size="15">Use the supplier’s verified fields and placement.</text>
+    </g>
+  </g>
+  <g id="proof-mask">
+    <text x="450" y="799" fill="#edc47f" font-family="sans-serif" font-size="19" font-weight="bold" letter-spacing="3" text-anchor="middle">DESIGN PROOF · NOT FOR PRODUCTION</text>
+  </g>
+</svg>
