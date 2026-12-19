@@ -12,7 +12,13 @@
   stat.setAttribute('role','status');
   const passport=make('a','Passport');passport.href='/universe/passport.html#scouter-passport';
   const codex=make('a','Cosmic Codex');codex.href='/universe/cosmic-codex.html';
-  bar.append(make('strong','◈ Scouter','scouter-brand'),stat,passport,codex);
+  const visor=make('details','','scouter-visor');
+  const header=make('summary');header.append(make('strong','◈ Scouter','scouter-brand'),stat);
+  const power=make('p','','scouter-power'), meter=make('progress'), nextLabel=make('p','','scouter-next');
+  meter.setAttribute('aria-label','Progress toward the next Scouter rank');
+  const details=make('div','','scouter-visor-body');
+  details.append(power,meter,nextLabel,passport,codex);
+  visor.append(header,details);bar.append(visor);
   const mount=d.querySelector('[data-scouter-hud]'),main=d.querySelector('main');
   if(mount)mount.append(bar);else if(main)main.before(bar);else d.body.prepend(bar);
 
@@ -45,6 +51,17 @@
   function paint(){
     const a=sc.read();
     stat.textContent=a.available?a.score+' Scouter XP · '+a.milestone[1]:'Scouter storage unavailable';
+    if(a.available){
+      const upcoming=sc.milestones.find(([score])=>score>a.score);
+      power.textContent='Power level: '+(a.score*125+1000).toLocaleString();
+      meter.max=upcoming?upcoming[0]-a.milestone[0]:1;
+      meter.value=upcoming?a.score-a.milestone[0]:1;
+      nextLabel.textContent=upcoming?(upcoming[0]-a.score)+' XP to '+upcoming[1]:'Highest Scouter stage reached.';
+    }else{
+      power.textContent='Power level unavailable.';
+      meter.removeAttribute('value');nextLabel.textContent='';
+    }
+    meter.hidden=!a.available;
     if(cards){
       cards.replaceChildren(...sc.milestones.map(([target,label],i)=>{
         const ok=a.available&&a.score>=target;

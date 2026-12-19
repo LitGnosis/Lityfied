@@ -9,3 +9,9 @@
 .scouter-day input{width:1.2rem;height:1.2rem;flex:none;accent-color:#ffd88f}
 .scouter-panel [data-scouter-reset] input{margin-inline-end:.5rem}
 .scouter-panel [data-scouter-reset] button{margin-top:.75rem;min-height:44px}
+.scouter-visor{width:100%}.scouter-visor summary{cursor:pointer;min-height:44px;padding:.45rem .15rem;line-height:1.45}
+.scouter-visor summary>.scouter-brand{margin:.1rem .65rem .1rem .25rem}
+.scouter-visor-body{margin:.45rem 0;padding:.55rem .8rem;border-inline-start:2px solid #b68c54}
+.scouter-visor-body p{margin:.3rem 0}
+.scouter-visor-body progress{width:min(100%,24rem);accent-color:#f5b041}
+.scouter-visor-body a+a{margin-inline-start:1rem}
