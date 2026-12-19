@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s9Dnkv0bI6+6ewRoTKDsir0yEHjwP1XG0//tw98hKms='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Daily Ritual | Lit Gnosis &amp; Lityfied Studio</title>
+<meta name="description" content="A short daily Lit Gnosis reflection and Cosmic Codex insight.">
+<link rel="canonical" href="https://lityfied.com/embed/ritual">
+<style>
+:root{color-scheme:dark;background:#100b19;color:#f7f1e9;font:400 16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{min-height:100vh;margin:auto;max-width:44rem;padding:clamp(.8rem,5vw,1.55rem);overflow-wrap:anywhere}
+article{border:1px solid #795d34;border-radius:1rem;background:linear-gradient(138deg,#231533,#151020);padding:clamp(.9rem,5vw,1.45rem)}
+h1,h2,p{margin:0}h1{font:700 clamp(1.35rem,5vw,2rem)/1.15 Georgia,serif;margin:.2rem 0 .75rem}
+h2{font-size:.88rem;color:#f4cd91;margin-top:.85rem}time{display:block}
+.eyebrow,time,footer{font-size:.8rem;color:#ded1e5}#pillar{color:#ffd89b;font-weight:700}
+footer{margin-top:.9rem}a{color:#ffd89b;text-underline-offset:.15em}a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main><article aria-labelledby="ritual-title">
+<p class="eyebrow">Lit Gnosis · <span id="pillar">Awaken</span></p>
+<h1 id="ritual-title">Daily Ritual</h1>
+<time id="date"></time>
+<p id="reflection">What part of your plan did you choose, and what part did you inherit?</p>
+<h2>From the Cosmic Codex</h2>
+<p id="codex">A Signal Seeker asks where a rule came from before deciding whether to keep it.</p>
+<footer>Powered by <a href="https://litgnosis.com/" target="_blank" rel="noopener noreferrer">Lit Gnosis</a> &amp; <a href="https://lityfied.com/" target="_blank" rel="noopener noreferrer">Lityfied Studio</a></footer>
+</article></main>
+<script>(()=>{"use strict";const cards=[["Awaken","What part of your plan did you choose, and what part did you inherit?","A Signal Seeker asks where a rule came from before deciding whether to keep it."],["Protect","Name one promise you can keep today without taking on another.","A boundary is a gate you can open deliberately, not a wall you must defend."],["Evolve","Finish one action small enough to do before you make a better plan.","The Codex treats repetition as practice, not proof. Return to what works."],["Awaken","Write one thing you know and one thing you are guessing about the same situation.","The Illusion Breaker learns to separate the signal from the story built around it."],["Protect","What would you decline if you could answer in one respectful sentence?","The Lantern Beyond the Gate is a reminder to carry only what helps you see your next step."],["Evolve","Where could you replace one automatic response with a considered choice?","The Sovereign Architect starts by changing a small pattern, then watches its effect."],["Protect","Leave time for one quiet decision before you offer the rest of the day away.","The Continuum measures a choice by the direction it takes you, not by how loud it feels."]];let day=-1;function show(){const n=Math.floor(Date.now()/86400000);if(n===day)return;day=n;const a=cards[((n%cards.length)+cards.length)%cards.length];["pillar","reflection","codex"].forEach((id,i)=>document.getElementById(id).textContent=a[i]);const date=new Date(n*86400000),t=document.getElementById("date");t.dateTime=date.toISOString().slice(0,10);t.textContent=new Intl.DateTimeFormat("en",{month:"long",day:"numeric",timeZone:"UTC"}).format(date)+" · UTC";}show();setInterval(show,60000);addEventListener("pageshow",show);document.addEventListener("visibilitychange",show);})();</script>
+</body>
+</html>

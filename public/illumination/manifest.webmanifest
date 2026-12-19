@@ -1,0 +1,26 @@
+{
+  "id": "/illumination/index.html",
+  "name": "Lityfied Studio · Illumination",
+  "short_name": "Lityfied",
+  "description": "A short self-reflection quiz and 30-day tracker.",
+  "lang": "en",
+  "start_url": "/illumination/index.html?source=pwa",
+  "scope": "/illumination/",
+  "display": "standalone",
+  "background_color": "#05060b",
+  "theme_color": "#f5b041",
+  "icons": [
+    {
+      "src": "/illumination/app-icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/illumination/app-icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}

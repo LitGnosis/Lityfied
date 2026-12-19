@@ -2,12 +2,19 @@ import type { NextConfig } from 'next';
 
 const security = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ];
 const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: security },
+    // Deny embedding everywhere except the standalone, public Daily Ritual document.
+    { source: '/:path((?!embed/ritual(?:/index\\.html)?$).*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
+    ...['/embed/ritual', '/embed/ritual/index.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'sha256-s9Dnkv0bI6+6ewRoTKDsir0yEHjwP1XG0//tw98hKms='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] })),
+    { source: '/illumination/manifest.webmanifest', headers: [{ key: 'Content-Type', value: 'application/manifest+json' }] },
+    { source: '/illumination/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }] },
     { source: '/studio-licensing/:path*', headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
@@ -26,6 +33,7 @@ const nextConfig: NextConfig = {
   rewrites: async () => [
     { source: '/clippers', destination: '/clippers.html' },
     { source: '/creator-services', destination: '/creator-services.html' },
+    { source: '/embed/ritual', destination: '/embed/ritual/index.html' },
     { source: '/books', destination: '/books.html' },
     { source: '/studio-editor', destination: '/studio-editor.html' },
     { source: '/franchise-encyclopedia', destination: '/franchise-encyclopedia/index.html' },
@@ -58,6 +66,7 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: '/clippers.html', destination: '/clippers', permanent: true },
     { source: '/creator-services.html', destination: '/creator-services', permanent: true },
+    { source: '/illumination', destination: '/illumination/index.html', permanent: false },
     { source: '/investors', destination: '/invest', permanent: true },
     { source: '/flyer', destination: 'https://litgnosis.com/flyer', permanent: true },
     { source: '/educators', destination: 'https://litgnosis.com/educators', permanent: true },

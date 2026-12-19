@@ -19,6 +19,8 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/id/continuum",
 
   "/books",
+  "/illumination/index.html",
+  "/embed/ritual",
   "/licensing",
   "/studio-licensing",
   "/guild",
