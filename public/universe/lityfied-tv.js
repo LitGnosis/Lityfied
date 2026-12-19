@@ -18,6 +18,7 @@
     ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt']
   ];
   if (![player, track, status, playing, direct, continuous, next, nextButton, controls].every(Boolean) || buttons.length !== entries.length) return;
+  const cinema = window.CinemaPlayer ? new window.CinemaPlayer(player) : null;
   const firstPoster = player.poster;
   let active = 0;
   let playRequest = 0;
@@ -32,24 +33,36 @@
     const entry = entries[index];
     if (!entry) return;
     const request = ++playRequest;
-    if (active !== index || player.error) {
+    const manifest = buttons[index].dataset.tvHls;
+    const changed = active !== index || player.error;
+    const reload = changed || (manifest && !player.dataset.hlsSelected);
+    if (reload) {
       const captionMode = track.track && track.track.mode;
       player.pause();
       active = index;
       track.src = entry[3];
       if (captionMode && track.track) track.track.mode = captionMode;
       player.poster = index === 0 ? firstPoster : index === 1 ? '/universe/studio-front/ident.webp' : '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg';
-      player.src = entry[2];
-      player.load();
+      delete player.dataset.hlsSelected;
+      if (cinema && manifest) {
+        player.dataset.hlsSelected = 'true';
+        cinema.load({ mp4: entry[2], manifest, autoplay: true, resumeAt: startAt ?? 0 });
+      } else if (cinema) {
+        cinema.load({ mp4: entry[2], resumeAt: startAt ?? 0 });
+      } else {
+        player.src = entry[2];
+        player.load();
+      }
     } else if (player.ended) {
       player.currentTime = 0;
     }
-    if (startAt !== null) player.currentTime = startAt;
+    if (startAt !== null && (!cinema || !reload)) player.currentTime = startAt;
     playing.textContent = entry[0] + ' · ' + entry[1];
     direct.href = entry[2];
     buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
     updateNext();
     message((startAt === null ? 'Selected: ' : 'Resuming: ') + entry[0] + '.');
+    if (cinema && manifest && cinema.mode !== 'mp4') return;
     const errorCount = playerErrors;
     const attempt = player.play();
     if (attempt && typeof attempt.catch === 'function') {
@@ -64,6 +77,9 @@
   });
   nextButton.addEventListener('click', () => choose(active + 1));
   player.addEventListener('ended', () => {
+    if (active === 2 && player.ended && player.duration > 0 && player.currentTime >= player.duration - 0.5) {
+      window.ArchitectProgress?.record('watch:vespera-ended');
+    }
     if (continuous.checked && entries[active + 1]) {
       choose(active + 1);
     } else {
@@ -71,7 +87,7 @@
     }
   });
   player.addEventListener('error', () => {
-    if (!player.error) return;
+    if (!player.error || (cinema && cinema.mode !== 'mp4')) return;
     playerErrors += 1;
     message(entries[active][0] + ' could not load. Try the direct video link' +
       (entries[active + 1] ? ', play the next title, or choose another title.' : ' or choose another title.'));
@@ -181,3 +197,4 @@
   updateNext();
   controls.hidden = false;
 })();
+

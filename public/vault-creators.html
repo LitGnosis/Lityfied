@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault &amp; Creators | Lityfied Studio</title>
+<link rel="canonical" href="https://lityfied.com/vault-creators.html">
+<meta name="description" content="Explore the Lit Gnosis catalog, discover the Lityfied Creator Lab, or discuss a production or licensing project with the studio.">
+<style>
+:root{color-scheme:dark;--background:#0d0b15;--surface:#161222;--ink:#fbf6ef;--muted:#d2c5df;--gold:#ffd793}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+a{color:var(--gold);text-underline-offset:.24em}a:focus-visible{outline:3px solid #ded0ff;outline-offset:4px}
+header,main,footer{max-width:72rem;margin:auto;padding:1.2rem clamp(1rem,5vw,4rem)}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;border-bottom:1px solid #463953}
+.kicker{color:var(--gold);font-size:.8rem;font-weight:750;letter-spacing:.17em;text-transform:uppercase}
+.hero{padding:clamp(2rem,7vw,6rem) clamp(1rem,4vw,4rem);background:radial-gradient(ellipse at 92% 10%,#432462 0%,transparent 57%),linear-gradient(135deg,#1f172e,#100d18);border:1px solid #4f3e60;border-radius:1.25rem}
+.hero h1{font:700 clamp(2.5rem,8vw,6rem)/1.04 Georgia,serif;letter-spacing:-.045em;margin:.4em 0 .25em}
+p{color:var(--muted)}.hero p{max-width:48ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:1rem}
+article{padding:1.4rem;background:var(--surface);border:1px solid #453650;border-radius:1rem;display:flex;flex-direction:column}
+h2{font:700 1.65rem/1.25 Georgia,serif;margin:.35em 0}
+.cta{align-self:start;margin-top:auto;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+[hidden]{display:none!important}.optional:not([hidden]){display:flex;margin:.7rem 0 0}
+footer{font-size:.88rem}small{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><a href="/">Lityfied Studio</a><span class="kicker">Adult readers &amp; creators</span></header>
+<main>
+<section class="hero">
+<span class="kicker">Lit Gnosis Universe</span>
+<h1>Vault &amp; Creators</h1>
+<p>Read the work behind the universe, explore the Creator Lab, or bring a project to the studio.</p>
+</section>
+<div class="cards">
+<article><span class="kicker">01 / Read</span><h2>Lit Gnosis books</h2><p>Explore the publisher’s catalog, from consciousness and personal boundaries to wealth consciousness.</p><a class="cta" href="https://litgnosis.com/books.html">Browse the official book catalog</a><a data-optional="shop" class="cta optional" hidden>Visit the official shop</a><a data-optional="workbook" class="cta optional" hidden>Explore the workbook</a></article>
+<article><span class="kicker">02 / Create</span><h2>Creator Lab</h2><p>Explore Lityfied’s tools and resources for creators developing stories and visual projects.</p><a class="cta" href="/creator-lab">Explore Creator Lab</a></article>
+<article><span class="kicker">03 / Inquire</span><h2>Studio &amp; licensing</h2><p>Discuss screenings, production or rights. An inquiry is not a booking or a rights grant.</p><a class="cta" href="/studio-licensing">Open the Studio &amp; Licensing Portal</a></article>
+</div>
+<section id="owner-released-offers" hidden><h2>Studio offers</h2><ul></ul></section>
+</main>
+<footer><small>Lit Gnosis • Owned by Joey Sosa (@JoeyGotMeLit). Living Intentionally Today.</small></footer>
+<script type="module">
+import {optionalTargets, validateOptionalTarget, providerOffers, validateProviderOffer} from '/config/monetization.js';
+for (const link of document.querySelectorAll('[data-optional]')) {
+  const key = link.dataset.optional;
+  const url = validateOptionalTarget(key, optionalTargets[key]);
+  if (url) { link.href = url; link.hidden = false; }
+}
+const released = document.getElementById("owner-released-offers");
+const offerLabels = {gumroadPwyw:"View the Gumroad offer",itch:"View the Itch.io release",fourthwallMerch:"View Fourthwall merchandise",printfulMerch:"View Printful merchandise",kofi:"Visit Lit Gnosis on Ko-fi",stripe:"Open approved Stripe checkout"};
+for (const [key, offer] of Object.entries(providerOffers)) {
+  const url = validateProviderOffer(key, offer);
+  if (!url) continue;
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.textContent = offerLabels[key];
+  link.href = url;
+  item.append(link);
+  released.querySelector("ul").append(item);
+  released.hidden = false;
+}
+</script>
+</body>
+</html>

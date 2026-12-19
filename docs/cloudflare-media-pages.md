@@ -1,0 +1,6 @@
+# Optional static media-only build
+This profile is not deployed. From the repo root run `node scripts/package-media-pages.mjs`. It copies only six byte-pinned, previously public assets (three reviewed MP4s and their English caption files), plus static headers and a 404. It never copies the website, private edits, databases, API routes, billing, or environment files. To rebuild, remove only the generated `ops/media-pages/out` first. A changed asset is intentionally rejected pending review.
+
+Use a separate, explicitly approved Pages project, not the site's production hostname. Before any activation, verify same-file hashes, MP4 Range/206 seek behavior, caption MIME/CORS for the chosen embed origin, no unexpected routes, and rights/territory suitability. Until then keep using the existing first-party player, URLs and hosting. No app, analytics, payment or DNS migration.
+
+Cloudflare documents a [25 MiB per-asset limit, 20,000-file Free limit and 500 Free builds per month](https://developers.cloudflare.com/pages/platform/limits/). Its [pricing documentation](https://developers.cloudflare.com/pages/functions/pricing/) distinguishes static delivery from quota-metered Functions. No promise of unrestricted VM, CDN bandwidth, media streaming, or guaranteed availability is made. Verify applicable terms and free limits again before approval.

@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] },
+    { source: '/universe/hls/borrowed-door/:fragment([0-9]+p-[0-9]+\\.m4s)', headers: [{ key: 'Content-Type', value: 'video/mp4' }] },
     { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
