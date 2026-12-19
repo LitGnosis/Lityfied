@@ -2,7 +2,7 @@
 const paths = Object.freeze({
   books: 'https://litgnosis.com/books.html',
   workbook: 'https://litgnosis.com/vault.html',
-  shop: 'https://lit-gnosis.printify.me/products',
+  shop: 'https://lityfied.com/shop',
 });
 export const adultResources = paths;
 export const optionalTargets = Object.freeze({shop: paths.shop, workbook: paths.workbook});

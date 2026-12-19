@@ -8,7 +8,7 @@ input=${1:---print}
   { echo 'Use a checkout path without quote or percent characters.'; exit 2; }
 start='# BEGIN LITYFIED PRIVATE LEAD ENGINE'
 stop='# END LITYFIED PRIVATE LEAD ENGINE'
-block=$(printf '%s\n0 10 * * * umask 077; %s %s --slot 10AM_CST >/dev/null 2>&1\n0 22 * * * umask 077; %s %s --slot 10PM_CST >/dev/null 2>&1\n%s\n' "$start" "'$python_bin'" "'$here/global_lead_engine.py'" "'$python_bin'" "'$here/global_lead_engine.py'" "$stop")
+block=$(printf '%s\n0 11 * * * umask 077; %s %s --slot 11AM_CST >/dev/null 2>&1\n0 23 * * * umask 077; %s %s --slot 11PM_CST >/dev/null 2>&1\n%s\n' "$start" "'$python_bin'" "'$here/global_lead_engine.py'" "'$python_bin'" "'$here/global_lead_engine.py'" "$stop")
 if [[ "$input" == "--print" ]]; then printf '%s\n' "$block"; exit; fi
 system_tz=$(python3 -c 'from pathlib import Path; z=Path("/etc/localtime").resolve(); t=Path("/etc/timezone"); print(str(z).split("zoneinfo/")[-1] if "zoneinfo/" in str(z) else t.read_text().strip() if t.is_file() else "")')
 [[ "$system_tz" == "America/Chicago" ]] || { echo 'Host cron timezone must be America/Chicago. Existing jobs unchanged.'; exit 2; }

@@ -11,6 +11,7 @@
   const continuous = root.querySelector('#lityfied-tv-continuous');
   const next = root.querySelector('#lityfied-tv-next');
   const nextButton = root.querySelector('#lityfied-tv-next-button');
+  const retryButton = root.querySelector('#lityfied-tv-retry');
   const controls = root.querySelector('#lityfied-tv-controls');
   const buttons = Array.from(root.querySelectorAll('button[data-tv-program]'));
   const entries = [
@@ -30,12 +31,13 @@
     next.textContent = nextEntry ? 'Next up: ' + nextEntry[0] : 'End of the lineup. Choose a title above to replay.';
     nextButton.disabled = !nextEntry;
   }
-  function choose(index, startAt = null, shouldPlay = true) {
+  function choose(index, startAt = null, shouldPlay = true, directRetry = false) {
     const entry = entries[index];
     if (!entry) return;
     const request = ++playRequest;
-    const manifest = buttons[index].dataset.tvHls;
-    const changed = active !== index || player.error;
+    const manifest = directRetry ? null : buttons[index].dataset.tvHls;
+    const changed = directRetry || active !== index || player.error;
+    if (retryButton) retryButton.hidden = true;
     const reload = changed || (manifest && !player.dataset.hlsSelected);
     if (reload) {
       const captionModes = tracks.map((element) => element.track.mode);
@@ -74,7 +76,7 @@
     if (share && buttons[index].dataset.tvSlug) share.href = '/universe/tv.html?title=' + encodeURIComponent(buttons[index].dataset.tvSlug) + '#lityfied-tv';
     buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
     updateNext();
-    message((startAt === null ? 'Selected: ' : 'Resuming: ') + entry[0] + '.');
+    message((directRetry ? 'Retrying: ' : startAt === null ? 'Selected: ' : 'Resuming: ') + entry[0] + '.');
     if (cinema && manifest && cinema.mode !== 'mp4') return;
     if (!shouldPlay) return;
     const errorCount = playerErrors;
@@ -100,11 +102,25 @@
       message('Finished: ' + entries[active][0] + '.');
     }
   });
-  player.addEventListener('error', () => {
-    if (!player.error || (cinema && cinema.mode !== 'mp4')) return;
+  retryButton?.addEventListener('click', () => {
+    const resumeAt = player.currentTime;
+    choose(active, Number.isFinite(resumeAt) && resumeAt > 0 ? resumeAt : null, true, true);
+    player.focus();
+  });
+  function showPlaybackError() {
+    if (cinema && cinema.mode !== 'mp4') return;
     playerErrors += 1;
-    message(entries[active][0] + ' could not load. Try the direct video link' +
+    if (retryButton) retryButton.hidden = false;
+    const recover = retryButton ? 'Retry this video, open the direct link' : 'Try the direct video link';
+    message(entries[active][0] + ' could not load. ' + recover +
       (entries[active + 1] ? ', play the next title, or choose another title.' : ' or choose another title.'));
+  }
+  player.addEventListener('error', () => {
+    if (player.error) showPlaybackError();
+  });
+  // For the first, static <source>, browsers can fire only on the child.
+  player.querySelector('source')?.addEventListener('error', () => {
+    if (!player.hasAttribute('src') && !player.dataset.hlsSelected) showPlaybackError();
   });
   document.addEventListener('play', (event) => {
     const other = event.target;
