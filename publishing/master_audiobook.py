@@ -10,12 +10,20 @@ def run(*args):
     return p.stdout,p.stderr
 
 def ff(*args):
-    return run('ffmpeg','-nostdin','-hide_banner','-y',*args)
+    return run('ffmpeg','-nostdin','-hide_banner','-xerror','-y',*args)
 
 def probe(path):
     raw,_=run('ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=codec_name,sample_rate,channels,bit_rate:format=duration','-of','json',path)
     data=json.loads(raw)
     return data['streams'][0],float(data['format']['duration'])
+
+def cbr_192k(path):
+    # MPEG-1 Layer III at 44.1 kHz and 192 kbps uses 626-byte frames,
+    # with a one-byte pad in some frames; an average bit_rate alone is not proof of CBR.
+    raw,_=run('ffprobe','-v','error','-select_streams','a:0','-show_entries',
+              'packet=size','-of','default=noprint_wrappers=1:nokey=1',path)
+    sizes=raw.splitlines()
+    return bool(sizes) and all(size in ('626','627') for size in sizes)
 
 def stats(path, start=None, length=None):
     seek=[] if start is None else ['-ss',str(max(0,start))]
@@ -59,33 +67,38 @@ def master(src,target,channels,room,head,tail):
             ff('-i',narration,'-af','adelay='+str(round(head*1000))+':all=1,apad=pad_dur='+str(tail),'-c:a','pcm_f32le',padded)
         rms,_=stats(padded)
         if not math.isfinite(rms): raise RuntimeError('No measurable narration')
-        gain=-20.5-rms
+        target_lufs, tolerance_lu = -20.0, 0.5
+        integrated=float(loudness(padded,'anull')['input_i'])
+        gain=target_lufs-integrated
         result=None
-        # Adjust RMS independently of LUFS; limiter leaves headroom for MP3 overshoot.
+        # Correct integrated loudness after padding; decoded MP3 is the source of truth.
+        # RMS is a separate submission diagnostic, not a substitute for LUFS.
         for attempt in range(5):
             if abs(gain)>24: raise RuntimeError('Excessive gain required; edit source first.')
             limit=10**((-4.5-attempt*.3)/20)
             ff('-i',padded,'-af',f'volume={gain:.3f}dB,alimiter=limit={limit:.6f}:level=false:latency=true','-ar','44100','-ac',str(channels),'-map_metadata','-1','-c:a','libmp3lame','-b:a','192k','-abr','0',candidate)
             rms,peak=stats(candidate)
             s,d=probe(candidate)
-            fmt_ok=s['codec_name']=='mp3' and s['sample_rate']=='44100' and s['channels']==channels and int(s.get('bit_rate',0))==192000 and 0<d<=7200
+            fmt_ok=s['codec_name']=='mp3' and s['sample_rate']=='44100' and s['channels']==channels and int(s.get('bit_rate',0))==192000 and 0<d<=7200 and cbr_192k(candidate)
             # Inspect decoded true peak as well as decoded sample peak.
-            true_peak=float(loudness(candidate,'anull')['input_tp'])
-            if fmt_ok and -23<=rms<=-18 and peak<=-3 and true_peak<=-3:
+            decoded=loudness(candidate,'anull')
+            integrated=float(decoded['input_i'])
+            true_peak=float(decoded['input_tp'])
+            if fmt_ok and abs(integrated-target_lufs)<=tolerance_lu and -23<=rms<=-18 and peak<=-3 and true_peak<=-3:
                 start_rms,_=stats(candidate,.1,max(.1,head-.2))
                 end_rms,_=stats(candidate,max(0,d-tail+.15),max(.1,tail-.3))
                 def printable(x):return round(x,2) if math.isfinite(x) else None
                 quiet_ok=start_rms<=-60 and end_rms<=-60
                 if not quiet_ok: raise RuntimeError('Decoded head/tail noise exceeds -60 dBFS; review room tone and source edges.')
-                result={'file':target.name,'rms_dbfs':round(rms,2),'sample_peak_dbfs':round(peak,2),'true_peak_dbtp':round(true_peak,2),'sample_rate':44100,'bit_rate':192000,'channels':channels,'duration_seconds':round(d,2),'head_rms_dbfs':printable(start_rms),'tail_rms_dbfs':printable(end_rms),'padding':'recorded room tone' if room else 'digital silence — replace/review before submission','status':'technical preflight passed; listening and retailer review required'}
+                result={'file':target.name,'integrated_lufs':round(integrated,2),'rms_dbfs':round(rms,2),'sample_peak_dbfs':round(peak,2),'true_peak_dbtp':round(true_peak,2),'sample_rate':44100,'bit_rate':192000,'bitrate_mode':'CBR (frame sizes checked)','channels':channels,'duration_seconds':round(d,2),'head_rms_dbfs':printable(start_rms),'tail_rms_dbfs':printable(end_rms),'padding':'recorded room tone' if room else 'digital silence — replace/review before submission','status':'technical preflight passed; listening and retailer review required'}
                 target.parent.mkdir(parents=True,exist_ok=True)
                 # Never overwrite existing masters unless a separate explicit cleanup is performed.
                 with target.open('xb') as out, candidate.open('rb') as inp:
                     import shutil
                     shutil.copyfileobj(inp,out)
                 break
-            gain+=max(-3,min(3,-20.5-rms))
-        if result is None: raise RuntimeError(f'Unable to meet decoded RMS/peak/format target: RMS={rms:.2f}, peak={peak:.2f}, true peak={true_peak:.2f}')
+            gain+=max(-3,min(3,target_lufs-integrated))
+        if result is None: raise RuntimeError(f'Unable to meet decoded loudness/RMS/peak/format gates: LUFS={integrated:.2f}, RMS={rms:.2f}, peak={peak:.2f}, true peak={true_peak:.2f}')
         return result
 
 def main():
@@ -112,7 +125,7 @@ def main():
         try:
             if dest.exists():raise RuntimeError('Master already exists; use a fresh output directory.')
             row=master(src,dest,a.channels,a.room_tone,a.head,a.tail)
-            print(f"PASS {src.name}: RMS {row['rms_dbfs']} dBFS, peak {row['sample_peak_dbfs']} dBFS, true peak {row['true_peak_dbtp']} dBTP")
+            print(f"PASS {src.name}: loudness {row['integrated_lufs']} LUFS, RMS {row['rms_dbfs']} dBFS, peak {row['sample_peak_dbfs']} dBFS, true peak {row['true_peak_dbtp']} dBTP")
         except Exception as exc:
             failed+=1;row={'file':src.name,'status':'failed','reason':str(exc)};print(f'FAIL {src.name}: {exc}',file=sys.stderr)
         records.append(row)
