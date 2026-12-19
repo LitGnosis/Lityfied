@@ -10,11 +10,13 @@ const archive = JSON.parse(read('public/config/live-endpoints.js').match(/INTERV
 test('public studio profiles are readable documents with reciprocal real locale alternates',()=>{
  const sitemap=read('public/sitemap.xml');
  const config=read('next.config.ts');
+ const proxy=read('proxy.ts');
  for(const lang of langs){
   const doc=read('public/universe/joey-sosa-'+lang+'.html');
   assert.match(doc,new RegExp('<html lang="'+lang+'"'));
   assert.ok(doc.includes('<link rel="canonical" href="https://lityfied.com'+clean(lang)+'">'));
   assert.ok(config.includes("source: '"+clean(lang)+"', destination: '/universe/joey-sosa-"+lang+".html'"));
+  assert.ok(proxy.includes('"'+clean(lang)+'",'));
   assert.doesNotMatch(doc,never);
   assert.doesNotMatch(doc,/>undefined</);
   if(lang==='en') assert.match(doc,/href="https:\/\/litgnosis[.]com\/vault[.]html">Free Transformation Workbook<\/a>/);
