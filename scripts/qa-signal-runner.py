@@ -27,6 +27,39 @@ with sync_playwright() as p:
         expect(page.get_by_role("status")).to_contain_text("6/6 signals, 0 hits")
         page.get_by_role("button",name="Restart run").click()
         expect(page.locator("#cue")).to_contain_text("Relay 1")
+        page.reload()
+        page.get_by_label("Pace").select_option("untimed")
+        page.get_by_role("button",name="Start run").click()
+        page.clock.run_for(15000)
+        expect(page.locator("#cue")).to_contain_text("Relay 1")
+        page.get_by_role("button",name="Pause").click()
+        expect(page.get_by_role("button",name="Lock lane")).to_be_disabled()
+        page.get_by_role("button",name="Resume").click()
+        prev=1
+        for i,n in enumerate((1,0,2,1,2,0),1):
+            expect(page.locator("#cue")).to_contain_text(f"Relay {i}")
+            lane=page.locator(f'[data-lane="{n}"]')
+            if mobile:
+                lane.tap()
+            else:
+                for _ in range(abs(n-prev)):
+                    page.keyboard.press("ArrowLeft" if n<prev else "ArrowRight")
+            expect(lane).to_have_attribute("aria-pressed","true")
+            lock=page.get_by_role("button",name="Lock lane")
+            if mobile:
+                lock.tap()
+            else:
+                lock.press("Enter")
+            prev=n
+        expect(page.get_by_role("status")).to_contain_text("6/6 signals, 0 hits")
+        expect(page.get_by_role("button",name="Restart run")).to_be_focused()
+        assert page.evaluate("window.ArchitectProgress.read().ids.length")==4
+        assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
+        page.get_by_label("Pace").select_option("timed")
+        page.get_by_role("button",name="Restart run").click()
+        expect(page.get_by_role("button",name="Lock lane")).to_be_hidden()
+        page.clock.run_for(2320)
+        expect(page.locator("#cue")).to_contain_text("Relay 2")
         page.goto(base+"/universe/passport.html#architect-trials")
         expect(page.locator("#architect-trial-rank")).to_contain_text("Stage 1: The Programmed · 80 XP · 4/23")
         page.reload()
