@@ -173,7 +173,7 @@ export function worldwideChannelUrl(key,entry=worldwideChannelListings[key]) {
     else if(key.startsWith('rumble')) ok=primary(h,'rumble.com')&&/^\/(?:c|user)\/[A-Za-z0-9_.-]+\/?$/.test(p);
     else if(key.startsWith('instagram')) ok=primary(h,'instagram.com')&&/^\/[A-Za-z0-9._]{2,30}\/?$/.test(p)&&!/^\/(?:about|accounts|explore|reels|stories|privacy|legal)\/?$/i.test(p);
     else if(key==='xJoey'||key==='xLitGnosis') ok=(h==='x.com'||h==='twitter.com')&&/^\/[A-Za-z0-9_]{2,15}\/?$/.test(p)&&!/^\/(?:home|explore|i|intent|login|search)\/?$/i.test(p);
-    else if(key.startsWith('snapchat')) ok=primary(h,'snapchat.com')&&/^\/add\/[A-Za-z][A-Za-z0-9_.-]{2,19}\/?$/.test(p);
+    else if(key.startsWith('snapchat')) ok=primary(h,'snapchat.com')&&/^\/(?:add\/|@)[A-Za-z][A-Za-z0-9_.-]{2,19}\/?$/.test(p);
     else if(key.startsWith('tiktok')) ok=primary(h,'tiktok.com')&&/^\/@[A-Za-z0-9_.]{2,30}\/?$/.test(p);
     else if(key.startsWith('bilibili')) ok=h==='space.bilibili.com'&&/^\/\d+\/?$/.test(p);
     else if(key.startsWith('niconico')) ok=primary(h,'nicovideo.jp')&&/^\/user\/\d+\/?$/.test(p);
