@@ -16,6 +16,8 @@ test('public studio profiles are readable documents with reciprocal real locale 
   assert.ok(doc.includes('<link rel="canonical" href="https://lityfied.com'+clean(lang)+'">'));
   assert.ok(config.includes("source: '"+clean(lang)+"', destination: '/universe/joey-sosa-"+lang+".html'"));
   assert.doesNotMatch(doc,never);
+  assert.doesNotMatch(doc,/>undefined</);
+  if(lang==='en') assert.match(doc,/href="https:\/\/litgnosis[.]com\/vault[.]html">Free Transformation Workbook<\/a>/);
   for(const alt of langs) assert.ok(doc.includes('hreflang="'+alt+'" href="https://lityfied.com'+clean(alt)+'"'));
   assert.ok(sitemap.includes('<loc>https://lityfied.com'+clean(lang)+'</loc><priority>0.9</priority>'));
   const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
