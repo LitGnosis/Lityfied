@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440" role="img" aria-labelledby="t d">
+<title id="t">Sovereign Orbit, an original Lityfied wallpaper</title><desc id="d">A violet Outer Ring crystal surrounded by thin gold arcs under an indigo sky.</desc>
+<defs>
+ <radialGradient id="sky"><stop stop-color="#372246"/><stop offset=".58" stop-color="#13253a"/><stop offset="1" stop-color="#05060b"/></radialGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff6c6"/><stop offset=".52" stop-color="#f5b041"/><stop offset="1" stop-color="#77669e"/></linearGradient>
+ <linearGradient id="vio" x2="1" y2=".95"><stop stop-color="#d7a7f4"/><stop offset=".44" stop-color="#692b91"/><stop offset="1" stop-color="#161631"/></linearGradient>
+ <pattern id="stars" width="147" height="103" patternUnits="userSpaceOnUse"><path d="M17 44h2m47 32h1m60-61h2m5 64h1m-89 11h1" stroke="#c6bde5" stroke-opacity=".32" stroke-width="2"/></pattern>
+ <filter id="g"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h2560v1440H0z"/><path fill="url(#stars)" d="M0 0h2560v1440H0z"/>
+<path d="M75 260V75h185m2040 0h185v185m0 920v185h-185m-2040 0H75v-185" fill="none" stroke="url(#gold)" stroke-opacity=".66" stroke-width="3"/>
+<g transform="translate(1280 670)" fill="none" stroke="url(#gold)">
+ <circle r="500" stroke-opacity=".19"/><circle r="438" stroke-opacity=".22" stroke-dasharray="4 18"/>
+ <ellipse rx="593" ry="221" transform="rotate(-18)" stroke-width="4.5"/><ellipse rx="540" ry="239" transform="rotate(44)" stroke-width="3.5"/>
+ <ellipse rx="561" ry="238" transform="rotate(92)" stroke-width="2" stroke-opacity=".58"/>
+ <circle cx="-517" cy="143" r="13" fill="#70def8"/><circle cx="359" cy="293" r="10" fill="#ffc46a"/>
+ <path d="M-715 0H715M0-496V496" stroke-opacity=".17" stroke-dasharray="5 15"/>
+ <path d="M0-333L235-78l-62 270L0 322l-203-181-35-237Z" fill="#b578f1" opacity=".37" filter="url(#g)" stroke="none"/>
+ <path d="M0-306L220-81l-73 228L0 278l-201-149-15-233Z" fill="url(#vio)" stroke-width="5"/>
+ <path d="M0-306L63-72 220-81M63-72L147 147 0 278l-49-247L63-72ZM-216-104l167 135-152 98M0-306L-49 31" stroke="#f0cafe" stroke-opacity=".61" stroke-width="4"/>
+</g>
+<g font-family="system-ui,sans-serif" fill="#f4efe6" text-anchor="middle"><text x="1280" y="1201" font-size="30" letter-spacing="12">LITYFIED STUDIO / OUTER RING</text><text x="1280" y="1266" font-size="44" letter-spacing="7">SOVEREIGN ORBIT</text></g>
+</svg>

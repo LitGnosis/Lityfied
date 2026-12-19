@@ -24,6 +24,8 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/commercial-studio.html",
   "/universe/arcade.html",
   "/universe/signal-runner.html",
+  "/universe/illumination-core.html",
+  "/universe/programming-theater/index.html",
   "/vault-creators.html",
   "/universe/continuum.html",
   "/universe.html",
