@@ -12,8 +12,9 @@
    }
    out.textContent=count?count+(count===1?" guide":" guides"):"No guides match. Try a different word or category.";
  }
- function openQuest(){if(location.hash==="#scouter-quest")document.getElementById("scouter-quest")?.closest("details")?.setAttribute("open","");}
- document.querySelector('#cosmic-index a[href="#scouter-quest"]')?.addEventListener("click",()=>document.getElementById("scouter-quest")?.closest("details")?.setAttribute("open",""));
+ const quest=document.querySelector("[data-scouter-days]")?.closest("details");
+ function openQuest(){if(location.hash==="#scouter-quest"&&quest)quest.open=true;}
+ document.querySelector('#cosmic-index a[href="#scouter-quest"]')?.addEventListener("click",()=>{if(quest)quest.open=true;});
  window.addEventListener("hashchange",openQuest);openQuest();
  q.addEventListener("input",filter);kind.addEventListener("change",filter);
 })();
