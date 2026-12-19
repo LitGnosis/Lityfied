@@ -12,3 +12,8 @@ raw_media/*
 !raw_media/README.txt
 stylized_review/
 pipeline/__pycache__/
+
+# Never commit private email approvals or relay receipts.
+owner_approved.json
+sent_journal.json
+.dispatch-lock/
