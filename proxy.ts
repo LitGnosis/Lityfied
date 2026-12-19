@@ -64,6 +64,22 @@ function publicIndexRequest(request: NextRequest) {
  * This file lives on a migration branch, not the live Vercel deployment.
  */
 export function proxy(request: NextRequest) {
+  const localPath = request.nextUrl.pathname;
+  // Local workshop assets are off by default, even if this branch is deployed.
+  if (localPath === "/studio-editor" || localPath === "/studio-editor.html" ||
+      localPath === "/studio-editor/" || localPath.startsWith("/studio-editor/")) {
+    const host = request.headers.get("host") ?? "";
+    const loopback = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$/i.test(host);
+    const readonly = request.method === "GET" || request.method === "HEAD";
+    if (process.env.LITYFIED_LOCAL_SCENE_EDITOR !== "true" || !loopback || !readonly) {
+      return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+    }
+    const response = NextResponse.next();
+    response.headers.set("X-Lityfied-Local-Editor", "true");
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   if (process.env.RAILWAY_MIGRATION_READONLY !== "true") {
     return NextResponse.next();
   }

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow">
+ <title>2.5D Scene Studio | Lityfied</title>
+ <link rel="stylesheet" href="./studio-editor/editor.css">
+ <script defer src="./studio-editor/scene-schema.js"></script>
+ <script defer src="./studio-editor/SceneStudioEditor.js"></script>
+</head>
+<body>
+ <header class="mast">
+  <div><p class="eyebrow">LITYFIED STUDIO <span> / </span> CREATOR TOOLS</p><h1>2.5D Scene Studio</h1></div>
+  <span class="badge">Local workspace</span>
+ </header>
+ <main>
+  <p class="introduction">Build, time and preview illustrated episodes. Images stay in this browser tab. <strong>The six-beat Programming pilot is loaded.</strong> Its two existing Lityfied illustrations are temporary previews, not new scene artwork.</p>
+  <div class="workbench">
+   <section class="panel viewer" aria-labelledby="preview-title">
+    <header class="panel-head"><div><p class="eyebrow">01 / FRAME</p><h2 id="preview-title">Cinema preview</h2></div><span class="tag">2.39:1</span></header>
+    <div class="stage" id="stage" aria-hidden="true">
+     <div id="camera" class="camera">
+      <div class="plane" data-layer="background"><img alt="" id="visual-background" hidden></div>
+      <div class="mist"></div>
+      <div class="plane" data-layer="character"><img alt="" id="visual-character" hidden></div>
+      <div class="plane" data-layer="foreground"><img alt="" id="visual-foreground" hidden></div>
+     </div>
+     <div class="rims"></div><div class="grain"></div><div class="filigree"></div><div class="impact-layer"></div>
+     <div class="captive"><strong id="stage-title"></strong><span id="stage-caption"></span></div>
+    </div>
+    <div class="transport">
+     <button id="play" class="primary" type="button">Play full sequence</button>
+     <button id="stop" type="button" disabled>Stop</button>
+     <button id="sound" type="button" aria-pressed="false">Ambient sound off</button>
+     <output id="countdown" aria-label="Time remaining">0:00</output>
+    </div>
+    <progress id="sequence-progress" value="0" max="1" aria-label="Sequence progress"></progress>
+    <p id="live-beat" class="readout" aria-live="polite"></p>
+    <svg class="noise-def" width="0" height="0" aria-hidden="true"><defs><filter id="paper-noise"><feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="3" seed="21" stitchTiles="stitch"/></filter></defs></svg>
+   </section>
+   <section class="panel layers" aria-labelledby="layers-title">
+    <header class="panel-head"><div><p class="eyebrow">02 / DEPTH</p><h2 id="layers-title">Shot layers</h2></div><span class="tag" id="layer-beat">Beat 1</span></header>
+    <p class="hint">Drop a PNG, WebP or JPG onto a layer or choose a file. Enter a site path to keep the layer in the export. Files chosen here are preview-only.</p>
+    <div id="layer-slots"></div>
+   </section>
+  </div>
+  <section class="panel timeline" aria-labelledby="timeline-title">
+   <header class="panel-head"><div><p class="eyebrow">03 / CUT</p><h2 id="timeline-title">Scene &amp; subtitle timeline</h2></div><span id="total" class="tag"></span></header>
+   <label class="title-field">Episode title <input id="episode-title" type="text" maxlength="120" autocomplete="off"></label>
+   <div class="timeline-scroll"><ol id="timeline"></ol></div>
+   <div class="actions"><button id="add" type="button">Add beat</button><button id="up" type="button">Move earlier</button><button id="down" type="button">Move later</button><button id="remove" type="button">Delete selected beat</button></div>
+   <div id="inspector">
+    <div class="fields">
+     <label>Act title <input id="beat-title" type="text" maxlength="120" autocomplete="off"></label>
+     <label>Duration (seconds) <input id="duration" type="number" min="1" max="120" step=".1"></label>
+     <label>Camera preset <select id="camera-preset"><option value="still">Still</option><option value="push">Slow push-in</option><option value="pull">Dramatic pull-back</option><option value="shake">Impact shake</option></select></label>
+     <label>Right rim light <select id="rim"><option value="gold">Teal / gold</option><option value="magenta">Teal / crimson</option><option value="off">Off</option></select></label>
+     <label>Ambient cue <select id="cue"><option value="hum">Sub-bass + static</option><option value="fracture">Impact resonance</option><option value="chord">Warm chord + air</option><option value="none">None</option></select></label>
+    </div>
+    <label>Dialogue / caption <textarea id="caption" maxlength="1600" rows="3"></textarea></label>
+    <div class="checks">
+     <label><input id="grain" type="checkbox"> Painterly grain</label>
+     <label><input id="twos" type="checkbox"> 12 fps on twos</label>
+     <label><input id="impact" type="checkbox"> Single impact accent</label>
+    </div>
+   </div>
+  </section>
+  <section class="panel export" aria-labelledby="export-title">
+   <header class="panel-head"><div><p class="eyebrow">04 / HANDOFF</p><h2 id="export-title">Episode JSON</h2></div><span class="tag">No upload</span></header>
+   <p class="hint">Download or copy the timeline. Export contains site paths, never local files, passwords or image bytes. Import a prior episode to keep editing.</p>
+   <div class="actions"><button class="primary" id="download" type="button">Download episode JSON</button><button id="copy" type="button">Copy episode JSON</button><label class="import-button">Import episode JSON <input type="file" id="import" accept=".json,application/json"></label></div>
+   <details><summary>Inspect export</summary><textarea id="export-data" rows="8" aria-label="Episode JSON" readonly></textarea></details>
+  </section>
+  <p id="feedback" role="status"></p>
+ </main>
+ <footer>Local review only. Captions are text; no voice tracks are included and nothing is published.</footer>
+</body>
+</html>
