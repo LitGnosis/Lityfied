@@ -134,7 +134,7 @@ export const worldwideChannelListings = Object.freeze({
   jioSaavn: {released:false,url:''},
   audiomack: {released:false,url:''},
   boomplay: {released:false,url:''},
-  telegram: {released:false,url:''},
+  telegram: {released:true,url:'https://t.me/LitGnosisGlobal'},
   whatsAppChannel: {released:false,url:''},
   youtubeLitGnosis: {released:true,url:'https://www.youtube.com/channel/UCr3wNibi_s3Mck5GvwCV_pA'},
   youtubeJoey: {released:false,url:''}, youtubeEspanol: {released:false,url:''},
@@ -180,3 +180,11 @@ export function worldwideChannelUrl(key,entry=worldwideChannelListings[key]) {
     return ok?u.href:null;
   } catch {return null;}
 }
+
+// Clipper Guild public settings. Leave off until the exact kit is rights-cleared
+// for public access and the provider external link and existing affiliate offer
+// are independently verified. Never put private Drive URLs or credentials here.
+export const clipperGuildEndpoints = Object.freeze({
+  RAW_CLIPPING_DRIVE_URL: Object.freeze({ approvedPublicKit: false, url: '' }),
+  AFFILIATE_SIGNUP_URL: '',
+});
