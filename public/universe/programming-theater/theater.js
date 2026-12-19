@@ -3,8 +3,50 @@
  const $=id=>document.getElementById(id), catalog=window.LityfiedTheaterScreenings, video=$('screen-video');
  if(!catalog||!video)return;
  const helper=window.CinemaPlayer ? new window.CinemaPlayer(video) : null;
- let current='programming',directOnly=false;
- function select(key){
+ let current='programming',directOnly=false,pendingDelivery=null,deliverySerial=0;
+ const screen=$('screen'),format=$('screen-format');
+ format.setAttribute('role','status');
+ function cancelDelivery(){
+  deliverySerial++;
+  pendingDelivery?.events.abort();
+  pendingDelivery=null;
+ }
+ function restoreDelivery(saved){
+  const events=new AbortController(),signal=events.signal, job={saved,events};
+  pendingDelivery=job;
+  const active=()=>pendingDelivery===job&&current===saved.key&&!screen.hidden&&!document.hidden;
+  // Only the chosen delivery of the already-open title is eligible to resume.
+  const finish=()=>{
+   if(!active())return;
+   cancelDelivery();
+   if(!saved.playing)return;
+   const completed=deliverySerial;
+   video.play()?.catch(()=>{
+    if(completed===deliverySerial&&current===saved.key&&!screen.hidden&&!document.hidden&&directOnly===saved.direct){
+     format.textContent=(saved.direct?'Direct MP4':'Adaptive delivery')+'. Press Play to continue.';
+    }
+   });
+  };
+  const ready=()=>{
+   if(!active()||video.readyState<1)return;
+   video.playbackRate=saved.rate;
+   const track=video.querySelector('track')?.track;
+   if(track&&saved.captionMode)track.mode=saved.captionMode;
+   if(saved.time>0&&Number.isFinite(video.duration)){
+    const target=Math.min(saved.time,Math.max(0,video.duration-.05));
+    if(Math.abs(video.currentTime-target)>.025){
+     video.addEventListener('seeked',finish,{once:true,signal});
+     video.currentTime=target;
+     if(video.seeking)return;
+    }
+   }
+   finish();
+  };
+  video.addEventListener('loadedmetadata',ready,{signal});
+  ready();
+ }
+ function select(key,saved=null){
+  cancelDelivery();
   current=key;const item=catalog[key];video.pause();
   $('screen-title').textContent=item.title;$('screen-format').textContent=item.format;
   $('other').textContent=key==='programming'?'Watch The Borrowed Door instead':'Return to The Programming';
@@ -17,9 +59,17 @@
   $('delivery').setAttribute('aria-pressed',String(directOnly));
   $('delivery').textContent=directOnly?'Use adaptive stream':'Use direct MP4';
   if(helper)helper.load({mp4:item.mp4,manifest:directOnly?undefined:item.manifest});else {video.src=item.mp4;video.load();}
+  if(saved){format.textContent=directOnly?'Direct MP4.':'Adaptive HLS where supported; direct MP4 fallback.';restoreDelivery(saved);}
  }
  $('other').addEventListener('click',()=>{directOnly=false;select(current==='programming'?'borrowed':'programming');});
- $('delivery').addEventListener('click',()=>{if(!catalog[current].manifest)return;directOnly=!directOnly;select(current);if(directOnly)$('screen-format').textContent='Direct MP4. Press play to continue.';});
+ $('delivery').addEventListener('click',()=>{
+  if(!catalog[current].manifest||screen.hidden||document.hidden)return;
+  const saved=pendingDelivery?.saved??{
+   key:current,time:video.currentTime,rate:video.playbackRate,
+   captionMode:video.querySelector('track')?.track.mode,playing:!video.paused&&!video.ended
+  };
+  directOnly=!directOnly;select(current,{...saved,direct:directOnly});
+ });
  $('lights').addEventListener('click',()=>{const btn=$('lights'),dim=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',String(dim));btn.textContent=dim?'Restore theater lights':'Dim theater lights';document.body.toggleAttribute('data-theater-dim',dim);});
  video.addEventListener('ended',()=>{
   if(current!=='programming'||!Number.isFinite(video.duration)||video.duration<10)return;
@@ -54,8 +104,8 @@
  }
  function show(mode){
   const comic=mode==='comic'&&Boolean(engine);
-  if(comic)video.pause();
-  section.hidden=!comic;$('screen').hidden=comic;
+  if(comic){cancelDelivery();video.pause();}
+  section.hidden=!comic;screen.hidden=comic;
   $('choose-comic').setAttribute('aria-pressed',String(comic));$('choose-screen').setAttribute('aria-pressed',String(!comic));
   engine?.show(comic);
  }
@@ -87,6 +137,6 @@
  }
  for(const button of buttons)button.addEventListener('click',()=>filter(button.dataset.filter));
  filter('all');
- document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDelivery();video.pause();}});
  select('programming');setStory(initial.key);show(initial.mode);
 })();
