@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "provider": "gumroad",
+  "coverage": {
+    "from": "2026-01-01",
+    "through": "2026-01-31",
+    "sales": "unverified",
+    "payouts": "unverified"
+  },
+  "orders": [],
+  "payouts": []
+}

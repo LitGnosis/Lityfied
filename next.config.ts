@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    // Publish only content-addressed, never-overwritten files in this directory.
+    { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
     { source: '/books', destination: '/books.html' },
@@ -25,6 +27,10 @@ const nextConfig: NextConfig = {
     { source: '/rights', destination: '/universe/rights.html' },
     { source: '/guild', destination: '/universe/guild.html' },
     { source: '/lil-lit', destination: '/universe/lil-lit.html' },
+    { source: '/ar/continuum', destination: '/universe/continuum-ar.html' },
+    { source: '/de/continuum', destination: '/universe/continuum-de.html' },
+    { source: '/ko/continuum', destination: '/universe/continuum-ko.html' },
+    { source: '/id/continuum', destination: '/universe/continuum-id.html' },
     { source: '/es/continuum', destination: '/universe/continuum-es.html' },
     { source: '/pt/continuum', destination: '/universe/continuum-pt.html' },
     { source: '/hi/continuum', destination: '/universe/continuum-hi.html' },
@@ -44,6 +50,7 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/investors', destination: '/invest', permanent: true },
     { source: '/flyer', destination: 'https://litgnosis.com/flyer', permanent: true },
     { source: '/educators', destination: 'https://litgnosis.com/educators', permanent: true },
     { source: '/sell-sheet', destination: 'https://litgnosis.com/sell-sheet', permanent: true },

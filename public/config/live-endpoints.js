@@ -89,3 +89,94 @@ export function editionUrl(kind,entry) {
     return (kind==='audioLibrary'?rules.library:rules[kind]===true)?u.href:null;
   }catch{return null;}
 }
+
+// Affiliate onboarding is intentionally closed until the owner verifies a real
+// merchant product, checkout fulfilment and its exact approved referral terms.
+// Creator Co-Op work and its proposed 70/30 split are not affiliate referrals.
+export const creatorAffiliateOffer = Object.freeze({
+  approved: false,
+  provider: '',
+  signupUrl: '',
+  productUrl: '',
+  offerLabel: '',
+  commissionPercent: null,
+  verifiedOn: '',
+});
+const isIsoDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
+function cleanMerchantUrl(value) {
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    const u=new URL(value);
+    if (u.protocol!=='https:' || u.username || u.password || u.port || u.hash || u.search || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gumroad\.com$/.test(u.hostname)) return null;
+    return u;
+  } catch { return null; }
+}
+export function verifiedCreatorAffiliateOffer(offer=creatorAffiliateOffer) {
+  if (offer?.approved!==true || offer.provider!=='gumroad' || offer.commissionPercent!==50 ||
+      !isIsoDay(offer.verifiedOn) || Date.parse(offer.verifiedOn)>Date.now() ||
+      typeof offer.offerLabel!=='string' || !offer.offerLabel.trim() || offer.offerLabel.length>90) return null;
+  const signup=cleanMerchantUrl(offer.signupUrl);
+  const product=cleanMerchantUrl(offer.productUrl);
+  if (!signup || !product || signup.hostname!==product.hostname ||
+      !/^\/affiliates\/?$/.test(signup.pathname) || !/^\/l\/[A-Za-z0-9_-]+\/?$/.test(product.pathname)) return null;
+  return Object.freeze({signupUrl:signup.href,productUrl:product.href,offerLabel:offer.offerLabel.trim(),commissionPercent:offer.commissionPercent});
+}
+
+// Exact public title/channel destinations, not publisher login or search pages.
+// Change a single entry to released:true only after signed-out title/ownership review.
+export const worldwideChannelListings = Object.freeze({
+  spotifyDispatch: {released:false,url:''},
+  applePodcasts: {released:true,url:'https://podcasts.apple.com/us/podcast/l-i-t-tactical-dispatch/id6845738586'},
+  amazonMusicPodcast: {released:true,url:'https://music.amazon.in/podcasts/5ee47edc-f5d1-4fd1-a6a2-3da6d5245275/l-i-t-tactical-dispatch'},
+  spotifyWhereIllusions: {released:true,url:'https://open.spotify.com/show/1skdOKa0WdvH9gU4IaXIpl'},
+  spotifyNice: {released:true,url:'https://open.spotify.com/show/10u3Ik3jkwZBypehyo6wu3'},
+  spotifyWhy: {released:true,url:'https://open.spotify.com/show/5cNy7CylEaKUeywSEpnRKo'},
+  jioSaavn: {released:false,url:''},
+  audiomack: {released:false,url:''},
+  boomplay: {released:false,url:''},
+  telegram: {released:false,url:''},
+  whatsAppChannel: {released:false,url:''},
+  youtubeLitGnosis: {released:true,url:'https://www.youtube.com/channel/UCr3wNibi_s3Mck5GvwCV_pA'},
+  youtubeJoey: {released:false,url:''}, youtubeEspanol: {released:false,url:''},
+  kickJoey: {released:false,url:''}, kickEspanol: {released:false,url:''},
+  rumbleStudioIdent: {released:true,url:'https://rumble.com/v7jzxro-lityfied-studio-ident.html'},
+  rumbleJoey: {released:false,url:''}, rumbleEspanol: {released:false,url:''},
+  instagramLitGnosis: {released:true,url:'https://www.instagram.com/litgnosisllc/'},
+  instagramJoey: {released:false,url:''},
+  xJoey: {released:true,url:'https://x.com/joeygotmelit'}, xLitGnosis: {released:false,url:''},
+  snapchatJoey: {released:false,url:''}, snapchatLitGnosis: {released:false,url:''},
+  tiktokLitGnosis: {released:true,url:'https://www.tiktok.com/@litgnosis'}, tiktokJoey: {released:false,url:''}, tiktokEspanol: {released:false,url:''},
+  bilibiliJoey: {released:false,url:''}, bilibiliEspanol: {released:false,url:''},
+  niconicoJoey: {released:false,url:''}, niconicoEspanol: {released:false,url:''},
+});
+const profile = /^\/[A-Za-z0-9_][A-Za-z0-9_.-]{1,48}\/?$/;
+const youtubeChannel = /^\/(?:channel\/UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9_.-]{3,40})\/?$/;
+const spotifyShow = /^\/show\/[A-Za-z0-9]{22}\/?$/;
+const primary = (host,base) => host===base || host===`www.${base}`;
+export function worldwideChannelUrl(key,entry=worldwideChannelListings[key]) {
+  if (!Object.hasOwn(worldwideChannelListings,key) || entry?.released!==true || typeof entry.url!=='string') return null;
+  try {
+    const u=new URL(entry.url),h=u.hostname,p=u.pathname;
+    if (u.protocol!=='https:' || u.username || u.password || u.port || u.hash || u.search) return null;
+    let ok=false;
+    if (key.startsWith('spotify')) ok=h==='open.spotify.com'&&spotifyShow.test(p);
+    else if (key==='applePodcasts') ok=h==='podcasts.apple.com'&&/^\/[a-z]{2}\/podcast\/[A-Za-z0-9-]+\/id\d+\/?$/.test(p);
+    else if (key==='amazonMusicPodcast') ok=/^music\.amazon\.(?:com|in|de|it|fr|es|ca|com\.au|co\.jp|co\.uk|com\.br|com\.mx)$/.test(h)&&/^\/podcasts\/[a-f0-9-]{36}(?:\/[A-Za-z0-9-]+)?\/?$/.test(p);
+    else if(key==='jioSaavn') ok=primary(h,'jiosaavn.com')&&/^\/(?:shows|album)\/[A-Za-z0-9,._%-]+\/[A-Za-z0-9,._%-]+\/?$/.test(p);
+    else if(key==='audiomack') ok=primary(h,'audiomack.com')&&/^\/[A-Za-z0-9_-]+\/(?:song|album)\/[A-Za-z0-9_-]+\/?$/.test(p);
+    else if(key==='boomplay') ok=primary(h,'boomplay.com')&&/^\/(?:podcasts|albums|songs)\/\d+\/?$/.test(p);
+    else if(key==='telegram') ok=h==='t.me'&&/^\/(?:s\/)?[A-Za-z][A-Za-z0-9_]{4,31}\/?$/.test(p);
+    else if(key==='whatsAppChannel') ok=primary(h,'whatsapp.com')&&/^\/channel\/[A-Za-z0-9]{12,40}\/?$/.test(p);
+    else if(key.startsWith('youtube')) ok=primary(h,'youtube.com')&&youtubeChannel.test(p);
+    else if(key.startsWith('kick')) ok=primary(h,'kick.com')&&profile.test(p)&&!/^\/(?:login|signup|settings|categories|browse|search|admin)\/?$/i.test(p);
+    else if(key==='rumbleStudioIdent') ok=primary(h,'rumble.com')&&/^\/v[a-z0-9]+-[a-z0-9-]+\.html$/.test(p);
+    else if(key.startsWith('rumble')) ok=primary(h,'rumble.com')&&/^\/(?:c|user)\/[A-Za-z0-9_.-]+\/?$/.test(p);
+    else if(key.startsWith('instagram')) ok=primary(h,'instagram.com')&&/^\/[A-Za-z0-9._]{2,30}\/?$/.test(p)&&!/^\/(?:about|accounts|explore|reels|stories|privacy|legal)\/?$/i.test(p);
+    else if(key==='xJoey'||key==='xLitGnosis') ok=(h==='x.com'||h==='twitter.com')&&/^\/[A-Za-z0-9_]{2,15}\/?$/.test(p)&&!/^\/(?:home|explore|i|intent|login|search)\/?$/i.test(p);
+    else if(key.startsWith('snapchat')) ok=primary(h,'snapchat.com')&&/^\/add\/[A-Za-z][A-Za-z0-9_.-]{2,19}\/?$/.test(p);
+    else if(key.startsWith('tiktok')) ok=primary(h,'tiktok.com')&&/^\/@[A-Za-z0-9_.]{2,30}\/?$/.test(p);
+    else if(key.startsWith('bilibili')) ok=h==='space.bilibili.com'&&/^\/\d+\/?$/.test(p);
+    else if(key.startsWith('niconico')) ok=primary(h,'nicovideo.jp')&&/^\/user\/\d+\/?$/.test(p);
+    return ok?u.href:null;
+  } catch {return null;}
+}
