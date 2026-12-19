@@ -1,0 +1,12 @@
+:root{color-scheme:dark;--ground:#0c0812;--panel:#191125;--gold:#f5be67;--text:#fff8ed;--muted:#ddcfe3;font:1rem/1.6 system-ui,sans-serif;color:var(--text);background:#0c0812}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,45rem);margin:auto;padding:2rem 0}
+header{margin:1.5rem 0}h1,h2,p{margin:.25rem 0 .55rem}h1{font:700 clamp(2rem,8vw,3.4rem)/1.1 Georgia,serif}h2{font:700 1.35rem Georgia,serif}
+.brand{color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-size:.85rem;font-weight:700}nav a{color:var(--gold);text-underline-offset:.2em}
+section{margin:1rem 0;padding:1rem;border:1px solid #665074;border-radius:1rem;background:var(--panel)}
+#tracker-note{color:var(--muted);font-size:.88rem}progress{width:100%;accent-color:var(--gold);height:.7rem}
+#tracker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.8rem,1fr));gap:.5rem;margin:.9rem 0}
+button{padding:.55rem;min-height:44px;border:1px solid #856e98;border-radius:.55rem;background:#23182d;color:var(--text);font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#130d18;background:var(--gold);border-color:var(--gold);font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.illumination-install{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.illumination-install p{flex-basis:100%;font-size:.9rem}
+[hidden]{display:none!important}
