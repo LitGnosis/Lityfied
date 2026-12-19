@@ -37,7 +37,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 
 ## 2. London and Barcelona: foreign rights
 
-- **Curtis Brown UK**: start with the [agency’s submissions guidance](https://www.curtisbrown.co.uk/page/submissions) and verify the current book agent’s list and intake before approaching. Do not use the permissions desk as a way around a closed list; confirm the foreign-rights route before sending.
+- **Curtis Brown UK**: the [agency’s translation-rights role description](https://api.curtisbrown.co.uk/uploads/68b191dad7635-Translation%20Rights%20Executive%20JD%20Aug%20%2725.pdf) confirms a dedicated rights function, not an invitation to pitch. Verify the current book agent’s list and submission route through the agency before approaching; direct intake was not verified. Do not use the permissions desk as a way around a closed list; confirm the foreign-rights route before sending.
 - **Casanovas & Lynch**: the [agency’s contact page](https://www.casanovaslynch.com/contact.html) says it is not actively seeking new authors; its [foreign clients page](https://www.casanovaslynch.com/foreign-clients.html) distinguishes international co-agency. Do not send an unsolicited manuscript. If an authorized introduction is offered, ask about appropriate co-agency procedures rather than presuming interest.
 - **Watkins**: consult the [publisher’s trade contact directory](https://www.watkinsmediacatalogue.com/contacts) to identify the proper imprint and current submission route; don't assume a sales or publicity address accepts submissions.
 - **LinkedIn**: `("Translation Rights" OR "Foreign Rights" OR "Literary Scout" OR "derechos internacionales") AND ("Curtis Brown" OR "Casanovas" OR "Watkins" OR "London" OR "Barcelona")`.
@@ -81,7 +81,7 @@ For Joey Sosa (@JoeyGotMeLit), founder of [Lit Gnosis](https://litgnosis.com) an
 
 ## 4. WEBTOON, Tapas and MANGA Plus Creators
 
-- **WEBTOON Global**: [CANVAS rules](https://www.webtoons.com/en/terms/canvasTerms) and [uploading guidelines](https://www.webtoons.com/en/notice/detail?noticeNo=2534). CANVAS self-publishing is not an official series commission. The posting license matters even when ownership stays with the creator; do not upload without approval.
+- **WEBTOON Global**: [CANVAS rules](https://www.webtoons.com/en/terms/canvasTermsOfUsePolicy) and [uploading guidelines](https://www.webtoons.com/en/notice/detail?noticeNo=2534). CANVAS self-publishing is not an official series commission. The posting license matters even when ownership stays with the creator; do not upload without approval.
 - **Tapas**: [how to publish](https://help.tapas.io/hc/en-us/articles/115005476687-How-do-I-publish-on-Tapas) for self-publishing and [Premium overview](https://www.creators.tapas.io/premium) for its different commercial program. Do not represent editorial support or monetization as guaranteed.
 - **MANGA Plus Creators**: [Monthly Awards rules](https://mangaplus-creators.jp/mom/about) cover language and eligibility, including the potential exclusion of previously commercially published work. Posting eligible episodes may automatically enter an award. Review both platform terms and contest rights before uploading.
 - **LinkedIn**: `("Webtoon Editor" OR "Comics Acquisitions" OR "Creator Partnerships" OR "Manga Editor") AND ("WEBTOON" OR "Tapas" OR "Shueisha" OR "MANGA Plus")`.
