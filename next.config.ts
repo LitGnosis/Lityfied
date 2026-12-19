@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/links', destination: '/universe/links.html' },
+    { source: '/deals', destination: '/universe/deals.html' },
     { source: '/global', destination: '/universe/global-en.html' },
     { source: '/es/global', destination: '/universe/global-es.html' },
     { source: '/pt/global', destination: '/universe/global-pt.html' },
