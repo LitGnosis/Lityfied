@@ -17,3 +17,6 @@ pipeline/__pycache__/
 owner_approved.json
 sent_journal.json
 .dispatch-lock/
+
+# Generated local Capacitor web bundle; never deploy as the website.
+/dist/
