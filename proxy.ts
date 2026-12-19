@@ -43,6 +43,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/images/press/joey-sosa-joeygotmelit-lityfied-studio-black-suit.jpg",
   "/images/press/joey-sosa-lit-gnosis-books-author-joeygotmelit.jpg",
   "/wholesale",
+  "/shop",
   "/academy",
   "/events",
   "/community",
