@@ -3,6 +3,7 @@
   const p=window.ArchitectProgress, by=id=>document.getElementById(id);
   const canvas=by('course'), c=canvas.getContext('2d'), start=by('start'), pause=by('pause'), sector=by('sector'), trail=by('trail'), status=by('status'), cue=by('cue'), pace=by('pace'), lock=by('lock');
   const laneButtons=[...document.querySelectorAll('[data-lane]')];
+  const keyboardControls=new Set([start,pause,lock,...laneButtons]);
   if(!c || !p){status.textContent='Canvas or game scripts unavailable.';start.disabled=true;return;}
   p.sectors.forEach((name,index)=>sector.add(new Option(name,index)));
   const colors=['#c388ff','#ffd275','#70f1ff','#ff8274','#f7f4ff'], laneNames=['Left','Center','Right'];
@@ -36,9 +37,10 @@
     cue.textContent=`Relay ${run.row+1} of 6. Signal: ${laneNames[target]}. Interference: ${laneNames[hazard]}.`;
   }
   function stop(label){
-    mode='finished';start.textContent='Restart run';pause.disabled=true;sector.disabled=false;pace.disabled=false;
-    if(document.activeElement===lock)start.focus();
-    lock.disabled=true;
+    // Transfer focus before disabling the currently focused action on either outcome.
+    mode='finished';start.textContent='Restart run';
+    if(document.activeElement===pause||document.activeElement===lock)start.focus({preventScroll:true});
+    pause.disabled=true;lock.disabled=true;sector.disabled=false;pace.disabled=false;
     cue.textContent='';
     if(!label){
       const count=run.score, ids=['finish',...(count===6?['signals']:[]),...(run.hits===0?['clean']:[]),...(run.flow?['flow']:[])];
@@ -83,7 +85,9 @@
   pace.onchange=()=>{lock.hidden=true;};
   laneButtons.forEach(b=>b.onclick=()=>move(Number(b.dataset.lane)));
   addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+    // Retain body-level play for pointer-first browsers; never take keys from navigation or inputs.
+    if(!keyboardControls.has(e.target)&&e.target!==document.body&&e.target!==document.documentElement)return;
     const k=e.key.toLowerCase();
     if(mode==='running'&&['arrowleft','arrowright','a','d'].includes(k)){e.preventDefault();if(!e.repeat)move(lane+(['a','arrowleft'].includes(k)?-1:1));}
   });
