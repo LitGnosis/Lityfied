@@ -1,0 +1,204 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    },
+    "_meta": {
+      "title": "1 \u00b7 SDXL base"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "character_reference.png"
+    },
+    "_meta": {
+      "title": "2 \u00b7 Approved character reference"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "shot_depth.png"
+    },
+    "_meta": {
+      "title": "3 \u00b7 Near-white depth guide"
+    }
+  },
+  "4": {
+    "class_type": "IPAdapterUnifiedLoader",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "preset": "PLUS (high strength)"
+    },
+    "_meta": {
+      "title": "4 \u00b7 SDXL PLUS, ViT-H"
+    }
+  },
+  "5": {
+    "class_type": "IPAdapterAdvanced",
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "ipadapter": [
+        "4",
+        1
+      ],
+      "image": [
+        "2",
+        0
+      ],
+      "weight": 0.68,
+      "weight_type": "linear",
+      "combine_embeds": "concat",
+      "start_at": 0.0,
+      "end_at": 0.85,
+      "embeds_scaling": "V only"
+    },
+    "_meta": {
+      "title": "5 \u00b7 Reference appearance, not blocking"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "Original Lityfied Studio character Vespera, match supplied canonical costume and facial features, anatomically grounded silhouette, cinematic painted environments over dimensional forms, rich textured materials, dynamic hand-inked contour and precise two-tone cel accents, subtle amber rim on wet fabric against violet train interior, expressive eyes, practical light, cinematic composition, no lettering, original character design"
+    },
+    "_meta": {
+      "title": "6 \u00b7 Positive direction"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "block figure, flat vector icon, deformed hands, duplicate subjects, mismatched face, inconsistent costume, smooth plastic, oversaturated bloom, watermark, signature, text, logos"
+    },
+    "_meta": {
+      "title": "7 \u00b7 Negative direction"
+    }
+  },
+  "8": {
+    "class_type": "ControlNetLoader",
+    "inputs": {
+      "control_net_name": "control-lora-depth-rank128.safetensors"
+    },
+    "_meta": {
+      "title": "8 \u00b7 SDXL Depth ControlLoRA"
+    }
+  },
+  "9": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "control_net": [
+        "8",
+        0
+      ],
+      "image": [
+        "3",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ],
+      "strength": 0.56,
+      "start_percent": 0.0,
+      "end_percent": 0.72
+    },
+    "_meta": {
+      "title": "9 \u00b7 Depth controls composition"
+    }
+  },
+  "10": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 576,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "10 \u00b7 16:9, batch 1"
+    }
+  },
+  "11": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "positive": [
+        "9",
+        0
+      ],
+      "negative": [
+        "9",
+        1
+      ],
+      "latent_image": [
+        "10",
+        0
+      ],
+      "seed": 417,
+      "steps": 26,
+      "cfg": 5.3,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "11 \u00b7 Locked keyframe seed"
+    }
+  },
+  "12": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "11",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "12 \u00b7 Decode"
+    }
+  },
+  "13": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "12",
+        0
+      ],
+      "filename_prefix": "Lityfied_Vespera_S01E01_Shot010"
+    },
+    "_meta": {
+      "title": "13 \u00b7 Export numbered PNGs"
+    }
+  }
+}

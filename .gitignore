@@ -6,3 +6,9 @@ node_modules
 .DS_Store
 
 *.tsbuildinfo
+
+# Adult studio raw inputs and private QA exports; publish only screened derivatives.
+raw_media/*
+!raw_media/README.txt
+stylized_review/
+pipeline/__pycache__/
