@@ -1,0 +1,212 @@
+[
+  {
+    "name": "IVM Podcasts",
+    "country": "India",
+    "category": "A",
+    "website": "https://ivmpodcasts.com",
+    "contact": "https://ivmpodcasts.com/creator-submissions",
+    "country_evidence": "https://ivmpodcasts.com/ivm-likes-episode-list",
+    "focus": "independent podcast creator submissions",
+    "hosts": [
+      "ivmpodcasts.com",
+      "www.ivmpodcasts.com"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "London Podcast Festival",
+    "country": "UK",
+    "category": "A",
+    "website": "https://www.kingsplace.co.uk",
+    "contact": "https://www.kingsplace.co.uk/press-enquiries/",
+    "country_evidence": "https://www.kingsplace.co.uk/magazine/features/london-podcast-festival-2026/",
+    "focus": "showcasing independent podcast voices at Kings Place",
+    "hosts": [
+      "kingsplace.co.uk",
+      "www.kingsplace.co.uk"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "Casanovas & Lynch",
+    "country": "Spain",
+    "category": "B",
+    "website": "https://www.casanovaslynch.com",
+    "contact": "https://www.casanovaslynch.com/contact.html",
+    "country_evidence": "https://www.casanovaslynch.com/contact.html",
+    "focus": "la representación de derechos y su red de coagentes, sin enviar manuscritos",
+    "hosts": [
+      "casanovaslynch.com",
+      "www.casanovaslynch.com"
+    ],
+    "form_only": true,
+    "lang": "es"
+  },
+  {
+    "name": "Agência Riff",
+    "country": "Brazil",
+    "category": "B",
+    "website": "https://www.agenciariff.com.br",
+    "contact": "https://www.agenciariff.com.br/contato/",
+    "country_evidence": "https://www.agenciariff.com.br/agencia-riff/",
+    "focus": "a representação de editoras estrangeiras e os direitos de tradução, sem envio de manuscritos",
+    "hosts": [
+      "agenciariff.com.br",
+      "www.agenciariff.com.br"
+    ],
+    "form_only": true,
+    "lang": "pt"
+  },
+  {
+    "name": "Frankfurter Buchmesse",
+    "country": "Germany",
+    "category": "B",
+    "website": "https://www.buchmesse.de",
+    "contact": "https://www.buchmesse.de/en/contact",
+    "country_evidence": "https://www.buchmesse.de/en/imprint",
+    "focus": "the Frankfurt Rights and licensing market",
+    "hosts": [
+      "buchmesse.de",
+      "www.buchmesse.de"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "FIL Guadalajara Rights Center",
+    "country": "Mexico",
+    "category": "B",
+    "website": "https://www.fil.com.mx",
+    "contact": "https://www.fil.com.mx/ingles/derechos/presenta.asp?ids=2",
+    "country_evidence": "https://www.fil.com.mx/ingles/derechos/presenta.asp?ids=2",
+    "focus": "el intercambio de derechos a través del Centro de Derechos de la FIL",
+    "hosts": [
+      "fil.com.mx",
+      "www.fil.com.mx"
+    ],
+    "form_only": true,
+    "lang": "es"
+  },
+  {
+    "name": "Annecy Mifa",
+    "country": "France",
+    "category": "C",
+    "website": "https://www.annecyfestival.com",
+    "contact": "https://www.annecyfestival.com/participer/inscrire-un-projet",
+    "country_evidence": "https://www.annecyfestival.com/le-mifa/presentation-mifa",
+    "focus": "the professional animation market and its co-production programming",
+    "hosts": [
+      "annecyfestival.com",
+      "www.annecyfestival.com",
+      "citia.org"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "Meditation Australia",
+    "country": "Australia",
+    "category": "D",
+    "website": "https://meditationaustralia.org.au",
+    "contact": "https://meditationaustralia.org.au/contact-us/",
+    "country_evidence": "https://meditationaustralia.org.au/contact-us/",
+    "focus": "the community of meditation teachers in Australia",
+    "hosts": [
+      "meditationaustralia.org.au",
+      "www.meditationaustralia.org.au"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "Insight Timer (Sydney routing only)",
+    "country": "Australia",
+    "category": "D",
+    "website": "https://insighttimer.com",
+    "contact": "https://help.insighttimer.com/support/solutions/articles/67000664823-insight-timer-s-guidelines-for-teachers",
+    "country_evidence": "https://insighttimer.com/insighttimer/events",
+    "focus": "its published teacher guidance and the Sydney program, if the existing inquiry does not already cover it",
+    "hosts": [
+      "insighttimer.com",
+      "help.insighttimer.com"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "CcHUB Gateway",
+    "country": "Nigeria",
+    "category": "E",
+    "website": "https://gateway.cchub.africa",
+    "contact": "https://gateway.cchub.africa/contact",
+    "country_evidence": "https://gateway.cchub.africa/contact",
+    "focus": "the Lagos creative ecosystem and collaboration routing",
+    "hosts": [
+      "gateway.cchub.africa"
+    ],
+    "form_only": true,
+    "lang": "en"
+  },
+  {
+    "name": "AfricArena",
+    "country": "South Africa",
+    "category": "E",
+    "website": "https://www.africarena.com",
+    "contact": "https://www.africarena.com/contact-us",
+    "country_evidence": "https://www.africarena.com/contact-us",
+    "focus": "its Cape Town partner and creator ecosystem",
+    "hosts": [
+      "africarena.com",
+      "www.africarena.com"
+    ],
+    "form_only": false,
+    "lang": "en"
+  },
+  {
+    "name": "Birdo Studio",
+    "country": "Brazil",
+    "category": "C",
+    "website": "https://www.birdo.com.br",
+    "contact": "https://www.birdo.com.br/contact-pt",
+    "country_evidence": "https://www.birdo.com.br/contact-pt",
+    "focus": "produção e desenvolvimento de animação no Brasil",
+    "hosts": [
+      "www.birdo.com.br",
+      "birdo.com.br"
+    ],
+    "lang": "pt",
+    "form_only": true
+  },
+  {
+    "name": "Freehand Studios",
+    "country": "Kenya",
+    "category": "C",
+    "website": "https://www.freehandmovement.com",
+    "contact": "https://www.freehandmovement.com/contact",
+    "country_evidence": "https://www.freehandmovement.com/contact",
+    "focus": "independent animation production in Kenya",
+    "hosts": [
+      "www.freehandmovement.com",
+      "freehandmovement.com"
+    ],
+    "lang": "en",
+    "form_only": true
+  },
+  {
+    "name": "Puppeteer Animation Studios",
+    "country": "Philippines",
+    "category": "C",
+    "website": "https://www.puppeteerstudios.com",
+    "contact": "https://www.puppeteerstudios.com/contact",
+    "country_evidence": "https://www.puppeteerstudios.com/contact",
+    "focus": "independent animation production in the Philippines",
+    "hosts": [
+      "www.puppeteerstudios.com",
+      "puppeteerstudios.com"
+    ],
+    "lang": "en",
+    "form_only": true
+  }
+]
