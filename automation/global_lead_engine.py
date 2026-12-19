@@ -137,13 +137,19 @@ def atomic_write(path, text):
         fp.write(text)
     tmp.replace(path)
 
+def is_git_checkout_root(directory):
+    marker = directory / ".git"
+    # A worktree's .git is a file; a repository's .git directory has HEAD.
+    # Empty read-only sentinel directories are not Git repositories.
+    return marker.is_file() or marker.is_symlink() or (marker.is_dir() and (marker / "HEAD").is_file())
+
 def run(args):
     os.umask(0o077)
     now = dt.datetime.now(ZoneInfo("America/Chicago"))
     slot = args.slot or ("11AM_CST" if 5 <= now.hour < 17 else "11PM_CST")
     sources = json.loads(args.sources.read_text())
     data = args.data_dir.resolve()
-    gitroots = [p for p in [data, *data.parents] if (p/".git").exists()]
+    gitroots = [p for p in [data, *data.parents] if is_git_checkout_root(p)]
     if not args.summary_only and gitroots:
         raise ValueError("place private output outside every Git checkout")
     if not args.summary_only and os.environ.get("GITHUB_ACTIONS","").lower()=="true":
@@ -245,6 +251,6 @@ if __name__=="__main__":
     p.add_argument("--self-test",action="store_true")
     args=p.parse_args()
     if os.environ.get("ENABLE_AUTO_SEND","").lower()=="true":
-        sys.exit("Automatic sending is not implemented. Review and send approved messages individually.")
+        sys.exit("Discovery never sends. Use the separate private reviewed-dispatch command if authorized.")
     if args.self_test: self_test()
     else: run(args)
