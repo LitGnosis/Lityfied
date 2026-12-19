@@ -7,6 +7,11 @@ const security = [
 const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: security },
+    ...['/facilitators', '/policies'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] })),
+
     // Deny embedding everywhere except the standalone, public Daily Ritual document.
     { source: '/:path((?!embed/ritual(?:/index\\.html)?$).*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
     ...['/embed/ritual', '/embed/ritual/index.html'].map(source => ({ source, headers: [
@@ -31,6 +36,8 @@ const nextConfig: NextConfig = {
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/policies', destination: '/universe/policies.html' },
+    { source: '/facilitators', destination: '/universe/facilitators.html' },
     { source: '/joey-sosa', destination: '/universe/joey-sosa-en.html' },
     { source: '/es/joey-sosa', destination: '/universe/joey-sosa-es.html' },
     { source: '/pt/joey-sosa', destination: '/universe/joey-sosa-pt.html' },
@@ -83,6 +90,13 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/legal/privacy', destination: '/policies#privacy', permanent: true },
+    { source: '/legal/returns', destination: '/policies#refunds', permanent: true },
+    { source: '/legal/terms', destination: '/policies#terms', permanent: true },
+    { source: '/support', destination: '/policies#support', permanent: true },
+
+    { source: '/universe/policies.html', destination: '/policies', permanent: true },
+    { source: '/universe/facilitators.html', destination: '/facilitators', permanent: true },
     { source: '/universe/joey-sosa-en.html', destination: '/joey-sosa', permanent: true },
     { source: '/universe/joey-sosa-es.html', destination: '/es/joey-sosa', permanent: true },
     { source: '/universe/joey-sosa-pt.html', destination: '/pt/joey-sosa', permanent: true },
