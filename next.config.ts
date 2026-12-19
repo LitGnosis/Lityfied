@@ -15,11 +15,16 @@ const nextConfig: NextConfig = {
     { source: '/universe/hls/borrowed-door/:fragment([0-9]+p-[0-9]+\\.m4s)', headers: [{ key: 'Content-Type', value: 'video/mp4' }] },
     { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    { source: '/clippers', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     // Publish only content-addressed, never-overwritten files in this directory.
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/clippers', destination: '/clippers.html' },
     { source: '/creator-services', destination: '/creator-services.html' },
     { source: '/books', destination: '/books.html' },
     { source: '/studio-editor', destination: '/studio-editor.html' },
@@ -51,6 +56,7 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/clippers.html', destination: '/clippers', permanent: true },
     { source: '/creator-services.html', destination: '/creator-services', permanent: true },
     { source: '/investors', destination: '/invest', permanent: true },
     { source: '/flyer', destination: 'https://litgnosis.com/flyer', permanent: true },

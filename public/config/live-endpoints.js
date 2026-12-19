@@ -180,3 +180,11 @@ export function worldwideChannelUrl(key,entry=worldwideChannelListings[key]) {
     return ok?u.href:null;
   } catch {return null;}
 }
+
+// Clipper Guild public settings. Leave off until the exact kit is rights-cleared
+// for public access and the provider external link and existing affiliate offer
+// are independently verified. Never put private Drive URLs or credentials here.
+export const clipperGuildEndpoints = Object.freeze({
+  RAW_CLIPPING_DRIVE_URL: Object.freeze({ approvedPublicKit: false, url: '' }),
+  AFFILIATE_SIGNUP_URL: '',
+});
