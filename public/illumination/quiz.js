@@ -1,5 +1,5 @@
 import { settings } from './quiz-config.js';
-import { awardForThisSite } from './passport-adapter.js';
+import { awardForThisSite, eligibleSocialVisit, awardSocialQuizXP } from './passport-adapter.js';
 
 export const questions = [
   ['A familiar belief is challenged. What do you usually do?', [
@@ -122,6 +122,9 @@ function main() {
     $('share-status').textContent = '';
     $('share-manual').hidden = true;
     $('result-xp').hidden = true;
+    $('social-quiz-bonus').hidden = true;
+    $('social-quiz-claim').disabled = false;
+    $('social-quiz-status').textContent = '';
     form.reset();
     $('email-status').textContent = '';
     showQuestion();
@@ -140,7 +143,20 @@ function main() {
     $('result-xp').textContent = xp === 'earned' ? '+35 Architect Passport XP earned on this device.'
       : xp === 'duplicate' ? 'This device has already earned the one-time quiz XP.'
       : 'Passport XP could not be saved. Your result is still available.';
+    if ((xp === 'earned' || xp === 'duplicate') && eligibleSocialVisit()) $('social-quiz-bonus').hidden = false;
   }
+  $('social-quiz-claim').addEventListener('click', async () => {
+    const button = $('social-quiz-claim'), status = $('social-quiz-status');
+    if ($('outcome').hidden || $('social-quiz-bonus').hidden || button.disabled) return;
+    button.disabled = true;
+    const current = run;
+    const bonus = await awardSocialQuizXP();
+    if (run !== current) return;
+    status.textContent = bonus === 'earned' ? '+15 bonus XP saved on this device.'
+      : bonus === 'duplicate' ? 'This device has already claimed the social quiz bonus.'
+      : 'Bonus XP could not be saved. All free resources are still available.';
+    if (bonus === 'unavailable') button.disabled = false;
+  });
   $('back').addEventListener('click', () => { if (index > 0) { index--; showQuestion(); } });
   $('begin').addEventListener('click', begin);
   $('restart').addEventListener('click', begin);
@@ -191,3 +207,4 @@ function main() {
   });
 }
 if (typeof document !== 'undefined') main();
+

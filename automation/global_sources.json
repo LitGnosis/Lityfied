@@ -208,5 +208,108 @@
     ],
     "lang": "en",
     "form_only": true
+  },
+  {
+    "name": "PEW Literary",
+    "country": "UK",
+    "category": "F",
+    "website": "https://www.pewliterary.com/",
+    "contact": "https://www.pewliterary.com/submitting",
+    "country_evidence": "https://www.pewliterary.com/contact",
+    "hosts": [
+      "www.pewliterary.com",
+      "pewliterary.com"
+    ],
+    "focus": "nonfiction submissions from authors outside the UK",
+    "lang": "en",
+    "form_only": true
+  },
+  {
+    "name": "Eve White Literary Agency",
+    "country": "UK",
+    "category": "F",
+    "website": "https://evewhite.co.uk/",
+    "contact": "https://evewhite.co.uk/submissions/",
+    "country_evidence": "https://evewhite.co.uk/submissions/",
+    "hosts": [
+      "evewhite.co.uk"
+    ],
+    "focus": "English-language nonfiction submissions from writers worldwide",
+    "lang": "en",
+    "form_only": true
+  },
+  {
+    "name": "Dulcedo Toronto",
+    "country": "Canada",
+    "category": "G",
+    "website": "https://dulcedo.com/",
+    "contact": "https://dulcedo.com/offices/toronto",
+    "country_evidence": "https://dulcedo.com/offices/toronto",
+    "hosts": [
+      "dulcedo.com"
+    ],
+    "focus": "the Canadian talent office’s work with creators and brand partners",
+    "lang": "en",
+    "form_only": true
+  },
+  {
+    "name": "Canada Media Fund",
+    "country": "Canada",
+    "category": "H",
+    "website": "https://cmf-fmc.ca/",
+    "contact": "https://cmf-fmc.ca/our-programs/international-incentives/",
+    "country_evidence": "https://cmf-fmc.ca/contact/",
+    "hosts": [
+      "cmf-fmc.ca"
+    ],
+    "focus": "Canadian international co-production incentives and partner routes",
+    "lang": "en",
+    "form_only": true
+  },
+  {
+    "name": "BookSource",
+    "country": "UK",
+    "category": "I",
+    "website": "https://www.booksource.net/",
+    "contact": "https://www.booksource.net/",
+    "country_evidence": "https://www.booksource.net/about",
+    "hosts": [
+      "www.booksource.net",
+      "booksource.net"
+    ],
+    "focus": "Scottish distribution and fulfillment services for independent publishers",
+    "lang": "en",
+    "form_only": true
+  },
+  {
+    "name": "Mynd",
+    "country": "Brazil",
+    "category": "G",
+    "website": "https://mynd8.com.br/",
+    "contact": "https://mynd8.com.br/contato/",
+    "country_evidence": "https://mynd8.com.br/contato/",
+    "hosts": [
+      "mynd8.com.br",
+      "www.mynd8.com.br"
+    ],
+    "focus": "marketing de influência e entretenimento digital no Brasil",
+    "lang": "pt",
+    "form_only": true
+  },
+  {
+    "name": "UDL Libros",
+    "country": "Spain",
+    "category": "I",
+    "website": "https://www.udllibros.com/",
+    "contact": "https://www.udllibros.com/html/contacto/formularioContacto.php",
+    "country_evidence": "https://www.udllibros.com/html/corporativa/quienesSomos2.php",
+    "hosts": [
+      "udllibros.com",
+      "www.udllibros.com"
+    ],
+    "focus": "la distribución de libros de editoriales independientes en España",
+    "lang": "es",
+    "form_only": true
   }
 ]
+

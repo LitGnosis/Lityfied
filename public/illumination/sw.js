@@ -1,7 +1,7 @@
 /* Public adult-only offline application. Do not broaden its scope or cache allowlist. */
 'use strict';
 const prefix = 'illumination-shell-';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v3';
 const app = '/illumination/';
 const lityfied = ['lityfied.com', 'www.lityfied.com'].includes(self.location.hostname);
 const core = ['index.html','quiz.js','quiz.css','quiz-config.js','passport-adapter.js','install.js','tracker.html','tracker.js','tracker.css','manifest.webmanifest'].map(p => app + p);
@@ -65,3 +65,4 @@ self.addEventListener('fetch', e => {
     return fetchPublic(url.pathname);
   })());
 });
+

@@ -2,6 +2,7 @@
 (function (w) {
   'use strict';
   const key='lityfied.scouter.progress.v1';
+  const socialBonusKey='lityfied.scouter.social-quiz.v1';
   const milestones=Object.freeze([[0,'Stage 1 · The Programmed'],[40,'Stage 2 · Signal Seeker'],[100,'Stage 3 · Illusion Breaker'],[200,'Stage 4 · Sovereign Architect']].map(Object.freeze));
   const dayId=i=>'quest:day-'+String(i).padStart(2,'0');
   const days=Object.freeze(Array.from({length:21},(_,i)=>dayId(i+1)));
@@ -27,8 +28,10 @@
       const data=raw===null?[]:(raw.length<=4096?JSON.parse(raw):null);
       if(!Array.isArray(data)||!data.every(allowed))throw Error('Invalid Scouter data');
       const ids=[...new Set(data)];
-      const score=ids.reduce((n,id)=>n+xp[id],0);
-      return {available:true,ids,score,milestone:milestones.filter(t=>t[0]<=score).at(-1),legacyXP:legacyXP()};
+      const social = w.localStorage.getItem(socialBonusKey);
+      const socialBonusClaimed = social === 'earned' || social === 'redeemed';
+      const score=ids.reduce((n,id)=>n+xp[id],0)+(social === 'earned' ? 15 : 0);
+      return {available:true,ids,score,socialBonusClaimed,milestone:milestones.filter(t=>t[0]<=score).at(-1),legacyXP:legacyXP()};
     }catch{return {available:false,ids:[],score:null,milestone:null,legacyXP:legacyXP()};}
   }
   function signal(){w.dispatchEvent(new Event('lityfiedscouter'));}
@@ -52,10 +55,19 @@
     if(!Object.hasOwn(inviteKinds,kind)||!a.available||inviteClaimed(kind,a))return false;
     return set(inviteKinds[kind],true);
   }
+  function claimSocialQuizBonus(){
+    const {hostname,pathname}=w.location;
+    if (!['lityfied.com','www.lityfied.com'].includes(hostname)||pathname!=='/illumination/index.html') return false;
+    const a=read();
+    if (!a.available||a.socialBonusClaimed||!a.ids.some(id=>id===quizId||id===retired(quizId))) return false;
+    try { w.localStorage.setItem(socialBonusKey,'earned'); signal(); return true; }
+    catch { return false; }
+  }
   function reset(){
     try{
       const a=read();
       if(!a.available){w.localStorage.removeItem(key);signal();return true;}
+      if(a.socialBonusClaimed)w.localStorage.setItem(socialBonusKey,'redeemed');
       // XP resets, but one-time invite and quiz rewards stay redeemed.
       const kept=Object.keys(inviteKinds).filter(kind=>inviteClaimed(kind,a)).map(kind=>retired(inviteKinds[kind]));
       if(a.ids.includes(quizId)||a.ids.includes(retired(quizId))) kept.push(retired(quizId));
@@ -64,5 +76,6 @@
       signal();return true;
     }catch{return false;}
   }
-  w.LityfiedScouter=Object.freeze({key,days,milestones,read,record:id=>allowed(id)&&!id.startsWith('invite:')&&id!==retired(quizId)&&(id!==quizId||!read().ids.includes(retired(quizId)))&&set(id,true),inviteClaimed,claimInvite,setDay:(id,complete)=>days.includes(id)&&set(id,complete),reset});
+  w.LityfiedScouter=Object.freeze({key,socialBonusKey,days,milestones,read,claimSocialQuizBonus,record:id=>allowed(id)&&!id.startsWith('invite:')&&id!==retired(quizId)&&(id!==quizId||!read().ids.includes(retired(quizId)))&&set(id,true),inviteClaimed,claimInvite,setDay:(id,complete)=>days.includes(id)&&set(id,complete),reset});
 })(window);
+

@@ -24,7 +24,8 @@ if (dialog && typeof dialog.showModal === 'function') {
   const status = dialog.querySelector('#brief-status');
   let subject = '', trigger = null;
   const syncMail = () => {
-    mail.href = 'mailto:LitGnosisLLC@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(draft.value.toWellFormed());
+    const body = typeof draft.value.toWellFormed === 'function' ? draft.value.toWellFormed() : Array.from(draft.value, char => /^[\uD800-\uDFFF]$/.test(char) ? '\uFFFD' : char).join('');
+    mail.href = 'mailto:LitGnosisLLC@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   };
   document.querySelectorAll('[data-brief]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
@@ -56,3 +57,4 @@ if (dialog && typeof dialog.showModal === 'function') {
     }
   });
 }
+
