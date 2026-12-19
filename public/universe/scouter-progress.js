@@ -17,7 +17,7 @@
     try {
       const v=w.ArchitectProgress?.read();
       const amount=w.ArchitectProgress?.xpPerObjective;
-      return v?.available&&Array.isArray(v.ids)&&Number.isSafeInteger(amount)&&amount>0?new Set(v.ids).size*amount:null;
+      return v?.available&&Array.isArray(v.ids)&&Number.isSafeInteger(amount)&&amount>0?(typeof w.ArchitectProgress.scoreFor==='function'?w.ArchitectProgress.scoreFor(v.ids):new Set(v.ids).size*amount):null;
     }catch{return null;}
   }
   function read(){

@@ -11,16 +11,16 @@
   });
   if(!container || !rank)return;
   function render(){
-    const {available,ids}=p.read(), earned=new Set(ids), current=p.ranks.filter(([min])=>min<=ids.length).at(-1);
-    const stage=p.stageFor(ids.length), xp=ids.length*p.xpPerObjective;
-    rank.textContent=available?`Stage ${p.stages.indexOf(stage)+1}: ${stage[1]} · ${xp} XP · ${ids.length}/${Object.keys(p.labels).length} objectives · ${current[2]} trail`:'Browser storage unavailable. Local trials cannot be saved.';
+    const {available,ids}=p.read(), earned=new Set(ids), current=p.ranks.filter(([min])=>min<=p.objectiveCount(ids)).at(-1);
+    const stage=p.stageFor(ids), xp=p.scoreFor(ids);
+    rank.textContent=available?`Stage ${p.stages.indexOf(stage)+1}: ${stage[1]} · ${xp} XP · ${p.objectiveCount(ids)}/${Object.keys(p.labels).length-1} objectives · ${current[2]} trail`:'Browser storage unavailable. Local trials cannot be saved.';
     container.replaceChildren();
     p.sectors.forEach((name,index)=>{
       const list=document.createElement('ul');
       p.challenges.forEach(([id,label])=>list.append(text('li',`${earned.has(`runner:${index}:${id}`) ? 'Earned' : 'Not yet earned'}: ${label}`)));
       container.append(text('h3',name),list);
     });
-    for(const id of ['watch:vespera-ended','codex:cosmic-read','quest:guided-reflection']) container.append(text('p',`${earned.has(id)?'Earned':'Not yet earned'}: ${p.labels[id]}`));
+    for(const id of ['watch:vespera-ended','codex:cosmic-read','quest:guided-reflection','reader:gnosis']) container.append(text('p',`${earned.has(id)?'Earned':'Not yet earned'}: ${p.labels[id]}`));
   }
   window.addEventListener('storage',e=>{if(e.key===p.key||e.key===null)render();});
   window.addEventListener('architectprogress',render);

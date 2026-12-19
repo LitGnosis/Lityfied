@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
   ],
   rewrites: async () => [
+    { source: '/books', destination: '/books.html' },
     { source: '/studio-editor', destination: '/studio-editor.html' },
     { source: '/franchise-encyclopedia', destination: '/franchise-encyclopedia/index.html' },
     { source: '/invest', destination: '/universe/invest.html' },
