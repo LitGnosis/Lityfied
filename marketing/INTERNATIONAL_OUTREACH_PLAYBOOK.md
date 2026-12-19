@@ -48,3 +48,33 @@ Check official pages immediately before relying on costs, category deadlines, ac
 - Track: country/territory, market language, organization, partner lane, opening reference, direct official source, approved legal basis, recipient, exact send/submission evidence, opt-out and next step. Keep leads, sent/accepted, signed deal and collected cash separate.
 - Time zones: use the date-specific conversion in [Global Social Kit](GLOBAL_SOCIAL_KIT.md). Prefer recipient business hours; check local holidays. Reassess after 5–7 recipient business days only if follow-up is permitted.
 - Fiscal limits: no application fees, events spend, ad buying, subscriptions, guarantees, binding commitments, inventory, account creation, login change, earnings promise or transfers of IP; escalate exceptions to the owner.
+
+## Six-region creator outreach substitution cards
+Use each local-language card with the complete matching EN / ES / PT-BR short ask and longer DM above. Short version: “Hi [Name]. [Region-specific sentence below] Would a 20-minute remote conversation fit?” / “Hola, [Nombre]. [Frase regional] ¿Les encajaría una conversación virtual de 20 minutos?” / “Olá, [Nome]. [Frase regional] Uma conversa on-line de 20 minutos faria sentido?” Long version: use the full DM above and put the region-specific sentence after [one detail]. Never assume the recipient uses English, Spanish, or Portuguese; use French, German, Arabic or local Asian languages only after native review if required.
+
+| Region | English angle | Español | Português (Brasil) |
+|---|---|---|---|
+| North America | I’d love to discuss how writers turn personal boundaries into stories. | Me gustaría conversar sobre cómo convertir los límites personales en historias. | Gostaria de conversar sobre como transformar limites pessoais em histórias. |
+| Latin America & Caribbean | I’d like to compare how independent creators tell stories about scarcity and opportunity without shaming people. | Me gustaría comparar cómo creadores independientes cuentan historias sobre la escasez y las oportunidades sin culpar a las personas. | Gostaria de comparar como criadores independentes contam histórias sobre escassez e oportunidades sem culpar as pessoas. |
+| Europe | I’d like to discuss what changes when an independent story crosses languages and formats. | Me gustaría conversar sobre lo que cambia cuando una historia independiente pasa a otro idioma o formato. | Gostaria de conversar sobre o que muda quando uma história independente passa para outro idioma ou formato. |
+| Middle East & North Africa | I’d like to discuss how an independent studio builds original worlds from everyday questions about choice and dignity. | Me gustaría conversar sobre cómo un estudio independiente crea mundos originales a partir de preguntas cotidianas sobre la elección y la dignidad. | Gostaria de conversar sobre como um estúdio independente cria mundos originais a partir de perguntas sobre escolha e dignidade. |
+| Sub-Saharan Africa | I’d love to trade practical lessons on making and distributing original creative work without a large studio budget. | Me gustaría intercambiar lecciones prácticas sobre cómo crear y distribuir obras originales sin un gran presupuesto. | Gostaria de trocar experiências práticas sobre como criar e distribuir obras originais sem um grande orçamento. |
+| Asia-Pacific & Oceania | I’d like to talk about how a small team takes one story from page to animation to browser play. | Me gustaría conversar sobre cómo un equipo pequeño lleva una historia del libro a la animación y al juego en el navegador. | Gostaria de conversar sobre como uma equipe pequena leva uma história do livro à animação e ao jogo no navegador. |
+
+## Podcast guest submission
+[PodMatch official pricing](https://podmatch.com/pricing) and [MatchMaker.fm](https://www.matchmaker.fm/) are leads, not verified free guest accounts. Check current plans, eligibility, existing accounts and terms; don't sign up, pay, or submit without approval. Use this same pitch in free approved guest intake if available:
+
+**Subject:** Guest idea: What does it cost to always be the nice one?
+
+Hi [Name], I’m Joey Sosa, an independent author and founder of Lit Gnosis. Your conversation about [specific segment] made me think about the cost of agreeing to things we don’t want. I’d love to offer your listeners a practical episode on telling kindness apart from overcommitment, setting a boundary without attacking the other person, and dramatizing that choice in a story. I’m available remotely and can share a verified author or sample link on request. Would that fit your programming? https://litgnosis.com/
+
+## FilmFreeway $0 screening shortlist (verification queue)
+**Zero fee-free submissions verified from this list**. A platform listing is not a verified fee waiver. Check the exact current category, checkout total, eligible country, runtime, premiere status, dates and rules. Never check rights, exclusivity or publicity terms on the owner's behalf unless explicitly approved.
+
+| City | Official organizer or platform listing | Status / fit gate |
+|---|---|---|
+| London | [London Film Week – FilmFreeway](https://filmfreeway.com/LondonFilmWeek) | Current exact category, total fee and eligibility unverified; no submit. |
+| Berlin | [interfilm – official submission page](https://www.interfilm.de/index.php?id=138) | Review current animation category and paid entry rules; no $0 status verified. |
+| Seoul | [One World One Flower 2027 – FilmFreeway](https://filmfreeway.com/OIBFF) | Curated thematic fit must be genuine; confirm country rules, fee and availability; no submit. |
+| Buenos Aires | [BAFICI – organizer](https://bafici.org/) | Verify official current open call, completed date and fees; do not assume uses FilmFreeway. |
+| Lagos | [AFRIFF – official submissions](https://afriff.com/program/film-submissions) | Official route; current film category, total fee and eligibility unverified. |
