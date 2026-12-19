@@ -44,6 +44,10 @@ class Page(HTMLParser):
 def host(value):
     return (url.urlsplit(value).hostname or "").lower().rstrip(".")
 
+def org_host(value):
+    return host(value).removeprefix("www.")
+
+
 def valid(value, allowed):
     p = url.urlsplit(value)
     h = host(value)
@@ -143,10 +147,17 @@ def is_git_checkout_root(directory):
     # Empty read-only sentinel directories are not Git repositories.
     return marker.is_file() or marker.is_symlink() or (marker.is_dir() and (marker / "HEAD").is_file())
 
+def last_slot(now):
+    if now.hour < 10:
+        return (now.date() - dt.timedelta(days=1), "10PM_CST")
+    return (now.date(), "10AM_CST" if now.hour < 22 else "10PM_CST")
+
+
 def run(args):
     os.umask(0o077)
     now = dt.datetime.now(ZoneInfo("America/Chicago"))
-    slot = args.slot or ("11AM_CST" if 5 <= now.hour < 17 else "11PM_CST")
+    slot_day, automatic_slot = last_slot(now)
+    slot = args.slot or automatic_slot
     sources = json.loads(args.sources.read_text())
     data = args.data_dir.resolve()
     gitroots = [p for p in [data, *data.parents] if is_git_checkout_root(p)]
@@ -166,16 +177,16 @@ def run(args):
         f=data/"suppressed_emails.txt"
         if f.exists():
             suppressed={line.strip().lower() for line in f.read_text().splitlines() if line.strip() and not line.startswith("#")}
-    seen_url={host(row["website_url"]) for row in allrows}
+    seen_url={org_host(row["website_url"]) for row in allrows}
     seen_mail={row["contact_email"].lower() for row in allrows if row.get("contact_email")}
     new, checked, failures = [], 0, 0
     for lane in sorted(ANGLES):
         group=[e for e in sources if e.get("category")==lane]
         if not group: continue
-        shift=(now.date().toordinal()*2+(slot=="11PM_CST"))%len(group)
+        shift=(slot_day.toordinal()*2+(slot=="10PM_CST"))%len(group)
         for e in (group[shift:]+group[:shift])[:args.per_lane]:
             allow=e["hosts"]
-            h=host(e["website"])
+            h=org_host(e["website"])
             if e["country"] not in COUNTRIES or not valid(e["website"], allow) or h in seen_url: continue
             if not valid(e["country_evidence"], allow): continue
             try:
@@ -224,7 +235,11 @@ def run(args):
             m.set_content(r["pitch_body"])
             stem=re.sub(r"[^a-z0-9.-]","-",host(r["website_url"]))
             atomic_write(outbox/(stem+".eml"),m.as_string())
-        atomic_write(data/"LATEST_11AM_11PM_PITCHES.md","\n".join(blocks)+"\n")
+        atomic_write(data/"LATEST_10AM_10PM_PITCHES.md","\n".join(blocks)+"\n")
+        log=data/"RUN_LOG.md"
+        history=log.read_text(encoding="utf-8").splitlines()[2:] if log.exists() else []
+        history.append(f"- {now.isoformat()} · {slot} · {json.dumps(summary, sort_keys=True)}")
+        atomic_write(log,"# Private Chicago discovery run log\n\n"+"\n".join(history[-200:])+"\n")
     print(json.dumps(summary))
 
 def self_test():
@@ -237,8 +252,16 @@ def self_test():
     assert not valid("https://test.co.uk@localhost/",{"test.co.uk"})
     assert not valid("https://test.co.uk:8443/",{"test.co.uk"})
     assert not valid("https://test.gov/",{"test.gov"})
+    assert org_host("https://www.test.example/contact")==org_host("https://test.example")
     assert pitch({"name":"Test","focus":"derechos","lang":"es","category":"B"},"")[0].startswith("Consulta")
     assert pitch({"name":"Test","focus":"criadores","lang":"pt","category":"E"},"")[0].startswith("Consulta")
+    chicago=ZoneInfo("America/Chicago")
+    first=dt.datetime(2026,12,19,9,59,tzinfo=chicago)
+    assert last_slot(first)==(dt.date(2026,12,18),"10PM_CST")
+    assert last_slot(first.replace(hour=10,minute=0))[1]=="10AM_CST"
+    assert last_slot(first.replace(hour=22,minute=0))[1]=="10PM_CST"
+    assert first.replace(hour=10,minute=0).astimezone(UTC).hour==16
+    assert first.replace(month=7,hour=10,minute=0).astimezone(UTC).hour==15
     print("Lead engine self-test passed")
 
 if __name__=="__main__":
@@ -246,7 +269,8 @@ if __name__=="__main__":
     p.add_argument("--sources",type=Path,default=HERE/"global_sources.json")
     p.add_argument("--data-dir",type=Path,default=Path.home()/".local/state/lityfied-leads")
     p.add_argument("--per-lane",type=int,choices=range(1,6),default=2)
-    p.add_argument("--slot",choices=("11AM_CST","11PM_CST"))
+    p.add_argument("--slot",choices=("10AM_CST","10PM_CST"))
+    p.add_argument("--dry-run",action="store_true",help="Prepare private drafts and CRM rows; never send mail (the default).")
     p.add_argument("--summary-only",action="store_true")
     p.add_argument("--self-test",action="store_true")
     args=p.parse_args()
