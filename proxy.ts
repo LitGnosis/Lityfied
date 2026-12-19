@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_INDEX_PATHS = new Set([
   "/global",
+  "/sponsors",
   "/es/global",
   "/pt/global",
   "/fr/global",
