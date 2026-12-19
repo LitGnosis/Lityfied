@@ -1,0 +1,6 @@
+# Generated broadcast media stays out of source control.
+/lityfied_24_7_loop.mp4
+/hls/live_24_7.m3u8
+/hls/*Z-*/
+/.broadcast.*/
+/.build-24-7.lock/
