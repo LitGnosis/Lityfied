@@ -2,6 +2,8 @@
 
 Ready to paste; **not enabled**. Begin only after double opt-in to this specific adult welcome series. The quiz and basic downloads do not require enrollment. Do not import prior resource requests, existing leads, unconfirmed contacts or opt-outs. Use the verified brand sender and provider-generated unsubscribe and mailing-address footer. The sequence uses Days 0, 1, 2, 4, 5, 6 and 7, with no email on Day 3.
 
+> Brand reference: [Stay Lit brand standard](./STAY_LIT_BRAND_STANDARD.md). Sign-offs below use its approved rotation; this does not activate the series.
+
 ## Day 0 · Your result and starter resources
 **Subject:** Your Lit Gnosis starter resources  
 **Preview:** A free guide, a tracker, and one small next step.
@@ -11,6 +13,8 @@ Hey,
 Thanks for taking the Illumination Quiz. Your result is a snapshot, not a verdict. The Programmed notices a pattern. The Signal Seeker asks where it came from. The Illusion Breaker tries another response. The Sovereign Architect repeats the choice until it holds up under pressure. Start where your result points today.
 
 Read the free [Seven Realizations guide](https://litgnosis.com/guides/seven-realizations.pdf), then open the [30-Day Reader Tracker](https://lityfied.com/reader-tracker.html). Write down the first pattern you want to catch. Prefer the story version? [Watch The Programming development teaser](https://lityfied.com/universe/programming-theater/index.html).
+
+Stay Lit.
 
 Joey Sosa · Lit Gnosis
 
@@ -24,6 +28,8 @@ Before you answer a request, take a breath and ask, “Can I give this without r
 
 In the [30-Day Reader Tracker](https://lityfied.com/reader-tracker.html), write one line tonight: what happened, how you usually respond, and what you might try tomorrow. One honest line beats a perfect streak.
 
+Stay lit, you’ll never be in the dark. Stay lit, you’ll never need a spark.
+
 Joey Sosa · Lit Gnosis
 
 ## Day 2 · The Lantern Beyond the Gate
@@ -35,6 +41,8 @@ Hey,
 A traveler finds an open gate. A lantern lights the floor on both sides, and the keeper leaves it there. Some people cross. Some stay and rest. The light still helps both find their way home.
 
 Seeing a choice doesn’t mean someone else gets to make it for you. Try that idea for yourself in the [Universe Arcade](https://lityfied.com/universe/arcade.html).
+
+There’s nothing left to do but become a Littier version of you.
 
 Joey Sosa · Lit Gnosis
 
@@ -48,6 +56,8 @@ Start with *Where Illusions End and Illumination Begins* if you’re questioning
 
 [Browse Lit Gnosis books](https://litgnosis.com/books.html) for current edition links. If you prefer to listen, see [Lit Gnosis audio](https://litgnosis.com/audio.html). Availability can vary by market.
 
+They Treat You Better When You’re Lit.
+
 Joey Sosa · Lit Gnosis
 
 ## Day 5 · Try the five-minute ritual
@@ -60,6 +70,8 @@ Set a five-minute timer. Name one thing asking for your attention. Ask if it des
 
 If a prompt helps, start with [today’s Daily Ritual](https://lityfied.com/embed/ritual). If you miss a day, start again tomorrow. No catch-up required.
 
+Stay Lit.
+
 Joey Sosa · Lit Gnosis
 
 ## Day 6 · Explore Lityfied Studio
@@ -71,6 +83,8 @@ Hey,
 The questions I write about also show up in our games and short stories. What happens when you stop accepting someone else’s script? How do you know whether a choice is really yours?
 
 See how we’ve been exploring those ideas in the [Lityfied screening network](https://lityfied.com/watch). Start with the development teaser for *The Programming*.
+
+Too Lit to Quit.
 
 Joey Sosa · Lit Gnosis
 
@@ -85,6 +99,8 @@ If one of these prompts has stayed with you, turn it into something small: a 30-
 If you’d like to find people to build with, [explore the Creator Guild](https://lityfied.com/guild) and check which opportunities are open.
 
 Thanks for spending this week with me.
+
+Get Lit. Stay Lit. Pass It On.
 
 Joey Sosa · Lit Gnosis
 
