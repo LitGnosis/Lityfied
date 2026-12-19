@@ -9,7 +9,7 @@
   const patterns=[[1,0,2,1,2,0],[0,2,1,0,1,2],[2,0,1,2,1,0],[0,1,2,2,0,1],[2,1,0,2,0,1]];
   let mode='ready', lane=1, run, elapsed=0, last=null, frame=0;
   function trails(){
-    const count=p.read().ids.length, selected=Number(trail.value);
+    const count=p.objectiveCount(p.read().ids), selected=Number(trail.value);
     trail.replaceChildren();
     p.ranks.forEach(([min,,title],index)=>{const o=new Option(count>=min ? title : `${title} · ${min} objectives`,index);o.disabled=count<min;trail.add(o);});
     trail.value=trail.options[selected]&&!trail.options[selected].disabled?String(selected):'0';

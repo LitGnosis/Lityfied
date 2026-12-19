@@ -1,0 +1,7 @@
+export const books = Object.freeze([
+ {id:'core',title:'Lit Gnosis: Living Intentionally Today',tag:'Flagship • Personal transformation',description:'Explore awareness, intention and the everyday practice of self-mastery.',formats:['Hardcover','Paperback','eBook','Audiobook'],channels:['direct','amazon','ingram','digital','audio'],fallback:'catalog',fallbackLabel:'Explore the official catalog'},
+ {id:'reflection',title:'The Canonical Reflection Guide & 30-Day Mastery Tracker',tag:'Companion • Guided practice',description:'Turn insight into action with reflection, daily intention and a 30-day practice.',formats:['Companion workbook'],channels:['direct','amazon','ingram','digital'],fallback:'reflection',fallbackLabel:'Explore the reflection guide'},
+ {id:'workbook',title:'Free Transformation Workbook',tag:'Free • $0',description:'Start your transformation with the publisher’s free workbook and reflection resources.',formats:['Digital resource'],channels:[],fallback:'workbook',fallbackLabel:'Open free workbook'},
+ {id:'continuum',title:'Illumination Continuum: The Programming Graphic Novel / Lore Compendium',tag:'Upcoming • In development',description:'A world of perception, programming and awakening, told through speculative storytelling.',formats:['Graphic novel / lore compendium'],channels:[],fallback:'lore',fallbackLabel:'Explore the story world'},
+]);
+export const labels={direct:'Buy direct • digital',amazon:'Amazon Global',ingram:'Bookstores • Barnes & Noble / Bookshop.org',digital:'Apple Books, Kobo & libraries',audio:'Audiobook retailers'};
