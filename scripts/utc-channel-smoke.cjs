@@ -38,7 +38,7 @@ video.load=()=>{};
 video.play=()=>{ video.plays=(video.plays||0)+1;video.paused=false;return Promise.resolve(); };
 video.pause=()=>{video.paused=true;};
 video.readyState=4;video.duration=34000/1000;
-const document=new Node();
+const document=new Node();document.hidden=false;
 document.getElementById=id=>id==='utc-channel'?root:null;
 document.createElement=()=>{const n=new Node();n.track={mode:'disabled'};n.remove=()=>tracks.splice(tracks.indexOf(n),1);return n;};
 let ms=EPOCH+29000,tick;class TestDate extends Date{static now(){return ms;}}
