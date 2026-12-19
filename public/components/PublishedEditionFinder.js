@@ -9,7 +9,7 @@ if (filter && selector && status && root) {
     for (const choice of choices) choice.hidden = value !== 'all' && choice.dataset.publishedFormat !== value;
     status.textContent = value === 'print'
       ? 'Showing hardcover editions.'
-      : value === 'audio' ? 'Showing Spotify audio editions.' : 'Showing both formats.';
+      : value === 'audio' ? 'Showing Spotify audio editions.' : 'Showing all linked editions.';
   }
   applyFilter();
   filter.hidden = false;
