@@ -62,7 +62,8 @@
       p.hidden = false;
     }
     script.onload = passport;
-    window.addEventListener('storage',e => { if (e.key === window.LityfiedScouter?.key) passport(); });
+    window.addEventListener('storage',e => { if (e.key === window.LityfiedScouter?.key || e.key === window.LityfiedScouter?.socialBonusKey || e.key === null) passport(); });
     document.head.append(script);
   }
 })();
+

@@ -24,6 +24,12 @@ COUNTRIES = {"UK","France","Germany","Spain","Mexico","Brazil","Colombia","Argen
              "South Africa","Kenya","India","Japan","South Korea","Philippines","Australia","Canada"}
 MAIL = re.compile(r"(?<![-.\w])[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+", re.I | re.ASCII)
 ROLE = re.compile(r"(?:info|hello|contact|enquiries|inquiries|partnerships|commercial|rights|distribution|admin|publishers|pitchsmifa)(?:[.+-][a-z0-9]+)*", re.I)
+DEAL_LANES = {
+    "F": "Publishing advances and literary agents",
+    "G": "Brand endorsements and representation",
+    "H": "International co-production funds",
+    "I": "Global retail and wholesale distribution",
+}
 BANNED = {"gmail.com","outlook.com","hotmail.com","yahoo.com","icloud.com","proton.me","example.com"}
 UTC = dt.timezone.utc
 
@@ -110,7 +116,20 @@ ANGLES = {
       "uma avaliação de áudio guiado não clínico e de um conceito de acompanhamento de 30 dias"),
 "E": ("a referral to the right person for a small cross-border creator collaboration",
       "una presentación al equipo adecuado para una pequeña colaboración creativa internacional",
-      "uma apresentação à equipe certa para uma pequena colaboração criativa internacional")
+      "uma apresentação à equipe certa para uma pequena colaboração criativa internacional"),
+
+"F": ("whether you review previously published US nonfiction for representation and advance-backed editions in currently available territories",
+      "si consideran representar obras de no ficción ya publicadas en EE. UU. para nuevas ediciones con anticipo en territorios disponibles",
+      "se avaliam representar obras de não ficção já publicadas nos EUA para novas edições com adiantamento em territórios disponíveis"),
+"G": ("your Canadian team's intake for sponsored, clearly disclosed adult educational content with an independent author and creator",
+      "el proceso para evaluar contenido educativo dirigido a adultos, patrocinado y debidamente identificado, con un autor y creador independiente",
+      "o processo para avaliar conteúdo educacional para adultos, patrocinado e claramente identificado, com um autor e criador independente"),
+"H": ("whether an original adult animation pilot led by an independent US studio may participate through a qualifying local producer, and which current program rules apply",
+      "si un piloto original de animación para adultos de un estudio independiente estadounidense podría participar mediante un productor local elegible y qué reglas vigentes se aplicarían",
+      "se um piloto original de animação para adultos de um estúdio independente dos EUA pode participar com um produtor local elegível e quais regras vigentes se aplicam"),
+"I": ("whether you review finished English-language books from independent US publishers and offer purchase-order-first or nonexclusive trade distribution",
+      "si evalúan libros terminados en inglés de editoriales independientes estadounidenses y ofrecen compras mediante orden previa o distribución comercial no exclusiva",
+      "se avaliam livros prontos em inglês de editoras independentes dos EUA e oferecem compras mediante pedido prévio ou distribuição comercial não exclusiva"),
 }
 def pitch(entry, route):
     name, focus = entry["name"], entry["focus"]
@@ -190,7 +209,13 @@ def run(args):
             if e["country"] not in COUNTRIES or not valid(e["website"], allow) or h in seen_url: continue
             if not valid(e["country_evidence"], allow): continue
             try:
+                # New commercial entries must use a documented intake path.
+                # Do not repurpose a generic address or generate an email for a closed route.
+                if lane in DEAL_LANES and not e.get("form_only"):
+                    raise ValueError("deal lanes require human review of official submission rules")
                 source, content=get(e["contact"],allow)
+                if lane in DEAL_LANES and e["country_evidence"] != e["contact"]:
+                    get(e["country_evidence"],allow)
                 page=Page(); page.feed(content)
                 emails=sorted({m.lower() for m in page.emails if usable(m, e.get("email_hosts",allow))})
                 checked+=1
@@ -225,6 +250,7 @@ def run(args):
                 "Draft only. Check prior correspondence, jurisdiction, route, and approve the exact recipient and text before sending.",""]
         for r in new:
             blocks.extend([f"## {r['lead_name']} ({r['country_region']})","",
+                f"Lane: {DEAL_LANES.get(r['category'], r['category'])}",
                 f"Verified source: {r['source_url']} | Location evidence: {r['country_evidence_url']}",
                 f"Route: {r['contact_email'] or 'Official page or form only'}","",
                 f"Subject: {r['pitch_subject']}","",r["pitch_body"],""])
@@ -241,6 +267,40 @@ def run(args):
         history.append(f"- {now.isoformat()} · {slot} · {json.dumps(summary, sort_keys=True)}")
         atomic_write(log,"# Private Chicago discovery run log\n\n"+"\n".join(history[-200:])+"\n")
     print(json.dumps(summary))
+
+def fixture_test():
+    """Exercise the four deal lanes without network access or writing private output."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    fixtures = []
+    for lane in DEAL_LANES:
+        h = f"{lane.lower()}.test.invalid"
+        root = "https://" + h
+        fixtures.append({"name": lane, "country": "Canada", "category": lane, "lang": "en",
+                         "website": root, "country_evidence": root + "/location",
+                         "contact": root + "/intake", "hosts": [h],
+                         "focus": "example intake", "form_only": True})
+    fixtures.extend([dict(fixtures[0], country="US"),
+                     dict(fixtures[1], country_evidence="https://us.test.invalid"),
+                     dict(fixtures[2], website="https://extra.test.invalid", hosts=["extra.test.invalid"],
+                          country_evidence="https://extra.test.invalid/location", form_only=False)])
+
+    def fake_fetch(address, allowed):
+        assert valid(address, allowed)
+        return address, f'<a href="mailto:info@{host(address)}">Test</a>'
+
+    expected = {"new_leads": 4, "checked_sources": 4, "routable_email_drafts": 0, "sent": 0}
+    args = SimpleNamespace(sources=SimpleNamespace(read_text=lambda: json.dumps(fixtures)),
+                           data_dir=HERE, summary_only=True, slot="11AM_CST", per_lane=5)
+    buf = StringIO()
+    with patch(__name__ + ".get", side_effect=fake_fetch), redirect_stdout(buf):
+        run(args)
+    result = json.loads(buf.getvalue())
+    assert all(result[key] == value for key, value in expected.items()), result
+    assert result["unavailable_sources"] == 1, result
 
 def self_test():
     p=Page();p.feed('<a href="mailto:hello%40test.co.uk">Contact</a> private-person@test.co.uk')
@@ -262,7 +322,15 @@ def self_test():
     assert last_slot(first.replace(hour=23,minute=0))[1]=="11PM_CST"
     assert first.replace(hour=11,minute=0).astimezone(UTC).hour==17
     assert first.replace(month=7,hour=11,minute=0).astimezone(UTC).hour==16
-    print("Lead engine self-test passed")
+    assert set(DEAL_LANES) <= ANGLES.keys()
+    for lane in DEAL_LANES:
+        for lang, marker in [("en","Right contact"),("es","Consulta"),("pt","Consulta")]:
+            entry = {"name":"Fixture","focus":"sample route","category":lane,"lang":lang}
+            subject, body = pitch(entry, "")
+            assert subject.startswith(marker) and ANGLES[lane][{"en":0,"es":1,"pt":2}[lang]] in body
+    fixture_test()
+    print("Lead engine self-test passed (including four offline deal-lane fixtures)")
+
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
@@ -278,3 +346,4 @@ if __name__=="__main__":
         sys.exit("Discovery never sends. Use the separate private reviewed-dispatch command if authorized.")
     if args.self_test: self_test()
     else: run(args)
+
