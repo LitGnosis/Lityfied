@@ -191,3 +191,20 @@ export const clipperGuildEndpoints = Object.freeze({
 
 // Verified editorial archive mirrored in the crawlable founder profile.
 export const INTERVIEW_PRESS_LINKS = Object.freeze([{"name":"Beyond the Pages: A Conversation with Joey Sosa","url":"https://www.pyrrhicpress.org/author-spotlight/beyond-the-pages-author-interview-series/3491086_beyond-the-pages-a-conversation-with-joey-sosa"}]);
+
+// Set a role to verified only after sending and receiving through that branded address.
+export const trustContacts = Object.freeze({
+  fallback: 'LitGnosisLLC@gmail.com',
+  support: { email: 'support@litgnosis.com', verified: false },
+  press: { email: 'press@lityfied.com', verified: false },
+  deals: { email: 'deals@litgnosis.com', verified: false },
+});
+export function trustEmail(role) {
+  const entry = Object.hasOwn(trustContacts, role) ? trustContacts[role] : null;
+  return entry?.verified === true && /^[a-z0-9._+-]+@[a-z0-9.-]+[.][a-z]+$/i.test(entry.email)
+    ? entry.email : trustContacts.fallback;
+}
+// Add only staffed sessions with exact ISO UTC start/end and an owner-verified room.
+// Region/time-zone labels are displayed in the visitor's local time; no recurring event is inferred.
+// {confirmed:true, id:'first-study-room', title:'...', region:'...', startUtc:'YYYY-MM-DDTHH:MM:SSZ', endUtc:'YYYY-MM-DDTHH:MM:SSZ', roomUrl:'https://...'}
+export const confirmedStudySessions = Object.freeze([]);
