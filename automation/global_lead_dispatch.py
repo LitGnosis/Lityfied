@@ -31,11 +31,11 @@ def private_file(path):
 
 def due_slot(now):
     day=now.date()
-    if now.hour<11:
+    if now.hour<10:
         day-=dt.timedelta(days=1)
-        hour=23
+        hour=22
     else:
-        hour=23 if now.hour>=23 else 11
+        hour=22 if now.hour>=22 else 10
     return f"{day.isoformat()}@{hour:02d}:00"
 
 def qualify(path, approval, sender, now, suppressed):

@@ -1,9 +1,9 @@
 name: Global leads Chicago schedule (counts only)
 on:
   schedule:
-    - cron: '0 11 * * *'
+    - cron: '0 10 * * *'
       timezone: America/Chicago
-    - cron: '0 23 * * *'
+    - cron: '0 22 * * *'
       timezone: America/Chicago
   workflow_dispatch:
 permissions:
@@ -25,7 +25,7 @@ jobs:
         run: |
           python3 automation/global_lead_engine.py --self-test
           case "${CRON_EXPRESSION:-}" in
-            "0 11 * * *") python3 automation/global_lead_engine.py --summary-only --slot 11AM_CST ;;
-            "0 23 * * *") python3 automation/global_lead_engine.py --summary-only --slot 11PM_CST ;;
+            "0 10 * * *") python3 automation/global_lead_engine.py --summary-only --slot 10AM_CST ;;
+            "0 22 * * *") python3 automation/global_lead_engine.py --summary-only --slot 10PM_CST ;;
             *) python3 automation/global_lead_engine.py --summary-only ;;
           esac
