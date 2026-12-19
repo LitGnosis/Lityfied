@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Signal Runner | Lityfied Studio</title>
 <link rel="canonical" href="https://lityfied.com/universe/signal-runner.html"><meta name="description" content="Race across the Outer Ring in a three-lane Lityfied relay game.">
-<link rel="stylesheet" href="/universe/signal-runner.css">
-<script src="/universe/architect-progress.js" defer></script><script src="/universe/signal-runner.js" defer></script></head>
+<link rel="stylesheet" href="/universe/signal-runner.css?v=pace-1">
+<script src="/universe/architect-progress.js" defer></script><script src="/universe/signal-runner.js?v=pace-1" defer></script></head>
 <body><main>
 <nav><a href="/universe/arcade.html">Universe Arcade</a> · <a href="/universe/passport.html#architect-trials">Architect Passport</a> · <a href="/franchise-encyclopedia/vespera-and-the-seventh-window.html">Outer Ring lore</a></nav>
 <h1>Signal Runner</h1><p>Carry the Outer Ring signal through five relay sectors. Catch gold signals, dodge red interference and keep your chain alive. Five sectors each have four Passport objectives.</p>
-<p id="keys">Use the arrow keys or A / D, or tap a lane button. Pause whenever you need. The canvas is a relay display; the live text below gives the incoming lanes.</p>
-<div class="toolbar"><label>Sector <select id="sector"></select></label><label>Trail <select id="trail"></select></label></div>
+<p id="keys">Use the arrow keys or A / D, or tap a lane button. Choose Untimed to take each relay at your own pace. Press Lock lane to advance. Both modes earn the same Passport objectives.</p>
+<div class="toolbar"><label>Sector <select id="sector"></select></label><label>Pace <select id="pace"><option value="timed">Timed</option><option value="untimed">Untimed</option></select></label><label>Trail <select id="trail"></select></label></div>
 <canvas id="course" width="720" height="380" aria-hidden="true"></canvas>
 <p id="status" role="status" aria-live="polite">Ready to run.</p><p id="cue" aria-live="polite"></p>
-<div class="toolbar"><button id="start" type="button">Start run</button><button id="pause" type="button" disabled>Pause</button></div>
-<div class="lanes" aria-label="Lane controls"><button data-lane="0">Left</button><button data-lane="1">Center</button><button data-lane="2">Right</button></div>
+<div class="toolbar"><button id="start" type="button">Start run</button><button id="pause" type="button" disabled>Pause</button><button id="lock" type="button" hidden disabled>Lock lane</button></div>
+<div class="lanes" role="group" aria-label="Lane controls"><button type="button" aria-pressed="false" data-lane="0">Left</button><button type="button" aria-pressed="true" data-lane="1">Center</button><button type="button" aria-pressed="false" data-lane="2">Right</button></div>
 <p class="fine">Adult arcade. Progress is saved on this browser only and never unlocks paid access. No sign-in required.</p>
 </main></body></html>
