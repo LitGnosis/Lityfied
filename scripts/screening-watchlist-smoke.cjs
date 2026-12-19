@@ -12,13 +12,19 @@ function mount(reject=false){
  querySelector(){return this.children[1];}}
  const ids=['watchlist-app','watchlist-format','watchlist-picks','watchlist-saved','watchlist-remember','watchlist-clear','watchlist-status'];
  const n=Object.fromEntries(ids.map((id,i)=>[id,new El()]));
+ const area=page.match(/id="screening-cards"[^>]*>([\s\S]*?)<\/section>/)[1];
+ const cards=[...area.matchAll(/<article\b[^>]*data-screening-id="([^"]+)"[^>]*data-screening-format="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)].map(([,id,format,html])=>{
+  const title=html.match(/<h3>(.*?)<\/h3>/)[1],href=html.match(/<a\b[^>]*href="([^"]+)"/)[1];
+  return {dataset:{screeningId:id,screeningFormat:format},querySelector(sel){return sel==='h3'?{textContent:title}:{getAttribute:()=>href};}};
+ });
+ n['screening-cards']={querySelectorAll:()=>cards};
  let raw=null,writes=0;
  const storage={getItem:()=>raw,setItem:(_,v)=>{writes++;if(reject)throw Error();raw=v;},removeItem:()=>{if(reject)throw Error();raw=null;}};
  vm.runInNewContext(source,{document:{getElementById:id=>n[id],createElement:()=>new El()},localStorage:storage});
  return {n,raw:()=>raw,writes:()=>writes};
 }
 const a=mount(), n=a.n,picks=n['watchlist-picks'],saved=n['watchlist-saved'],toggle=n['watchlist-remember'];
-assert.equal(picks.children.length,6);
+assert.equal(picks.children.length,8);
 n['watchlist-format'].value='essay';n['watchlist-format'].listeners.change();assert.equal(picks.children.length,3);
 const add=picks.children[0].children[1];add.listeners.click();add.listeners.click();assert.equal(saved.children.length,1);
 assert.equal(a.writes(),0);assert.equal(a.raw(),null);
@@ -26,4 +32,4 @@ toggle.checked=true;toggle.listeners.change();assert.deepEqual(JSON.parse(a.raw(
 toggle.checked=false;toggle.listeners.change();assert.equal(a.raw(),null);assert.equal(saved.children.length,1);
 saved.children[0].children[1].listeners.click();assert.equal(saved.children[0].textContent,'No saved titles yet.');assert.ok(n['watchlist-clear'].focused);
 const b=mount(true),t=b.n['watchlist-remember'];t.checked=true;t.listeners.change();assert.equal(t.checked,false);assert.match(b.n['watchlist-status'].textContent,/Could not save/);assert.equal(b.n['watchlist-app'].hidden,false);
-console.log('Watchlist passed: six public suggestions, filter, deduplication, opt-in, deletion, and storage failure fallback.');
+console.log('Watchlist passed: eight public suggestions, filter, deduplication, opt-in, deletion, and storage failure fallback.');

@@ -19,7 +19,7 @@
     ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt', '/universe/lityfied-studio-ident-es.vtt'],
     ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt', '/universe/friday-lore/vespera-and-the-seventh-window/es.vtt']
   ];
-  if (![player, tracks[0], status, playing, direct, continuous, next, nextButton, retryButton, controls].every(Boolean) || buttons.length !== entries.length) return;
+  if (![player, tracks[0], status, playing, direct, continuous, next, nextButton, controls].every(Boolean) || buttons.length !== entries.length) return;
   const cinema = window.CinemaPlayer ? new window.CinemaPlayer(player) : null;
   const firstPoster = player.poster;
   let active = 0;
@@ -37,7 +37,7 @@
     const request = ++playRequest;
     const manifest = directRetry ? null : buttons[index].dataset.tvHls;
     const changed = directRetry || active !== index || player.error;
-    retryButton.hidden = true;
+    if (retryButton) retryButton.hidden = true;
     const reload = changed || (manifest && !player.dataset.hlsSelected);
     if (reload) {
       const captionModes = tracks.map((element) => element.track.mode);
@@ -102,7 +102,7 @@
       message('Finished: ' + entries[active][0] + '.');
     }
   });
-  retryButton.addEventListener('click', () => {
+  retryButton?.addEventListener('click', () => {
     const resumeAt = player.currentTime;
     choose(active, Number.isFinite(resumeAt) && resumeAt > 0 ? resumeAt : null, true, true);
     player.focus();
@@ -110,8 +110,9 @@
   function showPlaybackError() {
     if (cinema && cinema.mode !== 'mp4') return;
     playerErrors += 1;
-    retryButton.hidden = false;
-    message(entries[active][0] + ' could not load. Retry this video, open the direct link' +
+    if (retryButton) retryButton.hidden = false;
+    const recover = retryButton ? 'Retry this video, open the direct link' : 'Try the direct video link';
+    message(entries[active][0] + ' could not load. ' + recover +
       (entries[active + 1] ? ', play the next title, or choose another title.' : ' or choose another title.'));
   }
   player.addEventListener('error', () => {
