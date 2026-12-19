@@ -77,6 +77,8 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/fr/continuum",
   "/universe/atlas.html",
   "/universe/archetype-wars.html",
+  "/universe/passport.html",
+  "/universe/lantern-signal.html",
   "/universe/lantern-signal-es.html",
   "/universe/lantern-signal-pt-br.html",
   "/universe/who-taught-you-what-counts-as-normal.html",
