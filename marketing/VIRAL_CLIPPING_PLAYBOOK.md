@@ -32,11 +32,15 @@ Use one spoken or on-screen slogan per adult clip. Put it on the loop beat or en
 - Stay lit
 - There’s nothing left to do but become a Littier version of you,
 - They treat you better when you’re lit
+- Too Lit to Quit
+
+**Polished couplet for adult end cards:** “Stay lit, you’ll never be in the dark. Stay lit, you’ll never need a spark.”
 
 ### New lines to test
 
 - Don’t borrow the glow. Build it.
 - Stay Lit when nobody’s watching.
+- Too Lit to Quit. Too focused to fold.
 - Keep it Lit. Keep your word.
 - Your first spark is a choice.
 - Light the next step, not the whole road.
