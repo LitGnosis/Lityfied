@@ -3,7 +3,7 @@
   const root = document.getElementById('lityfied-tv');
   if (!root) return;
   const player = root.querySelector('#lityfied-tv-player');
-  const track = root.querySelector('#lityfied-tv-captions');
+  const tracks = [root.querySelector('#lityfied-tv-captions'), root.querySelector('#lityfied-tv-captions-es')].filter(Boolean);
   const status = root.querySelector('#lityfied-tv-status');
   const playing = root.querySelector('#lityfied-tv-now');
   const direct = root.querySelector('#lityfied-tv-direct');
@@ -13,11 +13,11 @@
   const controls = root.querySelector('#lityfied-tv-controls');
   const buttons = Array.from(root.querySelectorAll('button[data-tv-program]'));
   const entries = [
-    ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt'],
-    ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt'],
-    ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt']
+    ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt', '/universe/the-borrowed-door-es.vtt'],
+    ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt', '/universe/lityfied-studio-ident-es.vtt'],
+    ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt', '/universe/friday-lore/vespera-and-the-seventh-window/es.vtt']
   ];
-  if (![player, track, status, playing, direct, continuous, next, nextButton, controls].every(Boolean) || buttons.length !== entries.length) return;
+  if (![player, tracks[0], status, playing, direct, continuous, next, nextButton, controls].every(Boolean) || buttons.length !== entries.length) return;
   const cinema = window.CinemaPlayer ? new window.CinemaPlayer(player) : null;
   const firstPoster = player.poster;
   let active = 0;
@@ -37,11 +37,22 @@
     const changed = active !== index || player.error;
     const reload = changed || (manifest && !player.dataset.hlsSelected);
     if (reload) {
-      const captionMode = track.track && track.track.mode;
+      const captionModes = tracks.map((element) => element.track.mode);
       player.pause();
       active = index;
-      track.src = entry[3];
-      if (captionMode && track.track) track.track.mode = captionMode;
+      tracks.forEach((element, i) => {
+        if (element.getAttribute('src') === entry[3 + i]) return;
+        const replacement = element.cloneNode(false);
+        replacement.src = entry[3 + i];
+        element.replaceWith(replacement);
+        replacement.track.mode = captionModes[i];
+        tracks[i] = replacement;
+      });
+      const restoreModes = () => {
+        if (request === playRequest) tracks.forEach((element, i) => { element.track.mode = captionModes[i]; });
+      };
+      restoreModes();
+      player.addEventListener("loadeddata", restoreModes, { once: true }); 
       player.poster = index === 0 ? firstPoster : index === 1 ? '/universe/studio-front/ident.webp' : '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg';
       delete player.dataset.hlsSelected;
       if (cinema && manifest) {
