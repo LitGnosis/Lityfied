@@ -22,6 +22,61 @@
   const mount=d.querySelector('[data-scouter-hud]'),main=d.querySelector('main');
   if(mount)mount.append(bar);else if(main)main.before(bar);else d.body.prepend(bar);
 
+  const inviteActions=make('section','','scouter-invite');
+  inviteActions.setAttribute('aria-label','Invite another traveler');
+  const invite=make('button','Summon Another Traveler (+50 XP)','scouter-invite-button');invite.type='button';
+  const inviteNote=make('p','Your first completed share or copy earns +50 local XP. No referral analytics or recipient tracking.','scouter-invite-note');
+  const inviteStatus=make('p','','scouter-invite-status');inviteStatus.setAttribute('role','status');
+  const manual=make('label','Copy this invite link manually');
+  manual.hidden=true;
+  const manualValue=make('input');manualValue.type='url';manualValue.readOnly=true;
+  manual.append(manualValue);inviteActions.append(invite,inviteNote,manual,inviteStatus);details.append(inviteActions);
+  const tokenKey='lityfied.scouter.invite.v1';
+  const localToken=()=>{
+    try{const prior=w.localStorage.getItem(tokenKey);return /^[0-9a-f]{24}$/.test(prior||'')?prior:'';}catch{return '';}
+  };
+  const inviteURL=()=>{
+    let token=localToken();
+    if(!token)try{
+      if(!sc.read().available)throw Error();
+      token=Array.from(w.crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
+      w.localStorage.setItem(tokenKey,token);
+    }catch{token='';}
+    return 'https://lityfied.com/?ref=architect'+(token?'#invite-'+token:'');
+  };
+  let sharing=false;
+  invite.addEventListener('click',async()=>{
+    if(sharing)return;
+    sharing=true;invite.setAttribute('aria-busy','true');inviteStatus.textContent='';manual.hidden=true;
+    const url=inviteURL();
+    const shareEnd=action=>{
+      const granted=sc.claimInvite('share');
+      inviteStatus.textContent=action+(granted?' +50 XP saved on this browser.':
+        sc.inviteClaimed('share')?' This browser already claimed its invite bonus.':' XP could not be saved on this browser.');
+    };
+    try{
+      if(typeof w.navigator.share==='function'){
+        try{await w.navigator.share({title:'Lityfied Studio',text:'Enter the Illumination Continuum.',url});shareEnd('Share accepted by your browser.');return;}
+        catch(error){if(error?.name==='AbortError'){inviteStatus.textContent='Share canceled. No XP was awarded.';return;}}
+      }
+      if(w.navigator.clipboard?.writeText)try{await w.navigator.clipboard.writeText(url);shareEnd('Invite link copied.');return;}catch{/* show manual fallback */}
+      manualValue.value=url;manual.hidden=false;manualValue.focus();manualValue.select();
+      inviteStatus.textContent='Copy the link manually. No XP was awarded.';
+    }finally{sharing=false;invite.removeAttribute('aria-busy');}
+  });
+  if(w.location.pathname==='/'||w.location.pathname==='/index.html')try{
+    const currentURL=new URL(w.location.href),refs=currentURL.searchParams.getAll('ref');
+    // The random self-check stays in the fragment, not the HTTP query string.
+    const fragment=currentURL.hash;
+    const match=/^#invite-([0-9a-f]{24})$/.exec(fragment);
+    const valid=refs.length===1&&refs[0]==='architect'&&(!fragment.startsWith('#invite-')||match);
+    if(valid&&(!match||match[1]!==localToken())&&sc.claimInvite('welcome')){
+      const welcome=make('p','You were summoned to the Illumination Continuum. +10 starting XP saved on this browser.','scouter-welcome');
+      welcome.setAttribute('role','status');bar.prepend(welcome);
+      try{currentURL.searchParams.delete('ref');if(match)currentURL.hash='';w.history.replaceState(w.history.state,'',currentURL);}catch{/* bonus is still saved */}
+    }
+  }catch{/* malformed or unavailable referral state is not rewarded */}
+
   const cards=d.querySelector('[data-scouter-milestones]');
   const dayList=d.querySelector('[data-scouter-days]');
   const questStatus=d.querySelector('[data-scouter-quest-status]');
@@ -62,6 +117,9 @@
       meter.removeAttribute('value');nextLabel.textContent='';
     }
     meter.hidden=!a.available;
+    invite.textContent=a.available&&!sc.inviteClaimed('share',a)?'Summon Another Traveler (+50 XP)':'Summon Another Traveler';
+    inviteNote.textContent=!a.available?'You can share, but local XP storage is unavailable.':
+      sc.inviteClaimed('share',a)?'One-time invite bonus already claimed in this browser.':'Your first completed share or copy earns +50 local XP. No referral analytics or recipient tracking.';
     if(cards){
       cards.replaceChildren(...sc.milestones.map(([target,label],i)=>{
         const ok=a.available&&a.score>=target;
@@ -87,7 +145,7 @@
     e.preventDefault();
     const consent=resetForm.querySelector('input');
     if(!consent.checked)return;
-    resetForm.querySelector('[role=status]').textContent=sc.reset()?'Scouter progress cleared. Legacy progress was not changed.':'Scouter progress could not be cleared.';
+    resetForm.querySelector('[role=status]').textContent=sc.reset()?'Scouter XP cleared. Legacy progress and the one-time invite limit were not changed.':'Scouter progress could not be cleared.';
     consent.checked=false;
   });
   for(const ev of ['lityfiedscouter','architectprogress','pageshow'])w.addEventListener(ev,paint);

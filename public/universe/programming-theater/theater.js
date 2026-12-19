@@ -26,30 +26,65 @@
   let viewed=0;for(let i=0;i<video.played.length;i++)viewed+=video.played.end(i)-video.played.start(i);
   if(viewed>=video.duration*.85) window.LityfiedScouter?.record('theater:programming-complete');
  });
- const query=new URLSearchParams(window.location.search);
- const isLantern=query.getAll('story').length===1&&query.get('story')==='lantern';
- const comicStory=isLantern?window.LityfiedCodexLanternComic:{title:'The Signal Beneath the Signal',acts:window.LityfiedTheaterActs};
- if(isLantern){
-  $('comic-title').textContent=comicStory.title;
-  $('other-comic').textContent='Back to The Signal Beneath the Signal';
-  $('other-comic').href='/universe/programming-theater/index.html#painted';
- }
+ const stories=window.LityfiedComicCatalog, section=$('comic');
+ let activeStory='original';
+ const resolve=()=>{
+  const url=new URL(window.location.href),keys=url.searchParams.getAll('story');
+  const valid=keys.length===1&&Object.hasOwn(stories,keys[0])?keys[0]:null;
+  return {key:valid||'original',mode:valid||url.hash==='#painted'?'comic':'screen'};
+ };
+ const initial=resolve();
  const engine=window.ArcaneSceneEngine?.mount({
   stage:$('arcane-stage'),art:$('art'),character:$('character-art'),foreground:$('foreground-art'),
-  count:$('act-count'),title:$('act-name'),copy:$('act-copy'),comic:$('comic'),status:$('comic-status'),reading:$('comic-treatment'),
+  count:$('act-count'),title:$('act-name'),copy:$('act-copy'),comic:section,status:$('comic-status'),reading:$('comic-treatment'),
   previous:$('previous'),next:$('next'),cycle:$('cycle'),sound:$('sound'),step:$('step-motion'),tilt:$('tilt-motion'),
-  transcript:$('comic-transcript'),story:comicStory,reward:!isLantern
+  transcript:$('comic-transcript'),story:stories.original,reward:stories.original.reward
  });
+ function setStory(key) {
+  const story=stories[key]||stories.original;
+  if(activeStory!==key){engine?.setStory(story,story.reward);activeStory=key;}
+  $('comic-title').textContent=story.title;
+  $('comic-kind').textContent=story.descriptor;
+  section.dataset.look=story.look;
+  const other=$('other-comic');
+  other.textContent=key==='original'?'Read the Codex story: The Lantern Beyond the Gate':'Back to The Signal Beneath the Signal';
+  other.href=key==='original'?'?story=lantern#painted':'./index.html#painted';
+ }
  function show(mode){
   const comic=mode==='comic'&&Boolean(engine);
   if(comic)video.pause();
-  $('comic').hidden=!comic;$('screen').hidden=comic;
+  section.hidden=!comic;$('screen').hidden=comic;
   $('choose-comic').setAttribute('aria-pressed',String(comic));$('choose-screen').setAttribute('aria-pressed',String(!comic));
   engine?.show(comic);
  }
- $('choose-comic').addEventListener('click',()=>show('comic'));$('choose-screen').addEventListener('click',()=>show('screen'));
+ function navigate(key,play=false){
+  setStory(key);show('comic');
+  section.setAttribute('tabindex','-1');section.focus();
+  if(play)engine?.begin();
+ }
+ $('choose-screen').addEventListener('click',()=>show('screen'));
+ $('choose-comic').addEventListener('click',()=>show('comic'));
  if(!engine)$('choose-comic').disabled=true;
+ for(const link of document.querySelectorAll('a[data-story-key]')){
+  link.addEventListener('click',event=>{
+   const key=link.dataset.storyKey;
+   if(!engine||!Object.hasOwn(stories,key)||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   event.preventDefault();history.pushState(null,'',link.href);navigate(key,true);
+  });
+ }
+ window.addEventListener('popstate',()=>{
+  const location=resolve();setStory(location.key);show(location.mode);
+ });
+ const buttons=[...document.querySelectorAll('button[data-filter]')],cards=[...document.querySelectorAll('[data-series]')];
+ function filter(kind){
+  let count=0;
+  for(const card of cards){const shown=kind==='all'||card.dataset.series===kind;card.hidden=!shown;if(shown)count++;}
+  for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.filter===kind));
+  $('catalog-count').textContent=count+' illustrated '+(count===1?'screening':'screenings');
+  $('catalog-award-note').hidden=kind==='family';
+ }
+ for(const button of buttons)button.addEventListener('click',()=>filter(button.dataset.filter));
+ filter('all');
  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();});
- select('programming');
- if(isLantern||window.location.hash==='#painted')show('comic');
+ select('programming');setStory(initial.key);show(initial.mode);
 })();
