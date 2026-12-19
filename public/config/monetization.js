@@ -1,22 +1,13 @@
-// Optional CTA overrides. An empty or invalid value hides the CTA.
-export const optionalTargets = Object.freeze({
-  shop: '',
-  workbook: '',
+// Existing published navigation, not payment links or enrollment activation.
+const paths = Object.freeze({
+  books: 'https://litgnosis.com/books.html',
+  workbook: 'https://litgnosis.com/vault.html',
+  shop: 'https://lit-gnosis.printify.me/products',
 });
-const allowed = Object.freeze({
-  shop: new Set(['/shop', '/store', '/#books']),
-  workbook: new Set(['/workbook', '/workbooks', '/vault']),
-});
+export const adultResources = paths;
+export const optionalTargets = Object.freeze({shop: paths.shop, workbook: paths.workbook});
 export function validateOptionalTarget(key, value) {
-  if (!Object.hasOwn(allowed, key) || typeof value !== 'string' || !value.trim()) return null;
-  try {
-    const url = new URL(value);
-    if (url.origin !== 'https://litgnosis.com' || url.username || url.password || url.search
-      || !allowed[key].has(url.pathname + url.hash)) return null;
-    return url.href;
-  } catch {
-    return null;
-  }
+  return Object.hasOwn(optionalTargets,key) && value === optionalTargets[key] ? value : null;
 }
 
 // Supply an exact, owner-verified destination and explicitly set released:true

@@ -7,3 +7,22 @@ body[data-theater-dim] #screen{outline:1px solid #595067;outline-offset:.48rem}
  #panel[data-motion=true] img{translate:var(--px,0px) var(--py,0px)}
  #panel[data-motion=true] .wash{translate:calc(var(--px,0px) * -.35) calc(var(--py,0px) * -.35);inset:-1%;width:102%;height:102%}
 }
+
+/* Illustrated catalog uses the site's original foreground art; grades do not invent new animations. */
+#screening-catalog{margin-block:2.5rem;padding-top:1.1rem;border-top:1px solid #725e56;scroll-margin:1rem}
+.catalog-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.85rem}
+.catalog-card{display:grid;align-content:start;justify-items:start;gap:.55rem;padding:1rem;border:1px solid #634c69;border-radius:.65rem;background:linear-gradient(145deg,#28202f,#100c17)}
+.catalog-card.catalog-family{border-color:#588578;background:linear-gradient(145deg,#223f36,#101e1a)}
+.catalog-card p,.catalog-card h3{margin:0}
+.catalog-card a{font-weight:700;color:#ffdb98}
+.catalog-family a{color:#c1f5c6}
+.catalog-award{font-size:.88rem;color:#fed593}
+.catalog-filters button[aria-pressed=true]{background:#f8c779;color:#1d1426;border-color:#f8c779;font-weight:700}
+.catalog-card[hidden],#catalog-award-note[hidden]{display:none}
+#comic:focus{outline:2px solid #eab85f;outline-offset:.4rem}
+#comic[data-look=illusion] #panel .arcane-plane[data-depth="0.1"]>img{filter:hue-rotate(-14deg) saturate(1.17) contrast(1.14)}
+#comic[data-look=lantern] #panel .arcane-plane[data-depth="0.1"]>img{filter:saturate(.78) sepia(.14)}
+#comic[data-look=programming] #panel .arcane-plane[data-depth="0.1"]>img{filter:saturate(.88) contrast(1.05)}
+#comic #panel .arcane-plane{translate:var(--scene-shake,0px) 0}
+#comic .arcane-canvas-stage::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:var(--scene-impact,0);background:radial-gradient(ellipse at 54% 42%,var(--rim),transparent 64%);mix-blend-mode:screen}
+@media(prefers-reduced-motion:reduce){#comic #panel .arcane-plane{translate:none}#comic .arcane-canvas-stage::after{display:none}}

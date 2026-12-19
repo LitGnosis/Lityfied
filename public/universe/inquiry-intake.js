@@ -1,6 +1,8 @@
-(() => {
+(async () => {
 const host=document.querySelector('[data-inquiry-kind]');
-if(!host || !['licensing','wholesale','events','guild'].includes(host.dataset.inquiryKind)) return;
+if(!host)return;
+const {supportsOnlineInquiry,inquiryEndpoint,capability,inquiryResult}=await import('/config/partnership-intake.js');
+if(!supportsOnlineInquiry(host.dataset.inquiryKind))return;
 const lang={
 en:['Online inquiry','Business email','Organization or professional name','Country code (two letters, e.g. US)','Request details (15–750 characters, no links or sensitive information)','I am an adult professional representative.','I agree to processing for review of this request.','Privacy','Send for review','Received for review. This is not an agreement, booking or confirmation of availability.','Not sent. Check the fields or use the email option.'],
 es:['Consulta en línea','Correo profesional','Organización o nombre profesional','Código de país (dos letras, p. ej. US)','Detalles (15–750 caracteres, sin enlaces ni información sensible)','Soy representante profesional mayor de edad.','Acepto el tratamiento para revisar la solicitud.','Privacidad','Enviar para revisión','Recibido para revisión. No implica acuerdo, reserva ni disponibilidad.','No se envió. Revisa los campos o usa el correo.'],
@@ -20,9 +22,10 @@ const acknowledgmentText={
 const names={en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية',hi:'हिन्दी'};
 function el(tag,parent,txt){const x=document.createElement(tag);if(txt)x.textContent=txt;parent.append(x);return x;}
 async function init(){
- const res=await fetch('/api/inquiries',{cache:'no-store',credentials:'same-origin'});
- if(!res.ok) return;
- const availability=await res.json();if(availability.enabled!==true)return;
+ const res=await fetch(inquiryEndpoint,{cache:'no-store',credentials:'same-origin'});
+ if(!res.ok)return;
+ const availability=capability(res.status,await res.json());
+ if(availability.status!=='available')return;
  const chooser=el('label',host,'Language / Idioma / Langue / اللغة / भाषा ');
  const select=el('select',chooser);
  for(const key of Object.keys(names)){const o=el('option',select,names[key]);o.value=key;o.lang=key;}
@@ -39,7 +42,7 @@ async function init(){
    const details=input('textarea','details');details.minLength=15;details.maxLength=750;details.rows=4;
    const adult=input('checkbox','adultRepresentative');const consent=input('checkbox','consent');
    let receipt=null, receiptLabel=null;
-   if(availability.acknowledgmentAvailable===true){const label=el('label',el('p',f));receipt=el('input',label);receipt.type='checkbox';receipt.autocomplete='off';receiptLabel=el('span',label);}
+   if(availability.acknowledgment===true){const label=el('label',el('p',f));receipt=el('input',label);receipt.type='checkbox';receipt.autocomplete='off';receiptLabel=el('span',label);}
    const privacy=el('a',el('p',f));privacy.href='/legal/privacy';
    const button=el('button',f);button.type='submit';const status=el('p',f);status.setAttribute('role','status');
    const copy=()=>{const a=lang[select.value];panel.firstElementChild.textContent=a[0];labels.forEach((s,i)=>s.textContent=a[i+1]+' ');if(receiptLabel)receiptLabel.textContent=' '+acknowledgmentText[select.value];privacy.textContent=a[7];button.textContent=a[8];if(status.dataset.index)status.textContent=a[Number(status.dataset.index)];};
@@ -48,16 +51,19 @@ async function init(){
     const v=details.value.replace(/\s+/g,' ').trim();let index=10;
     const fields={kind:host.dataset.inquiryKind,email:email.value.trim(),organization:organization.value.trim(),country:country.value.trim().toUpperCase(),details:v,adultRepresentative:adult.checked,consent:consent.checked,website:''};
     if(receipt?.checked){fields.acknowledgmentRequested=true;fields.acknowledgmentLocale=select.value;}
+    let outcome='unconfirmed';
     sending=true;button.disabled=true;status.textContent='';delete status.dataset.index;
-    try{const reply=await fetch('/api/inquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
-     if(reply.status===202 && (await reply.json()).status==='received_for_review'){index=9;f.reset();}
-     if(reply.status===409&&receipt){receipt.checked=false;receipt.disabled=true;}
-     if(reply.status===503){f.querySelectorAll('input,textarea,button').forEach(x=>{x.disabled=true;});}
-    }catch{}finally{sending=false;if(!email.disabled)button.disabled=false;status.dataset.index=String(index);copy();}
+    status.dataset.state='sending';
+    try{const reply=await fetch(inquiryEndpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
+     outcome=inquiryResult(reply.status,await reply.json().catch(()=>null));
+     if(outcome==='received'){index=9;f.reset();}
+     if(outcome==='acknowledgment-unavailable'&&receipt){receipt.checked=false;receipt.disabled=true;}
+     if(outcome==='unavailable'){f.querySelectorAll('input,textarea,button').forEach(x=>{x.disabled=true;});}
+    }catch{}finally{sending=false;if(!email.disabled)button.disabled=false;status.dataset.state=outcome;status.dataset.index=String(index);copy();}
    });
   }
  }
  render();host.hidden=false;
 }
 init().catch(()=>{});
-})();
+})().catch(()=>{});
