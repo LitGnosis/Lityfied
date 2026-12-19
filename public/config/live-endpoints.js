@@ -144,7 +144,7 @@ export const worldwideChannelListings = Object.freeze({
   instagramLitGnosis: {released:true,url:'https://www.instagram.com/litgnosisllc/'},
   instagramJoey: {released:false,url:''},
   xJoey: {released:true,url:'https://x.com/joeygotmelit'}, xLitGnosis: {released:false,url:''},
-  snapchatJoey: {released:false,url:''}, snapchatLitGnosis: {released:false,url:''},
+  snapchatJoey: {released:false,url:''}, snapchatLitGnosis: {released:true,url:'https://www.snapchat.com/@litgnosis'},
   tiktokLitGnosis: {released:true,url:'https://www.tiktok.com/@litgnosis'}, tiktokJoey: {released:false,url:''}, tiktokEspanol: {released:false,url:''},
   bilibiliJoey: {released:false,url:''}, bilibiliEspanol: {released:false,url:''},
   niconicoJoey: {released:false,url:''}, niconicoEspanol: {released:false,url:''},
