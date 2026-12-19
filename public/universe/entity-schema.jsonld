@@ -30,6 +30,9 @@
         "@id": "https://litgnosis.com/#lil-lit"
       },
       "sameAs": [
+        "https://www.youtube.com/@LitGnosisLLC",
+        "https://www.instagram.com/litgnosisllc/",
+        "https://www.tiktok.com/@litgnosis",
         "https://www.wikidata.org/wiki/Q142616946"
       ],
       "description": "Dallas-based independent publishing, philosophy and multimedia organization founded by Joey Sosa. Lit Gnosis publishes original nonfiction and educational resources; Lityfied Studio is its entertainment and creative technology studio."
@@ -129,7 +132,8 @@
       "sameAs": [
         "https://www.goodreads.com/author/show/71953611.Joey_Sosa",
         "https://www.librarything.com/a/33157305/Joey-Sosa",
-        "https://www.wikidata.org/wiki/Q142616517"
+        "https://www.wikidata.org/wiki/Q142616517",
+        "https://x.com/joeygotmelit"
       ],
       "worksFor": {
         "@id": "https://litgnosis.com/#organization"
@@ -274,6 +278,44 @@
       "name": "Joey Sosa | Lityfied",
       "mainEntity": {
         "@id": "https://litgnosis.com/about.html#joey-sosa"
+      }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://lityfied.com/universe/programming-theater/index.html#development-teaser",
+      "name": "The Programming: Development Teaser",
+      "description": "28-second AI-assisted development preview, not a completed feature film.",
+      "url": "https://lityfied.com/universe/programming-theater/index.html",
+      "contentUrl": "https://lityfied.com/universe/studio-front/programming-teaser-inline.mp4",
+      "thumbnailUrl": [
+        "https://lityfied.com/universe/studio-front/hero-studio.webp"
+      ],
+      "duration": "PT28S",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      }
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://lityfied.com/universe/illumination-core.html#game",
+      "name": "Illumination Core",
+      "description": "Orbit a cel-shaded crystal and charge a golden resonance surge using keyboard or touch.",
+      "url": "https://lityfied.com/universe/illumination-core.html",
+      "gamePlatform": "Web browser",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
+      }
+    },
+    {
+      "@type": "VideoGame",
+      "@id": "https://lityfied.com/universe/signal-runner.html#game",
+      "name": "Signal Runner",
+      "description": "Five Outer Ring browser relay courses with keyboard or touch controls.",
+      "url": "https://lityfied.com/universe/signal-runner.html",
+      "gamePlatform": "Web browser",
+      "publisher": {
+        "@id": "https://lityfied.com/#organization"
       }
     }
   ]
