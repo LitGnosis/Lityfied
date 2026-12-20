@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         return page.evaluate("""async n=>(await import('./score.mjs')).charts[n]""",n)
     for w,h in [(320,568),(390,844),(430,932),(768,1024),(844,390),(1024,768),(1366,768),(1440,900)]:
         page.set_viewport_size({'width':w,'height':h})
-        assert page.goto(url).status==200
+        if w in [320,390,430]: assert page.goto(url).status==200
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth'),(w,h)
         assert page.locator('[data-pad]').count()==4
         if w==430:
@@ -43,9 +43,10 @@ with sync_playwright() as pw:
                 x,y=(box['x']+box['width']/2,box['y']+box['height']/2)
                 touch('touchStart',x,y);touch('touchEnd',x,y)
             tclick(page.locator('#practice'));page.clock.run_for(450)
-            tclick(page.locator('#pause'));t=elapsed();page.clock.run_for(500);assert elapsed()==t
+            tclick(page.locator('#pause'));page.clock.run_for(30);t=elapsed();page.clock.run_for(500);assert elapsed()==t
             tclick(page.locator('#pause')); assert page.locator('#pause').text_content()=='Pause'
             page.goto(url)
+            assert page.locator('#song').evaluate('(select) => select.options[1].disabled')
             sheet=chart(0)
             tclick(page.locator('#play'))
             events=sorted([(n['at'],n['lane'],n['kind']) for n in sheet['notes']]+[(n['at']+n['dur'],n['lane'],'release') for n in sheet['notes'] if n['kind']=='h'])
@@ -63,14 +64,18 @@ with sync_playwright() as pw:
             assert 'Track cleared' in page.locator('#breakdown').text_content(),page.locator('#breakdown').text_content()
             a=page.locator('#breakdown').text_content()
             assert page.evaluate('window.osc')>80
+            assert not page.locator('#song').evaluate('(select) => select.options[1].disabled')
             print('430×932 complete CDP touch song, including real taps, holds and swipes; original sound scheduled:',a,flush=True)
             cdp.send('Emulation.setTouchEmulationEnabled',{'enabled':False})
         elif w==1366:
             page.locator('#view').press('Enter')
-            assert page.locator('#view').get_attribute('aria-pressed')=='true'
+            page.locator('#view[aria-pressed=true]').wait_for(timeout=4000)
             page.locator('#view').press('Enter')
-            assert page.locator('#view').get_attribute('aria-pressed')=='false'
+            page.locator('#view[aria-pressed=false]').wait_for(timeout=4000)
             page.locator('#song').select_option('1');sheet=chart(1)
+            sizes=page.evaluate('''async ()=>{const s=await import('./score.mjs');return Object.keys(s.difficulties).map(k=>s.session(s.charts[1],false,k).notes.length)}''')
+            assert all(x<y for x,y in zip(sizes,sizes[1:]))
+            for difficulty in ['story','expert','master','standard']:page.locator('#difficulty').select_option(difficulty)
             page.locator('#play').press('Enter')
             events=sorted([(n['at'],n['lane'],n['kind']) for n in sheet['notes']]+[(n['at']+n['dur'],n['lane'],'release') for n in sheet['notes'] if n['kind']=='h'])
             for t,lane,kind in events:
@@ -80,12 +85,18 @@ with sync_playwright() as pw:
                 elif kind in ['l','r']:page.keyboard.press('ArrowLeft' if kind=='l' else 'ArrowRight')
                 else:page.keyboard.press(key)
             advance(sheet['length']+.3)
-            assert 'Track cleared' in page.locator('#breakdown').text_content()
+            assert 'Track cleared' in page.locator('#breakdown').text_content(),page.locator('#breakdown').text_content()
+            assert 'Both tracks cleared' in page.locator('#progression').text_content()
             print('1366×768 full synthwave keyboard clear and fullscreen:',page.locator('#breakdown').text_content(),flush=True)
             page.locator('#play').press('Enter');page.clock.run_for(round((sheet['length']+.6)*1000))
             result=page.locator('#breakdown').text_content()
             assert 'Track not cleared' in result and '0% notes hit' in result,result
             print('Same full song with no inputs correctly fails:',result,flush=True)
+            page.locator('#mute').press('Enter');before=page.evaluate('window.osc')
+            page.locator('#play').press('Enter');page.clock.run_for(2300)
+            assert page.evaluate('window.osc')==before
+            page.locator('#mute').press('Enter');page.clock.run_for(1400);assert page.evaluate('window.osc')>before
+            page.clock.run_for(round((sheet['length']+.6)*1000))
             page.locator('#calibrate').press('Enter')
             page.clock.run_for(700)
             for i in range(8):

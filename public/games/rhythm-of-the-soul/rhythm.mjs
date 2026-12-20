@@ -1,7 +1,7 @@
 import {calibration,charts,controls,expire,finish,LEAD,press,release,session} from './score.mjs';
 const $=id=>document.getElementById(id), field=$('field'), ctx=field.getContext('2d'), colors=['#ffd97e','#82e6ba','#c7a6ff','#ff95b8'], W=800,H=410, line=H*.84;
 const pads=[...document.querySelectorAll('[data-pad]')], visuals=new Map(), ptr=new Map();
-let game=null,state='idle',started=0,parked=0,speed=1,offset=0, audio=null,master=null,muted=false,voices=[],scheduled=new Set(),c=null,msg='',lastVisual=0;
+let game=null,state='idle',started=0,parked=0,speed=1,offset=0, audio=null,master=null,muted=false,voices=[],scheduled=new Set(),c=null,msg='',lastVisual=0,firstClear=false,secondClear=false;
 const now=()=>performance.now()/1000;
 const time=()=>state==='play'?(now()-started)*speed:parked;
 const playTime=()=>time()-offset/1000;
@@ -45,11 +45,11 @@ function musicTick(t){
 }
 function controlsState(){
  const playing=state==='play'||state==='paused';
- $('play').disabled=playing;$('practice').disabled=playing;$('calibrate').disabled=playing;$('song').disabled=playing;
+ $('play').disabled=playing;$('practice').disabled=playing;$('calibrate').disabled=playing;$('song').disabled=playing;$('difficulty').disabled=playing;
  $('pause').disabled=!playing;$('restart').disabled=!playing;$('pause').textContent=state==='paused'?'Resume':'Pause';
 }
 function begin(practice=false){
- audioInit();stopAudio();scheduled.clear();parked=0;started=now();speed=practice?.75:1;game=session(charts[Number($('song').value)],practice);state='play';
+ audioInit();stopAudio();scheduled.clear();parked=0;started=now();speed=practice?.75:1;game=session(charts[Number($('song').value)],practice,$('difficulty').value);state='play';
  $('breakdown').hidden=true;controlsState();say(practice?'Practice · 75% speed.':'Track started. Match the line.');
 }
 function pause(){
@@ -60,8 +60,14 @@ function pause(){
 function results(){
  parked=game.length;state='results';stopAudio();controlsState();
  const f=finish(game),title=document.createElement('b'),line=document.createElement('span');
+ if(!game.practice&&f.pass){
+  if(game.chart.id==='lantern'){
+   firstClear=true;$('song').options[1].disabled=false;$('song').options[1].textContent='Citadel Syncopation · Synthwave · 124 BPM';
+  }else secondClear=true;
+  $('progression').textContent=firstClear&&secondClear?'Both tracks cleared this visit. Try Expert or Master.':'Lantern Pulse cleared · Citadel Syncopation unlocked for this visit.';
+ }
  title.textContent=game.practice?'Practice complete':f.pass?'Track cleared':'Track not cleared';
- line.textContent=f.accuracy+'% notes hit · '+f.score+'% timing score · '+f.best+' best combo';
+ line.textContent=game.rules.name+' · '+f.accuracy+'% notes hit · '+f.score+'% timing score · '+f.best+' best combo';
  $('breakdown').replaceChildren(title,line);$('breakdown').hidden=false;say(title.textContent+'. '+line.textContent);
 }
 function tap(lane,kind='t'){

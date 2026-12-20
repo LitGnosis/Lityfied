@@ -11,3 +11,16 @@ for(const chart of e.charts){
  console.log(chart.name,g.notes.length,'correct inputs clear at 100; no inputs fail at zero; early hold release rejected.');
 }
 assert.equal(e.calibration([6,5,7,4,45,3,2,20]),6);
+
+for(const chart of e.charts){
+ const levels=Object.keys(e.difficulties),sizes=levels.map(k=>e.session(chart,false,k).notes.length);
+ assert(sizes.every((v,i)=>!i||v>sizes[i-1]));
+ for(let i=1;i<levels.length;i++)assert(e.difficulties[levels[i-1]].window>e.difficulties[levels[i]].window);
+ for(const k of levels){
+  const g=e.session(chart,false,k);
+  const events=g.notes.flatMap(n=>[[n.at,n.lane,n.kind==='h'?'t':n.kind],...(n.kind==='h'?[[n.at+n.dur,n.lane,'release']]:[])]).sort((a,b)=>a[0]-b[0]);
+  for(const [t,l,v] of events)assert(v==='release'?e.release(g,l,t):e.press(g,l,v,t));
+  assert.equal(e.finish(g).score,100);
+ }
+ console.log(chart.name,'four individually winnable charts',sizes.join('/'));
+}
