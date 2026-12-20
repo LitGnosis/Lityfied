@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] },
+    { source: '/family/lantern-valley-racers/:path*', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-UFkWBfAzZ+esyAVt7R9y5Q1GNiRTgU3ECwX1TflzYjw='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
     { source: '/illumination/manifest.webmanifest', headers: [{ key: 'Content-Type', value: 'application/manifest+json' }] },
     { source: '/illumination/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }] },
     { source: '/studio-licensing/:path*', headers: [
