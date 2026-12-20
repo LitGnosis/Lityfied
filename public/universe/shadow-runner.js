@@ -12,6 +12,15 @@
     ['SXX', 'XSX', 'XXS', '.SX', 'XSX', 'XJX', 'SXX', 'XSX', 'XXS', 'XDX']
   ];
   const speeds = [1.25, 1.03, .82];
+  const districtName = {grid:'Transit',reservoir:'Floodgate',garden:'Lantern Garden',foundry:'Citadel Foundry'};
+  const districtPaint = {
+    grid:{a:'#120c2d',b:'#362658',track:'#100f23',rail:'#715393',stripe:'#32305b',lamp:'#e1a85f'},
+    reservoir:{a:'#051720',b:'#224b54',track:'#0d252d',rail:'#458c9e',stripe:'#285866',lamp:'#a5f3db'},
+    garden:{a:'#061c1a',b:'#31543b',track:'#10271d',rail:'#68865c',stripe:'#385847',lamp:'#f6da84'},
+    foundry:{a:'#220a1a',b:'#602d37',track:'#2e1720',rail:'#ab6261',stripe:'#6a3d48',lamp:'#ffc498'}
+  };
+  const backdrop = document.createElement('canvas');backdrop.width=W;backdrop.height=H;
+  const bg=backdrop.getContext('2d'); let painted='';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const bestKey = 'lityfied-shadow-runner-survival-best-v1';
   let best = 0, survival = 0, endless = -1, seed = 0, district = 'grid';
@@ -49,7 +58,7 @@
     } catch { /* Game remains playable if sound is unavailable. */ }
   }
   const hud = () => {
-    $('sector').textContent = endless>=0 ? 'Survival ' + (endless + 1) + ' · ' + (district==='reservoir'?'Floodgate':'Transit') : 'Sector ' + (stage + 1) + '/3';
+    $('sector').textContent = endless>=0 ? 'Survival ' + (endless + 1) + ' · ' + districtName[district] : 'Sector ' + (stage + 1) + '/3';
     $('signal').textContent = 'Signals ' + points + (endless>=0?'':'/' + total);
     $('best').textContent = (endless>=0?'Distance '+survival+' / ':'') + 'Best ' + Math.max(best,survival);
     $('health').textContent = 'Armor ' + armor;
@@ -68,8 +77,8 @@
     time = 0; prev = 0; jumpAt = -10; slideAt = -10; lastBeat=-1; lastTap=null; shieldAt=-10;lane=1;
     const next=globalThis.ShadowRunnerCourse.segment(seed,++endless);
     district=next.district;
-    rows=next.rows.map(({tiles},index)=>({at:lead + index*next.interval,tiles,resolved:false}));
-    say(first?'Training cleared: '+points+'/'+total+' signals. Endless survival unlocked.':district==='reservoir'?'Floodgate reservoir. Watch the lanes.':'Back inside the lower transit grid.');
+    rows=next.rows.map(({tiles,drifter},index)=>({at:lead + index*next.interval,tiles,drifter,resolved:false}));
+    say(first?'Training cleared: '+points+'/'+total+' signals. Endless survival unlocked.':districtName[district] + '. Watch the lanes and moving sweepers.');
   }
   function start() {
     cancelAnimationFrame(frame);
@@ -105,16 +114,18 @@
     const beat = Math.floor(time / .36);
     if (beat !== lastBeat) {
       lastBeat = beat;
-      const riff = [110, 164.81, 130.81, 146.83, 110, 174.61, 130.81, 155.56];
+      const palette={grid:0,reservoir:-5,garden:7,foundry:-2}[district];
+      const root=110*Math.pow(2,palette/12);
+      const riff = [0,7,3,5,0,8,3,6].map(n=>root*Math.pow(2,n/12));
       sound(riff[beat % riff.length], .29, .035, 'sine');
-      if(beat%4===0)sound(55,.2,.052,'sine');
+      if(beat%4===0)sound(root/2,.2,.052,'sine');
     }
     for (const row of rows) {
       if (row.resolved || time < row.at) continue;
       row.resolved = true;
       const item = row.tiles[lane];
       if (item === 'S') { points++; say('Lantern signal recovered.');sound(523,.14,.075);sound(784,.18,.055,'sine',.075); }
-      const clash = item === 'X' || (item === 'J' && !airborne()) || (item === 'D' && !sliding());
+      const clash = item === 'M' || item === 'X' || (item === 'J' && !airborne()) || (item === 'D' && !sliding());
       if (clash && shielded()) { shieldAt=-10; say('Shield absorbed the collision.'); sound(227,.25,.09); }
       else if (clash) {
         sound(66,.24,.13,'sawtooth');
@@ -123,7 +134,7 @@
           mode = 'lost'; saveBest(); say('Grid down. You recovered ' + points + ' signals' + (endless>=0?' and survived '+survival+' rows':'') + '. Start run to retry.');
           hud(); return;
         }
-        say(item === 'J' ? 'Low bar hit. Jump just before reaching the cyan bar.' : item==='D' ? 'Gate hit. Slide just before reaching the orange gate.' : 'Collision. Switch lanes to avoid magenta blocks.');
+        say(item === 'J' ? 'Low bar hit. Jump just before reaching the cyan bar.' : item==='D' ? 'Gate hit. Slide just before reaching the orange gate.' : item==='M' ? 'Sweeper hit. Change lanes before it reaches the line.' : 'Collision. Switch lanes to avoid magenta blocks.');
       }
       if (item === 'J' && airborne()) say('Cleared the low bar.');
       if (item === 'D' && sliding()) say('Slid under the overhead gate.');
@@ -139,40 +150,72 @@
   }
   const laneX = (l,z) => W/2 + (l - 1) * (28 + z*108);
   const screenY = z => 75 + z * 288;
+  function paintBackdrop() {
+    painted=district;
+    const p=districtPaint[district];
+    bg.fillStyle='#080715';bg.fillRect(0,0,W,H);
+    const sky=bg.createLinearGradient(0,0,0,222);sky.addColorStop(0,p.a);sky.addColorStop(1,p.b);
+    bg.fillStyle=sky;bg.fillRect(0,0,W,205);
+    bg.fillStyle=p.lamp;bg.beginPath();bg.arc(363,68,district==='foundry'?41:29,0,Math.PI*2);bg.fill();
+    if(district==='reservoir'){
+      bg.fillStyle='#123642';bg.fillRect(0,102,W,102);
+      bg.fillStyle='#226683';bg.fillRect(0,151,W,53);
+      bg.fillStyle='#0c2834';bg.fillRect(35,63,26,131);bg.fillRect(417,63,26,131);
+      bg.strokeStyle='#5ad1dd';bg.lineWidth=2;
+      for(let i=0;i<5;i++){bg.beginPath();bg.moveTo(0,155+i*8);bg.lineTo(168+i*3,155+i*8);bg.moveTo(314-i*3,155+i*8);bg.lineTo(W,155+i*8);bg.stroke();}
+    } else if(district==='garden'){
+      bg.strokeStyle='#84a66c';bg.lineWidth=4;
+      for(const x of [52,125,350,425]){
+        bg.beginPath();bg.moveTo(x,162);bg.quadraticCurveTo(x-40,38,x+21,35);bg.stroke();
+        bg.fillStyle='#152e2a';bg.beginPath();bg.ellipse(x-24,61,31,19,.6,0,Math.PI*2);bg.fill();
+        bg.fillStyle='#f6da84';bg.beginPath();bg.ellipse(x+21,46,8,12,0,0,Math.PI*2);bg.fill();
+      }
+      bg.fillStyle='#294f36';bg.fillRect(0,158,W,47);
+      for(let i=0;i<22;i++){bg.fillStyle=i%2?'#527958':'#b18f66';bg.fillRect((i*61)%W,155+i%11,3,5);}
+    } else if(district==='foundry'){
+      for(const x of [26,112,324,414]){
+        bg.fillStyle='#2c1524';bg.fillRect(x,42,41,162);
+        bg.fillStyle='#c05e46';bg.fillRect(x+7,82,26,82);
+        bg.fillStyle='#f29b61';bg.fillRect(x+13,89,14,64);
+        bg.strokeStyle='#5c3c46';bg.lineWidth=8;bg.beginPath();bg.moveTo(x+20,44);bg.lineTo(x+20,18);bg.lineTo(x+65,18);bg.stroke();
+      }
+      bg.strokeStyle='#bd746a';bg.lineWidth=5;bg.beginPath();bg.moveTo(0,115);bg.lineTo(W,115);bg.stroke();
+    } else for(let i=0; i<19; i++){
+      const h=32+(i*31)%71,x=i*27;
+      bg.fillStyle=i%2?'#201932':'#2a1b48';bg.fillRect(x,130-h,21,h+20);bg.fillStyle='#85539b';bg.fillRect(x+7,138-h,2,5);
+    }
+    bg.fillStyle=p.track;bg.beginPath();bg.moveTo(194,75);bg.lineTo(286,75);bg.lineTo(479,H);bg.lineTo(1,H);bg.closePath();bg.fill();
+    bg.strokeStyle=p.rail;bg.lineWidth=2;
+    for(const line of [-.5,.5]){bg.beginPath();bg.moveTo(W/2+line*28,75);bg.lineTo(W/2+line*152,H);bg.stroke();}
+  }
   function draw() {
-    ctx.fillStyle = '#080715'; ctx.fillRect(0,0,W,H);
-    const water=district==='reservoir';
-    const sky = ctx.createLinearGradient(0,0,0,220);
-    sky.addColorStop(0,water?'#051720':'#120c2d'); sky.addColorStop(1,water?'#224b54':'#362658');
-    ctx.fillStyle = sky; ctx.fillRect(0,0,W,204);
-    ctx.fillStyle = '#e1a85f'; ctx.beginPath(); ctx.arc(363,68,29,0,Math.PI*2); ctx.fill();
-    if(water){
-      ctx.fillStyle='#123642';ctx.fillRect(0,102,W,102);
-      ctx.fillStyle='#226683';ctx.fillRect(0,151,W,53);
-      ctx.fillStyle='#0c2834'; ctx.fillRect(35,63,26,131);ctx.fillRect(417,63,26,131);
-      ctx.strokeStyle='#5ad1dd'; ctx.lineWidth=2;
-      for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,155+i*8);ctx.lineTo(168+i*3,155+i*8);ctx.moveTo(314-i*3,155+i*8);ctx.lineTo(W,155+i*8);ctx.stroke();}
-    } else for (let i=0; i<19; i++) {
-      const h=32+(i*31)%71, x=i*27;
-      ctx.fillStyle = i%2 ? '#201932':'#2a1b48'; ctx.fillRect(x,130-h,21,h+20);
-      ctx.fillStyle='#85539b'; ctx.fillRect(x+7,138-h,2,5);
-    }
-    ctx.fillStyle=water?'#0d252d':'#100f23'; ctx.beginPath(); ctx.moveTo(194,75); ctx.lineTo(286,75); ctx.lineTo(479,H); ctx.lineTo(1,H); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle=water?'#458c9e':'#715393'; ctx.lineWidth=2;
-    for (const line of [-.5,.5]) {
-      ctx.beginPath(); ctx.moveTo(W/2+line*28,75); ctx.lineTo(W/2+line*152,H); ctx.stroke();
-    }
-    ctx.strokeStyle='#32305b'; ctx.lineWidth=1;
+    if(painted!==district)paintBackdrop();
+    ctx.drawImage(backdrop,0,0);
+    ctx.strokeStyle=districtPaint[district].stripe;ctx.lineWidth=1;
     for(let i=0;i<9;i++){
       const z=(i/8+(reduced.matches?0:time*.27))%1;
       const y=screenY(z);ctx.beginPath();ctx.moveTo(194-z*180,y);ctx.lineTo(286+z*180,y);ctx.stroke();
     }
-    for (const row of rows.slice().reverse()) {
+    for (let index=rows.length-1; index>=0; index--) {
+      const row=rows[index];
       const z = hit + (time-row.at)/lead;
       if(z<0 || z>1.16 || row.resolved) continue;
-      [...row.tiles].forEach((item,l)=>{
-        if (item==='.') return;
-        const x=laneX(l,z), y=screenY(z), s=7+z*26;
+      for(let l=0;l<3;l++){
+        const item=row.tiles[l];if (item==='.') continue;
+        let x=laneX(l,z); const y=screenY(z), s=7+z*26;
+        if(item==='M' && row.drifter){
+          const {from,to,lock}=row.drifter;
+          const landing=laneX(to,z);
+          const travel=Math.max(0,Math.min(1,(lead+time-row.at)/(lead-lock)));
+          const ease=travel*travel*(3-2*travel);
+          x=laneX(reduced.matches?to:from+(to-from)*ease,z);
+          ctx.strokeStyle='#ffc3f4';ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.moveTo(landing-s,y+2);ctx.lineTo(landing+s,y+2);ctx.stroke();
+          ctx.fillStyle='#812290';ctx.fillRect(x-s,y-s*.68,s*2,s*.7);
+          ctx.strokeStyle='#ffa5ed';ctx.strokeRect(x-s,y-s*.68,s*2,s*.7);
+          ctx.fillStyle='#fff2f9';ctx.fillRect(x-s*.3,y-s*.49,s*.6,s*.18);
+          continue;
+        }
         if(item==='S'){
           ctx.fillStyle='#ffd274';ctx.strokeStyle='#fff5c9';ctx.lineWidth=2;
           ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.55,y);ctx.lineTo(x,y+s*.48);ctx.lineTo(x-s*.55,y);ctx.closePath();ctx.fill();ctx.stroke();
@@ -183,7 +226,7 @@
           ctx.fillStyle='#ba2a78';ctx.fillRect(x-s,y-s,s*2,s);ctx.strokeStyle='#ff8cca';ctx.lineWidth=2;ctx.strokeRect(x-s,y-s,s*2,s);
           ctx.beginPath();ctx.moveTo(x-s,y-s);ctx.lineTo(x+s,y);ctx.moveTo(x+s,y-s);ctx.lineTo(x-s,y);ctx.stroke();
         }
-      });
+      }
     }
     const px=laneX(lane,hit), py=screenY(hit);
     ctx.fillStyle='#06050b';ctx.beginPath();ctx.ellipse(px,py+6,20,6,0,0,Math.PI*2);ctx.fill();
