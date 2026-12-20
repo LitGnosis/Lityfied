@@ -42,11 +42,12 @@ for(let d=0;d<5;d++){
 }
 const LAST=MAP.length-1;
 const MARKET_MIRRORS={decoy:174,witness:322,y:284};
+const BRIDGE_RELAYS={name:'Echo Bridge',source:[124,364],receiver:[495,266],deck:[522,340,106]};
 const RULES={standard:'Align the elevated mirror anchor.',reveal:'Reveal the elevated anchor before interacting; charge at the entrance.',block:'Hold Block as you interact at the elevated anchor.',relay:'Use the entrance relay first, then climb to the anchor.'};
 const W=896,H=450,KEY='lityfied.ascension.campaign.checkpoint.v2',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function newStage(i=0,difficulty=1,kelp=0){
  const m=MAP[i],hp=[125,100,85][difficulty];
- return {i,difficulty,relics:kelp,mode:'play',safeX:49,safeY:345,hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,marketBeam:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
+ return {i,difficulty,relics:kelp,mode:'play',safeX:49,safeY:345,hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,marketBeam:false,bridgeSource:false,bridgeReceiver:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
 }
 const tell=(s,t)=>s.events.push(t);
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
@@ -74,7 +75,7 @@ function step(s,dt,h={},p={}){
  const x=(+!!h.right)-(+!!h.left);if(x)s.dir=x;
  s.x=clamp(s.x+(s.roll>0?s.dir*550:x*(s.asc>0?320:258))*dt,15,W-15);
  const m=MAP[s.i],old=s.y;s.vy+=1130*dt;s.y+=s.vy*dt;s.ground=false;
- const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[])];
+ const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[]),...(s.bridgeReceiver?[BRIDGE_RELAYS.deck]:[])];
  for(const [px,py,pw] of floors)if(s.x>=px&&s.x<=px+pw&&s.vy>=0&&old+16<=py+3&&s.y+16>=py){s.y=py-16;s.vy=0;s.ground=true;break}
  if(s.ground&&!(m.pits||[]).some(([a,b])=>s.x>a-31&&s.x<b+31)){s.safeX=s.x;s.safeY=s.y;} if(s.y>H+40){hurt(s,24);if(s.mode==='lost')return;s.x=s.safeX;s.y=s.safeY-3;s.vy=0;tell(s,'Recovered at the last stable ledge.');}
  if(p.j||p.k)attack(s,!!p.k);
@@ -93,9 +94,20 @@ function step(s,dt,h={},p={}){
    else if(!s.marketBeam){s.marketBeam=true;tell(s,'Witness aligned: its solid beam reaches the anchor. Interact at the middle plate.');}
   }
  }
- if(p.e&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){
+ let bridgeConsumed=false;
+ if(NAMES[s.i]===BRIDGE_RELAYS.name&&p.e){
+  const nearRelay=([x,y])=>Math.hypot(s.x-x,s.y-y)<32;
+  if(nearRelay(BRIDGE_RELAYS.source)){
+   bridgeConsumed=true;s.bridgeSource=true;tell(s,'Relay 1 online. Follow the solid signal to Relay 2 on the raised span.');
+  }else if(nearRelay(BRIDGE_RELAYS.receiver)){
+   bridgeConsumed=true;
+   if(!s.bridgeSource)tell(s,'Relay 2 needs power. Start with Relay 1 at the entrance.');
+   else{s.bridgeReceiver=true;tell(s,'Relay 2 online. The gold lower deck is safe to cross. Align the center anchor.');}
+  }
+ }
+ if(p.e&&!bridgeConsumed&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){
  const open=m.rule==='standard'||m.rule==='reveal'&&s.reveal>0||m.rule==='block'&&s.block||m.rule==='relay'&&s.relay;
- if(s.i===0&&!s.marketBeam){tell(s,'The center plate needs the witness beam. Reveal the two stall-roof mirrors.');}else if(!open){tell(s,RULES[m.rule]);}else{s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the room and open its exit.');}}
+ if(s.i===0&&!s.marketBeam){tell(s,'The center plate needs the witness beam. Reveal the two stall-roof mirrors.');}else if(NAMES[s.i]===BRIDGE_RELAYS.name&&!s.bridgeReceiver){tell(s,'The anchor needs both relays. Activate Relay 1 at the entrance, then Relay 2 on the raised span.');}else if(!open){tell(s,RULES[m.rule]);}else{s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the room and open its exit.');}}
  if(p.e&&s.reveal&&Math.abs(s.x-m.h)<58&&s.y<310&&!s.found){s.found=true;s.relics++;s.route=true;s.energy=clamp(s.energy+30,0,100);s.hp=clamp(s.hp+14,0,[125,100,85][s.difficulty]);tell(s,SECRETS[s.i]+' recovered. +1 strike, +14 focus, and a permanent crossing for this district.');}
  for(const f of s.foes){if(f.hp<=0)continue;f.cool-=dt;f.stun=Math.max(0,f.stun-dt);f.blink=Math.max(0,f.blink-dt);if(f.stun>0)continue;
   const d=s.x-f.x,dir=Math.sign(d),boss=f.k==='boss',phase=f.hp>240?1:f.hp>120?2:3,watch=f.k==='watch';
@@ -119,7 +131,7 @@ function beep(n){if(!enabled||!audio||audio.state!=='running')return;const t=aud
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([s.i,s.difficulty,s.relics]));g('resume').disabled=false}catch{}};
 g('resume').disabled=!read();
-function begin(i,d,r){s=newStage(i,d,r);pause=false;g('pause').textContent='Pause';g('objective').hidden=false;g('objective').textContent=RULES[MAP[i].rule]+' Then clear the room and use the right-hand exit.'+(i===0?' Recharge at the floor lamp if needed. Reveal the two stall-roof mirrors; align the one with a solid beam first.':'')+(NAMES[i]==='East Suspension'?' The amber chevrons mark the gaps. Land on the lower floor before jumping the second gap.':'');g('note').textContent=NAMES[i]+' · Press Reveal to look for hidden relics.';save();cv.focus();}
+function begin(i,d,r){s=newStage(i,d,r);pause=false;g('pause').textContent='Pause';g('objective').hidden=false;g('objective').textContent=RULES[MAP[i].rule]+' Then clear the room and use the right-hand exit.'+(i===0?' Recharge at the floor lamp if needed. Reveal the two stall-roof mirrors; align the one with a solid beam first.':'')+(NAMES[i]===BRIDGE_RELAYS.name?' Use Relay 1 at the entrance and Relay 2 on the raised span to restore the lower bridge deck.':'')+(NAMES[i]==='East Suspension'?' The amber chevrons mark the gaps. Land on the lower floor before jumping the second gap.':'');g('note').textContent=NAMES[i]+' · Press Reveal to look for hidden relics.';save();cv.focus();}
 g('start').onclick=()=>begin(0,g('difficulty').selectedIndex,0);
 g('resume').onclick=()=>{const x=read();if(Array.isArray(x))begin(clamp(+x[0]||0,0,LAST),clamp(+x[1]||0,0,2),clamp(+x[2]||0,0,MAP.length))};
 function toggle(){if(s?.mode!=='play')return;pause=!pause;g('pause').textContent=pause?'Continue':'Pause';g('note').textContent=pause?'Paused. Confirm a new run with Start or continue.':'Resumed.';}
@@ -142,6 +154,14 @@ function draw(){
  for(let x=0;x<W;x+=8)if(!(m.pits||[]).some(([a,b])=>x>a&&x<b))box(x,380,8,48,'#57426b');
  for(const [a,b] of m.pits||[]){ctx.save();ctx.strokeStyle='#ffd179';ctx.lineWidth=4;for(const [edge,d] of [[a,-1],[b,1]]){ctx.beginPath();ctx.moveTo(edge,381);ctx.lineTo(edge,356);ctx.moveTo(edge+d*19,359);ctx.lineTo(edge+d*10,369);ctx.lineTo(edge+d*19,379);ctx.stroke();}ctx.restore();}
  for(const [x,y,w] of m.p)box(x,y,w,9,'#9571aa');
+ if(NAMES[s.i]===BRIDGE_RELAYS.name){
+  const {source,receiver,deck}=BRIDGE_RELAYS;
+  for(const [point,state,label] of [[source,s.bridgeSource,'1 · SOURCE'],[receiver,s.bridgeReceiver,'2 · RECEIVER']]){const [x,y]=point;box(x-10,y-20,20,24,state?'#b7f0c6':'#2b1c44');box(x-7,y-17,14,10,state?'#f4d787':'#8a79b3');text(x-36,y-31,label+(state?' ✓':''));}
+  if(s.bridgeSource&&!s.bridgeReceiver){ctx.save();ctx.strokeStyle='#eac580';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(139,350);ctx.lineTo(270,350);ctx.lineTo(481,251);ctx.stroke();ctx.restore();}
+  const [x,y,w]=deck;
+  if(s.bridgeReceiver){box(x,y,w,11,'#dcae5f');box(x,y+3,w,2,'#f8dca0');text(x+11,y-9,'POWERED DECK');}
+  else{ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='#967789';ctx.strokeRect(x,y,w,10);ctx.restore();}
+ }
  if(s.route)box(m.h-102,323,206,7,'#768eca');
  if(s.reveal){box(m.h-54,260,115,8,'#64e3d7');if(!s.found)box(m.h,235,11,15,'#f9ca62');}
  if(s.crate)box(m.crate-11,351,22,28,'#b98a69');
