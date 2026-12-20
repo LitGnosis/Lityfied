@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#150c21">
+<meta name="description" content="An original Lityfied Studio crystal match puzzle. Break the shadow seals and light thirty gates.">
+<title>Crystal Awakening | Lityfied Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e8b86d' d='M32 0 64 32 32 64 0 32Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./game.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the game board</a>
+<main class="shell">
+<header class="mast"><a href="/play" class="studio">LITYFIED <span>STUDIO</span></a><span class="chapter">ORIGINAL ARCADE</span></header>
+<div class="title"><p class="overline">THE THIRTY GATES</p><h1>Crystal Awakening</h1><p>Match crystals. Break the shadow seals. Light all thirty gates.</p></div>
+<section class="panel game" aria-label="Crystal Awakening game">
+<div class="board-set">
+<div class="modes" role="group" aria-label="Play mode"><button type="button" data-mode="challenge" aria-pressed="true">Challenge</button><button type="button" data-mode="relaxed" aria-pressed="false">Relaxed</button><button type="button" data-mode="daily" aria-pressed="false">Daily gate</button></div><p class="mode-info" id="mode-info">Win and unlock the next gate across the 30-stage campaign.</p>
+<div class="instrument"><div><p class="overline" id="chapter">GATE 01</p><h2 id="level-name">First light</h2></div><div class="moves" aria-live="polite"><strong id="moves">12</strong><span>MOVES</span></div></div>
+<div class="board-wrap"><div id="board" class="board" role="group" aria-label="Crystal board, 7 rows by 7 columns" tabindex="-1"></div><div class="pause-cover" id="pause-cover" hidden><strong>Paused</strong><span>Resume when you’re ready.</span></div></div>
+<p id="status" class="status" aria-live="polite">Select two adjacent crystals to start.</p>
+<div class="controls">
+<button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="hint">Hint</button><button type="button" id="restart">Restart</button><button type="button" id="mute" aria-pressed="false">Sound off</button><button type="button" id="music" aria-pressed="false">Music off</button><button type="button" id="full" aria-pressed="false">Full screen</button>
+</div>
+</div>
+<div class="details"><section aria-labelledby="goal-title" class="inset"><p class="overline">YOUR MISSION</p><h2 id="goal-title">Goals</h2><div class="goals" id="goals"></div></section>
+<section class="inset" aria-labelledby="map-title"><p class="overline">PROGRESSION</p><h2 id="map-title">Gate map</h2><div id="map" class="map"></div><p id="map-note" class="small">Win to unlock the next gate.</p></section>
+<details class="guide inset"><summary>How to play</summary><p>Tap two adjacent crystals, or swipe one toward its neighbor. Match three or more in a row or column. Invalid swaps don't use a move.</p><p>A match of four makes a row-clearing prism. Five or an intersecting match makes a burst prism. Match a prism or swap two prisms together to ignite them. A match or burst on a shadow seal breaks it.</p><p>Keyboard: Arrow keys move focus. Enter or Space selects a crystal; then focus a neighbor and activate it. Shift + arrow swaps directly. Escape clears your selection.</p><p>Challenge progress is saved on this browser only when storage is available. Relaxed lets you practice any gate with unlimited moves and does not change your Challenge progress. Daily gate rotates once a day at midnight UTC. Sound effects and music are off by default and can be controlled separately.</p></details>
+</div>
+</section>
+<footer><a href="/play">Back to the Lityfied arcade</a><span>An original Lityfied Studio game</span></footer>
+</main>
+<dialog id="summary"><div class="dialog-inner"><p class="overline" id="result-kicker">GATE CLEARED</p><h2 id="result-title">First light</h2><p id="result-note"></p><div class="controls"><button class="primary" id="next">Next gate</button><button id="review">View board</button></div></div></dialog>
+<noscript>Crystal Awakening needs JavaScript to run. It does not require an account.</noscript>
+<script type="module" src="./game.mjs"></script>
+</body></html>
