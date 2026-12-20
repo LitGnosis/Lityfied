@@ -51,7 +51,8 @@ for(const t of TRIALS){MAP.push({...t,chapter:0,rule:'standard',crate:119});NAME
 const TRIAL_END=MAP.length-1, UNDER=MAP.length;
 MAP.push({chapter:0,rule:'standard',dungeon:true,p:[[120,325,140],[284,290,155],[460,269,146],[651,304,155]],e:[[740,'scribe'],[554,'shade'],[819,'watch']],pits:[[337,423],[575,652]],h:500,crate:235});
 NAMES.push('Memory Undercroft');NODES.push([695,288]);SECRETS.push('Keeper’s Glyph');
-const VAULT=NAMES.indexOf('Vault of Borrowed Faces');
+const VAULT=NAMES.indexOf('Vault of Borrowed Faces'), ROOF=NAMES.indexOf('Prism Rooftops');
+const ROOF_SWITCHES=[[151,289],[537,206]],ROOF_BEAMS=[[265,270,365],[628,250,366]];
 const VAULT_MARKS=[{x:296,y:261,n:'Witness'},{x:378,y:261,n:'Mask'},{x:584,y:200,n:'Record'}];
 const MARKET_MIRRORS={decoy:174,witness:322,y:284};
 const BRIDGE_RELAYS={name:'Echo Bridge',source:[124,364],receiver:[495,266],deck:[522,340,106]};
@@ -59,7 +60,7 @@ const RULES={standard:'Align the elevated mirror anchor.',reveal:'Reveal the ele
 const W=896,H=450,KEY='lityfied.ascension.campaign.checkpoint.v2',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function newStage(i=0,difficulty=1,kelp=0){
  const m=MAP[i],hp=[125,100,85][difficulty];
- return {i,difficulty,relics:kelp,mode:'play',safeX:49,safeY:345,hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,counter:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,marketBeam:false,vaultMask:0,sealedRoute:false,underBand:false,trialMarks:0,trialCounter:false,trialPulse:1.1,trialWind:0,bridgeSource:false,bridgeReceiver:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:k==='scribe'?155:48,max:k==='boss'?360:k==='guard'?80:48,charge:0,strikeAim:0,cool:.9,stun:0,blink:0,wind:0,aim:0,pattern:0,phase:0,exposed:0}))}
+ return {i,difficulty,relics:kelp,mode:'play',safeX:49,safeY:345,hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,counter:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,marketBeam:false,vaultMask:0,sealedRoute:false,underBand:false,roofLatches:0,trialMarks:0,trialCounter:false,trialPulse:1.1,trialWind:0,bridgeSource:false,bridgeReceiver:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:k==='scribe'?155:48,max:k==='boss'?360:k==='guard'?80:48,charge:0,strikeAim:0,cool:.9,stun:0,blink:0,wind:0,aim:0,pattern:0,phase:0,exposed:0}))}
 }
 const tell=(s,t)=>s.events.push(t);
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
@@ -116,6 +117,14 @@ function step(s,dt,h={},p={}){
   if(Math.hypot(s.x-135,s.y-364)<40){s.sealedRoute='lower';tell(s,'Canal sluice restored. Two lower bridges are safe to use.');return;}
   if(s.reveal&&Math.hypot(s.x-369,s.y-274)<42){s.sealedRoute='upper';s.energy=clamp(s.energy+30,0,100);tell(s,'Upper memory seal aligned. Stay on the galleries to reach the Keeper.');return;}
  }
+ if(s.i===ROOF){
+   if(p.e){const latch=ROOF_SWITCHES.findIndex(([x,y])=>Math.hypot(s.x-x,s.y-y)<33);
+     if(latch>=0&&!(s.roofLatches&(1<<latch))){s.roofLatches|=1<<latch;s.energy=clamp(s.energy+24,0,100);tell(s,latch===0?'West shutter secured; first beam disabled.':'East shutter secured; second beam disabled.');return;}}
+   for(const [j,[x,top,bottom]] of ROOF_BEAMS.entries()){
+     const cadence=(s.t+j*.59)%2.8;
+     if(!(s.roofLatches&(1<<j))&&cadence>=1.65&&cadence<2.11&&Math.abs(s.x-x)<18&&s.y+12>top&&s.y-12<bottom){hurt(s,20);}
+   }
+ }
  const [nx,ny]=NODES[s.i];
  if(p.e&&m.rule!=='standard'&&Math.hypot(s.x-110,s.y-364)<52){
  if(m.rule==='relay'&&!s.relay){s.relay=true;tell(s,'Entrance relay charged. The roof anchor is linked.');}
@@ -144,7 +153,7 @@ function step(s,dt,h={},p={}){
  }
  if(p.e&&!bridgeConsumed&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){
  const open=m.rule==='standard'||m.rule==='reveal'&&s.reveal>0||m.rule==='block'&&s.block||m.rule==='relay'&&s.relay;
- if(m.dungeon&&!s.sealedRoute){tell(s,'Open a route: use the lower sluice or Reveal the hidden upper seal.');}else if(m.trial&&(m.trial==='counter'?!s.trialCounter:s.trialMarks!==3)){tell(s,TRIAL_RULES[m.trial]);}else if(s.i===VAULT&&s.vaultMask!==3){tell(s,'Vault requires the Witness and the original Record. Ignore the Mask.');}else if(s.i===0&&!s.marketBeam){tell(s,'The center plate needs the witness beam. Reveal the two stall-roof mirrors.');}else if(NAMES[s.i]===BRIDGE_RELAYS.name&&!s.bridgeReceiver){tell(s,'The anchor needs both relays. Activate Relay 1 at the entrance, then Relay 2 on the raised span.');}else if(!open){tell(s,RULES[m.rule]);}else{s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the room and open its exit.');}}
+ if(s.i===ROOF&&s.roofLatches!==3){tell(s,'Secure both roof shutters: west on the low roof; east above the first pit.');}else if(m.dungeon&&!s.sealedRoute){tell(s,'Open a route: use the lower sluice or Reveal the hidden upper seal.');}else if(m.trial&&(m.trial==='counter'?!s.trialCounter:s.trialMarks!==3)){tell(s,TRIAL_RULES[m.trial]);}else if(s.i===VAULT&&s.vaultMask!==3){tell(s,'Vault requires the Witness and the original Record. Ignore the Mask.');}else if(s.i===0&&!s.marketBeam){tell(s,'The center plate needs the witness beam. Reveal the two stall-roof mirrors.');}else if(NAMES[s.i]===BRIDGE_RELAYS.name&&!s.bridgeReceiver){tell(s,'The anchor needs both relays. Activate Relay 1 at the entrance, then Relay 2 on the raised span.');}else if(!open){tell(s,RULES[m.rule]);}else{s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the room and open its exit.');}}
  if(p.e&&s.reveal&&Math.abs(s.x-m.h)<58&&s.y<310&&!s.found){s.found=true;s.relics++;s.route=true;s.energy=clamp(s.energy+30,0,100);s.hp=clamp(s.hp+14,0,[125,100,85][s.difficulty]);tell(s,SECRETS[s.i]+' recovered. +1 strike, +14 focus, and a permanent crossing for this district.');}
  for(const f of s.foes){if(f.hp<=0)continue;f.cool-=dt;f.stun=Math.max(0,f.stun-dt);f.blink=Math.max(0,f.blink-dt);if(f.stun>0&&f.k!=='boss'){if(m.chapter===0&&f.charge>0){f.charge=0;f.cool=.5;}continue;}
   const d=s.x-f.x,dir=Math.sign(d),boss=f.k==='boss',phase=f.hp>240?1:f.hp>120?2:3,watch=f.k==='watch';
@@ -202,7 +211,7 @@ const displayBand=()=>{g('unlock').textContent=resonance()?'Lens resonance earne
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
 const save=()=>{if(s.i>LAST)return;try{localStorage.setItem(KEY,JSON.stringify([s.i,s.difficulty,s.relics]));g('resume').disabled=false}catch{}};
 g('resume').disabled=!read();
-function begin(i,d,r){s=newStage(i,d,r);s.roomRelics=r;s.underBand=resonance()&&i!==UNDER;pause=false;g('pause').textContent='Pause';g('objective').hidden=false;g('retry-trial').hidden=i<=LAST;g('objective').textContent=(MAP[i].dungeon?'Choose a route: Interact at the canal sluice below, or Reveal the hidden seal above. Keeper adapts to repeat attacks; alternate Light and Heavy.':MAP[i].trial?TRIAL_RULES[MAP[i].trial]:RULES[MAP[i].rule])+' Then clear the room and use the right-hand exit.'+(i===0?' Recharge at the floor lamp if needed. Reveal the two stall-roof mirrors; align the one with a solid beam first.':'')+(NAMES[i]===BRIDGE_RELAYS.name?' Use Relay 1 at the entrance and Relay 2 on the raised span to restore the lower bridge deck.':'')+(i===VAULT?' Use the low steps to reach the Witness on the left shelf. Follow the middle footbridge to the Record on the upper-right shelf, then return to the anchor. The Mask is a decoy.':'')+(NAMES[i]==='East Suspension'?' The amber chevrons mark the gaps. Land on the lower floor before jumping the second gap.':'');g('note').textContent=NAMES[i]+' · Press Reveal to look for hidden relics.';save();cv.focus();}
+function begin(i,d,r){s=newStage(i,d,r);s.roomRelics=r;s.underBand=resonance()&&i!==UNDER;pause=false;g('pause').textContent='Pause';g('objective').hidden=false;g('retry-trial').hidden=i<=LAST;g('objective').textContent=(MAP[i].dungeon?'Choose a route: Interact at the canal sluice below, or Reveal the hidden seal above. Keeper adapts to repeat attacks; alternate Light and Heavy.':MAP[i].trial?TRIAL_RULES[MAP[i].trial]:RULES[MAP[i].rule])+' Then clear the room and use the right-hand exit.'+(i===0?' Recharge at the floor lamp if needed. Reveal the two stall-roof mirrors; align the one with a solid beam first.':'')+(NAMES[i]===BRIDGE_RELAYS.name?' Use Relay 1 at the entrance and Relay 2 on the raised span to restore the lower bridge deck.':'')+(i===ROOF?' On the rooftops, dashed beams are warnings, solid beams hurt. Use Interact at both shutter controls; jump or dodge through any active beams.':'')+(i===VAULT?' Use the low steps to reach the Witness on the left shelf. Follow the middle footbridge to the Record on the upper-right shelf, then return to the anchor. The Mask is a decoy.':'')+(NAMES[i]==='East Suspension'?' The amber chevrons mark the gaps. Land on the lower floor before jumping the second gap.':'');g('note').textContent=NAMES[i]+' · Press Reveal to look for hidden relics.';save();cv.focus();}
 g('start').onclick=()=>begin(0,g('difficulty').selectedIndex,0);
 g('undercroft').onclick=()=>begin(UNDER,g('difficulty').selectedIndex,0);
 g('trials').onclick=()=>begin(LAST+1,g('difficulty').selectedIndex,0);
@@ -255,6 +264,8 @@ function draw(){
  if(m.trial==='counter'){box(648,337,14,26,s.trialCounter?'#92f0bb':s.trialWind>0?'#ffbf75':'#b69bd2');text(600,330,s.trialCounter?'WARD CLEARED':'TIMING WARD');if(s.trialWind>0){ctx.beginPath();ctx.strokeStyle='#ffbf75';ctx.lineWidth=3;ctx.arc(655,350,28+20*s.trialWind,0,Math.PI*2);ctx.stroke();}}
  if(m.trial==='clarity'){box(103,347,14,27,'#edc570');text(82,339,'REFILL');}
  for(const [j,[x,y]] of (m.marks||[]).entries()){if(m.trial==='clarity'&&!s.reveal&&!(s.trialMarks&(1<<j)))continue;ctx.save();ctx.strokeStyle=s.trialMarks&(1<<j)?'#8df1bd':'#ffd286';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-11,9,0,Math.PI*2);ctx.stroke();ctx.restore();text(x-30,y-26,m.trial==='clarity'?(j===0?'SOURCE':'RETURN'):(j===0?'WEST RING':'EAST RING'));}
+ if(s.i===ROOF){for(const [j,[x,y]] of ROOF_SWITCHES.entries()){box(x-8,y-22,16,22,s.roofLatches&(1<<j)?'#85d9ad':'#f6bf76');text(x-46,y-28,j===0?'WEST SHUTTER':'EAST SHUTTER');}
+ for(const [j,[x,top,bottom]] of ROOF_BEAMS.entries()){if(s.roofLatches&(1<<j))continue;const cadence=(s.t+j*.59)%2.8;if(cadence<1.1||cadence>2.11)continue;ctx.save();ctx.strokeStyle=cadence<1.65?'#ffc98b':'#ff5d83';ctx.lineWidth=cadence<1.65?3:8;ctx.setLineDash(cadence<1.65?[5,7]:[]);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.restore();}}
  const [nx,ny]=NODES[s.i];if(m.rule!=='reveal'||s.reveal||s.node){box(nx-9,ny-18,18,21,s.node?'#92f0bb':'#80b6eb');box(nx-3,ny-12,6,9,s.node?'#f0ffaf':'#bdf6ff');text(nx-26,ny-25,s.node?'ALIGNED':'ANCHOR');}const clear=s.node&&s.foes.every(f=>f.hp<=0);box(W-34,316,25,64,clear?'#6fd3a9':'#684060');text(W-95,310,clear?'OPEN':'SEALED');
  for(const f of s.foes)if(f.hp>0){if(f.charge>0){ctx.save();ctx.strokeStyle='#ffc36b';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(f.x,f.y,25+5*Math.sin(s.t*25),0,Math.PI*2);ctx.stroke();if(f.k==='watch'){ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(f.strikeAim)*360,f.y+Math.sin(f.strikeAim)*360);ctx.stroke();}ctx.restore();}const col={guard:'#df985c',shade:'#bc72da',watch:'#e9759a',scribe:'#d6b372',boss:'#f05c8b'}[f.k],size=f.k==='boss'?27:14;const tint=f.blink?'#fff':col;
  if(f.k==='shade'){ctx.fillStyle=tint;ctx.beginPath();ctx.moveTo(f.x,f.y-size-6);ctx.lineTo(f.x+size,f.y+size);ctx.lineTo(f.x-size,f.y+size);ctx.fill();}
