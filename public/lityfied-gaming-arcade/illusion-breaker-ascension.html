@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Illusion Breaker: Ascension — City of Mirrors</title><style>body{background:#120b23;color:#f9edf9;margin:auto;max-width:960px;padding:12px;font:16px system-ui}h1{color:#edc570}canvas{width:100%;background:#201531;display:block;border:1px solid #9a78bb;box-sizing:border-box}.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button,select{min-height:44px;background:#38244f;color:white;border:1px solid #bf9ce1;border-radius:7px;padding:5px 9px;font:inherit;touch-action:none}button:focus-visible,canvas:focus-visible{outline:3px solid gold}#stick{width:78px;height:78px;border-radius:50%;background:#513673;display:grid;place-items:center;touch-action:none;user-select:none}#knob{border-radius:50%;width:31px;height:31px;background:#edc570;pointer-events:none}a{color:#f5cf76}@media(max-width:480px){body{padding:8px}h1{font-size:1.4rem;line-height:1.14}p{margin:.4rem 0}.row{gap:5px}button{padding:4px 7px}#stick{width:64px;height:64px}} @media(orientation:landscape) and (max-height:540px){canvas{width:min(100%,680px);margin:auto}.row{justify-content:center}h1{font-size:1.25rem;margin:.3rem 0}} </style><h1>Illusion Breaker: Ascension</h1><p>City of Mirrors · Cipher-9 · playable vertical slice · Owned by Joey Sosa (@JoeyGotMeLit)</p><p>Move: A/D or arrows. Space: jump. S/Down + Space: drop through a platform. J/K: light/heavy. L: block. Shift: dodge. Q: Illusion Break. E: interact. R: Ascend. Esc: pause.</p><div class="row"><button id="start">Start</button><button id="resume">Resume checkpoint</button><button id="pause">Pause</button><button id="sound">Sound off</button><label>Difficulty <select id="difficulty"><option>Story</option><option selected>Standard</option><option>Trial</option></select></label></div><div id="hud">Ready</div><canvas tabindex="0" id="game" width="896" height="450" aria-label="City of Mirrors action platformer"></canvas><div class="row"><div id="stick" aria-label="Movement joystick"><i id="knob"></i></div><button data-key="Space">Jump</button><button data-key="Drop">Drop</button><button data-key="KeyJ">Light</button><button data-key="KeyK">Heavy</button><button data-key="ShiftLeft">Dodge</button><button data-key="KeyL">Block</button><button data-key="KeyQ">Reveal</button><button data-key="KeyE">Interact</button><button data-key="KeyR">Ascend</button></div><details><summary>Field guide · training without a timer</summary><ul><li>Glass Market: jump onto the stall roof, align the mirror, and drop down to fight the Shade below it.</li><li>Echo Bridge: jump before the broken floor, then use a heavy hit to crack a Guard’s ward.</li><li>Vault: time a block just before impact to earn energy; use Reveal while exploring the upper shelves.</li><li>Prism Rooftops: jump from stable ledges. The revealed platforms can offer a safer route.</li><li>Regent: heavy strikes crack first-phase armor; Reveal exposes the second phase; Ascend or use attack recovery windows in the third.</li></ul></details><p id="note" role="status">As Cipher-9, find the truth behind the reflections. Five stages; no accounts or purchases.</p><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Illusion Breaker: Ascension — City of Mirrors</title><style>body{background:#120b23;color:#f9edf9;margin:auto;max-width:960px;padding:12px;font:16px system-ui}h1{color:#edc570}canvas{width:100%;background:#201531;display:block;border:1px solid #9a78bb;box-sizing:border-box}.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button,select{min-height:44px;background:#38244f;color:white;border:1px solid #bf9ce1;border-radius:7px;padding:5px 9px;font:inherit;touch-action:none}button:focus-visible,canvas:focus-visible{outline:3px solid gold}#stick{width:78px;height:78px;border-radius:50%;background:#513673;display:grid;place-items:center;touch-action:none;user-select:none}#knob{border-radius:50%;width:31px;height:31px;background:#edc570;pointer-events:none}a{color:#f5cf76}@media(max-width:480px){body{padding:8px}h1{font-size:1.4rem;line-height:1.14}p{margin:.4rem 0}.row{gap:5px}button{padding:4px 7px}#stick{width:64px;height:64px}} @media(orientation:landscape) and (max-height:540px){canvas{width:min(100%,680px);margin:auto}.row{justify-content:center}h1{font-size:1.25rem;margin:.3rem 0}} </style><h1>Illusion Breaker: Ascension</h1><p>City of Mirrors · Cipher-9 · playable vertical slice · Owned by Joey Sosa (@JoeyGotMeLit)</p><p>Move: A/D or arrows. Space: jump. S/Down + Space: drop through a platform. J/K: light/heavy. L: block. Shift: dodge. Q: Illusion Break. E: interact. R: Ascend. Esc: pause.</p><div class="row"><button id="start">Start</button><button id="resume">Resume checkpoint</button><button id="pause">Pause</button><button id="sound">Sound off</button><label>Difficulty <select id="difficulty"><option>Story</option><option selected>Standard</option><option>Trial</option></select></label></div><div id="hud">Ready</div><canvas tabindex="0" id="game" width="896" height="450" aria-label="City of Mirrors action platformer"></canvas><div class="row"><div id="stick" aria-label="Movement joystick"><i id="knob"></i></div><button data-key="Space">Jump</button><button data-key="Drop">Drop</button><button data-key="KeyJ">Light</button><button data-key="KeyK">Heavy</button><button data-key="ShiftLeft">Dodge</button><button data-key="KeyL">Block</button><button data-key="KeyQ">Reveal</button><button data-key="KeyE">Interact</button><button data-key="KeyR">Ascend</button></div><details><summary>Field guide · training without a timer</summary><ul><li>Glass Market: jump onto the stall roof, align the mirror, and drop down to fight the Shade below it.</li><li>Echo Bridge: jump before the broken floor, then use a heavy hit to crack a Guard’s ward.</li><li>Vault: time a block just before impact to earn energy; use Reveal while exploring the upper shelves.</li><li>Prism Rooftops: jump from stable ledges. The revealed platforms can offer a safer route.</li><li>Regent: heavy strikes crack first-phase armor; Reveal exposes the second phase; Ascend or use attack recovery windows in the third.</li></ul></details><p id="note" role="status">As Cipher-9, find the truth behind the reflections. Five chapters and fifteen authored rooms. No accounts or purchases.</p><script>
 'use strict';
 const NAMES=['Glass Market','Echo Bridge','Vault of Borrowed Faces','Prism Rooftops','Throne of Reflection'];
 const MAP=[
@@ -10,10 +10,42 @@ const MAP=[
 ];
 const SECRETS=['Broken Receipt','Bridge Witness','Unborrowed Face','Prism Map','Unreflected Crown'];
 const NODES=[[245,284],[431,266],[310,261],[511,251],[700,287]];
-const W=896,H=450,KEY='lityfied.ascension.checkpoint.v1',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+const DISTRICTS=NAMES.slice(), anchors=NODES.slice(), relics=SECRETS.slice(), original=MAP.slice();
+const wings=[
+ [
+ ['Counterfeit Row','reveal',[[156,315,162],[455,292,144]],[[233,'shade'],[397,'guard'],[641,'watch']],[[335,405]],[510,276],525,'Marked Coin'],
+ ['Witness Stair','relay',[[160,312,114],[361,292,146],[612,274,131]],[[220,'watch'],[428,'shade'],[751,'guard']],[],[696,258],658,'Witness Mark']
+ ],
+ [
+ ['East Suspension','block',[[125,303,150],[420,315,112],[680,286,128]],[[246,'guard'],[510,'shade'],[735,'watch']],[[303,378],[573,641]],[733,270],716,'Unbroken Thread'],
+ ['Underbridge Steps','reveal',[[116,315,140],[340,292,152],[592,279,146]],[[269,'shade'],[490,'watch'],[700,'guard']],[[258,322]],[640,263],651,'Foundry Seal']
+ ],
+ [
+ ['False Name Gallery','relay',[[107,305,119],[340,309,157],[625,283,115]],[[193,'shade'],[414,'guard'],[665,'watch'],[766,'shade']],[],[679,267],656,'Nameless Mask'],
+ ['Silent Index','block',[[115,323,168],[355,300,161],[574,291,136]],[[245,'watch'],[428,'guard'],[644,'guard']],[[293,355],[523,574]],[635,275],601,'Open Index']
+ ],
+ [
+ ['Signal Walk','relay',[[104,313,142],[320,304,142],[568,275,165]],[[201,'watch'],[465,'shade'],[696,'watch'],[771,'guard']],[[246,316],[472,539]],[650,259],634,'Prism Lens'],
+ ['Inverted Terrace','reveal',[[145,306,151],[390,318,152],[641,279,117]],[[232,'guard'],[491,'watch'],[670,'shade'],[777,'guard']],[[299,375],[555,625]],[688,263],700,'Echo Compass']
+ ],
+ [
+ ['Antechamber of Receipts','block',[[146,318,144],[407,286,144],[664,303,127]],[[220,'guard'],[485,'watch'],[653,'shade'],[762,'guard']],[],[718,287],691,'Final Receipt'],
+ ['Echo Tribunal','relay',[[105,302,161],[371,317,146],[613,274,140]],[[232,'watch'],[507,'guard'],[680,'shade'],[761,'watch']],[[272,340],[528,601]],[689,258],706,'Quiet Verdict']
+ ]
+];
+NAMES.length=MAP.length=NODES.length=SECRETS.length=0;
+for(let d=0;d<5;d++){
+ if(d<4){NAMES.push(DISTRICTS[d]); MAP.push({...original[d],chapter:d,rule:'standard'});NODES.push(anchors[d]);SECRETS.push(relics[d]);}
+ for(const [name,rule,p,e,pits,anchor,h,secret] of wings[d]){NAMES.push(name); MAP.push({p,e,pits,h,chapter:d,rule,crate:151,relay:[110,364]});NODES.push(anchor);SECRETS.push(secret);}
+ if(d===4){NAMES.push(DISTRICTS[d]);MAP.push({...original[d],chapter:d,rule:'standard'});NODES.push(anchors[d]);SECRETS.push(relics[d]);}
+}
+const LAST=MAP.length-1;
+const RULES={standard:'Align the elevated mirror anchor.',reveal:'Reveal the elevated anchor before interacting; charge at the entrance.',block:'Hold Block as you interact at the elevated anchor.',relay:'Use the entrance relay first, then climb to the anchor.'};
+const W=896,H=450,KEY='lityfied.ascension.campaign.checkpoint.v2',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function newStage(i=0,difficulty=1,kelp=0){
  const m=MAP[i],hp=[125,100,85][difficulty];
- return {i,difficulty,relics:kelp,mode:'play',hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
+ return {i,difficulty,relics:kelp,mode:'play',hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
 }
 const tell=(s,t)=>s.events.push(t);
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
@@ -46,7 +78,13 @@ function step(s,dt,h={},p={}){
  if(s.y>H+40){hurt(s,24);s.x=49;s.y=345;s.vy=0;}
  if(p.j||p.k)attack(s,!!p.k);
  const [nx,ny]=NODES[s.i];
- if(p.e&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the district and open its exit.');}
+ if(p.e&&m.rule!=='standard'&&Math.hypot(s.x-110,s.y-364)<52){
+ if(m.rule==='relay'&&!s.relay){s.relay=true;tell(s,'Entrance relay charged. The roof anchor is linked.');}
+ if(m.rule==='reveal'&&s.energy<55){s.energy=55;tell(s,'Reveal energy restored at the entrance.');}
+ }
+ if(p.e&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){
+ const open=m.rule==='standard'||m.rule==='reveal'&&s.reveal>0||m.rule==='block'&&s.block||m.rule==='relay'&&s.relay;
+ if(!open){tell(s,RULES[m.rule]);}else{s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the room and open its exit.');}}
  if(p.e&&s.reveal&&Math.abs(s.x-m.h)<58&&s.y<310&&!s.found){s.found=true;s.relics++;s.route=true;s.energy=clamp(s.energy+30,0,100);s.hp=clamp(s.hp+14,0,[125,100,85][s.difficulty]);tell(s,SECRETS[s.i]+' recovered. +1 strike, +14 focus, and a permanent crossing for this district.');}
  for(const f of s.foes){if(f.hp<=0)continue;f.cool-=dt;f.stun=Math.max(0,f.stun-dt);f.blink=Math.max(0,f.blink-dt);if(f.stun>0)continue;
   const d=s.x-f.x,dir=Math.sign(d),boss=f.k==='boss',phase=f.hp>240?1:f.hp>120?2:3,watch=f.k==='watch';
@@ -61,7 +99,7 @@ function step(s,dt,h={},p={}){
  for(const b of s.shots){b.x+=b.vx*dt;b.y+=b.vy*dt;if(near(s,b,19)){hurt(s,b.d);b.dead=true;}}
  s.shots=s.shots.filter(b=>!b.dead&&b.x>0&&b.x<W&&b.y>0&&b.y<H);
  s.effects=s.effects.filter(e=>(e.life-=dt)>0);
- if(p.e&&s.x>W-80&&!s.node){tell(s,'The exit is waiting for its elevated mirror anchor.');} if(p.e&&s.x>W-80&&s.node&&s.foes.every(f=>f.hp<=0)){s.mode=s.i===4?'won':'next';tell(s,s.mode==='won'?'City of Mirrors complete.':'Checkpoint secured.');}
+ if(p.e&&s.x>W-80&&!s.node){tell(s,'The exit is waiting for its elevated mirror anchor.');} if(p.e&&s.x>W-80&&s.node&&s.foes.every(f=>f.hp<=0)){s.mode=s.i===LAST?'won':'next';tell(s,s.mode==='won'?'City of Mirrors complete.':'Checkpoint secured.');}
 }
 
 const g=id=>document.getElementById(id),cv=g('game'),ctx=cv.getContext('2d'),held=new Set,pressed=new Set;
@@ -72,7 +110,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([s.i,s.difficulty,s.
 g('resume').disabled=!read();
 function begin(i,d,r){s=newStage(i,d,r);pause=false;g('pause').textContent='Pause';g('note').textContent=NAMES[i]+' · Jump to the marked anchor and interact there, clear enemies, then interact at the right-hand exit. Press Reveal for hidden relics.';save();cv.focus();}
 g('start').onclick=()=>begin(0,g('difficulty').selectedIndex,0);
-g('resume').onclick=()=>{const x=read();if(Array.isArray(x))begin(clamp(+x[0]||0,0,4),clamp(+x[1]||0,0,2),clamp(+x[2]||0,0,5))};
+g('resume').onclick=()=>{const x=read();if(Array.isArray(x))begin(clamp(+x[0]||0,0,LAST),clamp(+x[1]||0,0,2),clamp(+x[2]||0,0,MAP.length))};
 function toggle(){if(s?.mode!=='play')return;pause=!pause;g('pause').textContent=pause?'Continue':'Pause';g('note').textContent=pause?'Paused. Confirm a new run with Start or continue.':'Resumed.';}
 g('pause').onclick=toggle;
 g('sound').onclick=()=>{enabled=!enabled;g('sound').textContent=enabled?'Sound on':'Sound off';if(enabled)try{audio??=new AudioContext();audio.resume().catch(()=>{});beep(392)}catch{}};
@@ -86,7 +124,7 @@ const st=g('stick'),kn=g('knob');function drift(e){const b=st.getBoundingClientR
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function text(x,y,t,c='#f6d585'){ctx.fillStyle=c;ctx.font='bold 15px system-ui';ctx.fillText(t,x,y)}
 function draw(){
- box(0,0,W,H,['#28193f','#192940','#252140','#302449','#361d40'][s?.i??0]);
+ box(0,0,W,H,['#28193f','#192940','#252140','#302449','#361d40'][s?MAP[s.i].chapter:0]);
  for(let i=0;i<13;i++){const x=i*79-12-(s?.x??0)*.071,y=98+(i*73)%93;box(x,y,56,H-y,'#110d25');box(x+13,y+17,18,41,i%2?'#4a376a':'#2e3158');}
  if(!s){text(288,232,'CITY OF MIRRORS · START TO ENTER');return}
  const m=MAP[s.i];
@@ -95,7 +133,8 @@ function draw(){
  if(s.route)box(m.h-102,323,206,7,'#768eca');
  if(s.reveal){box(m.h-54,260,115,8,'#64e3d7');if(!s.found)box(m.h,235,11,15,'#f9ca62');}
  if(s.crate)box(m.crate-11,351,22,28,'#b98a69');
- const [nx,ny]=NODES[s.i];box(nx-9,ny-18,18,21,s.node?'#92f0bb':'#80b6eb');box(nx-3,ny-12,6,9,s.node?'#f0ffaf':'#bdf6ff');text(nx-26,ny-25,s.node?'ALIGNED':'ANCHOR');const clear=s.node&&s.foes.every(f=>f.hp<=0);box(W-34,316,25,64,clear?'#6fd3a9':'#684060');text(W-95,310,clear?'OPEN':'SEALED');
+ if(m.rule==='relay'||m.rule==='reveal'){box(103,347,14,27,s.relay?'#9ed6bd':'#75bfe4');text(66,341,m.rule==='relay'?'RELAY':'CHARGE');}
+ const [nx,ny]=NODES[s.i];if(m.rule!=='reveal'||s.reveal||s.node){box(nx-9,ny-18,18,21,s.node?'#92f0bb':'#80b6eb');box(nx-3,ny-12,6,9,s.node?'#f0ffaf':'#bdf6ff');text(nx-26,ny-25,s.node?'ALIGNED':'ANCHOR');}const clear=s.node&&s.foes.every(f=>f.hp<=0);box(W-34,316,25,64,clear?'#6fd3a9':'#684060');text(W-95,310,clear?'OPEN':'SEALED');
  for(const f of s.foes)if(f.hp>0){const col={guard:'#df985c',shade:'#bc72da',watch:'#e9759a',boss:'#f05c8b'}[f.k],size=f.k==='boss'?27:14;const tint=f.blink?'#fff':col;
  if(f.k==='shade'){ctx.fillStyle=tint;ctx.beginPath();ctx.moveTo(f.x,f.y-size-6);ctx.lineTo(f.x+size,f.y+size);ctx.lineTo(f.x-size,f.y+size);ctx.fill();}
  else if(f.k==='watch'){ctx.fillStyle=tint;ctx.beginPath();ctx.ellipse(f.x,f.y,size+4,size-4,0,0,Math.PI*2);ctx.fill();box(f.x-4,f.y-4,8,8,'#392033');}
@@ -109,7 +148,7 @@ function draw(){
 function tick(t){const dt=Math.min(.035,Math.max(0,(t-(prev||t))/1000));prev=t;
  if(s){const has=(set,...a)=>a.some(k=>set.has(k)),h={left:stick<0||has(held,'KeyA','ArrowLeft'),right:stick>0||has(held,'KeyD','ArrowRight'),l:held.has('KeyL')||pressed.has('KeyL'),down:has(held,'KeyS','ArrowDown')||pressed.has('Drop')},p={};for(const k of ['J','K','L','Q','R','E'])p[k.toLowerCase()]=pressed.has('Key'+k);p.space=pressed.has('Space')||pressed.has('Drop');p.shift=has(pressed,'ShiftLeft','ShiftRight');if(pressed.has('Escape'))toggle();
  if(!pause){step(s,dt,h,p);if(s.events.length){g('note').textContent=s.events.splice(0).at(-1);beep(s.mode==='lost'?110:540)}if(s.mode==='next')begin(s.i+1,s.difficulty,s.relics);}
- const out=NAMES[s.i]+' · '+(s.i+1)+'/5 · Focus '+Math.ceil(s.hp)+' · Energy '+Math.round(s.energy)+' · Combo '+s.combo+' · Relics '+s.relics;
+ const out=NAMES[s.i]+' · '+(s.i+1)+'/'+MAP.length+' · Focus '+Math.ceil(s.hp)+' · Energy '+Math.round(s.energy)+' · Combo '+s.combo+' · Relics '+s.relics;
  if(g('hud').textContent!==out)g('hud').textContent=out;
  }pressed.clear();draw();requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
