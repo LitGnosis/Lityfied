@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680">
+<title>Lit Gnosis Spades</title>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1b26"/><stop offset="1" stop-color="#281636"/></linearGradient><radialGradient id="light"><stop stop-color="#61d8b8" stop-opacity=".36"/><stop offset="1" stop-color="#090616" stop-opacity="0"/></radialGradient></defs>
+<rect width="1160" height="680" fill="url(#bg)"/><ellipse cx="753" cy="325" rx="420" ry="270" fill="url(#light)"/>
+<path d="M0 568L1160 420M0 612L1160 466M0 661L1160 515" fill="none" stroke="#3b716e" opacity=".55"/>
+<g transform="translate(762 127) rotate(14 100 140)"><rect width="200" height="280" rx="18" fill="#3e2451" stroke="#a57f94" stroke-width="4"/><rect x="13" y="13" width="174" height="254" rx="12" fill="none" stroke="#a57f94"/><text x="28" y="58" fill="#ffa0bc" font-family="serif" font-size="38">K</text><text x="100" y="172" text-anchor="middle" fill="#ffa0bc" font-family="serif" font-size="82">♥</text></g>
+<g transform="translate(643 173) rotate(-12 100 140)"><rect width="200" height="280" rx="18" fill="#141423" stroke="#f9d184" stroke-width="4"/><rect x="13" y="13" width="174" height="254" rx="12" fill="none" stroke="#a7824e"/><text x="28" y="58" fill="#f9d184" font-family="serif" font-size="38">A</text><text x="100" y="176" text-anchor="middle" fill="#f9d184" font-family="serif" font-size="92">♠</text></g>
+<text x="83" y="242" fill="#f9d184" font-family="system-ui,sans-serif" font-size="26" font-weight="700" letter-spacing="7">LIT GNOSIS</text>
+<text x="78" y="346" fill="#fff3e6" font-family="system-ui,sans-serif" font-size="106" font-weight="800">Spades</text>
+<text x="84" y="414" fill="#afe5d4" font-family="system-ui,sans-serif" font-size="31">CARD CLASSICS · LITYFIED STUDIO</text>
+</svg>
