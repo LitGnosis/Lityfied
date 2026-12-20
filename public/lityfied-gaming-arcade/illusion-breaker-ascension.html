@@ -89,7 +89,7 @@ function step(s,dt,h={},p={}){
  const x=(+!!h.right)-(+!!h.left);if(x)s.dir=x;
  s.x=clamp(s.x+(s.roll>0?s.dir*550:x*(s.asc>0?320:258))*dt,15,W-15);
  const m=MAP[s.i],old=s.y;s.vy+=1130*dt;s.y+=s.vy*dt;s.ground=false;
- const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[]),...(m.dungeon&&s.sealedRoute==='lower'?[[329,367,103],[564,367,98]]:[]),...(s.bridgeReceiver?[BRIDGE_RELAYS.deck]:[])];
+ const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[]),...(m.dungeon&&s.sealedRoute==='lower'?[[329,380,103],[564,380,98]]:[]),...(s.bridgeReceiver?[BRIDGE_RELAYS.deck]:[])];
  for(const [px,py,pw] of floors)if(s.x>=px&&s.x<=px+pw&&s.vy>=0&&old+16<=py+3&&s.y+16>=py){s.y=py-16;s.vy=0;s.ground=true;break}
  if(s.ground&&!(m.pits||[]).some(([a,b])=>s.x>a-31&&s.x<b+31)){s.safeX=s.x;s.safeY=s.y;} if(s.y>H+40){hurt(s,24);if(s.mode==='lost')return;s.x=s.safeX;s.y=s.safeY-3;s.vy=0;tell(s,'Recovered at the last stable ledge.');}
  if(p.j||p.k)attack(s,!!p.k);
@@ -251,7 +251,7 @@ function draw(){
  if(m.rule==='relay'||m.rule==='reveal'){box(103,347,14,27,s.relay?'#9ed6bd':'#75bfe4');text(66,341,m.rule==='relay'?'RELAY':'CHARGE');}
  if(s.i===0){const {decoy,witness,y}=MARKET_MIRRORS; box(100,345,18,21,'#edc570');text(83,338,'REFILL');for(const x of [decoy,witness]){box(x-8,y-20,16,24,'#47375f');box(x-5,y-17,10,16,'#aed4e9');}if(s.reveal||s.marketBeam){ctx.save();ctx.strokeStyle='#f5dc92';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(witness,274);ctx.lineTo(244,274);ctx.stroke();ctx.restore();text(witness-24,250,s.marketBeam?'LINKED':'WITNESS');}if(s.reveal){ctx.save();ctx.strokeStyle='#d4a0c0';ctx.setLineDash([4,4]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(decoy,274);ctx.lineTo(207,252);ctx.lineTo(decoy,274);ctx.stroke();ctx.restore();text(decoy-20,242,'DECOY');}}
  if(s.i===VAULT)for(const [j,{x,y,n}] of VAULT_MARKS.entries()){box(x-7,y-18,14,18,j===1?'#c088a3':s.vaultMask&(j?2:1)?'#9ce6bb':'#e6bf82');text(x-29,y-27,n);}
-  if(m.dungeon){box(126,347,18,27,'#78c7b6');text(105,341,'SLUICE');if(s.reveal||s.sealedRoute==='upper'){box(361,253,16,23,'#dbc183');text(324,246,'GALLERY SEAL');}if(s.sealedRoute==='lower'){box(329,367,103,7,'#75bcc2');box(564,367,98,7,'#75bcc2');}}
+  if(m.dungeon){box(126,347,18,27,'#78c7b6');text(105,341,'SLUICE');if(s.reveal||s.sealedRoute==='upper'){box(361,253,16,23,'#dbc183');text(324,246,'GALLERY SEAL');}if(s.sealedRoute==='lower'){box(329,380,103,7,'#75bcc2');box(564,380,98,7,'#75bcc2');}}
  if(m.trial==='counter'){box(648,337,14,26,s.trialCounter?'#92f0bb':s.trialWind>0?'#ffbf75':'#b69bd2');text(600,330,s.trialCounter?'WARD CLEARED':'TIMING WARD');if(s.trialWind>0){ctx.beginPath();ctx.strokeStyle='#ffbf75';ctx.lineWidth=3;ctx.arc(655,350,28+20*s.trialWind,0,Math.PI*2);ctx.stroke();}}
  if(m.trial==='clarity'){box(103,347,14,27,'#edc570');text(82,339,'REFILL');}
  for(const [j,[x,y]] of (m.marks||[]).entries()){if(m.trial==='clarity'&&!s.reveal&&!(s.trialMarks&(1<<j)))continue;ctx.save();ctx.strokeStyle=s.trialMarks&(1<<j)?'#8df1bd':'#ffd286';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-11,9,0,Math.PI*2);ctx.stroke();ctx.restore();text(x-30,y-26,m.trial==='clarity'?(j===0?'SOURCE':'RETURN'):(j===0?'WEST RING':'EAST RING'));}
