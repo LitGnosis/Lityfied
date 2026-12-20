@@ -34,6 +34,25 @@
   };
   best = readBest();
   let stage = 0, lane = 1, armor = 3, points = 0, total = 0, time = 0, down = null;
+  const spatialCanvas=$('spatial');
+  let spatial=null, useSpatial=false;
+  const setRenderer=(active,message)=>{
+    useSpatial=active;canvas.hidden=active;spatialCanvas.hidden=!active;
+    $('renderer').setAttribute('aria-pressed',String(active));
+    $('renderer').textContent=active?'Switch to 2.5D':'Enable 3D view';
+    $('view-label').textContent=message || (active?'3D WebGL view':'2.5D Canvas view');
+  };
+  const recoverRenderer=()=>{
+    spatial=null;setRenderer(false,'3D unavailable · playing in 2.5D');draw();
+  };
+  function chooseRenderer(){
+    if(useSpatial){setRenderer(false);draw();return;}
+    try{
+      spatial ||= globalThis.ShadowRunnerSpatial?.create(spatialCanvas,recoverRenderer);
+      if(!spatial)throw new Error('3D unavailable');
+      setRenderer(true);draw();
+    }catch{recoverRenderer();}
+  }
   let jumpAt = -10, slideAt = -10, shieldAt = -10, charge = 1, lastTap = null, muted = false, audio, bus, lastBeat = -1;
   let rows = [], mode = 'idle', prev = 0, frame = 0;
   const say = message => { $('status').textContent = message; };
@@ -189,6 +208,12 @@
     for(const line of [-.5,.5]){bg.beginPath();bg.moveTo(W/2+line*28,75);bg.lineTo(W/2+line*152,H);bg.stroke();}
   }
   function draw() {
+    if(useSpatial && spatial){
+      const jump=airborne()?Math.sin(Math.PI*(time-jumpAt)/.55)*44:0;
+      try{if(spatial.render({district,time,rows,jump,sliding:sliding(),shielded:shielded(),lane,reduced:reduced.matches}))return;}
+      catch{ /* A lost or restricted GPU must not interrupt the run. */ }
+      recoverRenderer();return;
+    }
     if(painted!==district)paintBackdrop();
     ctx.drawImage(backdrop,0,0);
     ctx.strokeStyle=districtPaint[district].stripe;ctx.lineWidth=1;
@@ -261,9 +286,11 @@
     if (!action || event.repeat || !['run','pause'].includes(mode) || (isControl && event.key===' ')) return;
     event.preventDefault();controls(action);
   });
-  canvas.addEventListener('pointerdown', event=>{ down={x:event.clientX,y:event.clientY,id:event.pointerId}; canvas.setPointerCapture(event.pointerId); });
-  canvas.addEventListener('pointercancel',()=>{down=null;});
-  canvas.addEventListener('pointerup',event=>{
+  $('renderer').addEventListener('click',chooseRenderer);
+  const bindPointer=surface=>{
+  surface.addEventListener('pointerdown', event=>{ down={x:event.clientX,y:event.clientY,id:event.pointerId}; surface.setPointerCapture(event.pointerId); });
+  surface.addEventListener('pointercancel',()=>{down=null;});
+  surface.addEventListener('pointerup',event=>{
     if (!down || down.id!==event.pointerId) return;
     const x=event.clientX-down.x,y=event.clientY-down.y;down=null;
     if(Math.abs(y)>26 && Math.abs(y)>Math.abs(x)) controls(y>0?'slide':'jump');
@@ -274,6 +301,8 @@
       else lastTap=tap;
     }
   });
+  };
+  bindPointer(canvas);bindPointer(spatialCanvas);
   document.addEventListener('visibilitychange',()=>{ if(document.hidden && mode==='run') controls('pause'); });
   window.addEventListener('pagehide',saveBest);
   hud();draw();
