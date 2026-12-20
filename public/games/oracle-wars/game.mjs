@@ -4,6 +4,9 @@ const $=id=>document.getElementById(id);
 const info=Object.fromEntries(classes.map(c=>[c.key,c]));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const names=Object.keys(starters);
+const deckKey='lityfied-oracle-wars-local-deck-v1';
+const savedDeck=()=>{try{const list=JSON.parse(localStorage.getItem(deckKey));return validDeck(list)?list:null;}catch{return null;}};
+let scoreTimer=0,scoreBeat=0;
 let deck=starters[names[0]].slice(), game=null, selection=null, options=[], paused=false, leaving=false, muted=false, timer=0, previousMove=0, ctx,gain;
 const button=(text,run,className='')=>{const n=document.createElement('button');n.type='button';n.textContent=text;n.className=className;n.addEventListener('click',run);return n;};
 const el=(tag,text,className='')=>{const n=document.createElement(tag);n.className=className;if(text)n.textContent=text;return n;};
@@ -16,10 +19,21 @@ function audio(){
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
  }catch{/* Audio is optional. */}
 }
-function tone(pitch){
+function soundtrack(){
+ if(scoreTimer)return;
+ const melody=[0,7,12,7,3,10,15,10,5,12,17,12,2,9,14,9];
+ scoreTimer=setInterval(()=>{
+   if(muted||paused||leaving||!game||game.phase!=='active'||!ctx||ctx.state!=='running')return;
+   const index=scoreBeat++ % melody.length;
+   tone(110*Math.pow(2,melody[index]/12),.11,.31,'triangle');
+   if(index%4===0)tone(55*Math.pow(2,melody[index]/12),.14,.36,'sine');
+ },460);
+}
+function stopSoundtrack(){clearInterval(scoreTimer);scoreTimer=0;scoreBeat=0;}
+function tone(pitch,peak=.5,length=.125,wave='sine'){
  if(muted||!ctx||ctx.state!=='running')return;const t=ctx.currentTime,o=ctx.createOscillator(),v=ctx.createGain();
- o.type='sine';o.frequency.value=pitch;v.gain.setValueAtTime(.5,t);v.gain.exponentialRampToValueAtTime(.001,t+.125);
- o.connect(v).connect(gain);o.start(t);o.stop(t+.14);o.onended=()=>{o.disconnect();v.disconnect();};
+ o.type=wave;o.frequency.value=pitch;v.gain.setValueAtTime(peak,t);v.gain.exponentialRampToValueAtTime(.001,t+length);
+ o.connect(v).connect(gain);o.start(t);o.stop(t+length+.018);o.onended=()=>{o.disconnect();v.disconnect();};
 }
 const describe=(c,u=null)=>c.kind==='action'?c.text:
   (u?power(u):c.attack)+' attack · '+(u?u.health:c.health)+' health'+((u?.traits||c.traits).length?' · '+(u?.traits||c.traits).join(', '):'')+
@@ -27,7 +41,7 @@ const describe=(c,u=null)=>c.kind==='action'?c.text:
 function renderDeck(focus=null){
  const legal=validDeck(deck), unitCount=deck.filter(id=>catalogue[id].kind==='unit').length;
  $('deckStatus').textContent=deck.length+'/12 cards · '+new Set(deck).size+' distinct · '+unitCount+' characters'+(legal?' · ready':' · not yet legal');
- $('start').disabled=!legal;
+ $('start').disabled=!legal;$('save-deck').disabled=!legal;$('load-deck').disabled=!savedDeck();
  $('catalogue').replaceChildren(...classes.map(cls=>{
    const group=el('section','','catalogue-class');group.append(el('h4',cls.icon+' '+cls.name+' · '+cls.motif));
    const row=el('div','','catalogue-items');
@@ -57,7 +71,7 @@ function matchStart(){
  audio(); paused=false;leaving=false;clearSelection();previousMove=0;
  const cpu=starters[names[1+(Math.random()<.5?0:1)]];
  game=match(deck,cpu);
- $('setup').hidden=true;$('arena').hidden=false;render();$('status').focus({preventScroll:true});
+ soundtrack();$('setup').hidden=true;$('arena').hidden=false;render();$('status').focus({preventScroll:true});
 }
 function cardButton(c,run,enabled,{u=null,hand=false,chosen=false,target=false}={}){
  const n=button('',run,'card'),style=info[c.cls];
@@ -102,7 +116,7 @@ function drawField(index){
    return cardButton(catalogue[u.id],()=>target?resolve({seat:index,uid:u.iid}):selectAttacker(u),!paused&&!leaving&&(target||canAttack),{u,target,chosen:selection?.ref===u.iid});
  }));
 }
-function reset(){clearTimeout(timer);game=null;clearSelection();paused=false;leaving=false;$('arena').hidden=true;$('setup').hidden=false;renderDeck();$('start').focus();}
+function reset(){clearTimeout(timer);stopSoundtrack();game=null;clearSelection();paused=false;leaving=false;$('arena').hidden=true;$('setup').hidden=false;renderDeck();$('start').focus();}
 function render(){
  clearTimeout(timer); if(!game)return;
  const my=game.seats[0],finished=game.phase==='finished';
@@ -115,10 +129,10 @@ function render(){
   !paused&&!leaving&&canPlay(game,0,h.iid),{hand:true,chosen:selection?.ref===h.iid})));
  $('history').replaceChildren(...game.history.map(entry=>el('li',entry)));
  if(game.moves!==previousMove){
-   previousMove=game.moves;const board=$('board');board.classList.remove('effect');void board.offsetWidth;board.classList.add('effect');
+   previousMove=game.moves;const board=$('board');board.dataset.effect=game.effect;board.classList.remove('effect');void board.offsetWidth;board.classList.add('effect');
  }
  if(leaving){say('Leave this duel? The current match will be lost.');$('status').append(button('Keep playing',()=>{leaving=false;render();}),button('Return to deck workshop',reset));return;}
- if(finished){say(game.history[0]);$('status').append(document.createTextNode(' '),button('Rematch',matchStart,'primary'),button('Edit deck',reset));return;}
+ if(finished){stopSoundtrack();say(game.history[0]);$('status').append(document.createTextNode(' '),button('Rematch',matchStart,'primary'),button('Edit deck',reset));return;}
  if(paused){say('Duel paused. Resume when ready.');return;}
  if(selection){say(selection.title+(selection.kind==='attack'?': choose a legal defender or Oracle.':': choose a legal target.'));return;}
  const since=game.history[0]||'';
@@ -130,6 +144,13 @@ for(const name of names){const o=el('option',name);o.value=name;$('starter').app
 $('starter').addEventListener('change',()=>{deck=starters[$('starter').value].slice();renderDeck();});
 $('restore').addEventListener('click',()=>{deck=starters[$('starter').value].slice();renderDeck();});
 $('clear').addEventListener('click',()=>{deck=[];renderDeck();});
+$('save-deck').addEventListener('click',()=>{
+ if(!validDeck(deck))return;
+ try{localStorage.setItem(deckKey,JSON.stringify(deck));renderDeck();$('deckStatus').textContent+=' · saved on this device';}
+ catch{$('deckStatus').textContent+=' · local storage unavailable';}
+});
+$('load-deck').addEventListener('click',()=>{const saved=savedDeck();if(!saved)return;deck=saved;renderDeck();$('deckStatus').textContent+=' · saved deck loaded';});
+window.addEventListener('pagehide',stopSoundtrack);
 $('start').addEventListener('click',matchStart);
 $('edit').addEventListener('click',()=>{const area=$('builder');area.hidden=!area.hidden;$('edit').setAttribute('aria-expanded',String(!area.hidden));});
 $('pause').addEventListener('click',()=>{paused=!paused;render();});
