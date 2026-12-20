@@ -34,18 +34,32 @@ BANNED = {"gmail.com","outlook.com","hotmail.com","yahoo.com","icloud.com","prot
 UTC = dt.timezone.utc
 
 class Page(HTMLParser):
-    def __init__(self):
+    def __init__(self, collect_contacts=True):
         super().__init__()
+        self.collect_contacts = collect_contacts
         self.emails, self.links = set(), set()
+        self.visible, self.hidden = [], 0
     def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style", "template"}:
+            self.hidden += 1
         v = dict(attrs)
-        if tag == "a" and (href := v.get("href","")):
+        if self.collect_contacts and tag == "a" and (href := v.get("href","")):
             if href.lower().startswith("mailto:"):
                 self.emails.update(MAIL.findall(url.unquote(href[7:].split("?")[0])))
             else:
                 self.links.add(href)
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "template"} and self.hidden:
+            self.hidden -= 1
+
     def handle_data(self, data):
-        self.emails.update(MAIL.findall(data))
+        if self.collect_contacts:
+            self.emails.update(MAIL.findall(data))
+        if not self.hidden:
+            self.visible.append(data)
+
+    def plain(self):
+        return " ".join(" ".join(self.visible).casefold().split())
 
 def host(value):
     return (url.urlsplit(value).hostname or "").lower().rstrip(".")
@@ -131,7 +145,73 @@ ANGLES = {
       "si evalúan libros terminados en inglés de editoriales independientes estadounidenses y ofrecen compras mediante orden previa o distribución comercial no exclusiva",
       "se avaliam livros prontos em inglês de editoras independentes dos EUA e oferecem compras mediante pedido prévio ou distribuição comercial não exclusiva"),
 }
+# Keep draft-only invites separate from editorial reviews; the affiliate program
+# has no verified signup URL, terms, payout basis or effective date yet.
+PROMOTER_PITCHES = {
+    "reviewer": {
+        "en": ("Published-book review copy inquiry", "Would you consider an approved digital review copy of {title}, if available in your preferred format? Reading and reviewing are optional; there is no payment, commission, or expectation of coverage or a positive review."),
+        "es": ("Consulta sobre un ejemplar de lectura", "¿Considerarían un ejemplar digital autorizado de {title}, si está disponible en el formato que prefieren? Leerlo o reseñarlo es opcional; no hay pago, comisión ni expectativa de cobertura o de una reseña favorable."),
+        "pt": ("Consulta sobre um exemplar para leitura", "Vocês considerariam um exemplar digital autorizado de {title}, se estiver disponível no formato de sua preferência? A leitura e a resenha são opcionais; não há pagamento, comissão ou expectativa de divulgação ou avaliação positiva.")
+    },
+    "newsletter": {
+        "en": ("Editorial collaboration inquiry", "Would you consider a conversation about {focus}? This is an editorial inquiry, with no paid placement or promotional requirement."),
+        "es": ("Consulta sobre una colaboración editorial", "¿Les interesaría hablar sobre {focus}? Es una consulta editorial, sin pago por publicación ni obligación de promoción."),
+        "pt": ("Consulta sobre colaboração editorial", "Vocês teriam interesse em conversar sobre {focus}? É uma consulta editorial, sem pagamento por publicação nem obrigação de divulgação.")
+    },
+    "parenting": {
+        "en": ("Family reading collaboration inquiry", "Would you consider a read-aloud discussion of Lil Lit: Adventures from Lantern Valley for your adult audience of caregivers? I can confirm review-copy availability separately if useful. No child information, tracking, purchases, commission, or review is requested."),
+        "es": ("Consulta sobre lectura en familia", "¿Considerarían una charla sobre la lectura en voz alta de Lil Lit: Adventures from Lantern Valley para su público adulto de cuidadores? Si resulta útil, puedo confirmar por separado la disponibilidad de un ejemplar. No solicito datos de menores, seguimiento, compras, comisiones ni reseñas."),
+        "pt": ("Consulta sobre leitura em família", "Vocês considerariam uma conversa sobre a leitura em voz alta de Lil Lit: Adventures from Lantern Valley para seu público adulto de cuidadores? Se for útil, posso confirmar separadamente se há um exemplar disponível. Não solicito dados de menores, rastreamento, compras, comissões ou resenhas.")
+    }
+}
+STARTERS = {
+    "en": ("Hello {name},", "I’m Joey Sosa, founder of Lit Gnosis."),
+    "es": ("Hola, equipo de {name}:", "Soy Joey Sosa, fundador de Lit Gnosis."),
+    "pt": ("Olá, equipe de {name}!", "Sou Joey Sosa, fundador da Lit Gnosis.")
+}
+REVIEW_TITLES = {
+    "Where Illusions End and Illumination Begins",
+    "Nice Gets Played, Lit Gets Respected",
+    "Why Being Poor Is Expensive"
+}
+
+
+def promoter_pitch(entry):
+    lang = entry.get("lang", "en")
+    subject, question = PROMOTER_PITCHES[entry["track"]][lang]
+    greeting, bio = STARTERS[lang]
+    body = question.format(title=entry.get("title"), focus=entry["focus"])
+    family = entry["track"] == "parenting"
+    website = "https://lityfied.com/lil-lit" if family else "https://litgnosis.com"
+    return f"{subject} | {entry['name']}", f"{greeting.format(name=entry['name'])}\n\n{bio} {body}\n\nJoey Sosa (@JoeyGotMeLit)\n{website}"
+
+
+def promoter_match(content, marker):
+    if not isinstance(marker, str) or len(marker.strip()) < 8:
+        return False
+    page = Page(collect_contacts=False)
+    page.feed(content)
+    needle = " ".join(marker.casefold().split())
+    return needle in page.plain()
+
+
+def eligible_promoter(entry, source_content, country_content):
+    track = entry.get("track")
+    return (
+        track in PROMOTER_PITCHES and entry.get("lang", "en") in STARTERS
+        and (track != "reviewer" or entry.get("title") in REVIEW_TITLES)
+        and promoter_match(source_content, entry.get("invitation_marker"))
+        and promoter_match(country_content, entry.get("country_marker"))
+        and not any(term in source_content.casefold() for term in (
+            "not accepting review requests", "submissions are closed",
+            "no longer accepting", "not accepting unsolicited", "do not accept unsolicited",
+        ))
+    )
+
+
 def pitch(entry, route):
+    if entry["category"] == "J":
+        return promoter_pitch(entry)
     name, focus = entry["name"], entry["focus"]
     a,b,c = ANGLES[entry["category"]]
     lang = entry.get("lang","en")
@@ -177,7 +257,7 @@ def run(args):
     now = dt.datetime.now(ZoneInfo("America/Chicago"))
     slot_day, automatic_slot = last_slot(now)
     slot = args.slot or automatic_slot
-    sources = json.loads(args.sources.read_text())
+    sources = [entry for entry in json.loads(args.sources.read_text()) if entry.get("category") != "J"]
     data = args.data_dir.resolve()
     gitroots = [p for p in [data, *data.parents] if is_git_checkout_root(p)]
     if not args.summary_only and gitroots:
@@ -185,11 +265,17 @@ def run(args):
     if not args.summary_only and os.environ.get("GITHUB_ACTIONS","").lower()=="true":
         raise ValueError("public Actions may run only with --summary-only")
     allrows, suppressed = [], set()
+    promoter_registry = data / "promoter_sources.json"
     db = data/"leads_database.csv"
     if not args.summary_only:
         data.mkdir(mode=0o700,parents=True,exist_ok=True)
         if data.stat().st_mode & 0o077:
             raise ValueError("private data directory must have mode 0700")
+        if promoter_registry.exists():
+            if promoter_registry.is_symlink() or not promoter_registry.is_file() or promoter_registry.stat().st_mode & 0o077:
+                raise ValueError("private promoter registry must be a regular mode-0600 file")
+            sources.extend(entry for entry in json.loads(promoter_registry.read_text(encoding="utf-8"))
+                           if entry.get("category") == "J")
         if db.exists():
             with db.open(encoding="utf-8", newline="") as fp:
                 allrows=list(csv.DictReader(fp))
@@ -199,11 +285,21 @@ def run(args):
     seen_url={org_host(row["website_url"]) for row in allrows}
     seen_mail={row["contact_email"].lower() for row in allrows if row.get("contact_email")}
     new, checked, failures = [], 0, 0
-    for lane in sorted(ANGLES):
+    for lane in (*sorted(ANGLES), "J"):
         group=[e for e in sources if e.get("category")==lane]
         if not group: continue
         shift=(slot_day.toordinal()*2+(slot=="11PM_CST"))%len(group)
-        for e in (group[shift:]+group[:shift])[:args.per_lane]:
+        if lane == "J":
+            # Each subtype rotates separately so one large group cannot starve the other lanes.
+            batch = []
+            for track in PROMOTER_PITCHES:
+                matches = [entry for entry in group if entry.get("track") == track]
+                if matches:
+                    index = (slot_day.toordinal()*2+(slot=="11PM_CST"))%len(matches)
+                    batch.extend((matches[index:]+matches[:index])[:args.per_lane])
+        else:
+            batch = (group[shift:]+group[:shift])[:args.per_lane]
+        for e in batch:
             allow=e["hosts"]
             h=org_host(e["website"])
             if e["country"] not in COUNTRIES or not valid(e["website"], allow) or h in seen_url: continue
@@ -214,23 +310,31 @@ def run(args):
                 if lane in DEAL_LANES and not e.get("form_only"):
                     raise ValueError("deal lanes require human review of official submission rules")
                 source, content=get(e["contact"],allow)
-                if lane in DEAL_LANES and e["country_evidence"] != e["contact"]:
-                    get(e["country_evidence"],allow)
-                page=Page(); page.feed(content)
-                emails=sorted({m.lower() for m in page.emails if usable(m, e.get("email_hosts",allow))})
+                if lane == "J":
+                    _, evidence = get(e["country_evidence"],allow)
+                    if not eligible_promoter(e, content, evidence):
+                        continue
+                    # Keep this cohort private and native-route only. Never harvest
+                    # names/emails from editorial pages or prepare sendable .eml files.
+                    emails = []
+                else:
+                    if lane in DEAL_LANES and e["country_evidence"] != e["contact"]:
+                        get(e["country_evidence"],allow)
+                    page=Page(); page.feed(content)
+                    emails=sorted({m.lower() for m in page.emails if usable(m, e.get("email_hosts",allow))})
                 checked+=1
                 if emails and all(m in seen_mail or m in suppressed for m in emails): continue
                 email=next((m for m in emails if m not in seen_mail|suppressed),"")
                 if e.get("form_only"): email=""
                 ep=e
-                if e.get("feed"):
+                if lane != "J" and e.get("feed"):
                     try:
                         title,_=relevant_feed(e["feed"],allow)
                         if title: ep=dict(e, focus=e["focus"]+" (recent public item: "+title+")")
                     except (ValueError,OSError,ET.ParseError): pass
                 subject,body=pitch(ep,source)
                 row=dict(zip(FIELDS,(now.isoformat(),slot,e["country"],lane,e["name"],e["website"],email,subject,body,
-                        "DRAFT_READY",source,e["country_evidence"])))
+                        "ROUTE_REVIEW_REQUIRED" if lane == "J" else "DRAFT_READY",source,e["country_evidence"])))
                 new.append(row);seen_url.add(h)
                 if email: seen_mail.add(email)
             except (ValueError,OSError): failures+=1
@@ -252,7 +356,7 @@ def run(args):
             blocks.extend([f"## {r['lead_name']} ({r['country_region']})","",
                 f"Lane: {DEAL_LANES.get(r['category'], r['category'])}",
                 f"Verified source: {r['source_url']} | Location evidence: {r['country_evidence_url']}",
-                f"Route: {r['contact_email'] or 'Official page or form only'}","",
+                f"Route: {r['contact_email'] or 'Use published submission instructions only; review eligibility before contact'}","",
                 f"Subject: {r['pitch_subject']}","",r["pitch_body"],""])
             if not r["contact_email"]: continue
             m=EmailMessage(policy=policy.SMTP)
@@ -302,6 +406,40 @@ def fixture_test():
     assert all(result[key] == value for key, value in expected.items()), result
     assert result["unavailable_sources"] == 1, result
 
+def promoter_fixture_test():
+    """Test the actual private review queue without real partner data or network traffic."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+    from tempfile import TemporaryDirectory
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    with TemporaryDirectory(prefix="lityfied-promoters-test-") as directory:
+        tmp = Path(directory)
+        registry = tmp / "promoter_sources.json"
+        routes = []
+        for track in PROMOTER_PITCHES:
+            name = f"{track}.test.invalid"
+            website = f"https://{name}"
+            routes.append(dict(name=track, website=website, category="J", track=track, country="Canada",
+                               lang="en", contact=website+"/intake", country_evidence=website+"/about",
+                               hosts=[name], focus="reading", title="Where Illusions End and Illumination Begins",
+                               invitation_marker="welcome collaboration proposals", country_marker="based in Canada"))
+        registry.write_text(json.dumps(routes), encoding="utf-8")
+        registry.chmod(0o600)
+        args = SimpleNamespace(sources=SimpleNamespace(read_text=lambda: "[]"), data_dir=tmp,
+                               summary_only=False, slot="11AM_CST", per_lane=1)
+        def fake_fetch(address, allowed):
+            assert valid(address, allowed)
+            return address, "<p>Based in Canada; we welcome collaboration proposals.</p>"
+        with patch(__name__+".get", side_effect=fake_fetch), redirect_stdout(StringIO()):
+            run(args)
+        with (tmp/"leads_database.csv").open(encoding="utf-8") as fp:
+            rows = list(csv.DictReader(fp))
+        assert len(rows) == 3 and all(r["status"] == "ROUTE_REVIEW_REQUIRED" and not r["contact_email"] for r in rows)
+        assert not list((tmp/"outbox_drafts").glob("*.eml"))
+
+
 def self_test():
     p=Page();p.feed('<a href="mailto:hello%40test.co.uk">Contact</a> private-person@test.co.uk')
     assert p.emails=={"hello@test.co.uk","private-person@test.co.uk"}
@@ -315,6 +453,16 @@ def self_test():
     assert org_host("https://www.test.example/contact")==org_host("https://test.example")
     assert pitch({"name":"Test","focus":"derechos","lang":"es","category":"B"},"")[0].startswith("Consulta")
     assert pitch({"name":"Test","focus":"criadores","lang":"pt","category":"E"},"")[0].startswith("Consulta")
+    lead={"name":"Fixture","focus":"attention","title":"Where Illusions End and Illumination Begins",
+          "category":"J","track":"reviewer","invitation_marker":"accept digital copies","country_marker":"based in Canada"}
+    assert eligible_promoter(lead,"We accept <b>digital</b> copies.","We are based in Canada.")
+    assert not eligible_promoter(lead,"We accept digital copies; submissions are closed.","We are based in Canada.")
+    assert not eligible_promoter(lead,"<script>accept digital copies</script>","We are based in Canada.")
+    assert not eligible_promoter(lead,"We accept digital copies.","We are based in the USA.")
+    assert "reviewing are optional" in pitch(lead,"")[1]
+    assert not eligible_promoter(dict(lead,title="Unreleased draft"),"accept digital copies","based in Canada")
+    assert "https://litgnosis.com" not in pitch(dict(lead,track="parenting"),"")[1]
+    assert all("50%" not in pitch(dict(lead,track=tr,lang=ln),"")[1] for tr in PROMOTER_PITCHES for ln in STARTERS)
     chicago=ZoneInfo("America/Chicago")
     first=dt.datetime(2026,12,19,10,59,tzinfo=chicago)
     assert last_slot(first)==(dt.date(2026,12,18),"11PM_CST")
@@ -329,7 +477,8 @@ def self_test():
             subject, body = pitch(entry, "")
             assert subject.startswith(marker) and ANGLES[lane][{"en":0,"es":1,"pt":2}[lang]] in body
     fixture_test()
-    print("Lead engine self-test passed (including four offline deal-lane fixtures)")
+    promoter_fixture_test()
+    print("Lead engine self-test passed (deal and promoter queue fixtures)")
 
 
 if __name__=="__main__":

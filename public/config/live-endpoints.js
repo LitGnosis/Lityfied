@@ -208,3 +208,10 @@ export function trustEmail(role) {
 // Region/time-zone labels are displayed in the visitor's local time; no recurring event is inferred.
 // {confirmed:true, id:'first-study-room', title:'...', region:'...', startUtc:'YYYY-MM-DDTHH:MM:SSZ', endUtc:'YYYY-MM-DDTHH:MM:SSZ', roomUrl:'https://...'}
 export const confirmedStudySessions = Object.freeze([]);
+
+// Separate publisher-approved terms, per locale. Never tie these to a review or
+// copy; enable only after verifying eligibility, disclosure terms and fulfillment.
+export const promoterAffiliateApproval = Object.freeze({
+  termsAndFulfillmentVerified: false,
+  translations: Object.freeze({}),
+});
