@@ -3,6 +3,7 @@ const copy = require('./locales.json');
 const topics = require('./topics.json');
 const interest = require('./affiliate-interest.json');
 const matrix = require('./media-matrix.json');
+const { affiliateCard, bundleCard, withBuyerPromo } = require('./gumroad-bundle.cjs');
 const path = require('node:path');
 function build(options={}) {
 const { root='https://lityfied.com', output='public/universe', sitemapPath='public/sitemap.xml', assets={ css:'/styles/global-promoters.css', script:'/components/GlobalPromotersHub.js', seal:'/assets/brand/official-candle-seal.png', logo:'/assets/brand/official-lit-gnosis-logo.png' }, mailbox='LitGnosisLLC@gmail.com', siteName='Lityfied Studio', routes={}, affiliateModule='/components/GlobalPromotersAffiliate.js' } = options;
@@ -48,7 +49,8 @@ ${matrixRows}
 <section class="card"><h2>${clips}</h2><p>${clipText}</p><a href="${clippersRoute}">${guild}</a></section>
 <section class="card"><h2>${well}</h2><p>${wellText}</p><a href="${wholesaleRoute}">${wholesale}</a> · <a href="mailto:${mailbox}?subject=Adult%20organizer%20partnership%20inquiry">${email}</a></section>
 </div>
-<section class="card"><h2>${affiliate}</h2><p id="affiliate-status">${affiliateText}</p><p>${interestNote}</p><p><a id="affiliate-interest" href="mailto:${mailbox}?subject=${interestSubject}">${interestLink}</a></p><a hidden id="affiliate-signup" aria-describedby="affiliate-status" rel="noopener noreferrer" referrerpolicy="no-referrer"></a></section>
+${affiliateCard(lang,{heading:affiliate}) ?? `<section class="card"><h2>${affiliate}</h2><p id="affiliate-status">${affiliateText}</p><p>${interestNote}</p><p><a id="affiliate-interest" href="mailto:${mailbox}?subject=${interestSubject}">${interestLink}</a></p><a hidden id="affiliate-signup" aria-describedby="affiliate-status" rel="noopener noreferrer" referrerpolicy="no-referrer"></a></section>`}
+${bundleCard(lang)}
 <section class="card"><h2>${production}</h2><p><a href="${guildRoute}">${creatorGuild}</a> · <a href="${licensingRoute}">${license}</a></p></section>
 <dialog id="arc-dialog" aria-labelledby="arc-title"><div class="dialog-title"><h2 id="arc-title">${request}</h2><button type="button" id="close-request">${close}</button></div>
 <p>${availability}</p><form id="arc-form" data-mailbox="${mailbox}" autocomplete="off">
@@ -69,4 +71,12 @@ if(sitemap)fs.writeFileSync(sitemapPath,sitemap);
 return urls;
 }
 module.exports=build;
-if(require.main===module)build();
+if(require.main===module){
+  build();
+  for (const [file,anchor,cls] of [
+    ['public/books.html', /<section id="published-editions"/, 'panel'],
+    ['public/universe/shop.html', /<\/main>/i, 'card']
+  ]) {
+    fs.writeFileSync(file,withBuyerPromo(fs.readFileSync(file,'utf8'),anchor,cls));
+  }
+}
