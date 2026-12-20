@@ -13,6 +13,17 @@
   ];
   const speeds = [1.25, 1.03, .82];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const bestKey = 'lityfied-shadow-runner-survival-best-v1';
+  let best = 0, survival = 0, endless = -1, seed = 0, district = 'grid';
+  const readBest = () => {
+    try { const value = Number(localStorage.getItem(bestKey)); return Number.isSafeInteger(value) && value>0 ? value : 0; }
+    catch { return 0; }
+  };
+  const saveBest = () => {
+    best = Math.max(best, readBest(), survival);
+    try { if(survival>0) localStorage.setItem(bestKey,String(best)); } catch { /* Storage optional. */ }
+  };
+  best = readBest();
   let stage = 0, lane = 1, armor = 3, points = 0, total = 0, time = 0, down = null;
   let jumpAt = -10, slideAt = -10, shieldAt = -10, charge = 1, lastTap = null, muted = false, audio, bus, lastBeat = -1;
   let rows = [], mode = 'idle', prev = 0, frame = 0;
@@ -38,8 +49,9 @@
     } catch { /* Game remains playable if sound is unavailable. */ }
   }
   const hud = () => {
-    $('sector').textContent = 'Sector ' + (stage + 1) + '/3';
-    $('signal').textContent = 'Signals ' + points + '/' + total;
+    $('sector').textContent = endless>=0 ? 'Survival ' + (endless + 1) + ' · ' + (district==='reservoir'?'Floodgate':'Transit') : 'Sector ' + (stage + 1) + '/3';
+    $('signal').textContent = 'Signals ' + points + (endless>=0?'':'/' + total);
+    $('best').textContent = (endless>=0?'Distance '+survival+' / ':'') + 'Best ' + Math.max(best,survival);
     $('health').textContent = 'Armor ' + armor;
     $('shield').textContent = 'Shield (' + charge + ')';
     $('shield').disabled = mode !== 'run' || !charge;
@@ -51,9 +63,18 @@
     rows = stages[stage].map((tiles, index) => ({ at: lead + index * speeds[stage], tiles, resolved: false }));
     say('Sector ' + (stage + 1) + ' opened. Watch the lanes ahead.');
   }
+  function survivalSector(first) {
+    if(!globalThis.ShadowRunnerCourse) { mode='won';say('Training complete. Reload to enable survival.');return; }
+    time = 0; prev = 0; jumpAt = -10; slideAt = -10; lastBeat=-1; lastTap=null; shieldAt=-10;lane=1;
+    const next=globalThis.ShadowRunnerCourse.segment(seed,++endless);
+    district=next.district;
+    rows=next.rows.map(({tiles},index)=>({at:lead + index*next.interval,tiles,resolved:false}));
+    say(first?'Training cleared: '+points+'/'+total+' signals. Endless survival unlocked.':district==='reservoir'?'Floodgate reservoir. Watch the lanes.':'Back inside the lower transit grid.');
+  }
   function start() {
     cancelAnimationFrame(frame);
-    stage = 0; armor = 3; points = 0; charge = 1; audioOn();
+    saveBest();stage = 0; armor = 3; points = 0; charge = 1; survival=0;endless=-1;district='grid';audioOn();
+    seed=(Date.now()^Math.floor(Math.random()*0x100000000))>>>0;
     total = stages.flat().join('').split('S').length - 1;
     mode = 'run'; sector(); hud(); frame = requestAnimationFrame(loop);
   }
@@ -68,7 +89,7 @@
       $('mute').textContent=muted?'Unmute':'Mute'; $('mute').setAttribute('aria-pressed',String(muted));return;
     }
     if (action === 'pause') {
-      if (mode === 'run') { mode = 'pause'; cancelAnimationFrame(frame); say('Run paused. Resume when ready.'); }
+      if (mode === 'run') { mode = 'pause'; saveBest(); cancelAnimationFrame(frame); say('Run paused. Resume when ready.'); }
       else if (mode === 'pause') { mode = 'run'; prev = 0; say('Run resumed.'); frame = requestAnimationFrame(loop); }
       hud(); return;
     }
@@ -99,21 +120,20 @@
         sound(66,.24,.13,'sawtooth');
         armor--;
         if (!armor) {
-          mode = 'lost'; say('Grid down. You recovered ' + points + ' signals. Start run to retry.');
+          mode = 'lost'; saveBest(); say('Grid down. You recovered ' + points + ' signals' + (endless>=0?' and survived '+survival+' rows':'') + '. Start run to retry.');
           hud(); return;
         }
         say(item === 'J' ? 'Low bar hit. Jump just before reaching the cyan bar.' : item==='D' ? 'Gate hit. Slide just before reaching the orange gate.' : 'Collision. Switch lanes to avoid magenta blocks.');
       }
       if (item === 'J' && airborne()) say('Cleared the low bar.');
       if (item === 'D' && sliding()) say('Slid under the overhead gate.');
+      if(endless>=0)survival++;
       hud();
     }
     if (time > rows.at(-1).at + .8) {
-      if (stage < stages.length - 1) { stage++; sector(); }
-      else {
-        mode = 'won';
-        say('Grid escaped. ' + points + '/' + total + ' lantern signals recovered. ' + (points === total ? 'Perfect route.' : 'Try again for the perfect route.'));
-      }
+      if(endless>=0){saveBest();survivalSector(false);}
+      else if (stage < stages.length - 1) { stage++; sector(); }
+      else survivalSector(true);
       hud();
     }
   }
@@ -121,17 +141,24 @@
   const screenY = z => 75 + z * 288;
   function draw() {
     ctx.fillStyle = '#080715'; ctx.fillRect(0,0,W,H);
+    const water=district==='reservoir';
     const sky = ctx.createLinearGradient(0,0,0,220);
-    sky.addColorStop(0,'#120c2d'); sky.addColorStop(1,'#362658');
+    sky.addColorStop(0,water?'#051720':'#120c2d'); sky.addColorStop(1,water?'#224b54':'#362658');
     ctx.fillStyle = sky; ctx.fillRect(0,0,W,204);
     ctx.fillStyle = '#e1a85f'; ctx.beginPath(); ctx.arc(363,68,29,0,Math.PI*2); ctx.fill();
-    for (let i=0; i<19; i++) {
+    if(water){
+      ctx.fillStyle='#123642';ctx.fillRect(0,102,W,102);
+      ctx.fillStyle='#226683';ctx.fillRect(0,151,W,53);
+      ctx.fillStyle='#0c2834'; ctx.fillRect(35,63,26,131);ctx.fillRect(417,63,26,131);
+      ctx.strokeStyle='#5ad1dd'; ctx.lineWidth=2;
+      for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,155+i*8);ctx.lineTo(168+i*3,155+i*8);ctx.moveTo(314-i*3,155+i*8);ctx.lineTo(W,155+i*8);ctx.stroke();}
+    } else for (let i=0; i<19; i++) {
       const h=32+(i*31)%71, x=i*27;
       ctx.fillStyle = i%2 ? '#201932':'#2a1b48'; ctx.fillRect(x,130-h,21,h+20);
       ctx.fillStyle='#85539b'; ctx.fillRect(x+7,138-h,2,5);
     }
-    ctx.fillStyle='#100f23'; ctx.beginPath(); ctx.moveTo(194,75); ctx.lineTo(286,75); ctx.lineTo(479,H); ctx.lineTo(1,H); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='#715393'; ctx.lineWidth=2;
+    ctx.fillStyle=water?'#0d252d':'#100f23'; ctx.beginPath(); ctx.moveTo(194,75); ctx.lineTo(286,75); ctx.lineTo(479,H); ctx.lineTo(1,H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=water?'#458c9e':'#715393'; ctx.lineWidth=2;
     for (const line of [-.5,.5]) {
       ctx.beginPath(); ctx.moveTo(W/2+line*28,75); ctx.lineTo(W/2+line*152,H); ctx.stroke();
     }
@@ -205,5 +232,6 @@
     }
   });
   document.addEventListener('visibilitychange',()=>{ if(document.hidden && mode==='run') controls('pause'); });
-  draw();
+  window.addEventListener('pagehide',saveBest);
+  hud();draw();
 })();
