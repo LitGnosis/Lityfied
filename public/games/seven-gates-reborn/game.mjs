@@ -1,5 +1,6 @@
 import {W,H,STAGES,SHOP,EMPTY,start,step,platforms,open,wallet,upgrade,bossOpen,watchLight} from './engine.mjs';
 const $=s=>document.getElementById(s), node=(t,v)=>Object.assign(document.createElement(t),v), storeKey='lityfied.seven-gates-reborn.v1';
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=$('view'), c=canvas.getContext('2d'), keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',f:'attack',e:'use'};
 const tones={jump:310,coin:540,strike:196,hurt:130,switch:420,win:610};
 const theme=[['#22153d','#8e4c6f','#efad79'],['#171337','#524d91','#f5cc85'],['#2a112a','#8d365d','#ffc094'],['#0c2532','#268395','#d3efb8'],['#142042','#5150a1','#d2b8ff'],['#132034','#766795','#f4cf81'],['#291024','#9d375d','#ffe085']];
@@ -83,7 +84,7 @@ function portal(x,y,on){
 }
 function actor(p,t){
  if(p.inv>0&&Math.floor(t/4)%2)return;
- const x=p.x+14,y=p.y,f=p.d,wave=p.vx?Math.sin(t*.23)*5:0;
+ const x=p.x+14,y=p.y,f=p.d,wave=p.vx&&!reduced?Math.sin(t*.23)*5:0;
  path([[x-10,y+16],[x+8,y+15],[x+14-f*4,y+39],[x-14-f*7,y+39]],'#452e67');
  path([[x-9,y+15],[x+9,y+15],[x+9,y+30],[x-7,y+30]],'#dac480');
  path([[x-8,y+30],[x-1,y+30],[x-3+wave,y+42],[x-9+wave,y+42]],'#20182e');
@@ -120,7 +121,7 @@ function world(){
  if(s.gate.upper){rect(161,274,11,146,'#84679a');label('Upper Walk lift',112,231,g,17);label('Lower Walk',450,401,'#f6dba5',18);}
  if(s.gate.watch){const b=watchLight(s);path([[b.x,45],[b.x-23,420],[b.x+23,420]],b.active?'#f79b7e76':'#bd9ef128');label(b.active?'WATCHLIGHT':'DARK WINDOW',770,230,g,19);}
  for(const o of [...s.gate.coins,...(s.gate.sigils||[])]){
-  if(s.flags.includes(o.id))continue;const y=o.y+Math.sin((tick+o.x)*.08)*4;
+  if(s.flags.includes(o.id))continue;const y=o.y+(reduced?0:Math.sin((tick+o.x)*.08)*4);
   diamond(o.x,y,s.gate.coins.includes(o)?10:16,s.gate.coins.includes(o)?'#f9cd77':'#9dfcf6');disk(o.x,y,2,'#fff');
  }
  for(const e of s.enemies)if(e.hp>0){
@@ -146,7 +147,7 @@ function frame(t){
   for(const k in pulse)pulse[k]=false;
   for(const e of s.events){
    beep(e);
-   if(['coin','switch','hurt','win'].includes(e))for(let i=0;i<7;i++)particles.push({x:s.p.x+14,y:s.p.y+15,vx:Math.cos(i*.9)*2,vy:Math.sin(i*.9)*3,life:1,color:e==='hurt'?'#f88ab0':'#fdea9a'});
+   if(!reduced&&['coin','switch','hurt','win'].includes(e))for(let i=0;i<7;i++)particles.push({x:s.p.x+14,y:s.p.y+15,vx:Math.cos(i*.9)*2,vy:Math.sin(i*.9)*3,life:1,color:e==='hurt'?'#f88ab0':'#fdea9a'});
    if(e==='save'){persist();shelf();}
   }
   if(s.status==='won'){mode='won';panel(s.level===7?'SEVEN GATES CLEARED':'GATE CLEARED',s.gate.name,s.level===7?'You carried the lantern beyond the last gate.': 'The lantern is brighter. '+(s.route?'You chose '+s.route+'.':''),s.level===7?'Replay final gate':'Next gate');shelf();}
