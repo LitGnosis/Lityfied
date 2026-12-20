@@ -16,7 +16,7 @@
   function render(type) {
     let shown = 0;
     for (const game of games) {
-      game.hidden = type !== 'all' && game.dataset.gameType !== type;
+      game.hidden = type !== 'all' && !game.dataset.gameType.split(/\s+/).includes(type);
       shown += Number(!game.hidden);
     }
     for (const button of filters) {
