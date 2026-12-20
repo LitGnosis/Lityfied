@@ -5,12 +5,14 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:illumination-reset-20261227@litgnosis.com
-DTSTAMP:20261220T060000Z
+DTSTAMP:20261220T063000Z
+SEQUENCE:1
 DTSTART:20261227T180000Z
-SUMMARY:New Year 30-Day Illumination Reset (tentative)
-STATUS:TENTATIVE
-TRANSP:TRANSPARENT
-DESCRIPTION:Free planned online kickoff. Live-room details are pending.
+DTEND:20261227T185000Z
+SUMMARY:New Year 30-Day Illumination Reset
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+DESCRIPTION:Register on the public event page for access details.
 URL:https://litgnosis.com/events#illumination-reset
 END:VEVENT
 END:VCALENDAR
