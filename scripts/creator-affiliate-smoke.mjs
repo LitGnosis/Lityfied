@@ -4,10 +4,10 @@ import { creatorAffiliateOffer, verifiedCreatorAffiliateOffer, worldwideChannelL
 const read = path => readFileSync(new URL('../'+path, import.meta.url),'utf8');
 assert.equal(verifiedCreatorAffiliateOffer(),null);
 assert.equal(creatorAffiliateOffer.approved,false);
-const valid={approved:true,provider:'gumroad',commissionPercent:50,offerLabel:'Test product',verifiedOn:'2026-12-18',signupUrl:'https://lityfied-test.gumroad.com/affiliates',productUrl:'https://lityfied-test.gumroad.com/l/test-product'};
+const valid={payoutCleared:true,approved:true,provider:'gumroad',commissionPercent:50,offerLabel:'Test product',verifiedOn:'2026-12-18',signupUrl:'https://lityfied-test.gumroad.com/affiliates',productUrl:'https://lityfied-test.gumroad.com/l/test-product'};
 assert.equal(verifiedCreatorAffiliateOffer(valid)?.commissionPercent,50);
 for(const props of [
-  {approved:false},{commissionPercent:49},{commissionPercent:'50'},{verifiedOn:'2039-01-01'},{verifiedOn:'2026-02-30'},
+  {payoutCleared:false},{approved:false},{commissionPercent:49},{commissionPercent:'50'},{verifiedOn:'2039-01-01'},{verifiedOn:'2026-02-30'},
   {signupUrl:'https://gumroad.com/affiliates'},{signupUrl:'https://alias.gumroad.com/affiliates'},
   {signupUrl:'https://lityfied-test.gumroad.com/affiliates?redirect=https://example.com'},
   {productUrl:'https://lityfied-test.gumroad.com/l/test-product#checkout'},

@@ -94,6 +94,7 @@ export function editionUrl(kind,entry) {
 // merchant product, checkout fulfilment and its exact approved referral terms.
 // Creator Co-Op work and its proposed 70/30 split are not affiliate referrals.
 export const creatorAffiliateOffer = Object.freeze({
+  payoutCleared: false,
   approved: false,
   provider: '',
   signupUrl: '',
@@ -112,7 +113,7 @@ function cleanMerchantUrl(value) {
   } catch { return null; }
 }
 export function verifiedCreatorAffiliateOffer(offer=creatorAffiliateOffer) {
-  if (offer?.approved!==true || offer.provider!=='gumroad' || offer.commissionPercent!==50 ||
+  if (offer?.payoutCleared!==true || offer.approved!==true || offer.provider!=='gumroad' || offer.commissionPercent!==50 ||
       !isIsoDay(offer.verifiedOn) || Date.parse(offer.verifiedOn)>Date.now() ||
       typeof offer.offerLabel!=='string' || !offer.offerLabel.trim() || offer.offerLabel.length>90) return null;
   const signup=cleanMerchantUrl(offer.signupUrl);

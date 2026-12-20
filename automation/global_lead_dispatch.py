@@ -18,6 +18,8 @@ from zoneinfo import ZoneInfo
 
 ADDRESS = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_\x60{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\Z")
 LOCK = ".dispatch-lock"
+SENDER_EMAIL = os.getenv("SMTP_FROM", "joey@outreach.litgnosis.com")
+REPLY_TO = "LitGnosisLLC@gmail.com"
 
 def write_private(path, text):
     tmp=path.with_suffix(path.suffix+".tmp")
@@ -31,11 +33,11 @@ def private_file(path):
 
 def due_slot(now):
     day=now.date()
-    if now.hour<10:
+    if now.hour<11:
         day-=dt.timedelta(days=1)
-        hour=22
+        hour=23
     else:
-        hour=22 if now.hour>=22 else 10
+        hour=23 if now.hour>=23 else 11
     return f"{day.isoformat()}@{hour:02d}:00"
 
 def qualify(path, approval, sender, now, suppressed):
@@ -46,10 +48,12 @@ def qualify(path, approval, sender, now, suppressed):
     m=BytesParser(policy=policy.SMTP).parsebytes(raw)
     if m.defects or m.is_multipart() or m.get_content_type()!='text/plain':
         raise ValueError("only exact, plain-text MIME drafts are eligible")
-    if any(m.get(h) is not None for h in ('Cc','Bcc','Resent-To','Resent-Cc','Resent-Bcc','Sender','Reply-To')):
+    if any(m.get(h) is not None for h in ('Cc','Bcc','Resent-To','Resent-Cc','Resent-Bcc','Sender')):
         raise ValueError("extra recipient or sender headers are not allowed")
-    if any(len(m.get_all(key,[]))!=1 for key in ('To','From','Subject','Message-ID','Date')):
-        raise ValueError("exact draft needs From, To, Subject, Date and a unique Message-ID")
+    if any(len(m.get_all(key,[]))!=1 for key in ('To','From','Subject','Message-ID','Date','Reply-To')):
+        raise ValueError("exact draft needs From, To, Reply-To, Subject, Date and a unique Message-ID")
+    if len(m['Reply-To'].addresses)!=1 or m['Reply-To'].addresses[0].addr_spec.casefold()!=REPLY_TO.casefold():
+        raise ValueError("unapproved reply-to")
     recipients=m['To'].addresses
     if len(recipients)!=1 or len(m['From'].addresses)!=1:
         raise ValueError("one exact sender and one recipient required")
@@ -95,9 +99,9 @@ def run(args):
         raise ValueError("invalid approval queue")
     sup=root/'suppressed_emails.txt'
     suppressed={line.split('#',1)[0].strip().casefold() for line in private_file(sup).decode().splitlines()} if sup.exists() else set()
-    sender=os.environ.get('SMTP_FROM','').strip()
-    if not ADDRESS.fullmatch(sender):
-        raise ValueError("SMTP_FROM must be an authorized sender")
+    sender=SENDER_EMAIL.strip()
+    if not ADDRESS.fullmatch(sender) or sender.rsplit('@',1)[1].casefold()!='outreach.litgnosis.com':
+        raise ValueError("SMTP_FROM must be an authorized dedicated outreach sender")
     now=dt.datetime.now(ZoneInfo('America/Chicago'))
     slot=due_slot(now)
     journal=root/'sent_journal.json'
@@ -125,6 +129,8 @@ def run(args):
             return
         if os.environ.get('ENABLE_AUTO_SEND','').lower()!='true':
             raise ValueError("ENABLE_AUTO_SEND=true and explicit --dispatch are required")
+        if os.environ.get('SMTP_DOMAIN_AUTH_VERIFIED')!='true':
+            raise ValueError("Verify provider domain authentication before sending")
         host,user,password=[os.environ.get(k,'') for k in ('SMTP_HOST','SMTP_USER','SMTP_PASS')]
         if not re.fullmatch(r'[A-Za-z0-9.-]+',host) or not user or not password:
             raise ValueError("SMTP credentials must be set privately")

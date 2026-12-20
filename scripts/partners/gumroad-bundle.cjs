@@ -4,6 +4,7 @@
 // delivery test. This does not certify a bank payout, activate other affiliate
 // offers, or identify this buyer library with the separate Stripe Vault.
 const release = Object.freeze({
+  payoutCleared: process.env.GUMROAD_PAYOUT_CLEARED === 'true',
   ownerAuthorized: true,
   digitalRightsConfirmed: true,
   publishedProductConfirmed: true,
@@ -15,7 +16,7 @@ const release = Object.freeze({
   commission: 50,
 });
 function safeRelease(v = release) {
-  if (v.ownerAuthorized !== true || v.digitalRightsConfirmed !== true ||
+  if (v.payoutCleared !== true || v.ownerAuthorized !== true || v.digitalRightsConfirmed !== true ||
       v.publishedProductConfirmed !== true || v.ownerDeliveryTestPassed !== true ||
       v.product !== 'https://litgnosis.gumroad.com/l/ebgtzj' || v.priceUsd !== 27) return null;
   return {

@@ -4,6 +4,7 @@ import argparse
 import csv
 import datetime as dt
 from email.message import EmailMessage
+from email.utils import format_datetime, make_msgid
 from email import policy
 import html
 from html.parser import HTMLParser
@@ -18,6 +19,14 @@ import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
+SENDER_EMAIL = os.getenv("SMTP_FROM", "joey@outreach.litgnosis.com")
+REPLY_TO = "LitGnosisLLC@gmail.com"
+
+def validated_sender():
+    sender = SENDER_EMAIL.strip()
+    if not re.fullmatch(r"[A-Za-z0-9._+%-]+@outreach\.litgnosis\.com", sender, re.I):
+        raise ValueError("outreach sender must use the dedicated subdomain")
+    return sender
 FIELDS = ("run_timestamp_cst","slot","country_region","category","lead_name",
           "website_url","contact_email","pitch_subject","pitch_body","status","source_url","country_evidence_url","track")
 COUNTRIES = {"UK","France","Germany","Spain","Mexico","Brazil","Colombia","Argentina","Nigeria",
@@ -391,6 +400,10 @@ def run(args):
                 f"Subject: {r['pitch_subject']}","",r["pitch_body"],""])
             if not r["contact_email"]: continue
             m=EmailMessage(policy=policy.SMTP)
+            m["From"]=validated_sender()
+            m["Reply-To"]=REPLY_TO
+            m["Date"]=format_datetime(now)
+            m["Message-ID"]=make_msgid(domain="outreach.litgnosis.com")
             m["To"]=r["contact_email"]
             m["Subject"]=r["pitch_subject"]
             m.set_content(r["pitch_body"])
