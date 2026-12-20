@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lit Gnosis//Public Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:illumination-reset-20261227@litgnosis.com
+DTSTAMP:20261220T060000Z
+DTSTART:20261227T180000Z
+SUMMARY:New Year 30-Day Illumination Reset (tentative)
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+DESCRIPTION:Free planned online kickoff. Live-room details are pending.
+URL:https://litgnosis.com/events#illumination-reset
+END:VEVENT
+END:VCALENDAR
