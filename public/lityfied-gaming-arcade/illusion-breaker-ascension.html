@@ -75,7 +75,7 @@ function step(s,dt,h={},p={}){
  const m=MAP[s.i],old=s.y;s.vy+=1130*dt;s.y+=s.vy*dt;s.ground=false;
  const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[])];
  for(const [px,py,pw] of floors)if(s.x>=px&&s.x<=px+pw&&s.vy>=0&&old+16<=py+3&&s.y+16>=py){s.y=py-16;s.vy=0;s.ground=true;break}
- if(s.ground&&!(m.pits||[]).some(([a,b])=>s.x>a-31&&s.x<b+31)){s.safeX=s.x;s.safeY=s.y;} if(s.y>H+40){hurt(s,24);s.x=s.safeX;s.y=s.safeY-3;s.vy=0;tell(s,'Recovered at the last stable ledge.');}
+ if(s.ground&&!(m.pits||[]).some(([a,b])=>s.x>a-31&&s.x<b+31)){s.safeX=s.x;s.safeY=s.y;} if(s.y>H+40){hurt(s,24);if(s.mode==='lost')return;s.x=s.safeX;s.y=s.safeY-3;s.vy=0;tell(s,'Recovered at the last stable ledge.');}
  if(p.j||p.k)attack(s,!!p.k);
  const [nx,ny]=NODES[s.i];
  if(p.e&&m.rule!=='standard'&&Math.hypot(s.x-110,s.y-364)<52){
