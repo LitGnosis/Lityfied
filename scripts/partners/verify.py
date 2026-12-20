@@ -31,9 +31,9 @@ with sync_playwright() as test:
                 assert matrix.locator("[data-media-lane]").evaluate_all("els => els.map(x => x.dataset.mediaLane)") == expected_lanes
                 assert matrix.locator('[data-media-lane="review"] a').get_attribute("href") == "#open-request"
                 assert matrix.locator('a[href^="mailto:"]').count() == 5
-                assert not page.locator("#affiliate-signup").is_visible()
-                assert page.locator("#affiliate-interest").get_attribute("href").startswith("mailto:")
-                assert page.locator("#arc-dialog #affiliate-interest").count() == 0
+                assert page.locator("#affiliate-application").get_attribute("href") == "https://litgnosis.gumroad.com/affiliates"
+                assert page.locator("#sovereign-bundle-buy").get_attribute("href") == "https://litgnosis.gumroad.com/l/ebgtzj"
+                assert page.locator("#arc-dialog a[href*='gumroad.com']").count() == 0
                 assert page.locator(".lane-grid section").nth(1).locator("li").count() == 3
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.locator("#open-request").click()
@@ -57,6 +57,11 @@ with sync_playwright() as test:
             for backlink in ("/", "/books", "/clippers"):
                 response = ctx.request.get(BASE + backlink)
                 assert response.ok and 'href="/partners"' in response.text(), backlink
+            for buyer_route in ("/books", "/shop"):
+                buyer = ctx.request.get(BASE + buyer_route)
+                assert buyer.ok and 'id="sovereign-bundle-buy"' in buyer.text(), buyer_route
+                assert 'href="https://litgnosis.gumroad.com/l/ebgtzj"' in buyer.text(), buyer_route
+                assert 'href="https://litgnosis.gumroad.com/affiliates"' not in buyer.text(), buyer_route
             family = ctx.request.get(BASE+"/glowville-game.html", max_redirects=0)
             assert family.status in (307, 308) and family.headers["location"] == "https://litgnosis.com/glowville-game.html"
             assert not ctx.cookies(), "No cookie created by the portal"
