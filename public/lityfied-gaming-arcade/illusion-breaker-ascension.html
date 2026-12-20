@@ -1,0 +1,397 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Illusion Breaker: Ascension — City of Mirrors</title><style>body{background:#120b23;color:#f9edf9;margin:auto;max-width:960px;padding:12px;font:16px system-ui}h1{color:#edc570}canvas{width:100%;background:#201531;display:block;border:1px solid #9a78bb;box-sizing:border-box}.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button,select{min-height:44px;background:#38244f;color:white;border:1px solid #bf9ce1;border-radius:7px;padding:5px 9px;font:inherit;touch-action:none}button:focus-visible,canvas:focus-visible{outline:3px solid gold}#stick{width:78px;height:78px;border-radius:50%;background:#513673;display:grid;place-items:center;touch-action:none;user-select:none}#knob{border-radius:50%;width:31px;height:31px;background:#edc570;pointer-events:none}a{color:#f5cf76}@media(max-width:480px){body{padding:8px}h1{font-size:1.4rem;line-height:1.14}p{margin:.4rem 0}.row{gap:5px}button{padding:4px 7px}#stick{width:64px;height:64px}} @media(orientation:landscape) and (max-height:540px){canvas{width:min(100%,680px);margin:auto}.row{justify-content:center}h1{font-size:1.25rem;margin:.3rem 0}} @media(max-width:600px),(orientation:landscape) and (max-height:540px){
+ body{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ h1{margin:5px 0 2px}#play-options{margin:.3rem 0}#setup-controls{gap:5px}
+ body.running{overflow-anchor:none}body.running #ownership{display:none}body.running #play-options > summary{font-size:.86rem}
+ #hud{font-size:.82rem;line-height:1.25}#mission-panel{font-size:.82rem;margin:.25rem 0}#objective{margin:.2rem 0}
+ #control-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:4px;margin:5px 0}
+ #control-dock button{font-size:clamp(.66rem,2.75vw,.86rem);min-height:44px;padding:2px;white-space:nowrap}
+ #stick{width:100%;max-width:53px;height:48px}
+ #run-utility{gap:4px;margin:4px 0}#run-utility button{min-height:40px;font-size:.79rem}
+ #note{font-size:.83rem}#field-guide{font-size:.87rem}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #play-surface{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,29%);gap:6px;align-items:center}
+ #control-dock{grid-template-columns:repeat(4,minmax(44px,1fr))}
+ #play-surface canvas{width:100%;max-height:min(46dvh,236px);height:auto;object-fit:contain;background:#141026}
+ #control-dock button{font-size:.67rem}
+ body.running h1{font-size:.98rem;line-height:1.13} #play-options,#mission-panel{margin:.13rem 0} #run-utility,.row{justify-content:flex-start}
+}
+</style><h1>Illusion Breaker: Ascension</h1><p id="ownership">City of Mirrors · Cipher-9 · Playable beta · Owned by Joey Sosa (@JoeyGotMeLit)</p><details id="play-options" open><summary>Mode, difficulty and controls guide</summary><p>Touch: hold Left or Right (or drag the joystick), then tap Jump or other actions with a second finger. Releasing movement stops you. </p><p>Move: A/D or arrows. Space: jump. S/Down + Space: drop through a platform. J/K: light/heavy. L: block. Shift: dodge. Q: Illusion Break. E: interact. R: Ascend. Esc: pause.</p><div class="row" id="setup-controls"><button id="start">Start story</button><button id="trials">Enter Mirror Trials</button><button id="undercroft">Explore Undercroft</button><button id="chain">Chain of Custody</button><button id="resume-chain" disabled>Resume Custody</button><span id="chain-unlock" aria-live="polite"></span><span id="unlock" aria-live="polite"></span><button id="resume">Resume checkpoint</button><label>Difficulty <select id="difficulty"><option>Story</option><option selected>Standard</option><option>Trial</option></select></label></div></details><div id="run-utility" class="row"><button id="retry-trial" hidden>Retry trial room</button><button id="pause">Pause</button><button id="sound">Sound off</button></div><div id="hud">Ready</div><details id="mission-panel" open><summary>Current objective</summary><p id="objective" hidden></p></details><div id="play-surface"><canvas tabindex="0" id="game" width="896" height="450" aria-label="City of Mirrors action platformer"></canvas><div class="row" id="control-dock"><div id="stick" aria-label="Movement joystick"><i id="knob"></i></div><button data-key="TouchLeft" aria-label="Hold to move left">← Left</button><button data-key="TouchRight" aria-label="Hold to move right">Right →</button><button data-key="Space">Jump</button><button data-key="Drop">Drop</button><button data-key="KeyJ">Light</button><button data-key="KeyK">Heavy</button><button data-key="ShiftLeft">Dodge</button><button data-key="KeyL">Block</button><button data-key="KeyQ">Reveal</button><button data-key="KeyE">Interact</button><button data-key="KeyR">Ascend</button></div></div><details id="field-guide"><summary>Field guide · training without a timer</summary><ul><li>Glass Market: reveal the witness beam from the stall roof, then drop to fight the Shade. Amber rings show an enemy winding up. Tap Block just before the strike, then use Light to counter.</li><li>Echo Bridge: jump before the broken floor, then use a heavy hit to crack a Guard’s ward.</li><li>Vault: time a block just before impact to earn energy; use Reveal while exploring the upper shelves.</li><li>Prism Rooftops: jump from stable ledges. The revealed platforms can offer a safer route.</li><li>Regent: heavy strikes crack first-phase armor; Reveal exposes the second phase; Ascend or use attack recovery windows in the third.</li></ul></details><p id="note" role="status">As Cipher-9, find the truth behind the reflections. Five chapters and fifteen authored rooms. No accounts or purchases.</p><script>
+'use strict';
+const NAMES=['Glass Market','Echo Bridge','Vault of Borrowed Faces','Prism Rooftops','Throne of Reflection'];
+const MAP=[
+ {p:[[155,300,185],[460,285,142]],e:[[255,'shade'],[570,'watch']],crate:425,h:540},
+ {p:[[180,322,140],[370,282,145],[625,228,115]],e:[[245,'guard'],[506,'watch']],crate:322,h:672,pits:[[322,371],[525,602]]},
+ {p:[[183,321,111],[250,277,165],[454,269,108],[548,216,115]],e:[[211,'shade'],[442,'guard'],[695,'watch']],crate:532,h:667},
+ {p:[[95,305,125],[253,326,133],[292,270,125],[405,247,107],[465,222,130],[655,278,145]],e:[[168,'watch'],[544,'shade'],[764,'guard']],crate:643,h:708,pits:[[185,248],[398,463],[592,655]]},
+ {p:[[100,303,150],[645,303,150]],e:[[648,'boss']],crate:300,h:713}
+];
+const SECRETS=['Broken Receipt','Bridge Witness','Unborrowed Face','Prism Map','Unreflected Crown'];
+const NODES=[[245,284],[431,266],[310,261],[511,251],[700,287]];
+
+const DISTRICTS=NAMES.slice(), anchors=NODES.slice(), relics=SECRETS.slice(), original=MAP.slice();
+const wings=[
+ [
+ ['Counterfeit Row','reveal',[[156,315,162],[455,292,144]],[[233,'shade'],[397,'guard'],[641,'watch']],[[335,405]],[510,276],525,'Marked Coin'],
+ ['Witness Stair','relay',[[160,312,114],[361,292,146],[612,274,131]],[[220,'watch'],[428,'shade'],[751,'guard']],[],[696,258],658,'Witness Mark']
+ ],
+ [
+ ['East Suspension','block',[[125,303,150],[420,315,112],[680,286,128]],[[246,'guard'],[510,'shade'],[735,'watch']],[[303,378],[633,680]],[733,270],716,'Unbroken Thread'],
+ ['Underbridge Steps','reveal',[[116,315,140],[340,292,152],[592,279,146]],[[269,'shade'],[490,'watch'],[700,'guard']],[[258,322]],[640,263],651,'Foundry Seal']
+ ],
+ [
+ ['False Name Gallery','standard',[[107,305,119],[340,309,157],[625,283,115]],[[193,'shade'],[414,'guard'],[760,'curator']],[],[679,267],656,'Nameless Mask'],
+ ['Silent Index','standard',[[115,323,168],[355,300,161],[574,291,136]],[[245,'watch'],[428,'indexGuard'],[644,'indexGuard']],[[293,355],[523,574]],[635,275],601,'Open Index']
+ ],
+ [
+ ['Signal Walk','relay',[[104,313,142],[320,304,142],[568,275,165]],[[201,'watch'],[465,'shade'],[696,'watch'],[771,'guard']],[[246,316],[472,539]],[650,259],634,'Prism Lens'],
+ ['Inverted Terrace','reveal',[[145,306,151],[390,318,152],[641,279,117]],[[232,'guard'],[491,'watch'],[670,'shade'],[777,'guard']],[[299,375],[555,625]],[688,263],700,'Echo Compass']
+ ],
+ [
+ ['Antechamber of Receipts','block',[[146,318,144],[407,286,144],[664,303,127]],[[220,'guard'],[485,'watch'],[653,'shade'],[762,'guard']],[],[718,287],691,'Final Receipt'],
+ ['Echo Tribunal','relay',[[105,302,161],[371,317,146],[613,274,140]],[[232,'watch'],[507,'guard'],[680,'shade'],[761,'watch']],[[272,340],[528,601]],[689,258],706,'Quiet Verdict']
+ ]
+];
+NAMES.length=MAP.length=NODES.length=SECRETS.length=0;
+for(let d=0;d<5;d++){
+ if(d<4){NAMES.push(DISTRICTS[d]); MAP.push({...original[d],chapter:d,rule:'standard'});NODES.push(anchors[d]);SECRETS.push(relics[d]);}
+ for(const [name,rule,p,e,pits,anchor,h,secret] of wings[d]){NAMES.push(name); MAP.push({p,e,pits,h,chapter:d,rule,crate:151,relay:[110,364]});NODES.push(anchor);SECRETS.push(secret);}
+ if(d===4){NAMES.push(DISTRICTS[d]);MAP.push({...original[d],chapter:d,rule:'standard'});NODES.push(anchors[d]);SECRETS.push(relics[d]);}
+}
+const LAST=MAP.length-1;
+const TRIAL_RULES={rings:'Reach and attune two exposed rings on opposite ledges, then defeat the wardens.',clarity:'Reveal both signal marks, then read them in order and fight through the lower span.',counter:'Time a Block during a weapon attack, then land a Light counter. If enemies are gone, drop through the shelf (Down + Jump or Drop) and stand next to the timing ward. Then align the ledge anchor.'};
+const TRIALS=[
+ {n:'Trial I · Split Reflections',p:[[126,324,122],[386,293,126],[669,275,131]],e:[[236,'guard'],[472,'watch'],[735,'shade']],pits:[[285,354]],anchor:[720,259],marks:[[163,308],[438,277]],trial:'rings',h:731,secret:'Reflected Path'},
+ {n:'Trial II · Forgotten Signal',p:[[118,318,125],[354,306,150],[647,276,134]],e:[[241,'shade'],[463,'guard'],[708,'watch']],pits:[[520,592]],anchor:[717,260],marks:[[177,302],[460,290]],trial:'clarity',h:712,secret:'First Signal'},
+ {n:'Trial III · Counter Hall',p:[[185,318,143],[567,311,163]],e:[[242,'guard'],[411,'shade'],[653,'watch']],pits:[],anchor:[625,295],marks:[],trial:'counter',h:650,secret:'Still Heart'}
+];
+for(const t of TRIALS){MAP.push({...t,chapter:0,rule:'standard',crate:119});NAMES.push(t.n);NODES.push(t.anchor);SECRETS.push(t.secret);}
+const TRIAL_END=MAP.length-1, UNDER=MAP.length;
+MAP.push({chapter:0,rule:'standard',dungeon:true,p:[[120,325,140],[284,290,155],[460,269,146],[651,304,155]],e:[[740,'scribe'],[554,'shade'],[819,'watch']],pits:[[337,423],[575,652]],h:500,crate:235});
+NAMES.push('Memory Undercroft');NODES.push([695,288]);SECRETS.push('Keeper’s Glyph');
+const CHAIN=MAP.length, CHAIN_END=CHAIN+2;
+const CHAIN_COPY=['Reveal which rooftop ledger points to an original receipt. Verify it before taking the evidence seal.','Carry the receipt across the broken span. Open the floor sluice or tune the rooftop crane; either route leads to the handoff seal.','Present the receipt on the right ledge, then defeat the Auditor. Alternate your approach based on its visible attack cues.'];
+const CHAIN_PROPS=[[[199,302],[495,275],[693,267]],[[119,364],[438,274],[706,273]],[[677,284]]];
+const chainRooms=[
+ {n:'Custody I · Receipt Row',p:[[131,318,137],[369,291,178],[630,283,166]],e:[[226,'shade'],[548,'guard'],[767,'watch']],pits:[],a:[693,267], h:707, relic:'Unaltered Receipt'},
+ {n:'Custody II · Broken Handoff',p:[[143,315,149],[368,290,151],[656,289,135]],e:[[251,'guard'],[482,'watch'],[742,'shade']],pits:[[294,362],[526,643]],a:[706,273],h:713,relic:'Courier’s Knot'},
+ {n:'Custody III · Auditor’s Court',p:[[157,319,155],[619,300,174]],e:[[342,'guard'],[707,'auditor']],pits:[],a:[690,284],h:742,relic:'Open Receipt'}
+];
+for(const [chain,t] of chainRooms.entries()){MAP.push({...t,chapter:2,rule:'standard',chain,crate:229});NAMES.push(t.n);NODES.push(t.a);SECRETS.push(t.relic);}
+
+const VAULT=NAMES.indexOf('Vault of Borrowed Faces'), ROOF=NAMES.indexOf('Prism Rooftops'), GALLERY=NAMES.indexOf('False Name Gallery'), INDEX=NAMES.indexOf('Silent Index');
+const INDEX_LEAVES=[{x:191,y:307,label:'EVENT',rune:'Eye: the event answers what you observed.'},{x:413,y:284,label:'RESPONSE',rune:'Hand: the response is what you chose to do.'},{x:608,y:275,label:'CONTEXT',rune:'Lantern: the context is what you learned before deciding.'}];
+const INDEX_ORDER=[0,2,1];
+const GALLERY_PANEL={lower:[133,364],upper:[406,293],record:[698,267]};
+const ROOF_SWITCHES=[[151,289],[537,206]],ROOF_BEAMS=[[265,270,365],[628,250,366]];
+const VAULT_MARKS=[{x:296,y:261,n:'Witness'},{x:378,y:261,n:'Mask'},{x:584,y:200,n:'Record'}];
+const MARKET_MIRRORS={decoy:174,witness:322,y:284};
+const BRIDGE_RELAYS={name:'Echo Bridge',source:[124,364],receiver:[495,266],deck:[522,340,106]};
+const RULES={standard:'Align the elevated mirror anchor.',reveal:'Reveal the elevated anchor before interacting; charge at the entrance.',block:'Hold Block as you interact at the elevated anchor.',relay:'Use the entrance relay first, then climb to the anchor.'};
+const W=896,H=450,KEY='lityfied.ascension.campaign.checkpoint.v2',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const FOE_FOCUS={boss:360,guard:80,indexGuard:80,scribe:155,curator:168,auditor:200,shade:48,watch:48};
+function newStage(i=0,difficulty=1,kelp=0){
+ const m=MAP[i],hp=[125,100,85][difficulty];
+ return {i,difficulty,relics:kelp,mode:'play',safeX:49,safeY:345,hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,counter:0,x:49,y:345,vx:0,vy:0,ground:false,jumpBuffer:0,coyote:0,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,marketBeam:false,vaultMask:0,sealedRoute:false,underBand:false,roofLatches:0,galleryPath:'',galleryRecord:false,galleryWitness:false,custodyReceipt:false,custodyRoute:'',custodyPresented:false,chainBand:false,indexOrder:0,indexTruce:false,indexFought:false,trialMarks:0,trialCounter:false,trialPulse:1.1,trialWind:0,bridgeSource:false,bridgeReceiver:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:FOE_FOCUS[k]||48,max:FOE_FOCUS[k]||48,charge:0,strikeAim:0,cool:.9,stun:0,blink:0,wind:0,aim:0,pattern:0,phase:0,exposed:0}))}
+}
+const tell=(s,t)=>s.events.push(t);
+const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
+function hurt(s,d){if(s.inv>0||s.roll>0)return;if(s.block){d*=s.def>0?0:.28;if(s.def>0){s.energy=clamp(s.energy+14,0,100);s.counter=s.chainBand?4:3;tell(s,'Perfect block. The next light strike counters.')}}s.hp-=d*[.65,1,1.3][s.difficulty];s.inv=.35;if(s.hp<=0){s.hp=0;s.mode='lost';tell(s,'Focus depleted. Resume your checkpoint.');}}
+function attack(s,heavy){
+ if(s.atk>0)return;if(s.i===INDEX&&s.indexOrder<3)s.indexFought=true;s.atk=heavy?.48:.24;
+ const charged=!heavy&&s.counter>0;if(charged){s.counter=0;tell(s,'Counterstrike breaks the ward.');}
+ if(charged&&MAP[s.i].trial==='counter'&&Math.abs(s.x-655)<95&&s.y>315){s.trialCounter=true;tell(s,'Timing ward passed. Align the anchor.');}
+ const dmg=(charged?42:heavy?34:15)+(s.asc>0?15:0)+Math.min(4,s.combo)*2+s.relics;
+ s.effects.push({x:s.x+s.dir*(heavy?58:43),y:s.y-4,life:.19});
+ if(s.crate&&Math.abs(s.x-MAP[s.i].crate)<74&&s.y>306){s.crate=0;s.hp=clamp(s.hp+22,0,[125,100,85][s.difficulty]);tell(s,'Mirror chest shattered. +22 focus.');}
+ for(const f of s.foes){const dx=f.x-s.x;if(f.hp<=0||Math.abs(dx)>(heavy?95:68)||Math.abs(f.y-s.y)>66||dx*s.dir<-12)continue;
+  const ward=f.k==='auditor'&&(!s.custodyPresented||(!charged&&f.exposed<=0&&f.pattern%2===(heavy?0:1)))||f.k==='curator'&&(!s.galleryPath||(!charged&&f.exposed<=0&&(s.galleryPath==='archive'?!s.reveal:!heavy)))||!charged&&(f.k==='scribe'&&f.lastStrike===(heavy?'heavy':'light')||(f.k==='guard'||f.k==='indexGuard')&&!heavy&&!s.reveal||f.k==='boss'&&f.exposed<=0&&(f.hp>240?!heavy:f.hp>120?!s.reveal:!s.asc));
+  if(ward){tell(s,f.k==='boss'?(f.hp>240?'Regent is armored: heavy strike or counter after its attack.':f.hp>120?'Regent is reflected: reveal it or strike during recovery.':'Regent is volatile: Ascend or strike during recovery.'):f.k==='auditor'?'Auditor shield: change attack style or wait for recovery.':f.k==='curator'?(s.galleryPath==='archive'?'Curator ward: Reveal or strike in recovery.':s.galleryPath?'Curator ward: Heavy or a timed counter.':'Choose which evidence to bring before challenging the Curator.') : f.k==='scribe'?'The Keeper adapts to repeated strikes. Alternate Light and Heavy, or counter.':'Warded. Heavy strike or Illusion Break.');continue;}
+  f.hp-=dmg;if(f.k==='scribe')f.lastStrike=charged?'counter':heavy?'heavy':'light';if(charged&&MAP[s.i].trial==='counter')s.trialCounter=true;f.blink=.16;f.x=clamp(f.x+s.dir*(heavy?21:11),30,W-28);f.stun=heavy?.36:.12;s.combo++;s.comboTimer=1.5;s.energy=clamp(s.energy+(f.hp<=0?19:8),0,100);
+ }
+}
+function step(s,dt,h={},p={}){
+ if(s.mode!=='play')return;s.t+=dt;
+ for(const k of ['roll','def','atk','inv','reveal','asc','counter','comboTimer'])s[k]=Math.max(0,s[k]-dt);
+ if(!s.comboTimer)s.combo=0;s.block=!!h.l;
+ if(p.l)s.def=.16;
+ if(p.q&&s.energy>=27){s.energy-=27;s.reveal=s.underBand?7:5;tell(s,'Illusion Break: hidden platform and truth relic revealed.');}
+ if(p.r&&s.energy>=75){s.energy-=75;s.asc=8;s.hp=clamp(s.hp+28,0,[125,100,85][s.difficulty]);tell(s,'Ascension: amplified strikes for eight seconds.');}
+ if(p.shift&&s.roll<=0)s.roll=.25;
+ s.coyote=s.ground?.09:Math.max(0,s.coyote-dt);s.jumpBuffer=p.space&&!h.down?.12:Math.max(0,s.jumpBuffer-dt);
+ if(p.space&&h.down&&s.ground&&s.y<360){s.y+=9;s.vy=85;s.coyote=s.jumpBuffer=0;s.ground=false;}
+ else if(s.jumpBuffer>0&&s.coyote>0){s.vy=-470;s.coyote=s.jumpBuffer=0;s.ground=false;}
+ const x=(+!!h.right)-(+!!h.left);if(x)s.dir=x;
+ s.x=clamp(s.x+(s.roll>0?s.dir*550:x*(s.asc>0?320:258))*dt,15,W-15);
+ const m=MAP[s.i],old=s.y;s.vy+=1130*dt;s.y+=s.vy*dt;s.ground=false;
+ const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[]),...(m.dungeon&&s.sealedRoute==='lower'?[[329,380,103],[564,380,98]]:[]),...(m.chain===1&&s.custodyRoute==='sluice'?[[283,380,91],[513,380,142]]:m.chain===1&&s.custodyRoute==='crane'?[[509,290,161]]:[]),...(s.bridgeReceiver?[BRIDGE_RELAYS.deck]:[])];
+ for(const [px,py,pw] of floors)if(s.x>=px&&s.x<=px+pw&&s.vy>=0&&old+16<=py+3&&s.y+16>=py){s.y=py-16;s.vy=0;s.ground=true;break}
+ if(s.ground&&!(m.pits||[]).some(([a,b])=>s.x>a-31&&s.x<b+31)){s.safeX=s.x;s.safeY=s.y;} if(s.y>H+40){hurt(s,24);if(s.mode==='lost')return;s.x=s.safeX;s.y=s.safeY-3;s.vy=0;tell(s,'Recovered at the last stable ledge.');}
+ if(p.j||p.k)attack(s,!!p.k);
+ if(s.i===VAULT&&p.e){
+   const mark=VAULT_MARKS.findIndex(({x,y})=>Math.hypot(s.x-x,s.y-y)<28);
+   if(mark===1){tell(s,'This is a Mask: copied claims cannot open the Vault.');}
+   if(mark===0&&!(s.vaultMask&1)){s.vaultMask|=1;tell(s,'Witness heard. Now inspect the original Record on the upper shelf.');return;}
+   if(mark===2&&!(s.vaultMask&2)){if(!(s.vaultMask&1)){tell(s,'Hear the Witness before you file the Record.');}else{s.vaultMask|=2;tell(s,'Witness and Record agree. Return to the left shelf anchor.');}return;}
+ }
+ if(p.e&&m.trial&&m.marks.length){const idx=m.marks.findIndex(([x,y])=>Math.hypot(s.x-x,s.y-y)<34);
+  if(idx>=0&&!(s.trialMarks&(1<<idx))){
+   if(m.trial==='clarity'&&!s.reveal)tell(s,'Use Reveal to inspect this signal mark.');
+   else if(m.trial==='clarity'&&idx===1&&!(s.trialMarks&1))tell(s,'Read the source mark first.');
+   else {s.trialMarks|=1<<idx;s.energy=clamp(s.energy+30,0,100);tell(s,idx===0?'First mark restored. Find the next mark.':'Two marks restored. Climb to the main anchor.');}
+   return;
+  }
+ }
+ if(p.e&&m.trial==='clarity'&&Math.hypot(s.x-110,s.y-364)<48&&s.energy<55){s.energy=55;tell(s,'Entrance lamp restored Reveal energy.');return;}
+ if(m.trial==='counter'&&!s.trialCounter&&Math.abs(s.x-655)<90&&s.y>315){
+  if(s.trialWind>0){s.trialWind-=dt;if(s.trialWind<=0){if(s.block&&s.def>0){s.counter=3;tell(s,'Timing ward counter ready. Use Light.');}else tell(s,'Timing ward reset. Tap Block right before the ring fades.');s.trialPulse=.95;}}
+  else if((s.trialPulse-=dt)<=0){s.trialWind=.60;tell(s,'Timing ward winding up.');}
+ }
+ if(m.dungeon&&p.e&&!s.sealedRoute){
+  if(Math.hypot(s.x-135,s.y-364)<40){s.sealedRoute='lower';tell(s,'Canal sluice restored. Two lower bridges are safe to use.');return;}
+  if(s.reveal&&Math.hypot(s.x-369,s.y-274)<42){s.sealedRoute='upper';s.energy=clamp(s.energy+30,0,100);tell(s,'Upper memory seal aligned. Stay on the galleries to reach the Keeper.');return;}
+ }
+ if(s.i===ROOF){
+   if(p.e){const latch=ROOF_SWITCHES.findIndex(([x,y])=>Math.hypot(s.x-x,s.y-y)<33);
+     if(latch>=0&&!(s.roofLatches&(1<<latch))){s.roofLatches|=1<<latch;s.energy=clamp(s.energy+24,0,100);tell(s,latch===0?'West shutter secured; first beam disabled.':'East shutter secured; second beam disabled.');return;}}
+   for(const [j,[x,top,bottom]] of ROOF_BEAMS.entries()){
+     const cadence=(s.t+j*.59)%2.8;
+     if(!(s.roofLatches&(1<<j))&&cadence>=1.65&&cadence<2.11&&Math.abs(s.x-x)<18&&s.y+12>top&&s.y-12<bottom){hurt(s,20);}
+   }
+ }
+ if(s.i===GALLERY&&p.e){
+   const nearPanel=(p,r=35)=>Math.hypot(s.x-p[0],s.y-p[1])<r;
+   if(!s.galleryPath&&nearPanel(GALLERY_PANEL.lower)){s.galleryPath='witness';s.galleryWitness=true;tell(s,'Witness intent preserved. The Curator will challenge your defense; read recovery and use Heavy.');return;}
+   if(!s.galleryPath&&nearPanel(GALLERY_PANEL.upper)){if(!s.reveal){tell(s,'Use Reveal to read the original archive inscription.');return;}s.galleryPath='archive';s.energy=clamp(s.energy+27,0,100);tell(s,'Archive route chosen. Find its matching Record above the Curator; Reveal breaks its reflected ward.');return;}
+   if(s.galleryPath==='archive'&&!s.galleryRecord&&nearPanel(GALLERY_PANEL.record)){s.galleryRecord=true;s.energy=clamp(s.energy+35,0,100);tell(s,'Matching Record found. Use Reveal when striking the Curator.');return;}
+ }
+ if(s.i===INDEX&&p.e&&s.indexOrder<3){
+   if(Math.hypot(s.x-92,s.y-364)<35){s.energy=clamp(Math.max(59,s.energy),0,100);tell(s,'Read the record as an event, its context, then your response. The patrol will stand down if you finish without striking.');return;}
+   const j=INDEX_LEAVES.findIndex(({x,y})=>Math.hypot(s.x-x,s.y-y)<35);
+   if(j>=0){
+    const leaf=INDEX_LEAVES[j];
+    if(!s.reveal){tell(s,'Use Reveal to read the leaf.');return;}
+    if(INDEX_ORDER[s.indexOrder]!==j){tell(s,leaf.rune+' This is not the next leaf. Keep your current record.');return;}
+    s.indexOrder++;s.energy=clamp(s.energy+28,0,100);
+    if(s.indexOrder===3&&!s.indexFought){s.indexTruce=true;s.shots=[];tell(s,'Record restored without striking. Index Watch disengages; align the exit anchor.');}
+    else tell(s,leaf.rune+(s.indexOrder===3?' Record restored; clear the watch and align the anchor.':' Find the next leaf.'));
+    return;
+   }
+ }
+ if(p.e&&m.chain!==undefined){
+   const at=idx=>{const [x,y]=CHAIN_PROPS[m.chain][idx];return Math.hypot(s.x-x,s.y-y)<36;};
+   if(m.chain===0&&!s.custodyReceipt){
+      if(at(0)){tell(s,s.reveal?'Copy rejected: its seal loops into its own margin.':'Use Reveal to compare the rooftop ledgers.');return;}
+      if(at(1)){if(!s.reveal){tell(s,'Reveal the original receipt before taking it.');return;}s.custodyReceipt=true;s.energy=clamp(s.energy+35,0,100);tell(s,'Original receipt secured. Bring it to the far seal.');return;}
+   }
+   if(m.chain===1&&!s.custodyRoute&&(at(0)||at(1))){
+     s.custodyRoute=at(0)?'sluice':'crane';tell(s,s.custodyRoute==='sluice'?'Sluice open: lower crossings restored.':'Crane linked: upper crossing is safe.');return;
+   }
+   if(m.chain===2&&!s.custodyPresented&&at(0)){
+     s.custodyPresented=true;s.energy=clamp(s.energy+30,0,100);tell(s,'Receipt presented. Auditor active: read the tells, then exploit recovery.');return;
+   }
+ }
+ const [nx,ny]=NODES[s.i];
+ if(p.e&&m.rule!=='standard'&&Math.hypot(s.x-110,s.y-364)<52){
+ if(m.rule==='relay'&&!s.relay){s.relay=true;tell(s,'Entrance relay charged. The roof anchor is linked.');}
+ if(m.rule==='reveal'&&s.energy<55){s.energy=55;tell(s,'Reveal energy restored at the entrance.');}
+ }
+ if(s.i===0&&p.e){
+  if(Math.hypot(s.x-109,s.y-364)<42){s.energy=Math.max(s.energy,55);tell(s,'Signal lamp filled. Reveal near the two stall-roof mirrors.');}
+  const decoy=Math.hypot(s.x-MARKET_MIRRORS.decoy,s.y-MARKET_MIRRORS.y)<35;
+  const witness=Math.hypot(s.x-MARKET_MIRRORS.witness,s.y-MARKET_MIRRORS.y)<35;
+  if(decoy||witness){
+   if(!s.reveal)tell(s,'These look alike. Reveal to see which beam reaches the anchor.');
+   else if(decoy)tell(s,'Decoy: the broken beam loops back to its own mirror. Nothing was lost.');
+   else if(!s.marketBeam){s.marketBeam=true;tell(s,'Witness aligned: its solid beam reaches the anchor. Interact at the middle plate.');}
+  }
+ }
+ let bridgeConsumed=false;
+ if(NAMES[s.i]===BRIDGE_RELAYS.name&&p.e){
+  const nearRelay=([x,y])=>Math.hypot(s.x-x,s.y-y)<32;
+  if(nearRelay(BRIDGE_RELAYS.source)){
+   bridgeConsumed=true;s.bridgeSource=true;tell(s,'Relay 1 online. Follow the solid signal to Relay 2 on the raised span.');
+  }else if(nearRelay(BRIDGE_RELAYS.receiver)){
+   bridgeConsumed=true;
+   if(!s.bridgeSource)tell(s,'Relay 2 needs power. Start with Relay 1 at the entrance.');
+   else{s.bridgeReceiver=true;tell(s,'Relay 2 online. The gold lower deck is safe to cross. Align the center anchor.');}
+  }
+ }
+ if(p.e&&!bridgeConsumed&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){
+ const open=m.rule==='standard'||m.rule==='reveal'&&s.reveal>0||m.rule==='block'&&s.block||m.rule==='relay'&&s.relay;
+ if(m.chain!==undefined&&!(m.chain===0?s.custodyReceipt:m.chain===1?s.custodyRoute:s.custodyPresented)){tell(s,CHAIN_COPY[m.chain]);}else if(s.i===INDEX&&s.indexOrder!==3){tell(s,'Complete the record before aligning the anchor: Event, Context, Response.');}else if(s.i===GALLERY&&!(s.galleryWitness||s.galleryRecord)){tell(s,'Give the Gallery its Witness or verified Record before opening the anchor.');}else if(s.i===ROOF&&s.roofLatches!==3){tell(s,'Secure West on the low roof. Land on the middle roof, jump onto the gold scaffold, then jump right to East on the high roof. Use the floor stair if you fall.');}else if(m.dungeon&&!s.sealedRoute){tell(s,'Open a route: use the lower sluice or Reveal the hidden upper seal.');}else if(m.trial&&(m.trial==='counter'?!s.trialCounter:s.trialMarks!==3)){tell(s,TRIAL_RULES[m.trial]);}else if(s.i===VAULT&&s.vaultMask!==3){tell(s,'Vault requires the Witness and the original Record. Ignore the Mask.');}else if(s.i===0&&!s.marketBeam){tell(s,'The center plate needs the witness beam. Reveal the two stall-roof mirrors.');}else if(NAMES[s.i]===BRIDGE_RELAYS.name&&!s.bridgeReceiver){tell(s,'The anchor needs both relays. Activate Relay 1 at the entrance, then Relay 2 on the raised span.');}else if(!open){tell(s,RULES[m.rule]);}else{s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the room and open its exit.');}}
+ if(p.e&&s.reveal&&Math.abs(s.x-m.h)<58&&s.y<310&&!s.found){s.found=true;s.relics++;s.route=true;s.energy=clamp(s.energy+30,0,100);s.hp=clamp(s.hp+14,0,[125,100,85][s.difficulty]);tell(s,SECRETS[s.i]+' recovered. +1 strike, +14 focus, and a permanent crossing for this district.');}
+ for(const f of s.foes){if(f.hp<=0||s.indexTruce)continue;f.cool-=dt;f.stun=Math.max(0,f.stun-dt);f.blink=Math.max(0,f.blink-dt);if(f.stun>0&&f.k!=='boss'&&f.k!=='auditor'){if(m.chapter===0&&f.charge>0){f.charge=0;f.cool=.5;}continue;}
+  const d=s.x-f.x,dir=Math.sign(d),boss=f.k==='boss',phase=f.hp>240?1:f.hp>120?2:3,watch=f.k==='watch';
+  if(boss){
+    f.exposed=Math.max(0,f.exposed-dt);
+    if(f.phase!==phase){f.phase=phase;f.pattern=0;f.wind=0;f.cool=.70;f.exposed=.5;tell(s,['','Regent I: a gold sightline marks its thrust.','Regent II: teal rays telegraph reflected bolts.','Regent III: a marked slash or a low wave. Jump the wave.'][phase]);}
+    if(f.wind>0){
+      f.wind-=dt;
+      if(f.wind<=0){const wave=phase===3&&f.pattern%2===0;
+        if(wave){for(const direction of [-1,1])s.shots.push({x:f.x,y:362,vx:direction*390,vy:0,d:19});}
+        else {const spread=phase===1?[0]:phase===2?[-.25,0,.25]:[-.40,-.2,0,.2,.40];for(const dAngle of spread){const a=f.aim+dAngle;s.shots.push({x:f.x,y:f.y,vx:Math.cos(a)*(phase===1?350:285),vy:Math.sin(a)*(phase===1?350:285),d:phase===1?19:14});}}
+        f.exposed=phase===3?.72:.90;f.cool=phase===3?1.10:1.34;f.pattern++;tell(s,'Regent recovering. Strike now.');
+      }
+      continue;
+    }
+    if(f.cool<=0){f.wind=phase===1?.58:phase===2?.70:.56;f.aim=Math.atan2(s.y-f.y,d);tell(s,phase===1?'Incoming: Prism Thrust.':phase===2?'Incoming: Reflected Volley.':f.pattern%2===0?'Incoming: Low Shatter Wave. Jump.':'Incoming: Crown Fan.');continue;}
+    if(f.exposed<=0&&Math.abs(d)>70){f.x=clamp(f.x+dir*(phase===3?105:74)*dt,25,W-25);}
+    continue;
+  }
+  if(f.k==='auditor'){
+    if(!s.custodyPresented)continue;
+    f.exposed=Math.max(0,f.exposed-dt);
+    if(f.wind>0){f.wind-=dt;if(f.wind<=0){const sweep=f.pattern%2!==0,angry=f.hp<100;
+      if(sweep){for(const dir of [-1,1])s.shots.push({x:f.x,y:361,vx:dir*325,vy:0,d:15});}
+      else{for(const a of angry?[-.31,0,.31]:[0])s.shots.push({x:f.x,y:f.y,vx:Math.cos(f.aim+a)*306,vy:Math.sin(f.aim+a)*306,d:15});}
+      f.pattern++;f.exposed=angry?.69:.91;f.cool=angry?1.03:1.42;tell(s,'Auditor recovering.');}continue;}
+    if(f.cool<=0&&Math.abs(d)<520){f.aim=Math.atan2(s.y-f.y,d);f.wind=f.hp<100?.6:.8;tell(s,f.pattern%2?'Incoming: floor audit. Jump.':'Incoming: aimed receipt bolt. Move.');continue;}
+    if(f.exposed<=0&&Math.abs(d)>83&&Math.abs(d)<440)f.x=clamp(f.x+dir*(f.hp<100?112:70)*dt,24,W-24);
+    continue;
+  }
+  if(f.k==='curator'){
+    f.exposed=Math.max(0,f.exposed-dt);
+    if(!s.galleryPath)continue;
+    const furious=f.hp<84,archive=s.galleryPath==='archive';
+    if(f.charge>0){f.charge-=dt;if(f.charge<=0){f.cool=furious?1:1.43;f.exposed=furious?.68:.94;
+      if(archive){for(const angle of (furious?[-.32,0,.32]:[0])){const a=f.strikeAim+angle;s.shots.push({x:f.x,y:f.y,vx:Math.cos(a)*286,vy:Math.sin(a)*286,d:13});}}
+      else if(furious){for(const direction of [-1,1])s.shots.push({x:f.x,y:362,vx:direction*310,vy:0,d:15});}
+      else if(near(s,f,94)){hurt(s,20);}
+      tell(s,'Curator recovering.');continue;}}
+    else if(f.cool<=0&&Math.abs(d)<(archive?396:116)){f.charge=furious?.47:.65;f.strikeAim=Math.atan2(s.y-f.y,d);tell(s,archive?'Incoming: ink bolt. Watch the sightline.':furious?'Incoming: low sweep. Jump.':'Incoming: review strike. Block or evade.');continue;}
+    else if(f.exposed<=0&&Math.abs(d)>72&&Math.abs(d)<445)f.x=clamp(f.x+dir*(furious?102:70)*dt,24,W-24);
+    continue;
+  }
+  if(f.k==='scribe'){
+    if(f.charge>0){f.charge-=dt;if(f.charge<=0){f.cool=1.32;if(f.lastStrike==='heavy'){for(const sign of [-1,1])s.shots.push({x:f.x,y:362,vx:sign*310,vy:0,d:14});}else if(near(s,f,85)){hurt(s,17);}continue;}}
+    else if(f.cool<=0&&Math.abs(d)<155){f.charge=.56;f.strikeAim=Math.atan2(s.y-f.y,d);tell(s,f.lastStrike==='heavy'?'When pressed by Heavy, Keeper sends a low pulse. Jump.':'Keeper winds up a close strike. Block, dodge, or back off.');continue;}
+    else if(Math.abs(d)>56&&Math.abs(d)<360)f.x=clamp(f.x+dir*73*dt,20,W-20);
+    continue;
+  }
+  if(m.chapter===0){
+    if(f.charge>0){f.charge-=dt;if(f.charge<=0){f.cool=watch?1.72:f.k==='guard'?1.57:1.12;
+      if(watch){s.shots.push({x:f.x,y:f.y,vx:Math.cos(f.strikeAim)*246,vy:Math.sin(f.strikeAim)*246,d:12});}
+      else if(near(s,f,f.k==='guard'?88:70)){hurt(s,f.k==='guard'?20:14);}
+      continue;}}
+    else if(f.cool<=0&&Math.abs(d)<(watch?460:82)){f.charge=watch?.57:f.k==='guard'?.69:.43;f.strikeAim=Math.atan2(s.y-f.y,d);continue;}
+    else {if(watch)f.y=288+Math.sin(s.t*2)*37;else if(Math.abs(d)>50&&Math.abs(d)<405)f.x=clamp(f.x+dir*(f.k==='shade'?129:68)*dt,25,W-25);}
+    continue;
+  }
+  if(watch){f.y=290+Math.sin(s.t*2)*43;}else if(Math.abs(d)>45&&Math.abs(d)<400){f.x=clamp(f.x+dir*(boss?[0,48,88,143][phase]:f.k==='shade'?124:68)*dt,25,W-25);}
+  if(f.cool<=0&&Math.abs(d)<(boss?700:watch?470:68)){
+   f.cool=boss?[0,1.58,1.23,.93][phase]:watch?1.38:1.12;
+   if(watch||boss){const a=Math.atan2(s.y-f.y,d),spread=boss?(phase===1?[0]:phase===2?[-.24,0,.24]:[-.42,-.2,0,.2,.42]):[0];
+    for(const z of spread)s.shots.push({x:f.x,y:f.y,vx:Math.cos(a+z)*(boss?260+phase*35:240),vy:Math.sin(a+z)*(boss?260+phase*35:240),d:boss?15:10});}
+   if(!watch&&near(s,f,boss?68:52))hurt(s,boss?20+phase*2:f.k==='guard'?18:12);
+  }
+ }
+ for(const b of s.shots){b.x+=b.vx*dt;b.y+=b.vy*dt;if(near(s,b,19)){hurt(s,b.d);b.dead=true;}}
+ s.shots=s.shots.filter(b=>!b.dead&&b.x>0&&b.x<W&&b.y>0&&b.y<H);
+ s.effects=s.effects.filter(e=>(e.life-=dt)>0);
+ if(p.e&&s.x>W-80&&!s.node){tell(s,'The exit is waiting for its elevated mirror anchor.');} if(p.e&&s.x>W-80&&s.node&&(s.indexTruce||s.foes.every(f=>f.hp<=0))){s.mode=s.i===LAST||s.i===TRIAL_END||s.i===UNDER||s.i===CHAIN_END?'won':'next';tell(s,s.mode==='won'?(m.chain!==undefined?'Chain of Custody cleared. Witness Focus earned.':m.dungeon?'Memory Undercroft cleared. Lens resonance unlocked.':m.trial?'Mirror Trials complete.':'City of Mirrors complete.'):'Checkpoint secured.');}
+}
+
+const g=id=>document.getElementById(id),cv=g('game'),ctx=cv.getContext('2d'),held=new Set,touchHeld=new Set,pressed=new Set;
+let s=null,pause=false,audio,enabled=false,prev=0,stick=0;
+function beep(n){if(!enabled||!audio||audio.state!=='running')return;const t=audio.currentTime,o=audio.createOscillator(),a=audio.createGain();o.frequency.value=n;a.gain.setValueAtTime(.045,t);a.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(a);a.connect(audio.destination);o.start();o.stop(t+.18);}
+const BAND='lityfied.ascension.undercroft.resonance.v1';
+const resonance=()=>{try{return localStorage.getItem(BAND)==='earned'}catch{return false}};
+const displayBand=()=>{g('unlock').textContent=resonance()?'Lens resonance earned · Reveal lasts 7 seconds':'Undercroft reward: longer Reveal';};displayBand();
+const CHAIN_SAVE='lityfied.ascension.custody.checkpoint.v1',CHAIN_BAND='lityfied.ascension.custody.witness.v1';
+const chainReward=()=>{try{return localStorage.getItem(CHAIN_BAND)==='earned'}catch{return false}};
+const chainRead=()=>{try{return JSON.parse(localStorage.getItem(CHAIN_SAVE)||'null')}catch{return null}};
+const chainProfile=()=>{g('resume-chain').disabled=!chainRead();g('chain-unlock').textContent=chainReward()?'Witness Focus earned · Counter stays charged 4s':'Custody reward: longer counter window';};chainProfile();
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
+const save=()=>{if(s.i>=CHAIN){try{localStorage.setItem(CHAIN_SAVE,JSON.stringify([s.i,s.difficulty,s.relics]));}catch{}chainProfile();return;}if(s.i>LAST)return;try{localStorage.setItem(KEY,JSON.stringify([s.i,s.difficulty,s.relics]));g('resume').disabled=false}catch{}};
+g('resume').disabled=!read();
+function begin(i,d,r){s=newStage(i,d,r);s.roomRelics=r;s.underBand=resonance()&&i!==UNDER;s.chainBand=chainReward()&&i<CHAIN;pause=false;g('pause').textContent='Pause';g('objective').hidden=false;g('retry-trial').hidden=i<=LAST;g('objective').textContent=(MAP[i].chain!==undefined?CHAIN_COPY[MAP[i].chain]:MAP[i].dungeon?'Choose a route: Interact at the canal sluice below, or Reveal the hidden seal above. Keeper adapts to repeat attacks; alternate Light and Heavy.':MAP[i].trial?TRIAL_RULES[MAP[i].trial]:RULES[MAP[i].rule])+' Then clear the room and use the right-hand exit.'+(i===0?' Recharge at the floor lamp if needed. Reveal the two stall-roof mirrors; align the one with a solid beam first.':'')+(NAMES[i]===BRIDGE_RELAYS.name?' Use Relay 1 at the entrance and Relay 2 on the raised span to restore the lower bridge deck.':'')+(i===INDEX?' Climb to the three leaves and use Reveal to read them. A floor note teaches their order and restores energy. No strikes before the third leaf earns a truce.':'')+(i===GALLERY?' Choose the floor Witness or use Reveal at the high archive plate. The archive also needs its matching Record. The Curator adapts to the route you choose.':'')+(i===ROOF?' West is on the low roof. Land on the middle roof, then jump right to East on the high roof. Fell below the middle roof? Climb the visible gold stair. Dashed beams warn; solid beams hurt.':'')+(i===VAULT?' Use the low steps to reach the Witness on the left shelf. Follow the middle footbridge to the Record on the upper-right shelf, then return to the anchor. The Mask is a decoy.':'')+(NAMES[i]==='East Suspension'?' The amber chevrons mark the gaps. Land on the lower floor before jumping the second gap.':'');g('note').textContent=NAMES[i]+' · Press Reveal to look for hidden relics.';save();document.body.classList.add('running');if(matchMedia('(max-width:600px), (orientation:landscape) and (max-height:540px)').matches){const fromMenu=g('play-options').open;g('play-options').open=false;g('mission-panel').open=false;if(fromMenu)window.scrollTo(0,0);}cv.focus({preventScroll:true});}
+g('start').onclick=()=>begin(0,g('difficulty').selectedIndex,0);
+g('chain').onclick=()=>begin(CHAIN,g('difficulty').selectedIndex,0);
+g('resume-chain').onclick=()=>{const a=chainRead();if(Array.isArray(a))begin(clamp(+a[0]||CHAIN,CHAIN,CHAIN_END),clamp(+a[1]||0,0,2),clamp(+a[2]||0,0,3));};
+g('undercroft').onclick=()=>begin(UNDER,g('difficulty').selectedIndex,0);
+g('trials').onclick=()=>begin(LAST+1,g('difficulty').selectedIndex,0);
+g('retry-trial').onclick=()=>{if(s?.i>LAST)begin(s.i,s.difficulty,s.roomRelics);};
+g('resume').onclick=()=>{const x=read();if(Array.isArray(x))begin(clamp(+x[0]||0,0,LAST),clamp(+x[1]||0,0,2),clamp(+x[2]||0,0,MAP.length))};
+function toggle(){if(s?.mode!=='play')return;pause=!pause;g('pause').textContent=pause?'Continue':'Pause';g('note').textContent=pause?'Paused. Confirm a new run with Start or continue.':'Resumed.';}
+g('pause').onclick=toggle;
+g('sound').onclick=()=>{enabled=!enabled;g('sound').textContent=enabled?'Sound on':'Sound off';if(enabled)try{audio??=new AudioContext();audio.resume().catch(()=>{});beep(392)}catch{}};
+const allowed=new Set(['ArrowLeft','ArrowRight','ArrowDown','KeyA','KeyD','KeyS','Space','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight','KeyQ','KeyE','KeyR','Escape']);
+window.onkeydown=e=>{if(!allowed.has(e.code)||!s||e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;e.preventDefault();if(!held.has(e.code))pressed.add(e.code);held.add(e.code)};
+window.onkeyup=e=>held.delete(e.code);
+function suspend(){held.clear();touchHeld.clear();pressed.clear();stick=0;if(!pause&&s?.mode==='play')toggle()} window.onblur=suspend;document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+function pointer(el,down,move,up){let id=null;el.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);down(e)};el.onpointermove=e=>{if(e.pointerId===id)move(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id){id=null;up()}}}
+for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;pointer(b,()=>{pressed.add(k);touchHeld.add(k)},()=>{},()=>touchHeld.delete(k));b.addEventListener('click',e=>{if(e.detail===0)pressed.add(k)})}
+const st=g('stick'),kn=g('knob');function drift(e){const b=st.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/b.width;stick=Math.abs(x)<.12?0:Math.sign(x);kn.style.transform='translateX('+stick*19+'px)'}pointer(st,drift,drift,()=>{stick=0;kn.style.transform=''});
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function text(x,y,t,c='#f6d585'){ctx.fillStyle=c;ctx.font='bold 15px system-ui';ctx.fillText(t,x,y)}
+function marketBackdrop(){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#11142c');g.addColorStop(.54,'#292446');g.addColorStop(1,'#161323');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const offset=(s?.x??0)*.038,room=s?.i??0;
+ for(let i=0;i<48;i++){const x=(i*193+23)%W-offset,y=21+(i*37)%247;box(x,y,i%5===0?3:1,2,i%5?'#8383af':'#c9b9de');}
+ ctx.save();ctx.globalAlpha=.27;ctx.fillStyle='#ae92bf';ctx.beginPath();ctx.arc(703-offset,109,67,0,Math.PI*2);ctx.fill();ctx.restore();
+ for(let i=0;i<14;i++){let x=i*72-20-offset*1.6,y=123+(i*61)%152;box(x,y,58,H-y,'#1a1932');box(x+11,y-13,33,15,'#211d38');for(let j=0;j<3;j++)box(x+9+j*14,y+17,6,19,(i+j)%4===0?'#867474':'#39344d');}
+ for(let i=0;i<6;i++){let x=15+i*170-offset*2;ctx.fillStyle=room===2?'#55456c':'#704a62';ctx.beginPath();ctx.moveTo(x,332);ctx.lineTo(x+24,292);ctx.lineTo(x+91,292);ctx.lineTo(x+123,332);ctx.fill();box(x+24,332,71,30,'#242139');box(x+31,333,4,29,'#9a7880');box(x+82,333,4,29,'#9a7880');}
+ let glow=ctx.createLinearGradient(0,370,0,H);glow.addColorStop(0,'#392349');glow.addColorStop(1,'#100e1c');ctx.fillStyle=glow;ctx.fillRect(0,372,W,78);
+}
+function draw(){
+ box(0,0,W,H,['#28193f','#192940','#252140','#302449','#361d40'][s?MAP[s.i].chapter:0]);
+ if((s?MAP[s.i].chapter:0)===0)marketBackdrop();else for(let i=0;i<13;i++){const x=i*79-12-(s?.x??0)*.071,y=98+(i*73)%93;box(x,y,56,H-y,'#110d25');box(x+13,y+17,18,41,i%2?'#4a376a':'#2e3158');}
+ if(!s){text(288,232,'CITY OF MIRRORS · START TO ENTER');return}
+ const m=MAP[s.i];
+ for(let x=0;x<W;x+=8)if(!(m.pits||[]).some(([a,b])=>x>a&&x<b))box(x,380,8,48,'#57426b');
+ for(const [a,b] of m.pits||[]){ctx.save();ctx.strokeStyle='#ffd179';ctx.lineWidth=4;for(const [edge,d] of [[a,-1],[b,1]]){ctx.beginPath();ctx.moveTo(edge,381);ctx.lineTo(edge,356);ctx.moveTo(edge+d*19,359);ctx.lineTo(edge+d*10,369);ctx.lineTo(edge+d*19,379);ctx.stroke();}ctx.restore();}
+ for(const [x,y,w] of m.p)box(x,y,w,9,'#9571aa');
+ if(NAMES[s.i]===BRIDGE_RELAYS.name){
+  const {source,receiver,deck}=BRIDGE_RELAYS;
+  for(const [point,state,label] of [[source,s.bridgeSource,'1 · SOURCE'],[receiver,s.bridgeReceiver,'2 · RECEIVER']]){const [x,y]=point;box(x-10,y-20,20,24,state?'#b7f0c6':'#2b1c44');box(x-7,y-17,14,10,state?'#f4d787':'#8a79b3');text(x-36,y-31,label+(state?' ✓':''));}
+  if(s.bridgeSource&&!s.bridgeReceiver){ctx.save();ctx.strokeStyle='#eac580';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(139,350);ctx.lineTo(270,350);ctx.lineTo(481,251);ctx.stroke();ctx.restore();}
+  const [x,y,w]=deck;
+  if(s.bridgeReceiver){box(x,y,w,11,'#dcae5f');box(x,y+3,w,2,'#f8dca0');text(x+11,y-9,'POWERED DECK');}
+  else{ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='#967789';ctx.strokeRect(x,y,w,10);ctx.restore();}
+ }
+ if(s.route)box(m.h-102,323,206,7,'#768eca');
+ if(s.reveal){box(m.h-54,260,115,8,'#64e3d7');if(!s.found)box(m.h,235,11,15,'#f9ca62');}
+ if(s.crate)box(m.crate-11,351,22,28,'#b98a69');
+ if(m.rule==='relay'||m.rule==='reveal'){box(103,347,14,27,s.relay?'#9ed6bd':'#75bfe4');text(66,341,m.rule==='relay'?'RELAY':'CHARGE');}
+ if(s.i===0){const {decoy,witness,y}=MARKET_MIRRORS; box(100,345,18,21,'#edc570');text(83,338,'REFILL');for(const x of [decoy,witness]){box(x-8,y-20,16,24,'#47375f');box(x-5,y-17,10,16,'#aed4e9');}if(s.reveal||s.marketBeam){ctx.save();ctx.strokeStyle='#f5dc92';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(witness,274);ctx.lineTo(244,274);ctx.stroke();ctx.restore();text(witness-24,250,s.marketBeam?'LINKED':'WITNESS');}if(s.reveal){ctx.save();ctx.strokeStyle='#d4a0c0';ctx.setLineDash([4,4]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(decoy,274);ctx.lineTo(207,252);ctx.lineTo(decoy,274);ctx.stroke();ctx.restore();text(decoy-20,242,'DECOY');}}
+ if(s.i===VAULT)for(const [j,{x,y,n}] of VAULT_MARKS.entries()){box(x-7,y-18,14,18,j===1?'#c088a3':s.vaultMask&(j?2:1)?'#9ce6bb':'#e6bf82');text(x-29,y-27,n);}
+  if(m.dungeon){box(126,347,18,27,'#78c7b6');text(105,341,'SLUICE');if(s.reveal||s.sealedRoute==='upper'){box(361,253,16,23,'#dbc183');text(324,246,'GALLERY SEAL');}if(s.sealedRoute==='lower'){box(329,380,103,7,'#75bcc2');box(564,380,98,7,'#75bcc2');}}
+ if(m.trial==='counter'){box(648,337,14,26,s.trialCounter?'#92f0bb':s.trialWind>0?'#ffbf75':'#b69bd2');text(600,330,s.trialCounter?'WARD CLEARED':'TIMING WARD');if(s.trialWind>0){ctx.beginPath();ctx.strokeStyle='#ffbf75';ctx.lineWidth=3;ctx.arc(655,350,28+20*s.trialWind,0,Math.PI*2);ctx.stroke();}}
+ if(m.chain!==undefined){for(const [j,[x,y]] of CHAIN_PROPS[m.chain].entries()){
+   const labels=m.chain===0?(s.reveal?['COPY','ORIGINAL','SEAL']:['LEDGER','LEDGER','SEAL']):m.chain===1?['SLUICE','CRANE','HANDOFF']:['RECEIPT DESK'];
+   box(x-8,y-19,16,22,m.chain===0&&j===0&&s.reveal?'#96768f':'#d4b875');text(x-29,y-23,labels[j]);}
+   if(s.custodyRoute==='sluice'){box(283,380,91,8,'#76bac3');box(513,380,142,8,'#76bac3');}else if(s.custodyRoute==='crane')box(509,290,161,9,'#c8a870');}
+ if(m.trial==='clarity'){box(103,347,14,27,'#edc570');text(82,339,'REFILL');}
+ for(const [j,[x,y]] of (m.marks||[]).entries()){if(m.trial==='clarity'&&!s.reveal&&!(s.trialMarks&(1<<j)))continue;ctx.save();ctx.strokeStyle=s.trialMarks&(1<<j)?'#8df1bd':'#ffd286';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-11,9,0,Math.PI*2);ctx.stroke();ctx.restore();text(x-30,y-26,m.trial==='clarity'?(j===0?'SOURCE':'RETURN'):(j===0?'WEST RING':'EAST RING'));}
+ if(s.i===ROOF){box(254,323,132,5,'#e8bf7d');text(260,317,'ROOF RETURN STAIR');box(406,244,105,6,'#e8bf7d');text(410,239,'EAST SCAFFOLD');for(const [j,[x,y]] of ROOF_SWITCHES.entries()){box(x-8,y-22,16,22,s.roofLatches&(1<<j)?'#85d9ad':'#f6bf76');text(x-46,y-28,j===0?'WEST SHUTTER':'EAST SHUTTER');}
+ for(const [j,[x,top,bottom]] of ROOF_BEAMS.entries()){if(s.roofLatches&(1<<j))continue;const cadence=(s.t+j*.59)%2.8;if(cadence<1.1||cadence>2.11)continue;ctx.save();ctx.strokeStyle=cadence<1.65?'#ffc98b':'#ff5d83';ctx.lineWidth=cadence<1.65?3:8;ctx.setLineDash(cadence<1.65?[5,7]:[]);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.restore();}}
+ if(s.i===GALLERY){for(const [key,[x,y]] of Object.entries(GALLERY_PANEL)){if(key==='record'&&s.galleryPath!=='archive')continue;
+  box(x-8,y-19,16,22,key==='upper'&&!s.reveal&&!s.galleryPath?'#675778':'#ad8cdd');text(x-42,y-23,key==='lower'?'WITNESS':key==='upper'?'ARCHIVE PLATE':'RECORD');}}
+ if(s.i===INDEX){box(85,340,14,28,'#edc570');text(67,335,'NOTE');for(const [j,{x,y,label}] of INDEX_LEAVES.entries()){const written=INDEX_ORDER.slice(0,s.indexOrder).includes(j);box(x-8,y-19,16,20,written?'#8dd5aa':s.reveal?'#d4a9ef':'#746788');text(x-35,y-24,written||s.reveal?label:'SEALED LEAF');}}
+ const [nx,ny]=NODES[s.i];if(m.rule!=='reveal'||s.reveal||s.node){box(nx-9,ny-18,18,21,s.node?'#92f0bb':'#80b6eb');box(nx-3,ny-12,6,9,s.node?'#f0ffaf':'#bdf6ff');text(nx-26,ny-25,s.node?'ALIGNED':'ANCHOR');}const clear=s.node&&s.foes.every(f=>f.hp<=0);box(W-34,316,25,64,clear?'#6fd3a9':'#684060');text(W-95,310,clear?'OPEN':'SEALED');
+ for(const f of s.foes)if(f.hp>0){if(f.charge>0){ctx.save();ctx.strokeStyle='#ffc36b';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(f.x,f.y,25+5*Math.sin(s.t*25),0,Math.PI*2);ctx.stroke();if(f.k==='watch'||f.k==='curator'&&s.galleryPath==='archive'){ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(f.strikeAim)*360,f.y+Math.sin(f.strikeAim)*360);ctx.stroke();}ctx.restore();}const col={guard:'#df985c',shade:'#bc72da',watch:'#e9759a',auditor:'#e1b690',curator:'#7ec6dd',indexGuard:'#97baca',scribe:'#d6b372',boss:'#f05c8b'}[f.k],size=f.k==='boss'?27:14;const tint=f.blink?'#fff':col;
+ if(f.k==='shade'){ctx.fillStyle=tint;ctx.beginPath();ctx.moveTo(f.x,f.y-size-6);ctx.lineTo(f.x+size,f.y+size);ctx.lineTo(f.x-size,f.y+size);ctx.fill();}
+ else if(f.k==='watch'){ctx.fillStyle=tint;ctx.beginPath();ctx.ellipse(f.x,f.y,size+4,size-4,0,0,Math.PI*2);ctx.fill();box(f.x-4,f.y-4,8,8,'#392033');}
+ else {box(f.x-size,f.y-size,size*2,size*2,tint);box(f.x-size-4,f.y-5,5,22,'#fce093');if(s.indexTruce)text(f.x-39,f.y-26,'STANDS DOWN');if(f.k==='auditor'){text(f.x-64,f.y-48,f.exposed>0?'AUDITOR OPEN':'AUDITOR');if(f.wind>0){ctx.save();ctx.strokeStyle='#ffc774';ctx.setLineDash([7,7]);ctx.lineWidth=3;ctx.beginPath();if(f.pattern%2){ctx.moveTo(0,361);ctx.lineTo(W,361);}else{ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(f.aim)*W,f.y+Math.sin(f.aim)*W);}ctx.stroke();ctx.restore();}}
+ if(f.k==='curator'){text(f.x-67,f.y-43,f.exposed>0?'OPEN · CURATOR':'MIRROR CURATOR');if(f.charge>0&&f.hp<84&&s.galleryPath==='witness'){ctx.save();ctx.strokeStyle='#ffb16d';ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(0,362);ctx.lineTo(W,362);ctx.stroke();ctx.restore();}}if(f.k==='scribe')text(f.x-72,f.y-43,f.lastStrike?'KEEPER · NOW USE '+(f.lastStrike==='heavy'?'LIGHT':'HEAVY'):'MEMORY KEEPER');if(f.k==='boss')for(const offset of [-18,0,18])box(f.x+offset-3,f.y-size-10,6,12,'#ffd982');}box(f.x-size,f.y-size-8,size*2,4,'#2b1028');box(f.x-size,f.y-size-8,clamp(f.hp/f.max,0,1)*size*2,4,'#fbc367');if(f.k==='boss'){
+  text(f.x-78,f.y-48,f.exposed>0?'OPEN · Regent':'Mirror Regent · '+(f.hp>240?'I':f.hp>120?'II':'III'));
+  if(f.wind>0){ctx.save();ctx.strokeStyle=f.phase===2?'#70fae4':'#f8ad6a';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.beginPath();
+   if(f.phase===3&&f.pattern%2===0){ctx.moveTo(0,362);ctx.lineTo(W,362);}
+   else{const rays=f.phase===1?[0]:f.phase===2?[-.25,0,.25]:[-.4,-.2,0,.2,.4];for(const dAngle of rays){const a=f.aim+dAngle;ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(a)*W,f.y+Math.sin(a)*W);}}
+   ctx.stroke();ctx.restore();}
+}}
+ for(const b of s.shots)box(b.x-4,b.y-4,8,8,'#f47d91');
+ for(const a of s.effects)box(a.x-19,a.y-7,38,14,'#ffdc89');
+ const wob=s.ground&&Math.abs(s.vy)<1&&s.mode==='play'?Math.sin(s.t*9)*1.4:0;
+ box(s.x-8,s.y-11+wob,16,21,s.asc?'#fdf7da':s.inv?'#fff':'#6af6e3');box(s.x-6,s.y-20+wob,12,10,'#101728');box(s.x+s.dir*5,s.y-17+wob,5,3,'#fff');box(s.x-7,s.y+8,4,8,'#52b5bd');box(s.x+3,s.y+8,4,8,'#52b5bd');if(s.block)box(s.x+s.dir*16,s.y-19,4,38,'#8bebff');
+ if(pause||s.mode!=='play'){box(260,172,376,78,'#170c27');text(283,214,pause?'PAUSED':s.mode==='won'?(s.i>=CHAIN?'CHAIN OF CUSTODY CLEARED':s.i===UNDER?'MEMORY UNDERCROFT CLEARED':s.i>LAST?'MIRROR TRIALS CLEARED':'CITY OF MIRRORS CLEARED'):s.mode==='lost'?'RUN LOST · RESUME CHECKPOINT':'NEXT DISTRICT');}
+}
+function tick(t){const dt=Math.min(.035,Math.max(0,(t-(prev||t))/1000));prev=t;
+ if(s){const has=(set,...a)=>a.some(k=>set.has(k)),h={left:touchHeld.has('TouchLeft')||(!touchHeld.has('TouchRight')&&stick<0)||has(held,'KeyA','ArrowLeft'),right:touchHeld.has('TouchRight')||(!touchHeld.has('TouchLeft')&&stick>0)||has(held,'KeyD','ArrowRight'),l:held.has('KeyL')||touchHeld.has('KeyL')||pressed.has('KeyL'),down:has(held,'KeyS','ArrowDown')||pressed.has('Drop')},p={};for(const k of ['J','K','L','Q','R','E'])p[k.toLowerCase()]=pressed.has('Key'+k);p.space=pressed.has('Space')||pressed.has('Drop');p.shift=has(pressed,'ShiftLeft','ShiftRight');if(pressed.has('Escape'))toggle();
+ if(!pause){step(s,dt,h,p);if(s.events.length){g('note').textContent=s.events.splice(0).at(-1);beep(s.mode==='lost'?110:540)}if(s.i===CHAIN_END&&s.mode==='won'&&!s.chainDone){s.chainDone=true;try{localStorage.setItem(CHAIN_BAND,'earned')}catch{}chainProfile();}if(s.i===UNDER&&s.mode==='won'&&!s.unlockPosted){s.unlockPosted=true;try{localStorage.setItem(BAND,'earned')}catch{}displayBand();}if(s.mode==='next')begin(s.i+1,s.difficulty,s.relics);}
+ const out=NAMES[s.i]+' · '+(s.i>=CHAIN?'Custody '+(s.i-CHAIN+1)+'/3':s.i===UNDER?'Side area':s.i>LAST?(s.i-LAST)+'/3':(s.i+1)+'/'+(LAST+1))+' · Focus '+Math.ceil(s.hp)+' · Energy '+Math.round(s.energy)+' · Combo '+s.combo+(s.counter>0?' · Counter ready':'')+' · Relics '+s.relics;
+ if(g('hud').textContent!==out)g('hud').textContent=out;
+ }pressed.clear();draw();requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+</script>
