@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Illusion Breaker: Ascension — City of Mirrors</title><style>body{background:#120b23;color:#f9edf9;margin:auto;max-width:960px;padding:12px;font:16px system-ui}h1{color:#edc570}canvas{width:100%;background:#201531;display:block;border:1px solid #9a78bb;box-sizing:border-box}.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button,select{min-height:44px;background:#38244f;color:white;border:1px solid #bf9ce1;border-radius:7px;padding:5px 9px;font:inherit;touch-action:none}button:focus-visible,canvas:focus-visible{outline:3px solid gold}#stick{width:78px;height:78px;border-radius:50%;background:#513673;display:grid;place-items:center;touch-action:none;user-select:none}#knob{border-radius:50%;width:31px;height:31px;background:#edc570;pointer-events:none}a{color:#f5cf76}</style><h1>Illusion Breaker: Ascension</h1><p>City of Mirrors · Cipher-9 · playable vertical slice · Owned by Joey Sosa (@JoeyGotMeLit)</p><p>Move: A/D or arrows. Space: jump. J/K: light/heavy. L: block. Shift: dodge. Q: Illusion Break. E: interact. R: Ascend. Esc: pause.</p><div class="row"><button id="start">Start</button><button id="resume">Resume checkpoint</button><button id="pause">Pause</button><button id="sound">Sound off</button><label>Difficulty <select id="difficulty"><option>Story</option><option selected>Standard</option><option>Trial</option></select></label></div><div id="hud">Ready</div><canvas tabindex="0" id="game" width="896" height="450" aria-label="City of Mirrors action platformer"></canvas><div class="row"><div id="stick" aria-label="Movement joystick"><i id="knob"></i></div><button data-key="Space">Jump</button><button data-key="KeyJ">Light</button><button data-key="KeyK">Heavy</button><button data-key="ShiftLeft">Dodge</button><button data-key="KeyL">Block</button><button data-key="KeyQ">Reveal</button><button data-key="KeyE">Interact</button><button data-key="KeyR">Ascend</button></div><p id="note" role="status">As Cipher-9, find the truth behind the reflections. Five stages; no accounts or purchases.</p><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Illusion Breaker: Ascension — City of Mirrors</title><style>body{background:#120b23;color:#f9edf9;margin:auto;max-width:960px;padding:12px;font:16px system-ui}h1{color:#edc570}canvas{width:100%;background:#201531;display:block;border:1px solid #9a78bb;box-sizing:border-box}.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button,select{min-height:44px;background:#38244f;color:white;border:1px solid #bf9ce1;border-radius:7px;padding:5px 9px;font:inherit;touch-action:none}button:focus-visible,canvas:focus-visible{outline:3px solid gold}#stick{width:78px;height:78px;border-radius:50%;background:#513673;display:grid;place-items:center;touch-action:none;user-select:none}#knob{border-radius:50%;width:31px;height:31px;background:#edc570;pointer-events:none}a{color:#f5cf76}@media(max-width:480px){body{padding:8px}h1{font-size:1.4rem;line-height:1.14}p{margin:.4rem 0}.row{gap:5px}button{padding:4px 7px}#stick{width:64px;height:64px}} @media(orientation:landscape) and (max-height:540px){canvas{width:min(100%,680px);margin:auto}.row{justify-content:center}h1{font-size:1.25rem;margin:.3rem 0}} </style><h1>Illusion Breaker: Ascension</h1><p>City of Mirrors · Cipher-9 · playable vertical slice · Owned by Joey Sosa (@JoeyGotMeLit)</p><p>Move: A/D or arrows. Space: jump. J/K: light/heavy. L: block. Shift: dodge. Q: Illusion Break. E: interact. R: Ascend. Esc: pause.</p><div class="row"><button id="start">Start</button><button id="resume">Resume checkpoint</button><button id="pause">Pause</button><button id="sound">Sound off</button><label>Difficulty <select id="difficulty"><option>Story</option><option selected>Standard</option><option>Trial</option></select></label></div><div id="hud">Ready</div><canvas tabindex="0" id="game" width="896" height="450" aria-label="City of Mirrors action platformer"></canvas><div class="row"><div id="stick" aria-label="Movement joystick"><i id="knob"></i></div><button data-key="Space">Jump</button><button data-key="KeyJ">Light</button><button data-key="KeyK">Heavy</button><button data-key="ShiftLeft">Dodge</button><button data-key="KeyL">Block</button><button data-key="KeyQ">Reveal</button><button data-key="KeyE">Interact</button><button data-key="KeyR">Ascend</button></div><p id="note" role="status">As Cipher-9, find the truth behind the reflections. Five stages; no accounts or purchases.</p><script>
 'use strict';
 const NAMES=['Glass Market','Echo Bridge','Vault of Borrowed Faces','Prism Rooftops','Throne of Reflection'];
 const MAP=[
@@ -8,10 +8,11 @@ const MAP=[
  {p:[[95,305,125],[292,270,125],[465,222,130],[655,278,145]],e:[[168,'watch'],[544,'shade'],[764,'guard']],crate:643,h:708,pits:[[185,248],[398,463],[592,655]]},
  {p:[[100,303,150],[645,303,150]],e:[[648,'boss']],crate:300,h:713}
 ];
+const NODES=[[245,284],[431,266],[310,261],[511,251],[700,287]];
 const W=896,H=450,KEY='lityfied.ascension.checkpoint.v1',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function newStage(i=0,difficulty=1,kelp=0){
  const m=MAP[i],hp=[125,100,85][difficulty];
- return {i,difficulty,relics:kelp,mode:'play',hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
+ return {i,difficulty,relics:kelp,mode:'play',hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
 }
 const tell=(s,t)=>s.events.push(t);
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
@@ -22,8 +23,8 @@ function attack(s,heavy){
  s.effects.push({x:s.x+s.dir*(heavy?58:43),y:s.y-4,life:.19});
  if(s.crate&&Math.abs(s.x-MAP[s.i].crate)<74&&s.y>306){s.crate=0;s.hp=clamp(s.hp+22,0,[125,100,85][s.difficulty]);tell(s,'Mirror chest shattered. +22 focus.');}
  for(const f of s.foes){const dx=f.x-s.x;if(f.hp<=0||Math.abs(dx)>(heavy?95:68)||Math.abs(f.y-s.y)>66||dx*s.dir<-12)continue;
-  const ward=f.k==='guard'&&!heavy&&!s.reveal||f.k==='boss'&&f.hp>120&&f.cool>.45&&!s.reveal&&!heavy;
-  if(ward){tell(s,'Warded. Heavy strike or Illusion Break.');continue;}
+  const ward=f.k==='guard'&&!heavy&&!s.reveal||f.k==='boss'&&(f.hp>240?!heavy&&f.cool>.45:f.hp>120?!s.reveal&&f.cool>.40:!s.asc&&f.cool>.48);
+  if(ward){tell(s,f.k==='boss'?(f.hp>240?'Regent is armored: heavy strike or counter after its attack.':f.hp>120?'Regent is reflected: reveal it or strike during recovery.':'Regent is volatile: Ascend or strike during recovery.'):'Warded. Heavy strike or Illusion Break.');continue;}
   f.hp-=dmg;f.blink=.16;f.x=clamp(f.x+s.dir*(heavy?21:11),30,W-28);f.stun=heavy?.36:.12;s.combo++;s.comboTimer=1.5;s.energy=clamp(s.energy+(f.hp<=0?19:8),0,100);
  }
 }
@@ -43,6 +44,8 @@ function step(s,dt,h={},p={}){
  for(const [px,py,pw] of floors)if(s.x>=px&&s.x<=px+pw&&s.vy>=0&&old+16<=py+3&&s.y+16>=py){s.y=py-16;s.vy=0;s.ground=true;break}
  if(s.y>H+40){hurt(s,24);s.x=49;s.y=345;s.vy=0;}
  if(p.j||p.k)attack(s,!!p.k);
+ const [nx,ny]=NODES[s.i];
+ if(p.e&&!s.node&&Math.hypot(s.x-nx,s.y-ny)<49){s.node=true;s.energy=clamp(s.energy+18,0,100);tell(s,'Anchor aligned. Clear the district and open its exit.');}
  if(p.e&&s.reveal&&Math.abs(s.x-m.h)<58&&s.y<310&&!s.found){s.found=true;s.relics++;s.energy=clamp(s.energy+30,0,100);tell(s,'Truth relic recovered. Permanent strike power gained.');}
  for(const f of s.foes){if(f.hp<=0)continue;f.cool-=dt;f.stun=Math.max(0,f.stun-dt);f.blink=Math.max(0,f.blink-dt);if(f.stun>0)continue;
   const d=s.x-f.x,dir=Math.sign(d),boss=f.k==='boss',phase=f.hp>240?1:f.hp>120?2:3,watch=f.k==='watch';
@@ -57,7 +60,7 @@ function step(s,dt,h={},p={}){
  for(const b of s.shots){b.x+=b.vx*dt;b.y+=b.vy*dt;if(near(s,b,19)){hurt(s,b.d);b.dead=true;}}
  s.shots=s.shots.filter(b=>!b.dead&&b.x>0&&b.x<W&&b.y>0&&b.y<H);
  s.effects=s.effects.filter(e=>(e.life-=dt)>0);
- if(p.e&&s.x>W-80&&s.foes.every(f=>f.hp<=0)){s.mode=s.i===4?'won':'next';tell(s,s.mode==='won'?'City of Mirrors complete.':'Checkpoint secured.');}
+ if(p.e&&s.x>W-80&&!s.node){tell(s,'The exit is waiting for its elevated mirror anchor.');} if(p.e&&s.x>W-80&&s.node&&s.foes.every(f=>f.hp<=0)){s.mode=s.i===4?'won':'next';tell(s,s.mode==='won'?'City of Mirrors complete.':'Checkpoint secured.');}
 }
 
 const g=id=>document.getElementById(id),cv=g('game'),ctx=cv.getContext('2d'),held=new Set,pressed=new Set;
@@ -66,7 +69,7 @@ function beep(n){if(!enabled||!audio||audio.state!=='running')return;const t=aud
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([s.i,s.difficulty,s.relics]));g('resume').disabled=false}catch{}};
 g('resume').disabled=!read();
-function begin(i,d,r){s=newStage(i,d,r);pause=false;g('pause').textContent='Pause';g('note').textContent=NAMES[i]+' · Clear enemies, then interact at the right-hand exit. Press Reveal for hidden relics.';save();cv.focus();}
+function begin(i,d,r){s=newStage(i,d,r);pause=false;g('pause').textContent='Pause';g('note').textContent=NAMES[i]+' · Jump to the marked anchor and interact there, clear enemies, then interact at the right-hand exit. Press Reveal for hidden relics.';save();cv.focus();}
 g('start').onclick=()=>begin(0,g('difficulty').selectedIndex,0);
 g('resume').onclick=()=>{const x=read();if(Array.isArray(x))begin(clamp(+x[0]||0,0,4),clamp(+x[1]||0,0,2),clamp(+x[2]||0,0,5))};
 function toggle(){if(s?.mode!=='play')return;pause=!pause;g('pause').textContent=pause?'Continue':'Pause';g('note').textContent=pause?'Paused. Confirm a new run with Start or continue.':'Resumed.';}
@@ -75,7 +78,7 @@ g('sound').onclick=()=>{enabled=!enabled;g('sound').textContent=enabled?'Sound o
 const allowed=new Set(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight','KeyQ','KeyE','KeyR','Escape']);
 window.onkeydown=e=>{if(!allowed.has(e.code)||!s||e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;e.preventDefault();if(!held.has(e.code))pressed.add(e.code);held.add(e.code)};
 window.onkeyup=e=>held.delete(e.code);
-window.onblur=()=>{held.clear();pressed.clear();stick=0;if(!pause&&s?.mode==='play')toggle()};
+function suspend(){held.clear();pressed.clear();stick=0;if(!pause&&s?.mode==='play')toggle()} window.onblur=suspend;document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
 function pointer(el,down,move,up){let id=null;el.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);down(e)};el.onpointermove=e=>{if(e.pointerId===id)move(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id){id=null;up()}}}
 for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;pointer(b,()=>{pressed.add(k);held.add(k)},()=>{},()=>held.delete(k));b.addEventListener('click',e=>{if(e.detail===0)pressed.add(k)})}
 const st=g('stick'),kn=g('knob');function drift(e){const b=st.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/b.width;stick=Math.abs(x)<.12?0:Math.sign(x);kn.style.transform='translateX('+stick*19+'px)'}pointer(st,drift,drift,()=>{stick=0;kn.style.transform=''});
@@ -90,7 +93,7 @@ function draw(){
  for(const [x,y,w] of m.p)box(x,y,w,9,'#9571aa');
  if(s.reveal){box(m.h-54,260,115,8,'#64e3d7');if(!s.found)box(m.h,235,11,15,'#f9ca62');}
  if(s.crate)box(m.crate-11,351,22,28,'#b98a69');
- const clear=s.foes.every(f=>f.hp<=0);box(W-34,316,25,64,clear?'#6fd3a9':'#684060');text(W-95,310,clear?'OPEN':'SEALED');
+ const [nx,ny]=NODES[s.i];box(nx-9,ny-18,18,21,s.node?'#92f0bb':'#80b6eb');box(nx-3,ny-12,6,9,s.node?'#f0ffaf':'#bdf6ff');text(nx-26,ny-25,s.node?'ALIGNED':'ANCHOR');const clear=s.node&&s.foes.every(f=>f.hp<=0);box(W-34,316,25,64,clear?'#6fd3a9':'#684060');text(W-95,310,clear?'OPEN':'SEALED');
  for(const f of s.foes)if(f.hp>0){const col={guard:'#df985c',shade:'#bc72da',watch:'#e9759a',boss:'#f05c8b'}[f.k],size=f.k==='boss'?27:14;const tint=f.blink?'#fff':col;
  if(f.k==='shade'){ctx.fillStyle=tint;ctx.beginPath();ctx.moveTo(f.x,f.y-size-6);ctx.lineTo(f.x+size,f.y+size);ctx.lineTo(f.x-size,f.y+size);ctx.fill();}
  else if(f.k==='watch'){ctx.fillStyle=tint;ctx.beginPath();ctx.ellipse(f.x,f.y,size+4,size-4,0,0,Math.PI*2);ctx.fill();box(f.x-4,f.y-4,8,8,'#392033');}
