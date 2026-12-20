@@ -1,11 +1,37 @@
 import {bot,create,directions,exchange,label,legal,pass,play,rank,round,settle,suit} from './engine.mjs';
 const $=s=>document.getElementById(s), names=['You','Lantern · CPU','Cipher-9 · CPU','Vespera · CPU'], short=['You','Lantern','Cipher-9','Vespera'];
-let g=create(), picked=new Set(), paused=false, timer=0, ctx, muted=true, fast=false;
+let g=create(), picked=new Set(), paused=false, timer=0, ctx, muted=true, fast=false, music=false, musicTimer=0, note=0, musicGain;
 const say=t=>$('notice').textContent=t;
 function sound(freq){
  if(muted)return;
  try{ctx??=new AudioContext();void ctx.resume();const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime;o.type='sine';o.frequency.value=freq;v.gain.setValueAtTime(.065,t);v.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+.2)}catch{}
 }
+// Original four-bar Lantern Table motif. Written for this game and synthesized locally.
+const motif=[48,55,60,58,51,58,63,60,46,53,58,55,43,50,55,58];
+function musicStep(){
+ if(!music||paused||document.hidden||!ctx||!musicGain)return;
+ const midi=motif[note++%motif.length], o=ctx.createOscillator(),j=ctx.createGain(),t=ctx.currentTime;
+ o.type='triangle';o.frequency.value=440*2**((midi-69)/12);
+ j.gain.setValueAtTime(.0001,t);j.gain.exponentialRampToValueAtTime(.05,t+.05);j.gain.exponentialRampToValueAtTime(.0001,t+.77);
+ o.connect(j);j.connect(musicGain);o.start(t);o.stop(t+.8);
+}
+function musicToggle(on){
+ clearInterval(musicTimer);music=on;
+ if(!on){if(musicGain)musicGain.gain.value=0;return}
+ try{ctx??=new AudioContext();void ctx.resume();musicGain??=ctx.createGain();musicGain.disconnect();musicGain.connect(ctx.destination);musicGain.gain.value=.65;musicStep();musicTimer=setInterval(musicStep,415)}
+ catch{music=false;$('music').checked=false;say('Optional audio is unavailable in this browser.')}
+}
+const zoom=()=>document.fullscreenElement||document.body.dataset.focus==='true';
+function updateView(){$('view').textContent=zoom()?'Exit full screen':'Full screen';$('view').setAttribute('aria-pressed',String(Boolean(zoom())))}
+$('view').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else if(document.body.dataset.focus==='true')delete document.body.dataset.focus;
+ else {try{if(!document.documentElement.requestFullscreen)throw Error();await document.documentElement.requestFullscreen()}catch{document.body.dataset.focus='true';window.scrollTo(0,0)}}
+ updateView();
+};
+document.addEventListener('fullscreenchange',updateView);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.focus==='true'&&!document.querySelector('dialog[open]')){delete document.body.dataset.focus;updateView()}});
+$('music').onchange=e=>musicToggle(e.target.checked);
 function card(c,button,blocked=false){
  const n=document.createElement(button?'button':'div'), s=document.createElement('span'),r=rank(c);
  n.className='card';n.style.setProperty('--px',c%13/12*100+'%');n.style.setProperty('--py',suit(c)/3*100+'%');
