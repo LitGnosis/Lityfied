@@ -1,0 +1,5 @@
+# Rhythm of the Soul
+
+Real, single-player rhythm game with two 12-bar charts: Lantern Pulse (96 BPM downtempo) and Citadel Syncopation (124 BPM synthwave). Both note maps, oscillator scores, percussion sounds, and visuals are original authorship for this game. Score playback and chart onsets are scheduled from one monotonic song position. No remote audio files, third-party recordings, auto-play scoring, analytics, tracking, or family-route changes. Calibration, practice and track progression are local to this visit; no storage. Clear a real Lantern Pulse attempt to unlock Citadel Syncopation; practice does not unlock it. Story reduces density and opens timing, Standard uses the original charts, Expert adds curated offbeats, and Master adds a distinct dense offbeat chart with the tightest timing and highest pass threshold.
+
+The player must independently hit taps, start and release holds, and make chart-specific directional swipes. Misses and timing grades affect the result; a full unplayed track ends without passing.
