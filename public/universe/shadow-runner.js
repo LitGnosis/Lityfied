@@ -12,18 +12,23 @@
     ['SXX', 'XSX', 'XXS', '.SX', 'XSX', 'XJX', 'SXX', 'XSX', 'XXS', 'XDX']
   ];
   const speeds = [1.25, 1.03, .82];
-  const districtName = {grid:'Transit',reservoir:'Floodgate',garden:'Lantern Garden',foundry:'Citadel Foundry'};
+  const districtName = {grid:'Neon Dallas',reservoir:'The Astral Highway',garden:'Ancient Underground Temples',foundry:'The Hanging City',dreamscape:'Cosmic Dreamscape',shattered:'The Shattered Realm'};
   const districtPaint = {
     grid:{a:'#120c2d',b:'#362658',track:'#100f23',rail:'#715393',stripe:'#32305b',lamp:'#e1a85f'},
     reservoir:{a:'#051720',b:'#224b54',track:'#0d252d',rail:'#458c9e',stripe:'#285866',lamp:'#a5f3db'},
     garden:{a:'#061c1a',b:'#31543b',track:'#10271d',rail:'#68865c',stripe:'#385847',lamp:'#f6da84'},
-    foundry:{a:'#220a1a',b:'#602d37',track:'#2e1720',rail:'#ab6261',stripe:'#6a3d48',lamp:'#ffc498'}
+    foundry:{a:'#220a1a',b:'#602d37',track:'#2e1720',rail:'#ab6261',stripe:'#6a3d48',lamp:'#ffc498'},
+    dreamscape:{a:'#100d29',b:'#45347c',track:'#272040',rail:'#a485cd',stripe:'#604b90',lamp:'#b3a2ff'},
+    shattered:{a:'#1d0b12',b:'#6b302a',track:'#351b1d',rail:'#e28c69',stripe:'#7b4738',lamp:'#ffab7d'}
   };
   const backdrop = document.createElement('canvas');backdrop.width=W;backdrop.height=H;
   const bg=backdrop.getContext('2d'); let painted='';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const bestKey = 'lityfied-shadow-runner-survival-best-v1';
   let best = 0, survival = 0, endless = -1, seed = 0, district = 'grid';
+  let rooftop=false, routeOpen=false, chase=0, real=0, power=null, effect=null, ends=-1;
+  const powerName={time:'Time Distortion',flight:'Astral Flight',shield:'Shadow Shield',magnet:'Energy Magnet',portal:'Dimensional Portal',double:'Double Illumination'};
+  const active=type=>effect===type&&real<ends;
   const readBest = () => {
     try { const value = Number(localStorage.getItem(bestKey)); return Number.isSafeInteger(value) && value>0 ? value : 0; }
     catch { return 0; }
@@ -77,10 +82,15 @@
     } catch { /* Game remains playable if sound is unavailable. */ }
   }
   const hud = () => {
-    $('sector').textContent = endless>=0 ? 'Survival ' + (endless + 1) + ' · ' + districtName[district] : 'Sector ' + (stage + 1) + '/3';
+    $('sector').textContent = endless>=0 ? 'Survival ' + (endless + 1) + ' · ' + districtName[district] + (rooftop?' / rooftop':'') : 'Sector ' + (stage + 1) + '/3';
     $('signal').textContent = 'Signals ' + points + (endless>=0?'':'/' + total);
     $('best').textContent = (endless>=0?'Distance '+survival+' / ':'') + 'Best ' + Math.max(best,survival);
     $('health').textContent = 'Armor ' + armor;
+    $('chase').textContent = 'Echo '+Math.round(chase*100)+'%';
+    $('alternate').disabled = mode!=='run'||!routeOpen||rooftop;
+    $('alternate').textContent=rooftop?'On rooftop':'Rooftop route';
+    $('power').disabled=mode!=='run'||!power;
+    $('power').textContent=power?powerName[power]:active(effect)?powerName[effect]+' active':'Power: empty';
     $('shield').textContent = 'Shield (' + charge + ')';
     $('shield').disabled = mode !== 'run' || !charge;
     $('pause').disabled = !['run', 'pause'].includes(mode);
@@ -95,20 +105,21 @@
     if(!globalThis.ShadowRunnerCourse) { mode='won';say('Training complete. Reload to enable survival.');return; }
     time = 0; prev = 0; jumpAt = -10; slideAt = -10; lastBeat=-1; lastTap=null; shieldAt=-10;lane=1;
     const next=globalThis.ShadowRunnerCourse.segment(seed,++endless);
-    district=next.district;
-    rows=next.rows.map(({tiles,drifter},index)=>({at:lead + index*next.interval,tiles,drifter,resolved:false}));
+    district=next.district;rooftop=false;routeOpen=endless>=3;
+    rows=next.rows.map(({tiles,drifter,platform,pickup,lane:safe},index)=>({at:lead + index*next.interval,tiles,drifter,platform,pickup,safe,resolved:false}));
     say(first?'Training cleared: '+points+'/'+total+' signals. Endless survival unlocked.':districtName[district] + '. Watch the lanes and moving sweepers.');
   }
   function start() {
     cancelAnimationFrame(frame);
     saveBest();stage = 0; armor = 3; points = 0; charge = 1; survival=0;endless=-1;district='grid';audioOn();
+    rooftop=false;routeOpen=false;chase=0;real=0;power=null;effect=null;ends=-1;
     seed=(Date.now()^Math.floor(Math.random()*0x100000000))>>>0;
     total = stages.flat().join('').split('S').length - 1;
     mode = 'run'; sector(); hud(); frame = requestAnimationFrame(loop);
   }
-  const airborne = () => time - jumpAt < .55;
+  const airborne = () => active('flight')||time-jumpAt<.55;
   const sliding = () => time - slideAt < .62;
-  const shielded = () => time - shieldAt < 1.05;
+  const shielded = () => active('shield')||time-shieldAt<1.05;
   function controls(action) {
     if (action === 'start') return start();
     if (action === 'mute') {
@@ -122,6 +133,22 @@
       hud(); return;
     }
     if (mode !== 'run') return;
+    if(action==='alternate'){
+      if(!routeOpen || rooftop || endless<3)return;
+      const route=globalThis.ShadowRunnerCourse.segment(seed,endless,true);
+      rows=route.rows.map(({tiles,drifter,platform,pickup,lane:safe},index)=>({at:lead + index*route.interval,tiles,drifter,platform,pickup,safe,resolved:false}));
+      rooftop=true;routeOpen=false;say('Rooftop route: narrow floating supports, double signals.');hud();draw();return;
+    }
+    if(action==='power'){
+      if(!power)return;
+      const type=power;power=null;effect=type;
+      ends=real+({time:2.4,flight:1.65,shield:4,magnet:3.2,portal:0,double:3.5}[type]);
+      if(type==='portal'){
+        const next=rows.find(row=>!row.resolved);if(next && Number.isInteger(next.safe))lane=next.safe;
+        say('Dimensional Portal shifted you to the next safe lane.'); 
+      }else say(powerName[type]+' active.');
+      sound(587,.23,.07);hud();draw();return;
+    }
     if (action === 'jump') { if (!airborne() && !sliding()) { jumpAt = time; sound(330,.13,.075); } }
     else if(action==='slide'){if(!airborne() && !sliding()) {slideAt=time;sound(102,.16,.065,'sine');}}
     else if(action==='shield'){if(charge){charge--;shieldAt=time;say('Shield active for one second.');sound(494,.22,.09);hud();}}
@@ -129,11 +156,13 @@
     draw();
   }
   function step(dt) {
-    time += dt;
+    const was=active(effect);real+=dt;
+    time += dt*(active('time')?.56:1);
+    if(was&&!active(effect))hud();
     const beat = Math.floor(time / .36);
     if (beat !== lastBeat) {
       lastBeat = beat;
-      const palette={grid:0,reservoir:-5,garden:7,foundry:-2}[district];
+      const palette={grid:0,reservoir:-5,garden:7,foundry:-2,dreamscape:4,shattered:-7}[district];
       const root=110*Math.pow(2,palette/12);
       const riff = [0,7,3,5,0,8,3,6].map(n=>root*Math.pow(2,n/12));
       sound(riff[beat % riff.length], .29, .035, 'sine');
@@ -141,23 +170,31 @@
     }
     for (const row of rows) {
       if (row.resolved || time < row.at) continue;
-      row.resolved = true;
-      const item = row.tiles[lane];
-      if (item === 'S') { points++; say('Lantern signal recovered.');sound(523,.14,.075);sound(784,.18,.055,'sine',.075); }
-      const clash = item === 'M' || item === 'X' || (item === 'J' && !airborne()) || (item === 'D' && !sliding());
-      if (clash && shielded()) { shieldAt=-10; say('Shield absorbed the collision.'); sound(227,.25,.09); }
+      row.resolved=true;routeOpen=false;
+      const item=row.tiles[lane];
+      const collected=item==='S'||(active('magnet')&&row.tiles.split('').some((cell,i)=>cell==='S'&&Math.abs(i-lane)<=1));
+      if(collected){
+        points+=(rooftop?2:1)*(active('double')?2:1);
+        if(row.pickup){power ||=row.pickup;say('Lantern signal recovered. '+powerName[power]+' ready on Q.');}
+        else say('Lantern signal recovered.');
+        sound(523,.14,.075);sound(784,.18,.055,'sine',.075);
+      }
+      if(endless>=0)chase=Math.max(0,chase+(collected?-.25:.038));
+      const clash = (item==='G'&&!airborne()) || item === 'M' || item === 'X' || (item === 'J' && !airborne()) || (item === 'D' && !sliding());
+      if (clash && shielded()) { shieldAt=-10;if(active('shield'))ends=real; say('Shield absorbed the collision.'); sound(227,.25,.09); }
       else if (clash) {
         sound(66,.24,.13,'sawtooth');
-        armor--;
+        armor--;if(endless>=0)chase+=.30;
         if (!armor) {
           mode = 'lost'; saveBest(); say('Grid down. You recovered ' + points + ' signals' + (endless>=0?' and survived '+survival+' rows':'') + '. Start run to retry.');
           hud(); return;
         }
-        say(item === 'J' ? 'Low bar hit. Jump just before reaching the cyan bar.' : item==='D' ? 'Gate hit. Slide just before reaching the orange gate.' : item==='M' ? 'Sweeper hit. Change lanes before it reaches the line.' : 'Collision. Switch lanes to avoid magenta blocks.');
+        say(item === 'J' ? 'Low bar hit. Jump just before reaching the cyan bar.' : item==='D' ? 'Gate hit. Slide just before reaching the orange gate.' : item==='G' ? 'Gap fall. Land on the moving support or jump.' : item==='M' ? 'Sweeper hit. Change lanes before it reaches the line.' : 'Collision. Switch lanes to avoid magenta blocks.');
       }
       if (item === 'J' && airborne()) say('Cleared the low bar.');
       if (item === 'D' && sliding()) say('Slid under the overhead gate.');
       if(endless>=0)survival++;
+      if(chase>=1){chase=1;mode='lost';saveBest();say('The Echo caught you after '+survival+' rows. Collect more signals on the next run.');hud();return;}
       hud();
     }
     if (time > rows.at(-1).at + .8) {
@@ -199,6 +236,9 @@
         bg.strokeStyle='#5c3c46';bg.lineWidth=8;bg.beginPath();bg.moveTo(x+20,44);bg.lineTo(x+20,18);bg.lineTo(x+65,18);bg.stroke();
       }
       bg.strokeStyle='#bd746a';bg.lineWidth=5;bg.beginPath();bg.moveTo(0,115);bg.lineTo(W,115);bg.stroke();
+    } else if(district==='dreamscape'||district==='shattered'){
+      for(let i=0;i<13;i++){const x=(i*113)%W,y=35+(i*37)%145,d=8+(i*9)%27;bg.fillStyle=i%2?p.rail:p.lamp;
+        bg.beginPath();bg.moveTo(x,y-d);bg.lineTo(x+d*.63,y);bg.lineTo(x,y+d);bg.lineTo(x-d*.42,y);bg.closePath();bg.fill();}
     } else for(let i=0; i<19; i++){
       const h=32+(i*31)%71,x=i*27;
       bg.fillStyle=i%2?'#201932':'#2a1b48';bg.fillRect(x,130-h,21,h+20);bg.fillStyle='#85539b';bg.fillRect(x+7,138-h,2,5);
@@ -209,13 +249,15 @@
   }
   function draw() {
     if(useSpatial && spatial){
-      const jump=airborne()?Math.sin(Math.PI*(time-jumpAt)/.55)*44:0;
-      try{if(spatial.render({district,time,rows,jump,sliding:sliding(),shielded:shielded(),lane,reduced:reduced.matches}))return;}
+      const jump=active('flight')?40:airborne()?Math.sin(Math.PI*(time-jumpAt)/.55)*44:0;
+      try{if(spatial.render({district,time,rows,jump,sliding:sliding(),shielded:shielded(),lane,rooftop,chase,reduced:reduced.matches}))return;}
       catch{ /* A lost or restricted GPU must not interrupt the run. */ }
       recoverRenderer();return;
     }
     if(painted!==district)paintBackdrop();
     ctx.drawImage(backdrop,0,0);
+    if(rooftop){ctx.fillStyle='#b99ac4';ctx.fillRect(3,334,474,3);ctx.fillRect(15,305,450,2);}
+    if(chase>.24){ctx.fillStyle='rgba(243,69,96,'+chase*.16+')';ctx.fillRect(0,0,W,H);}
     ctx.strokeStyle=districtPaint[district].stripe;ctx.lineWidth=1;
     for(let i=0;i<9;i++){
       const z=(i/8+(reduced.matches?0:time*.27))%1;
@@ -227,7 +269,15 @@
       if(z<0 || z>1.16 || row.resolved) continue;
       for(let l=0;l<3;l++){
         const item=row.tiles[l];if (item==='.') continue;
-        let x=laneX(l,z); const y=screenY(z), s=7+z*26;
+        let x=laneX(l,z); const y=screenY(z)-(rooftop?13:0), s=7+z*26;
+        if(item==='G'){ctx.fillStyle='#05050d';ctx.fillRect(x-s*1.45,y-s*.2,s*2.9,s*.44);ctx.strokeStyle='#ef9a82';ctx.strokeRect(x-s*1.45,y-s*.2,s*2.9,s*.44);continue;}
+        if(item==='P'&&row.platform){
+          const a=row.platform,q=Math.max(0,Math.min(1,(lead+time-row.at)/(lead-a.lock)));
+          const from=reduced.matches?a.to:a.from+(a.to-a.from)*q;
+          const pad=laneX(from,z);
+          ctx.fillStyle='#64e6f0';ctx.fillRect(pad-s*1.12,y-s*.10,s*2.24,s*.26);
+          ctx.strokeStyle='#f3ffff';ctx.strokeRect(x-s,y+s*.13,s*2,s*.08);continue;
+        }
         if(item==='M' && row.drifter){
           const {from,to,lock}=row.drifter;
           const landing=laneX(to,z);
@@ -242,7 +292,7 @@
           continue;
         }
         if(item==='S'){
-          ctx.fillStyle='#ffd274';ctx.strokeStyle='#fff5c9';ctx.lineWidth=2;
+          ctx.fillStyle=row.pickup?'#dba8ff':'#ffd274';ctx.strokeStyle='#fff5c9';ctx.lineWidth=2;
           ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.55,y);ctx.lineTo(x,y+s*.48);ctx.lineTo(x-s*.55,y);ctx.closePath();ctx.fill();ctx.stroke();
         } else if(item==='D'){ctx.fillStyle='#ff9c50';ctx.fillRect(x-s,y-s,s*2,5);ctx.fillRect(x-s,y-s,4,s);ctx.fillRect(x+s-4,y-s,4,s);}
         else if(item === 'J'){
@@ -253,9 +303,9 @@
         }
       }
     }
-    const px=laneX(lane,hit), py=screenY(hit);
+    const px=laneX(lane,hit), py=screenY(hit)-(rooftop?14:0);
     ctx.fillStyle='#06050b';ctx.beginPath();ctx.ellipse(px,py+6,20,6,0,0,Math.PI*2);ctx.fill();
-    const jump=airborne()?Math.sin(Math.PI*(time-jumpAt)/.55)*44:0;
+    const jump=active('flight')?40:airborne()?Math.sin(Math.PI*(time-jumpAt)/.55)*44:0;
     if(shielded()){ctx.strokeStyle='#85f8f0';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py-19-jump,28,32,0,0,Math.PI*2);ctx.stroke();}
     ctx.save();ctx.translate(px,py-jump);
     if(sliding())ctx.scale(1.22,.42);
@@ -268,7 +318,7 @@
     const dt = prev ? Math.min(.05,(now-prev)/1000) : 0;
     prev=now;step(dt);draw();if(mode==='run') frame=requestAnimationFrame(loop);
   }
-  ['start','pause','left','right','jump','slide','shield','mute'].forEach(action => {
+  ['start','pause','left','right','jump','slide','shield','mute','alternate','power'].forEach(action => {
     const button = $(action);
     button.addEventListener('pointerdown', event => {
       if (event.pointerType !== 'touch') return;
@@ -279,7 +329,7 @@
       if (event.pointerType !== 'touch') controls(action);
     });
   });
-  const keys = {ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide',e:'shield',p:'pause',Escape:'pause'};
+  const keys = {ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',ArrowDown:'slide',s:'slide',e:'shield',q:'power',r:'alternate',p:'pause',Escape:'pause'};
   document.addEventListener('keydown',event=>{
     const isControl = event.target instanceof Element && event.target.closest('button, a, input');
     const action=keys[event.key] || keys[event.key.toLowerCase()];

@@ -16,7 +16,9 @@ globalThis.ShadowRunnerSpatial = (() => {
     grid:{sky:[.105,.073,.175],soil:[.089,.073,.145],rail:[.46,.35,.67],structure:[.29,.19,.43],light:[.96,.67,.35]},
     reservoir:{sky:[.066,.17,.209],soil:[.074,.147,.173],rail:[.33,.67,.73],structure:[.16,.38,.46],light:[.53,.95,.94]},
     garden:{sky:[.083,.18,.147],soil:[.101,.186,.139],rail:[.44,.67,.43],structure:[.22,.43,.29],light:[.97,.79,.43]},
-    foundry:{sky:[.21,.10,.13],soil:[.22,.095,.11],rail:[.84,.46,.31],structure:[.45,.19,.20],light:[1,.55,.28]}
+    foundry:{sky:[.21,.10,.13],soil:[.22,.095,.11],rail:[.84,.46,.31],structure:[.45,.19,.20],light:[1,.55,.28]},
+    dreamscape:{sky:[.13,.10,.28],soil:[.17,.14,.30],rail:[.76,.62,.96],structure:[.4,.31,.6],light:[.84,.69,1]},
+    shattered:{sky:[.26,.12,.14],soil:[.24,.13,.16],rail:[.96,.55,.43],structure:[.52,.26,.29],light:[1,.72,.50]}
   };
   const unitCube=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
   const faces=[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]];
@@ -50,29 +52,50 @@ globalThis.ShadowRunnerSpatial = (() => {
     const f=1/Math.tan(50*Math.PI/360),n=.14,F=120;
     return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0]);
   }
-  function world(district,light){
-    const m=[];
+  function world(district,light,rooftop){
+    const m=[],y=rooftop?2.62:0;
     cube(m,0,-.18,-32,9.1,.32,86,light.soil);
-    for(const x of [-4.55,-1.375,1.375,4.55])cube(m,x,.02,-29,.085,.055,78,light.rail);
+    if(rooftop){
+      cube(m,0,y-.18,-32,8.7,.28,86,light.structure);
+      for(let j=0;j<12;j++){const z=-5.8*j;cube(m,-4.8,y*.45,z,.47,y,.56,light.rail);cube(m,4.8,y*.45,z,.47,y,.56,light.rail);}
+    }
+    for(const x of [-4.55,-1.375,1.375,4.55])cube(m,x,y+.02,-29,.085,.055,78,light.rail);
+    if(district==='grid'){
+      cube(m,-13,6.9,-31,.53,13.8,.55,light.rail);
+      diamond(m,-13,14.3,-31,2.4,1.76,light.light);
+      cube(m,-12.94,13.55,-30.92,3.72,.17,2.8,light.structure);
+    }
+    if(district==='reservoir'||district==='dreamscape')for(let i=0;i<29;i++){
+      const x=((i*29)%47)-24,z=-10-(i*17)%69,y=5+(i*11)%14,r=i%5===0?.22:.09;
+      diamond(m,x,y,z,r,r,light.light);
+    }
     for(let i=0;i<13;i++){
       const z=-i*5.1-2;
       if(district==='foundry'){
         for(const side of [-1,1]){
           const x=side*(6.0+(i%3)*.45),h=4.2+(i%4)*.9;
-          cube(m,x,h*.5-.1,z,2.0,h,1.85,light.structure);cube(m,x,1.3,z+.965,1.15,1.7,.12,light.light);
-          cube(m,x,h+.05,z,.61,.9,1.15,light.rail);
+          cube(m,x,h+2.2,z,2.0,4.3,1.85,light.structure);cube(m,x,h+2.7,z+.965,1.15,1.7,.12,light.light);
+          cube(m,x,h+4.95,z,.17,2.15,.26,light.rail);
+          diamond(m,x,h-.23,z,1.0,1.2,light.structure);
         }
       } else if(district==='garden'){
         for(const side of [-1,1]){
-          const x=side*(5.6+(i%3)*.7);
-          cube(m,x,1.09,z,.22,2.2,.25,[.29,.33,.21]);diamond(m,x,2.56,z,1.15,1.03,light.structure);
-          diamond(m,x-side*.6,1.91,z+.44,.28,.43,light.light);
+          const x=side*(6.3+(i%3)*.71);
+          cube(m,x,.25,z,1.85,.52,1.54,light.structure);cube(m,x,1.76,z,.91,2.9,1.16,light.structure);
+          cube(m,x,3.21,z,1.41,.42,1.46,light.rail);diamond(m,x,3.82,z,.58,.65,light.light);
+          cube(m,x-side*.49,1.71,z+.60,.18,1.03,.10,light.light);
         }
       } else if(district==='reservoir'){
         cube(m,-8.7,-.15,z,7.6,.18,5.08,light.structure);cube(m,8.7,-.15,z,7.6,.18,5.08,light.structure);
         for(const side of [-1,1]){
           const x=side*5.18;
           cube(m,x,1.37,z,.45,2.85,.48,light.structure);cube(m,x,2.78,z,.65,.26,.68,light.light);
+        }
+      } else if(district==='dreamscape'||district==='shattered'){
+        for(const side of [-1,1]){
+          const x=side*(6.6+(i%5)*1.25),lift=district==='dreamscape'?3.1+(i%5)*1.1:.72+(i%4)*1.14;
+          diamond(m,x,lift,z,1.7+(i%3)*.5,1.5+(i%4)*.7,light.structure);
+          diamond(m,x-side*.91,lift+.81,z+.47,.49,.97,light.light);
         }
       } else {
         for(const side of [-1,1]){
@@ -93,11 +116,11 @@ globalThis.ShadowRunnerSpatial = (() => {
     };
   }
   function dynamic(state,m){
-    const {time,rows,jump,sliding,shielded,lane,district,reduced}=state;
-    m.clear(); const x=xLane(lane), py=jump*.029, p=lenses[district], hero=playerColors;
+    const {time,rows,jump,sliding,shielded,lane,district,reduced,rooftop,chase}=state;
+    m.clear(); const x=xLane(lane), lift=rooftop?2.62:0, py=jump*.029+lift, p=lenses[district], hero=playerColors;
     for(let i=0;i<12;i++){
       const z=4.1-i*5.9+(reduced?0:(time*22)%5.9);
-      if(z<=4.4)cube(m,0,.008,z,8.75,.023,.062,p.rail);
+      if(z<=4.4)cube(m,0,lift+.008,z,8.75,.023,.062,p.rail);
     }
     const wobble=reduced?0:Math.sin(time*18)*.18;
     const squat=sliding?.49:1;
@@ -113,29 +136,41 @@ globalThis.ShadowRunnerSpatial = (() => {
       const a=j*Math.PI/5;
       diamond(m,x+Math.cos(a)*1.11,1+py+Math.sin(a)*1.05,1.84,.10,.19,hero.cyan);
     }
+    if(chase>.2){
+      const z=7.1-chase*4.5;
+      diamond(m,x*.45,lift+.78,z,.73,.85,[.84,.14,.32]);
+      cube(m,x*.45,lift+.92,z+.45,.58,.16,.23,[1,.51,.55]);
+    }
     for(const row of rows){
       if(row.resolved||row.at-time>2.45)continue;
       const z=trackZ(time,row.at);
       for(let lane=0;lane<3;lane++){
         const tile=row.tiles[lane];if(tile==='.')continue;
         let bx=xLane(lane);
-        if(tile==='S'){diamond(m,bx,1.0+(reduced?0:Math.sin(time*5+lane)*.18),z,.34,.49,trackColors.signal);continue;}
+        if(tile==='G'){cube(m,bx,lift+.034,z,2.55,.047,.94,[.031,.016,.042]);cube(m,bx,lift+.072,z+.44,2.58,.052,.072,trackColors.slide);continue;}
+        if(tile==='P'&&row.platform){
+          const a=row.platform,t=Math.max(0,Math.min(1,(2.35+time-row.at)/(2.35-a.lock)));
+          const n=reduced?a.to:a.from+(a.to-a.from)*t;
+          cube(m,xLane(n),lift+.07,z,2.38,.23,.91,trackColors.jump);
+          cube(m,bx,lift+.03,z+.57,2.18,.035,.11,[.84,1,.98]);continue;
+        }
+        if(tile==='S'){diamond(m,bx,lift+1.0+(reduced?0:Math.sin(time*5+lane)*.18),z,.34,.49,row.pickup?[.83,.54,1]:trackColors.signal);continue;}
         if(tile==='J'){
-          cube(m,bx,.39,z,2.34,.22,.24,trackColors.jump);for(const d of [-.96,.96])cube(m,bx+d,.20,z,.13,.4,.18,trackColors.jump);continue;
+          cube(m,bx,lift+.39,z,2.34,.22,.24,trackColors.jump);for(const d of [-.96,.96])cube(m,bx+d,lift+.20,z,.13,.4,.18,trackColors.jump);continue;
         }
         if(tile==='D'){
-          cube(m,bx,1.32,z,2.16,.38,.29,trackColors.slide);for(const d of [-1.11,1.11])cube(m,bx+d,.77,z,.14,1.56,.30,trackColors.slide);continue;
+          cube(m,bx,lift+1.32,z,2.16,.38,.29,trackColors.slide);for(const d of [-1.11,1.11])cube(m,bx+d,lift+.77,z,.14,1.56,.30,trackColors.slide);continue;
         }
         if(tile==='M'&&row.drifter){
           const {from,to,lock}=row.drifter;
           const into=Math.max(0,Math.min(1,(2.35+time-row.at)/(2.35-lock))), ease=into*into*(3-2*into);
           bx=xLane(reduced?to:from+(to-from)*ease);
-          cube(m,xLane(to),.026,z,1.95,.045,.28,trackColors.sweep);
-          diamond(m,bx,1.05,z,.92,.86,trackColors.sweep);
-          cube(m,bx,1.07,z+.46,.65,.25,.83,hero.white);continue;
+          cube(m,xLane(to),lift+.026,z,1.95,.045,.28,trackColors.sweep);
+          diamond(m,bx,lift+1.05,z,.92,.86,trackColors.sweep);
+          cube(m,bx,lift+1.07,z+.46,.65,.25,.83,hero.white);continue;
         }
-        cube(m,bx,.92,z,2.0,1.84,.72,trackColors.block);
-        cube(m,bx,1.31,z+.38,1.73,.11,.07,[.99,.60,.76]);
+        cube(m,bx,lift+.92,z,2.0,1.84,.72,trackColors.block);
+        cube(m,bx,lift+1.31,z+.38,1.73,.11,.07,[.99,.60,.76]);
       }
     }
     return m.view();
@@ -154,7 +189,7 @@ globalThis.ShadowRunnerSpatial = (() => {
     if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw new Error('Renderer program unavailable');}
     const back=gl.createBuffer(),moving=gl.createBuffer(),pos=gl.getAttribLocation(program,'position'),color=gl.getAttribLocation(program,'color');
     const fog=gl.getUniformLocation(program,'fog'),projection=gl.getUniformLocation(program,'projection'),view=gl.getUniformLocation(program,'view');
-    const camera=lookAt([0,5.55,10.9],[0,.75,-7.7]);let prevDistrict='',staticCount=0,width=0,height=0,lost=false,measured=0;
+    const camera=lookAt([0,5.55,10.9],[0,.75,-7.7]), rooftopCamera=lookAt([0,8.17,10.9],[0,3.37,-7.7]);let prevDistrict='',staticCount=0,width=0,height=0,lost=false,measured=0;
     const frameData=frameMesh();
     const observe=typeof ResizeObserver==='function' ? new ResizeObserver(entries=>{
       const w=entries[0]?.contentRect.width;if(w>0)measured=w;
@@ -177,14 +212,15 @@ globalThis.ShadowRunnerSpatial = (() => {
           canvas.width=width=w;canvas.height=height=h;gl.viewport(0,0,w,h);gl.uniformMatrix4fv(projection,false,lens(w/h));
         }
         const light=lenses[state.district];
-        if(prevDistrict!==state.district){
-          prevDistrict=state.district;const geometry=world(prevDistrict,light);staticCount=geometry.length/6;
+        const districtKey=state.district+(state.rooftop?'/roof':'/street');
+        if(prevDistrict!==districtKey){
+          prevDistrict=districtKey;const geometry=world(state.district,light,state.rooftop);staticCount=geometry.length/6;
           gl.bindBuffer(gl.ARRAY_BUFFER,back);gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW);
         }
         gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
         gl.clearColor(...light.sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(color);
-        gl.uniform3fv(fog,light.sky);gl.uniformMatrix4fv(view,false,camera);
+        gl.uniform3fv(fog,light.sky);gl.uniformMatrix4fv(view,false,state.rooftop?rooftopCamera:camera);
         send(back,staticCount);
         const frame=dynamic(state,frameData);
         gl.bindBuffer(gl.ARRAY_BUFFER,moving);gl.bufferData(gl.ARRAY_BUFFER,frame,gl.DYNAMIC_DRAW);

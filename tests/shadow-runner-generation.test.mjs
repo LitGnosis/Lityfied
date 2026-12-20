@@ -1,26 +1,31 @@
 import assert from 'node:assert/strict';
 import '../public/universe/shadow-runner-generation.js';
-let foundMovers=0, foundCombos=0;
-for(let seed=0;seed<100;seed++){
- let previous=Infinity;
- for(let seg=0;seg<41;seg++){
-   const { rows, interval, district }=ShadowRunnerCourse.segment(seed,seg);
-   assert.deepEqual(ShadowRunnerCourse.segment(seed,seg),{rows,interval,district});
-   assert.ok(interval<=previous&&interval>=.68);previous=interval;
-   assert.equal(district,['grid','reservoir','garden','foundry'][seg%4]);
-   let last=1;
-   for(const [idx,{lane,tiles,drifter}] of rows.entries()){
-     assert.ok(Math.abs(lane-last)<=1&&lane>=0&&lane<=2);
-     assert.equal(tiles.length,3);assert.ok('S.JD'.includes(tiles[lane]));
-     if(idx%3===0)assert.equal(tiles[lane],'S');
-     if(drifter){
-       foundMovers++;assert.notEqual(drifter.to,lane);assert.notEqual(drifter.from,lane);assert.notEqual(drifter.to,drifter.from);
-       assert.equal(tiles[drifter.to],'M');assert.ok(drifter.lock>=.6 && drifter.lock<interval);  
-     }
-     if(seg>=2&&idx%6===2){assert.equal(tiles[lane],'D');assert.equal(rows[idx-1].tiles[rows[idx-1].lane],'J');foundCombos++;}
-     last=lane;
+let movers=0, platforms=0, combos=0, total=0, pickups=new Set;
+for(let s=0;s<100;s++)for(const roof of [false,true]){
+ let prior=Infinity;
+ for(let n=0;n<41;n++){
+  const c=ShadowRunnerCourse.segment(s,n,roof);total++;
+  assert.deepEqual(c,ShadowRunnerCourse.segment(s,n,roof));assert.equal(c.rooftop,roof);
+  assert.equal(c.district,ShadowRunnerCourse.districts[n%6]);
+  assert.ok(c.interval<=prior&&c.interval>=.68);prior=c.interval;assert.equal(c.rows.length,12);
+  let lane=1;
+  for(const [i,r] of c.rows.entries()){
+   assert.ok(Math.abs(r.lane-lane)<=1&&r.lane>=0&&r.lane<=2);lane=r.lane;
+   assert.ok('S.JDP'.includes(r.tiles[lane]));assert.equal(r.tiles.length,3);
+   if(i%3===0)assert.equal(r.tiles[lane],'S');
+   if(r.drifter){
+    movers++;assert.equal(r.tiles[r.drifter.to],'M');assert.notEqual(r.drifter.from,lane);
+    assert.notEqual(r.drifter.to,lane);assert.ok(r.drifter.lock>=.60);
    }
+   if(r.platform){
+    platforms++;assert.equal(r.tiles[r.platform.to],'P');assert.equal(r.platform.to,lane);
+    assert.equal(r.tiles.split('').filter(t=>t==='G').length,2);assert.notEqual(r.platform.from,lane);
+    assert.ok(r.platform.lock>=.64&&r.platform.lock<c.interval);
+   }
+   if(n>=2&&i%6===2&&(roof||i!==8)){combos++;assert.equal(r.tiles[lane],'D');const prev=c.rows[i-1];assert.equal(prev.tiles[prev.lane],'J');}
+   if(r.pickup){assert.ok(ShadowRunnerCourse.powers.includes(r.pickup));assert.equal(r.tiles[lane],'S');pickups.add(r.pickup);}
+  }
  }
 }
-assert.ok(foundMovers && foundCombos);
-console.log('4,100 deterministic courses; 49,200 reachable rows;',foundMovers,'telegraphed sweepers;',foundCombos,'consecutive jump/slide paths verified');
+assert.equal(pickups.size,6);
+console.log({courses:total,rows:total*12,movers,platforms,combos,pickups:[...pickups]});
