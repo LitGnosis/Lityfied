@@ -25,6 +25,12 @@ with sync_playwright() as test:
                 assert page.locator("link[rel=canonical]").get_attribute("href") == "https://lityfied.com" + path
                 assert page.locator('link[rel=alternate][hreflang]').count() == 7
                 assert not any("linked"+"in.com" in href.lower() for href in page.locator("a[href]").evaluate_all("els => els.map(x => x.href)"))
+                matrix = page.locator("#media-promotion-matrix")
+                assert matrix.is_visible()
+                expected_lanes = ["screen", "audio", "press", "performance", "review", "community"]
+                assert matrix.locator("[data-media-lane]").evaluate_all("els => els.map(x => x.dataset.mediaLane)") == expected_lanes
+                assert matrix.locator('[data-media-lane="review"] a').get_attribute("href") == "#open-request"
+                assert matrix.locator('a[href^="mailto:"]').count() == 5
                 assert not page.locator("#affiliate-signup").is_visible()
                 assert page.locator("#affiliate-interest").get_attribute("href").startswith("mailto:")
                 assert page.locator("#arc-dialog #affiliate-interest").count() == 0

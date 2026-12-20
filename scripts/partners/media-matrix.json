@@ -1,0 +1,74 @@
+{
+  "en": {
+    "heading": "Global Promotion & Media Collaboration Matrix",
+    "intro": "Find the right lane for your idea. Tell us your outlet, audience, region, format, and timing. Inquiries do not imply distribution, sponsorship, or paid placement.",
+    "lanes": [
+      ["TV, streaming & FAST channels", "Syndicated morning and lifestyle segments, blocks for independent animation, and content acquisitions teams for platforms such as Roku, Tubi, or Pluto TV.", "Pitch a screen collaboration"],
+      ["Global radio & syndicated audio", "Talk radio, mindfulness and personal-growth shows, and campus or community stations across the UK, Canada, Australia, Europe, Africa, and Latin America.", "Pitch a radio or audio segment"],
+      ["Newspapers, magazines & digital publications", "Culture, wellness, entrepreneurship, sci-fi, and book desks: ask about interviews, reporting, or coverage of an original project.", "Send an editorial inquiry"],
+      ["Performance ad agencies & brand partnerships", "Media buyers, performance agencies, and sponsors can ask about a possible commission or revenue-share arrangement. No rate, ad spend, or enrollment is offered here.", "Ask about a brand partnership"],
+      ["Book reviewers, book clubs & libraries", "BookTok, Bookstagram, Goodreads, librarians, and reading circles may ask about free digital review copies. No review, positive coverage, or promotion is required.", "Go to the review-copy request"],
+      ["Global communities, forums & educators", "Adult-led Discord, Telegram and WhatsApp communities, university philosophy and film societies, and retreat facilitators can propose a reading, screening, or discussion. Do not include any child’s information.", "Propose a community or education collaboration"]
+    ]
+  },
+  "es": {
+    "heading": "Guía global de promoción y colaboración con medios",
+    "intro": "Elige la vía que encaje con tu idea. Cuéntanos qué medio representas y cuál es tu público, región, formato y calendario. Una consulta no implica distribución, patrocinio ni difusión pagada.",
+    "lanes": [
+      ["Televisión, streaming y canales FAST", "Segmentos sindicados de programas matinales y de estilo de vida, espacios de animación independiente y equipos de adquisiciones de plataformas como Roku, Tubi o Pluto TV.", "Proponer una colaboración audiovisual"],
+      ["Radio internacional y audio sindicado", "Radio hablada, programas de mindfulness y desarrollo personal, y emisoras universitarias o comunitarias del Reino Unido, Canadá, Australia, Europa, África y América Latina.", "Proponer un segmento de radio o audio"],
+      ["Periódicos, revistas y publicaciones digitales", "Redacciones de cultura, bienestar, emprendimiento, ciencia ficción y libros: consulta sobre entrevistas, reportajes o cobertura de un proyecto original.", "Enviar una consulta editorial"],
+      ["Agencias de publicidad por resultados y alianzas de marca", "Compradores de medios, agencias y patrocinadores pueden consultar sobre un posible acuerdo a comisión o reparto de ingresos. Aquí no se ofrecen tarifas, gasto publicitario ni inscripciones.", "Consultar sobre una alianza de marca"],
+      ["Reseñistas, clubes de lectura y bibliotecas", "BookTok, Bookstagram, Goodreads, bibliotecarios y círculos de lectura pueden preguntar por ejemplares digitales gratuitos. No se exige una reseña, cobertura favorable ni promoción.", "Ir a la solicitud de ejemplar"],
+      ["Comunidades internacionales, foros y educadores", "Los organizadores adultos de grupos en Discord, Telegram o WhatsApp, clubes universitarios de filosofía o cine y retiros pueden proponer una lectura, proyección o charla. No incluyas datos de menores.", "Proponer una colaboración comunitaria o educativa"]
+    ]
+  },
+  "pt": {
+    "heading": "Guia global de divulgação e colaboração com a mídia",
+    "intro": "Escolha a opção que combina com sua ideia. Informe veículo, público, região, formato e prazo. A consulta não implica distribuição, patrocínio ou divulgação paga.",
+    "lanes": [
+      ["TV, streaming e canais FAST", "Quadros de programas matinais e de estilo de vida, blocos de animação independente e equipes de aquisição de conteúdo de plataformas como Roku, Tubi ou Pluto TV.", "Propor uma colaboração audiovisual"],
+      ["Rádio internacional e áudio em rede", "Programas de entrevistas, atenção plena e desenvolvimento pessoal, além de rádios universitárias e comunitárias no Reino Unido, Canadá, Austrália, Europa, África e América Latina.", "Propor um quadro de rádio ou áudio"],
+      ["Jornais, revistas e publicações digitais", "Editorias de cultura, bem-estar, empreendedorismo, ficção científica e livros: consulte sobre entrevistas, reportagens ou cobertura de um projeto original.", "Enviar uma consulta editorial"],
+      ["Agências de publicidade por desempenho e parcerias de marca", "Compradores de mídia, agências e patrocinadores podem sondar um acordo por comissão ou participação na receita. Esta página não oferece taxas, investimento em anúncios ou inscrição.", "Consultar sobre uma parceria de marca"],
+      ["Resenhistas, clubes de leitura e bibliotecas", "Criadores no BookTok, Bookstagram e Goodreads, bibliotecários e círculos de leitura podem consultar a disponibilidade de exemplares digitais gratuitos. Não há obrigação de resenha, cobertura positiva ou divulgação.", "Ir para o pedido de exemplar"],
+      ["Comunidades globais, fóruns e educadores", "Organizadores adultos de comunidades no Discord, Telegram ou WhatsApp, grupos universitários de filosofia ou cinema e facilitadores de retiros podem propor leituras, exibições ou conversas. Não compartilhe dados de crianças.", "Propor uma colaboração comunitária ou educacional"]
+    ]
+  },
+  "fr": {
+    "heading": "Guide mondial de promotion et de collaboration avec les médias",
+    "intro": "Choisissez la rubrique adaptée à votre idée. Indiquez votre média, son public, la région, le format et le calendrier. Une demande n’engage ni la distribution, ni le parrainage, ni une diffusion payante.",
+    "lanes": [
+      ["Télévision, streaming et chaînes FAST", "Rubriques de matinales et d’émissions de société, créneaux d’animation indépendante et équipes d’acquisition de plateformes comme Roku, Tubi ou Pluto TV.", "Proposer une collaboration audiovisuelle"],
+      ["Radios internationales et émissions audio en réseau", "Émissions de débat, de pleine conscience ou de développement personnel, radios universitaires et associatives au Royaume-Uni, au Canada, en Australie, en Europe, en Afrique et en Amérique latine.", "Proposer un sujet radio ou audio"],
+      ["Journaux, magazines et publications numériques", "Rédactions culture, bien-être, entrepreneuriat, science-fiction et livres : proposez une interview, un reportage ou un sujet sur un projet original.", "Envoyer une demande à la rédaction"],
+      ["Agences de publicité à la performance et partenariats de marque", "Acheteurs d’espaces, agences et parrains peuvent interroger un éventuel accord à la commission ou au partage de revenus. Aucun tarif, budget publicitaire ni inscription n’est proposé ici.", "Écrire au sujet d’un partenariat de marque"],
+      ["Critiques, clubs de lecture et bibliothèques", "BookTok, Bookstagram, Goodreads, bibliothécaires et groupes de lecture peuvent demander si un exemplaire numérique gratuit est disponible. Aucune critique, couverture favorable ou promotion n’est exigée.", "Accéder à la demande d’exemplaire"],
+      ["Communautés mondiales, forums et éducateurs", "Les adultes qui animent une communauté sur Discord, Telegram ou WhatsApp, un club universitaire de philosophie ou de cinéma, ou une retraite peuvent proposer une lecture, une projection ou un échange. Ne communiquez aucune donnée sur des enfants.", "Proposer une collaboration éducative ou communautaire"]
+    ]
+  },
+  "hi": {
+    "heading": "अंतरराष्ट्रीय प्रचार और मीडिया सहयोग की श्रेणियाँ",
+    "intro": "अपने प्रस्ताव के लिए सही श्रेणी चुनें। अपना माध्यम, दर्शक, क्षेत्र, फ़ॉर्मेट और समय बताएँ। पूछताछ से वितरण, प्रायोजन या सशुल्क प्रसारण तय नहीं होता।",
+    "lanes": [
+      ["टीवी, स्ट्रीमिंग और FAST चैनल", "साझा रूप से प्रसारित सुबह और जीवनशैली कार्यक्रम, स्वतंत्र ऐनिमेशन के स्लॉट, और Roku, Tubi या Pluto TV जैसे मंचों की कंटेंट अधिग्रहण टीमें।", "वीडियो सहयोग का प्रस्ताव दें"],
+      ["अंतरराष्ट्रीय रेडियो और सिंडिकेटेड ऑडियो", "बातचीत, सजगता और व्यक्तिगत विकास के शो, तथा यूके, कनाडा, ऑस्ट्रेलिया, यूरोप, अफ़्रीका और लैटिन अमेरिका के विश्वविद्यालय और सामुदायिक रेडियो।", "रेडियो या ऑडियो कार्यक्रम सुझाएँ"],
+      ["अख़बार, पत्रिकाएँ और डिजिटल प्रकाशन", "संस्कृति, कल्याण, उद्यमिता, विज्ञान-कथा और पुस्तकों के संपादक इंटरव्यू या किसी मौलिक परियोजना की कवरेज के बारे में पूछ सकते हैं।", "संपादकीय पूछताछ भेजें"],
+      ["नतीजा-आधारित विज्ञापन एजेंसियाँ और ब्रांड साझेदारी", "मीडिया खरीदार, प्रदर्शन-आधारित एजेंसियाँ और प्रायोजक कमीशन या आय-साझेदारी की संभावना के बारे में पूछ सकते हैं। यहाँ किसी दर, विज्ञापन खर्च या नामांकन का प्रस्ताव नहीं है।", "ब्रांड साझेदारी के बारे में पूछें"],
+      ["पुस्तक समीक्षक, पुस्तक क्लब और पुस्तकालय", "BookTok, Bookstagram, Goodreads, पुस्तकालयकर्मी और पठन समूह मुफ़्त डिजिटल समीक्षा प्रति के बारे में पूछ सकते हैं। समीक्षा, सकारात्मक कवरेज या प्रचार ज़रूरी नहीं है।", "समीक्षा प्रति के अनुरोध पर जाएँ"],
+      ["विश्व के समुदाय, फ़ोरम और शिक्षक", "Discord, Telegram या WhatsApp के वयस्क समूह संचालक, विश्वविद्यालय के दर्शन या फ़िल्म क्लब, और रिट्रीट संचालक पठन, स्क्रीनिंग या चर्चा सुझा सकते हैं। किसी बच्चे की जानकारी न दें।", "सामुदायिक या शैक्षिक सहयोग सुझाएँ"]
+    ]
+  },
+  "ja": {
+    "heading": "世界のメディア・プロモーション連携ガイド",
+    "intro": "企画に合う窓口をお選びください。媒体名、読者・視聴者層、地域、形式、希望時期をお知らせください。お問い合わせは配信、協賛、有料掲載を確約するものではありません。",
+    "lanes": [
+      ["テレビ・ストリーミング・FASTチャンネル", "各局で放送される朝番組や生活情報コーナー、独立系アニメ枠、Roku、Tubi、Pluto TVなどのコンテンツ調達担当者向け。", "映像企画を提案する"],
+      ["国際ラジオ・ネット配信音声番組", "トーク番組、マインドフルネスや自己成長の番組、英国、カナダ、オーストラリア、欧州、アフリカ、中南米の大学・地域ラジオ向け。", "ラジオ・音声番組を提案する"],
+      ["新聞・雑誌・デジタルメディア", "文化、ウェルネス、起業、SF、書籍部門の皆さま。インタビュー、取材、オリジナル企画の紹介についてご相談ください。", "編集部として問い合わせる"],
+      ["成果報酬型広告会社・ブランド連携", "広告枠の買い付け担当、成果報酬型の代理店、スポンサーからの、手数料や収益分配に関するご相談を受け付けます。料率、広告予算、登録はここでは提示しません。", "ブランド連携について問い合わせる"],
+      ["書評者・読書会・図書館", "BookTok、Bookstagram、Goodreadsの書評者、図書館員、地域の読書会は、無料の電子版見本の有無をお問い合わせいただけます。書評、好意的な紹介、宣伝は不要です。", "レビュー用見本の問い合わせへ"],
+      ["世界のコミュニティ・フォーラム・教育関係者", "Discord、Telegram、WhatsAppの成人の運営者、大学の哲学・映画サークル、リトリート主催者は、読書会、上映、対話企画をご提案ください。子どもの情報は含めないでください。", "地域や教育の協力企画を提案する"]
+    ]
+  }
+}
