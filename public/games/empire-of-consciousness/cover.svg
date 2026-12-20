@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680">
+<title>Empire of Consciousness</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#192936"/><stop offset="1" stop-color="#301c40"/></linearGradient><radialGradient id="light"><stop stop-color="#d5b481" stop-opacity=".54"/><stop offset="1" stop-color="#d5b481" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="680" fill="url(#sky)"/><circle cx="880" cy="275" r="245" fill="url(#light)"/>
+<g stroke="#6f9e99" stroke-opacity=".55" stroke-width="2" fill="none"><path d="M666 603 882 174l278 429M755 603l171-371 156 371M822 603l136-303 73 303M649 586h506M699 522h425M732 454h348M766 394h279M800 332h205M831 273h138"/></g>
+<g transform="translate(875 251)"><path d="M-86 161v-72l42-22-3 94zm137 0v-82l48 9v73z" fill="#315766" stroke="#a8d8c4" stroke-width="3"/><path d="M-70 88 10-17l83 105z" fill="#e5b678" stroke="#f7dfab" stroke-width="4"/><path d="M-41 91h101v70H-41z" fill="#36465e" stroke="#f1d39c" stroke-width="3"/><path d="M1 117 10 105l13 12v45H1z" fill="#d5a667"/><path d="M10-16v-43l48 9-48 18" fill="#a9ecdd" stroke="#c2f8ee" stroke-width="2"/></g>
+<g fill="#97eadc" stroke="#b7fff1" stroke-width="2"><path d="m772 490 14-26 18 33-18 15z"/><path d="m1094 482 14-27 18 33-18 15z"/></g><path d="M1053 351v-49q0-35 35-35t35 35v49z" fill="#6d365a" stroke="#f0b6cd" stroke-width="4"/><path d="m1087 283 17 22-17 22-17-22z" fill="#ffd086"/>
+<text x="76" y="173" font-family="system-ui,sans-serif" fill="#f5ce89" font-size="23" letter-spacing="6" font-weight="780">LITYFIED STUDIO</text>
+<text x="68" y="284" font-family="system-ui,sans-serif" fill="#fff3e3" font-size="96" letter-spacing="-5" font-weight="830">Empire of</text>
+<text x="70" y="375" font-family="system-ui,sans-serif" fill="#fff3e3" font-size="89" letter-spacing="-5" font-weight="830">Consciousness</text>
+<text x="77" y="441" font-family="system-ui,sans-serif" fill="#b8eee3" font-size="25" letter-spacing="3">BUILD · DEFEND · SEAL THE MIRROR GATE</text>
+</svg>
