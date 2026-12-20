@@ -12,3 +12,5 @@ Repeat browser coverage against a local production server with `python scripts/s
 Source validation fingerprints (SHA-256, source PDFs not served):
 - Illusion Breaker 54-card collector deck: 43d62b534d7d0fbc5eab24e01a1008ecb6cecf5ad7fe3420c36a4c72cdb1e246
 - Sovereignty Oracle 60-card reflection deck: 6c0be4b199093e48389820831c07280def473dcaf9f7aafdc94d93a682b907a6
+
+Choose Full screen for the browser's native mode where available. The same control falls back to a compact view on unsupported devices; use Exit full screen or Escape to return. To verify seven portrait/tablet/desktop widths and two phone landscape widths, run `python scripts/solitaire-layout-smoke.py` against the local production server (default port 4195; override `SOLITAIRE_TEST_ORIGIN` and, if needed, `SOLITAIRE_CHROMIUM`).

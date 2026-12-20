@@ -23,7 +23,7 @@
   </div>
   <div class="toolbar" aria-label="Game controls">
    <span id="deal-label" class="metric"></span><span id="score-label" class="metric">Score 0</span><span id="time-label" class="metric" hidden>0:00</span>
-   <label for="deal-number">Deal</label><select id="deal-number" aria-label="Choose a proven winnable deal"></select><button type="button" id="new-deal">Play deal</button><button type="button" id="replay">Restart</button><button type="button" id="undo">Undo</button><button type="button" id="hint">Hint</button><button type="button" id="pause" disabled>Pause</button>
+   <label for="deal-number">Deal</label><select id="deal-number" aria-label="Choose a proven winnable deal"></select><button type="button" id="new-deal">Play deal</button><button type="button" id="replay">Restart</button><button type="button" id="undo">Undo</button><button type="button" id="hint">Hint</button><button type="button" id="pause" disabled>Pause</button><button type="button" data-screen aria-pressed="false">Full screen</button>
   </div>
   <section class="felt" aria-label="Solitaire table">
    <div class="piles zones" id="top-row" aria-label="Draw, waste and four foundations"></div>
@@ -40,7 +40,7 @@
   </details>
  </section>
  <section id="memory" aria-labelledby="memory-title" hidden>
-  <div class="mast"><div><p class="eyebrow">LIT GNOSIS // SOVEREIGNTY ORACLE</p><h1 id="memory-title" tabindex="-1">Oracle Memory</h1><p class="sub">Match eight reflection cards. Take a breath between turns.</p></div><button id="memory-reset" type="button">Shuffle cards</button></div>
+  <div class="mast"><div><p class="eyebrow">LIT GNOSIS // SOVEREIGNTY ORACLE</p><h1 id="memory-title" tabindex="-1">Oracle Memory</h1><p class="sub">Match eight reflection cards. Take a breath between turns.</p></div><div class="mode"><button id="memory-reset" type="button">Shuffle cards</button><button type="button" data-screen aria-pressed="false">Full screen</button></div></div>
   <div class="felt memory-shell"><div class="memory-board" id="memory-board" aria-label="Sixteen memory cards"></div></div>
   <p id="memory-status" class="status" role="status" aria-live="polite">Choose two cards to find a pair.</p>
   <details class="rules"><summary>How to play</summary><p>Flip two cards at a time. Matching titles stay open. The cards are prompts for private reflection, not predictions or advice. Each new game is local to this tab.</p></details>

@@ -294,7 +294,33 @@ $('load').addEventListener('click',()=>{
     syncTimer();render();if(!expired)announce(paused?'Saved deal loaded. Choose Resume clock when ready.':'Saved deal loaded.');
   }catch{announce('The saved deal could not be read. The current deal is unchanged.');}
 });
+
+const screenButtons=[...document.querySelectorAll('[data-screen]')];
+let compactScreen=false;
+const isFull=()=>!!document.fullscreenElement||compactScreen;
+function screenState(){
+  screenButtons.forEach(button=>{attr(button,'aria-pressed',isFull());button.textContent=isFull()?'Exit full screen':'Full screen';});
+}
+async function toggleScreen(){
+  if(document.fullscreenElement){
+    try{await document.exitFullscreen();}catch{}
+  } else if(compactScreen){
+    compactScreen=false;document.documentElement.classList.remove('immersive');
+  } else {
+    try{
+      if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen)throw new Error('Native full screen unavailable');
+      await document.documentElement.requestFullscreen();
+    }catch{
+      compactScreen=true;document.documentElement.classList.add('immersive');
+      if(view==='solitaire')announce('Using compact full-screen layout. Choose Exit full screen to return.');
+    }
+  }
+  screenState();
+}
+screenButtons.forEach(button=>button.addEventListener('click',toggleScreen));
+document.addEventListener('fullscreenchange',screenState);
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&compactScreen){compactScreen=false;document.documentElement.classList.remove('immersive');screenState();return;}
   if(e.key==='Escape'&&view==='solitaire'&&(selected||suggestion)){selected=suggestion=null;render();announce('Selection cleared.');}
 });
 
