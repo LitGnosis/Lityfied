@@ -1,0 +1,58 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#100b17;color:#fff6df;--gold:#f2c979;--violet:#2d1e43;--ink:#18101f;--soft:#e5d7e8;--line:#6f547e;--space:clamp(4px,1.15vw,13px);--shift-up:clamp(15px,3.9vw,31px);--shift-down:clamp(9px,2.1vw,17px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 42% 0,#291939 0,#160e21 40%,#100b17 80%);}
+a{color:var(--gold)}
+.top,.bottom{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:13px clamp(12px,4vw,38px);gap:12px}
+.top{border-bottom:1px solid #422d50}
+.home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:.79rem;letter-spacing:.13em;font-weight:800}
+.home img{object-fit:contain}
+button,select{font:inherit;border:1px solid var(--line);border-radius:8px;background:#261936;color:#fff6df;padding:7px 10px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled),select:hover{background:#41285a}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff4ca;outline-offset:2px;z-index:200}
+button:disabled{opacity:.50;cursor:default}
+button[aria-pressed=true]{background:var(--gold);color:#26193b;font-weight:800;border-color:transparent}
+.game-switch,.mode{display:flex;gap:5px}
+main{width:min(100%,1040px);margin:auto;padding:0 clamp(9px,3.2vw,28px)}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:clamp(14px,4vw,33px);padding-bottom:15px;flex-wrap:wrap}
+.eyebrow{letter-spacing:.17em;font-size:.73rem;font-weight:800;color:var(--gold);margin:0 0 6px}
+h1,h2{font-family:Georgia,serif;margin:0;letter-spacing:-.025em}h1{font-size:clamp(2rem,6.3vw,4.3rem);line-height:1.06}h2{font-size:clamp(1.45rem,4vw,2.65rem)}
+.sub{margin:7px 0 0;color:var(--soft);font-size:clamp(.89rem,1.7vw,1.05rem)}
+.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 11px}
+.metric{font-size:.83rem;color:var(--gold);font-weight:700;white-space:nowrap;padding-right:5px}.toolbar label{font-size:.8rem;color:var(--soft)}#deal-label{margin-right:auto}
+.felt{position:relative;background:radial-gradient(ellipse at 50% 35%,#3d2350 0,#271937 57%,#211329 100%);border:1px solid #987546;box-shadow:0 16px 44px #06040980,inset 0 1px 4px #e0bb7d30;border-radius:16px;padding:clamp(6px,1.8vw,21px)}
+.piles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space);}
+.zones{margin-bottom:clamp(12px,3.2vw,30px)}
+.pile,.slot,.card{width:100%;min-width:0}
+.slot,.card,.pile{aspect-ratio:5/7}
+.pile{position:relative;min-height:0}
+.column{min-height:calc((100cqi - var(--space)*6) * .2 + max(var(--shift-up)*3, var(--up-max,0)*var(--shift-up) + var(--down-max,0)*var(--shift-down)));aspect-ratio:auto}
+.felt{container-type:inline-size}
+.slot{position:absolute;inset:0 auto auto 0;min-height:0;padding:0;border:1px dashed #c49a65;background:#241730;color:#f2d8a0;font-weight:800;font-size:clamp(.9rem,3.8vw,2.45rem);overflow:hidden}
+.slot small,.card small{display:block;font-size:clamp(.43rem,1.6vw,.78rem);line-height:1.04}
+.slot.blank{visibility:hidden;pointer-events:none}
+.card{position:absolute;inset:calc(var(--up,0)*var(--shift-up) + var(--down,0)*var(--shift-down)) auto auto 0;padding:0;min-height:0;border:0;display:block;overflow:hidden;border-radius:clamp(3px,1vw,11px);box-shadow:0 2px 8px #070409a3;background-color:#efe6ce;touch-action:none;user-select:none}
+.card.face{background-image:url('/games/lit-gnosis-solitaire/art/collector-faces.webp');background-size:1300% 400%;background-position:var(--px,0%) var(--py,0%);}
+.card.back{background-image:url('/games/lit-gnosis-solitaire/art/collector-back.webp');background-size:100% 100%;}
+.card.back:not(button){pointer-events:none}
+.card.face:hover,.card.back:hover{background-color:#efe6ce}
+.badge{pointer-events:none;position:absolute;top:1px;left:2px;display:flex;gap:1px;align-items:center;max-width:100%;background:#faf1dc;color:#1f1825;font-size:clamp(.58rem,2.3vw,.98rem);font-weight:850;padding:2px 2px;border-radius:3px;line-height:1}
+.badge.red{color:#9b2437}
+.stock-count{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);background:#1c1029ed;color:white;padding:4px 7px;border-radius:5px;white-space:nowrap;font-size:clamp(.54rem,1.6vw,.85rem);font-weight:700}
+.card[aria-pressed=true],.hint-from{outline:3px solid #ffe6a1;outline-offset:0;z-index:100!important}
+.drop,.hint-to{outline:3px dashed #7dffd6;outline-offset:2px;z-index:70!important}
+.status{margin:11px 2px 15px;color:#fff0c7;line-height:1.45;min-height:3em}
+.rules{padding:12px 16px 15px;border:1px solid #564063;border-radius:10px;background:#20142d;color:#e6d9ea;line-height:1.55}
+.rules summary{cursor:pointer;color:#fff6df;font-weight:800;min-height:21px}
+.bottom{font-size:.74rem;color:var(--soft);padding-top:23px}
+.win{position:absolute;inset:20% 9% auto;border:2px solid var(--gold);border-radius:14px;background:#1d1128;padding:clamp(13px,4vw,40px);z-index:250;box-shadow:0 12px 46px #0a050b;text-align:center}.win button{margin-top:12px;}
+.memory-shell{max-width:690px;margin:auto;}
+.memory-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.8vw,14px)}
+.memory-tile{aspect-ratio:198/342;position:relative;min-height:0;padding:0;background-image:url('/games/lit-gnosis-solitaire/art/oracle-back.webp');background-size:100% 100%;border:0}
+.memory-tile.open{background-image:url('/games/lit-gnosis-solitaire/art/oracle-faces.webp');background-size:400% 200%;background-position:var(--px) var(--py)}
+.memory-tile.matched{outline:2px solid #84efcb;outline-offset:1px;opacity:1}
+.memory-title-card{position:absolute;inset:auto 3px 4px 3px;background:#140c1be8;border:1px solid #b59766;border-radius:4px;color:#fff5d9;padding:3px 2px;font-size:clamp(.45rem,1.7vw,.75rem);white-space:normal}
+@media(max-width:480px){.toolbar{gap:4px}.toolbar .metric{min-height:23px}#deal-label{margin-right:0}.toolbar button,.toolbar select{padding-inline:7px;font-size:.81rem}.mast{align-items:flex-start}.top{gap:6px}.home{letter-spacing:.075em}.home img{width:24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+.settings{margin-bottom:8px}.settings-controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 0}.settings p{margin-bottom:0}.settings.summary{min-height:44px}.win h2{max-width:660px;margin:auto}#loss-relaxed{margin-left:4px}
