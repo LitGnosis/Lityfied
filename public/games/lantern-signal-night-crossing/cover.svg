@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">Lantern Signal: Night Crossing</title><desc id="desc">An amber lantern lights a solitary Cipher-9 on a flooded rooftop under a navy and teal sky.</desc>
+<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0f1230"/><stop offset=".62" stop-color="#233951"/><stop offset="1" stop-color="#654661"/></linearGradient><linearGradient id="rain" x2="0" y2="1"><stop stop-color="#4b5274" stop-opacity="0"/><stop offset="1" stop-color="#091020" stop-opacity=".85"/></linearGradient><radialGradient id="amber"><stop stop-color="#ffe1a0" stop-opacity=".91"/><stop offset=".35" stop-color="#fbbf65" stop-opacity=".4"/><stop offset="1" stop-color="#fbbf65" stop-opacity="0"/></radialGradient><linearGradient id="coat" x2="0" y2="1"><stop stop-color="#a18eb6"/><stop offset="1" stop-color="#342c4e"/></linearGradient></defs>
+<rect width="1120" height="650" fill="url(#night)"/>
+<circle cx="797" cy="160" r="53" fill="#b6c9d5" opacity=".67"/><circle cx="814" cy="149" r="49" fill="#243854"/>
+<g fill="#a0bacb" opacity=".53"><circle cx="760" cy="68" r="2"/><circle cx="891" cy="99" r="1.8"/><circle cx="981" cy="57" r="2"/><circle cx="1039" cy="141" r="2"/><circle cx="664" cy="124" r="1.5"/><circle cx="1025" cy="234" r="2"/><circle cx="714" cy="201" r="2"/></g>
+<path d="M0 385h49v-42h26v-43h32v-36h24v51h24v51h57v-71h42v40h44v-58h53v67h72v-45h25v-32h22v-31h18v47h37v61h67v-64h50v-34h42v89h55v-49h34v-58h31v-47h14v82h33v59h37v-79h20v-43h28v-50h31v68h31v51h57v-55h24v-32h36v169H0z" fill="#242a46"/>
+<path d="M0 431h198v-40h89v-20h56v49h83v-49h58v-38h36v67h71v-74h42v32h29v58h57v-44h29v-60h44v41h56v-72h39v50h49v-29h50v53h85v170H0z" fill="#182239"/>
+<g stroke="#7e91a5" stroke-width="2" opacity=".18"><path d="M580 430l106-162m-3 179l104-163m15 160l103-169m9 177l113-175m-15 171l87-133"/><path d="M615 478l77-107m28 111l65-116m47 101l74-117m47 116l61-101m67 99l37-61"/></g>
+<path d="M0 486q205-19 357 0t369 8q161-21 394-12v168H0z" fill="#17263b"/>
+<g fill="none" stroke="#83afbf" stroke-width="2" opacity=".21"><path d="M675 510h205m-111 16h162m-222 24h276m-65 37h159m-370 9h120m-92 22h264"/></g>
+<rect width="1120" height="650" fill="url(#rain)"/>
+<ellipse cx="877" cy="443" rx="223" ry="175" fill="url(#amber)"/>
+<path d="M688 542l188-52 244 44v116H653z" fill="#0c1120"/><path d="M688 542l188-52 244 44" fill="none" stroke="#cf9c79" stroke-opacity=".55" stroke-width="3"/>
+<g transform="translate(817 293)"><path d="M46 4q-27 12-20 46l-22 93 45-25 43 26-17-92Q90 14 62 3z" fill="url(#coat)"/><circle cx="54" cy="28" r="22" fill="#b5a2c4"/><path d="M36 27l38-3-5 12-29 1z" fill="#252843"/><path d="M41 26l28-2-3 6-23 4z" fill="#fff1aa"/><path d="M36 57l17-9 14 8-4 29-13 13-17-11z" fill="#c1a37e"/><path d="M72 60l37 26-7 13-39-17z" fill="#8275a1"/><path d="M37 106l-9 68h14l9-51 9 53h15l-5-73z" fill="#181c2c"/><path d="M106 92q6-12 15-2" fill="none" stroke="#b59884" stroke-width="3"/><rect x="106" y="101" width="17" height="28" rx="3" fill="#fedc8c"/><path d="M112 103v23m6-23v23" stroke="#ad8251" stroke-width="2"/><ellipse cx="109" cy="111" rx="45" ry="41" fill="url(#amber)"/></g>
+<path d="M40 40h1040v570H40z" fill="none" stroke="#c99b84" stroke-opacity=".53"/>
+<text x="76" y="113" fill="#fde0ac" font-family="system-ui,sans-serif" font-size="16" letter-spacing="4" font-weight="700">LITYFIED STUDIO • ORIGINAL SURVIVAL</text>
+<text x="73" y="246" fill="#fff1d5" font-family="Georgia,serif" font-size="99">Lantern Signal</text>
+<text x="75" y="330" fill="#f3ca88" font-family="Georgia,serif" font-size="67" font-style="italic">Night Crossing</text>
+<path d="M78 373h369" stroke="#f5cb94" stroke-opacity=".6"/><text x="78" y="420" fill="#d9deee" font-family="system-ui,sans-serif" font-size="19">KEEP THE LIGHT. CHOOSE WHO FOLLOWS.</text>
+</svg>
