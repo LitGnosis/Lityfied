@@ -222,9 +222,15 @@ board.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
  const last=drag;drag=null;
  const dx=e.clientX-last.x,dy=e.clientY-last.y;
- if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<18){
+  // Primary touch or pen taps should not depend on the compatibility click.
+  if(e.pointerType==='touch'||e.pointerType==='pen'){
+   ignoreClick=performance.now()+450;setFocus(last.i);select(last.i);
+  }
+  return;
+ }
  const target=Math.abs(dx)>Math.abs(dy)?neighbor(last.i,Math.sign(dx),0):neighbor(last.i,0,Math.sign(dy));
- ignoreClick=performance.now()+300;
+ ignoreClick=performance.now()+450;
  if(target===null)return;
  setFocus(target,e.pointerType==='mouse');attempt(last.i,target);
 });
