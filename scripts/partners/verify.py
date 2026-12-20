@@ -26,6 +26,9 @@ with sync_playwright() as test:
                 assert page.locator('link[rel=alternate][hreflang]').count() == 7
                 assert not any("linked"+"in.com" in href.lower() for href in page.locator("a[href]").evaluate_all("els => els.map(x => x.href)"))
                 assert not page.locator("#affiliate-signup").is_visible()
+                assert page.locator("#affiliate-interest").get_attribute("href").startswith("mailto:")
+                assert page.locator("#arc-dialog #affiliate-interest").count() == 0
+                assert page.locator(".lane-grid section").nth(1).locator("li").count() == 3
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.locator("#open-request").click()
                 assert page.locator("#arc-dialog").is_visible()
