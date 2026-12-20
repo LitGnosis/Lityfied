@@ -73,6 +73,12 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] },
+    { source: '/family/glowville-mini-golf/index.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'sha256-DfTiuq9x2LwW+qcPnp92d4GGCbRKJkSPsyLKUXY8qQI='; style-src 'sha256-vbe9M4GjkDQx5AKMvW1j0ST73g6/ROI85iRo6AZja0g='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
     { source: '/illumination/manifest.webmanifest', headers: [{ key: 'Content-Type', value: 'application/manifest+json' }] },
     { source: '/illumination/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }] },
     { source: '/studio-licensing/:path*', headers: [
