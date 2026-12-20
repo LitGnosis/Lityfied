@@ -1,6 +1,6 @@
-import {action,newRace,tick,standings,obstacles,laneAt,distance} from './race.mjs';
+import {action,newRace,tick,standings,laneAt,courses} from './race.mjs';
 const $=id=>document.getElementById(id), canvas=$('world'), ctx=canvas.getContext('2d'), W=960,H=540;
-let g=newRace(), audio, music=false,gain,frame0=performance.now(), soundAt=0, modalResume='',last='',shown='',screenPosition=0;
+let g=newRace(), audio, music=false,gain,frame0=performance.now(), soundAt=0, modalResume='',last='',wins=new Set(),shown='',screenPosition=0;
 const stars=Array.from({length:85},(_,i)=>[(i*601)%W,(i*117)%218,1+i%3]);
 const shapes=Array.from({length:21},(_,i)=>({x: i*48-12,h:25+(i*43%99),w:22+(i*71%40)}));
 const tiers=['1st','2nd','3rd','4th'];
@@ -21,20 +21,30 @@ document.addEventListener('fullscreenchange',sizeText);
 $('view').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else if(full())delete document.body.dataset.focus;else{try{await document.documentElement.requestFullscreen()}catch{document.body.dataset.focus='true'}}sizeText()};
 function raceMode(mode){
  g.mode=mode;
+ $('course').disabled=mode==='running'||mode==='paused';
  $('start').disabled=mode==='running'||mode==='paused';$('pause').disabled=mode==='ready'||mode==='finished';$('pause').textContent=mode==='paused'?'Resume':'Pause';$('reset').disabled=mode==='ready';$('finish').hidden=mode!=='finished';
  if(mode==='ready')$('summary').textContent='Ready to race. Outrun three computer opponents.';
  if(mode==='running')$('summary').textContent='Race running.';
  if(mode==='paused')$('summary').textContent='Paused. The race clock is stopped.';
  if(mode==='finished'){
-  const n=standings(g).indexOf(g.player), headline=n===0?'You won Lantern Speedway!':'Race finished: '+tiers[n]+' place.';
+  const n=standings(g).indexOf(g.player), headline=n===0?'You won '+courses[g.course].name+'!':'Race finished: '+tiers[n]+' place.';
+  if(n===0){
+   wins.add(g.course);
+   if(g.course===0){$('course').options[1].disabled=false;$('course').options[1].textContent='Citadel Crosswind';$('medal').textContent='Lantern Crown earned · Citadel Crosswind unlocked for this session.'}
+   else $('medal').textContent='Citadel Crown earned · Both courses mastered in this session.';
+  }
   $('result').textContent=headline;$('detail').textContent=format(g.t)+' · '+g.player.shortcuts+' shortcuts · '+g.player.crashes+' hits';
   $('summary').textContent=headline+' Final time '+format(g.t)+'. You can race again.';
   pulse(n===0?720:220,null,.36);$('start').focus({preventScroll:true});
  }
  $('start').textContent=mode==='finished'?'Race Again':'Start Race';
 }
-function launch(){g=newRace();soundAt=0;screenPosition=0;last='';raceMode('running');pulse(605)}
+function launch(){g=newRace(Number($('course').value));soundAt=0;screenPosition=0;last='';raceMode('running');pulse(605)}
 function pause(){if(g.mode==='running')raceMode('paused');else if(g.mode==='paused')raceMode('running')}
+$('course').onchange=()=>{
+ const c=Number($('course').value);if(c===1&&!wins.has(0))return;
+ g=newRace(c);screenPosition=0;$('course-name').textContent=courses[c].name.toUpperCase();$('race').setAttribute('aria-label',courses[c].name);raceMode('ready');
+};
 $('start').onclick=launch;$('pause').onclick=pause;
 function showDialog(dialog){modalResume=g.mode; if(g.mode==='running')raceMode('paused');dialog.showModal()}
 $('rules').onclick=()=>showDialog($('help'));$('reset').onclick=()=>showDialog($('confirm'));
@@ -56,8 +66,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&g.mode==='
 function format(t){return Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')}
 function mark(t){
  const rank=standings(g),p=g.player,n=rank.indexOf(p);
- $('position').textContent=(g.mode==='ready'?'Position —':tiers[n]+' / 4');$('clock').textContent=format(g.t);$('meter').textContent=Math.floor(p.z)+' / '+distance+' m';
- const upcoming=obstacles.find(o=>o.z>p.z&&o.z<p.z+92&&laneAt(o,g.t)===p.lane&&o.kind!=='shortcut');
+ $('position').textContent=(g.mode==='ready'?'Position —':tiers[n]+' / 4');$('clock').textContent=format(g.t);$('meter').textContent=Math.floor(p.z)+' / '+g.length+' m';
+ const upcoming=g.track.find(o=>o.z>p.z&&o.z<p.z+92&&laneAt(o,g.t)===p.lane&&o.kind!=='shortcut');
  const read={crate:'Crate ahead · jump or steer',beam:'Beam ahead · slide or steer',rift:'Rift ahead · double jump or steer'};
  const announcement=g.mode==='ready'?'Start a race to enter Lantern Speedway.':g.mode==='paused'?'Paused.':g.hint?g.hit:upcoming?read[upcoming.kind]:'Gold rings mark shortcut boosts.';
  $('signal').textContent=announcement;
@@ -74,11 +84,11 @@ function draw(){
  const horizon=205, center=W*.5+Math.sin(cam*.006)*46;
  function project(z,l=0){const d=Math.max(-7,z-cam), s=Math.max(.075,1/(1+(d+7)*.014));return {x:center+(W*.5-center)*s+l*232*s,y:horizon+319*s,s}};
  function shot(c,y=0){ctx.fillStyle=c;ctx.fillRect(0,y,W,H-y)}
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#171130');sky.addColorStop(.49,'#50365a');sky.addColorStop(1,'#180b2c');shot(sky);
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,g.course?'#0a2031':'#171130');sky.addColorStop(.49,g.course?'#42596a':'#50365a');sky.addColorStop(1,g.course?'#111b2e':'#180b2c');shot(sky);
  for(const [x,y,r] of stars){ctx.globalAlpha=.31+.3*Math.sin(x+y);ctx.fillStyle='#ffe7ad';ctx.fillRect(x,y,r,r)}ctx.globalAlpha=1;
- ctx.fillStyle='#eeb77b';ctx.beginPath();ctx.arc(center+143,122,51,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=g.course?'#a6ece3':'#eeb77b';ctx.beginPath();ctx.arc(center+(g.course?-166:143),g.course?93:122,g.course?41:51,0,Math.PI*2);ctx.fill();
  poly([[0,203],[91,175],[150,200],[248,153],[333,207],[438,175],[543,212],[634,155],[711,185],[756,136],[847,175],[960,153],[960,374],[0,374]],'#312545');
- for(const s of shapes){ctx.fillStyle='#241830';ctx.fillRect(s.x,219-s.h,s.w,s.h);ctx.fillStyle='#bc8067';for(let l=8;l<s.h-8;l+=15)ctx.fillRect(s.x+5,221-l,3,2)}
+ for(const s of shapes){ctx.fillStyle=g.course?'#1a2c3d':'#241830';const tower=g.course?s.h*1.75:s.h;ctx.fillRect(s.x,219-tower,s.w,tower);ctx.fillStyle='#bc8067';for(let l=8;l<s.h-8;l+=15)ctx.fillRect(s.x+5,221-l,3,2)}
  function strip(from,to,l,r,c){const a=project(from,l),b=project(to,l),d=project(to,r),e=project(from,r);poly([[a.x,a.y],[b.x,b.y],[d.x,d.y],[e.x,e.y]],c)}
  strip(cam-7,cam+320,-1.57,1.57,'#5d3e65');strip(cam-7,cam+320,-1.5,1.5,'#251f3b');
  for(let i=Math.floor((cam+310)/12)*12;i>=cam-12;i-=12) {
@@ -91,9 +101,9 @@ function draw(){
   if(shape==='beam'){ctx.rect(v.x-h*.42,v.y-h*.75,h*.84,h*.18)}else if(shape==='finish'){ctx.rect(v.x-h,v.y-h*.21,h*2,h*.23)}else{ctx.ellipse(v.x,v.y-h*.47,h*.34,h*.47,0,0,Math.PI*2)}
   ctx.stroke();
  }
- const objects=obstacles.filter(o=>o.z>cam-8&&o.z<cam+200).map(o=>({...o,lane:laneAt(o,g.t)}));
+ const objects=g.track.filter(o=>o.z>cam-8&&o.z<cam+200).map(o=>({...o,lane:laneAt(o,g.t)}));
  for(const r of g.cpus)if(r.z>cam-8&&r.z<cam+195)objects.push({z:r.z,lane:r.lane,kind:'cpu',r});
- if(distance>cam-12&&distance<cam+220)objects.push({z:distance,lane:0,kind:'finish'});
+ if(g.length>cam-12&&g.length<cam+220)objects.push({z:g.length,lane:0,kind:'finish'});
  objects.sort((a,b)=>b.z-a.z);
  function racer(v,col,step,height,slide,label){
   const h=62*v.s,y=v.y-height*12*v.s,z=Math.sin(step*14);ctx.globalAlpha=.44;ctx.fillStyle='#040207';ctx.beginPath();ctx.ellipse(v.x,v.y+1,h*.39,h*.09,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
