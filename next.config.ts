@@ -7,7 +7,7 @@ const security = [
 const nextConfig: NextConfig = {
   headers: async () => [
     { source: '/:path*', headers: security },
-    ...['/facilitators', '/policies'].map(source => ({ source, headers: [
+    ...['/facilitators', '/policies', '/partners', '/es/partners', '/pt/partners', '/fr/partners', '/hi/partners', '/ja/partners'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] })),
@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/es/partners', destination: '/universe/partners-es.html' },
+    { source: '/pt/partners', destination: '/universe/partners-pt.html' },
+    { source: '/fr/partners', destination: '/universe/partners-fr.html' },
+    { source: '/hi/partners', destination: '/universe/partners-hi.html' },
+    { source: '/ja/partners', destination: '/universe/partners-ja.html' },
+
     { source: '/policies', destination: '/universe/policies.html' },
     { source: '/facilitators', destination: '/universe/facilitators.html' },
     { source: '/joey-sosa', destination: '/universe/joey-sosa-en.html' },
@@ -90,6 +96,13 @@ const nextConfig: NextConfig = {
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    { source: '/universe/partners.html', destination: '/partners', permanent: true },
+    { source: '/universe/partners-es.html', destination: '/es/partners', permanent: true },
+    { source: '/universe/partners-pt.html', destination: '/pt/partners', permanent: true },
+    { source: '/universe/partners-fr.html', destination: '/fr/partners', permanent: true },
+    { source: '/universe/partners-hi.html', destination: '/hi/partners', permanent: true },
+    { source: '/universe/partners-ja.html', destination: '/ja/partners', permanent: true },
+
     { source: '/legal/privacy', destination: '/policies#privacy', permanent: true },
     { source: '/legal/returns', destination: '/policies#refunds', permanent: true },
     { source: '/legal/terms', destination: '/policies#terms', permanent: true },
