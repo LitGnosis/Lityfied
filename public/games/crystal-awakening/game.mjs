@@ -21,6 +21,12 @@ const msPerDay=86400000, epoch=Date.UTC(2026,11,20);
 const dailyDay=()=>Math.floor((Date.now()-epoch)/msPerDay);
 const dailyID=()=>((dailyDay()%CAMPAIGN.length)+CAMPAIGN.length)%CAMPAIGN.length+1;
 const board=$('board'), buttons=[], map=$('map'), dlg=$('summary');
+// A synthetic click from a completed swipe/tap must not activate the result
+// modal that can appear during pointerup. A genuinely new pointerdown resets it.
+document.addEventListener('pointerdown',()=>{ignoreClick=0;},true);
+document.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<ignoreClick){e.preventDefault();e.stopImmediatePropagation();ignoreClick=0;}
+},true);
 function chirp(kind){
  if(!sound||!audio)return;
  const tones=kind==='win'?[392,493.88,587.33]:kind==='tap'?[240]:[360,540];
