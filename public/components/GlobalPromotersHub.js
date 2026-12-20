@@ -17,8 +17,10 @@ if (typeof dialog.showModal === 'function') {
     event.preventDefault();
     dialog.showModal();
   });
-  by('close-request').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { form.reset(); reset(); opener.focus(); });
+  const clearForm = () => { form.reset(); reset(); };
+  by('close-request').addEventListener('click', () => { clearForm(); dialog.close(); });
+  dialog.addEventListener('cancel', clearForm);
+  dialog.addEventListener('close', () => { clearForm(); opener.focus(); });
 }
 form.addEventListener('input', reset);
 form.addEventListener('submit', event => {

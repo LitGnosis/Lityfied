@@ -48,7 +48,8 @@ with sync_playwright() as test:
             for backlink in ("/", "/books", "/clippers"):
                 response = ctx.request.get(BASE + backlink)
                 assert response.ok and 'href="/partners"' in response.text(), backlink
-            family = ctx.request.get(BASE+"/glowville-game.html")
-            assert family.ok and "GlobalPromotersHub" not in family.text() and 'href="/partners"' not in family.text()
+            family = ctx.request.get(BASE+"/glowville-game.html", max_redirects=0)
+            assert family.status in (307, 308) and family.headers["location"] == "https://litgnosis.com/glowville-game.html"
+            assert not ctx.cookies(), "No cookie created by the portal"
             print(f"{width}px: 6 locales, review request, privacy, affiliation gate, backlinks and family isolation passed.")
     browser.close()
