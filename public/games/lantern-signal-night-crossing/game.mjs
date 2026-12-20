@@ -27,7 +27,7 @@ function enter(chapter,carry){
 function beep(e){if(!audio||!sound)return;const freq={rescue:620,oil:470,switch:385,hurt:125,flash:260,win:680};if(!freq[e])return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=freq[e];o.type=e==='hurt'?'triangle':'sine';g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+.19);}
 function run(a){
  if(mode!=='run')return;
- act(s,a);for(const e of s.events){beep(e);if(e==='flash')pulse=0.8;}
+ act(s,a);for(const e of s.events){beep(e);if(e==='flash'&&!motion)pulse=0.8;}
  if(s.status==='crossed'){record.chapter=s.chapter+1;record.rescued=[...s.rescued];save();mode='crossed';note('The crossing opens.',s.rescued.length+' sheltered so far. Prepare for the next district.','Continue','DISTRICT CLEARED');}
  if(s.status==='lost'){mode='lost';note(ENDINGS.blown.title,ENDINGS.blown.note,'Retry district','CROSSING LOST');}
  if(s.status==='won'){
