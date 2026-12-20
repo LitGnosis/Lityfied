@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650">
+<title>Shadow Runner, a Lityfied Studio original game</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#14142e"/><stop offset="1" stop-color="#39234e"/></linearGradient><linearGradient id="walk" x2="0" y2="1"><stop stop-color="#15182d"/><stop offset="1" stop-color="#262747"/></linearGradient><radialGradient id="glow"><stop stop-color="#f7ba6b" stop-opacity=".35"/><stop offset="1" stop-color="#f7ba6b" stop-opacity="0"/></radialGradient></defs>
+<rect width="1120" height="650" fill="url(#sky)"/><circle cx="850" cy="156" r="150" fill="url(#glow)"/><circle cx="851" cy="155" r="49" fill="#f6bd78"/>
+<g fill="#201a37" stroke="#645688" stroke-width="2">
+<path d="M710 332v-96h70v96zm106-1v-101h76v101zm110 2V175h78v158zm98 1V222h91v111z"/>
+</g><g fill="#ae80ac"><path d="M947 198h7v30h-7zm24 17h6v29h-6zm-250 49h4v22h-4zm124-23h7v22h-7z"/></g>
+<path d="M776 269h77l267 380H437z" fill="url(#walk)" stroke="#776997" stroke-width="3"/>
+<path d="m797 269-143 381m177-381 96 381m-205-311h179m-212 49h242m-299 62h337m-402 75h450" fill="none" stroke="#8e76ad" opacity=".6" stroke-width="2"/>
+<g transform="translate(792 396)"><ellipse cx="0" cy="135" rx="49" ry="13" fill="#0c0b17" opacity=".65"/><path d="m-27 64 22 7-12 65h-28zm30 1 26-4 16 67-24 8z" fill="#332353"/><path d="m-30-12 27-20 29 18 13 83-71 8z" fill="#7049a5"/><path d="m-29-13-25 9-15 65 23 7 23-56zm56 2 24 8 13 41-20 12-21-42z" fill="#f1e8ff"/><path d="M-41-21-22-60 0-75l35 25 9 33-23 4-21-18-18 16z" fill="#f3eaff"/><path d="M-18-36h38v14h-38z" fill="#563584"/><path d="M44 35h26v37H44z" fill="#eaa349"/><path d="M49 42h16v21H49z" fill="#ffe7a4"/></g>
+<path d="m892 303 14 21-15 23-14-23z" fill="#ffe39c"/>
+<text x="70" y="182" fill="#ffd58c" font-family="system-ui,sans-serif" font-size="23" letter-spacing="6" font-weight="700">LITYFIED STUDIO ORIGINAL</text>
+<text x="62" y="289" fill="#fff4ff" font-family="system-ui,sans-serif" font-size="98" font-weight="850" letter-spacing="-5">Shadow</text>
+<text x="66" y="377" fill="#fff4ff" font-family="system-ui,sans-serif" font-size="98" font-weight="850" letter-spacing="-5">Runner</text>
+<text x="71" y="438" fill="#9ee0d9" font-family="system-ui,sans-serif" font-size="26" letter-spacing="3">SIX WORLDS  /  ONE LAST SIGNAL</text>
+</svg>
