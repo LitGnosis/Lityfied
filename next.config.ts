@@ -25,6 +25,12 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] },
+    { source: '/family/bubbles-pop/:path*', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-5fqb+gMBKtgQzATlqANNtxMWNf//oqz4dNeNjAG2S5g='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
     { source: '/family/coiny-treasure-island/:path*', headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-rJuaqMfh4XG6djrInu2uytcJFSo0zedsnoVDVC1G/iQ='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Cache-Control', value: 'no-store' },
