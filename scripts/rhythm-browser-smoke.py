@@ -98,10 +98,13 @@ with sync_playwright() as pw:
             page.locator('#mute').press('Enter');page.clock.run_for(1400);assert page.evaluate('window.osc')>before
             page.clock.run_for(round((sheet['length']+.6)*1000))
             page.locator('#calibrate').press('Enter')
-            page.clock.run_for(700)
-            for i in range(8):
-                page.locator('#tap').press('Enter')
-                if i<7: page.clock.run_for(570)
+            latched=False
+            for _ in range(190):
+                if not page.locator('#adjust').is_visible(): break
+                page.clock.run_for(40)
+                flash=page.locator('#pulse.flash').count()==1
+                if flash and not latched: page.locator('#tap').press('Enter')
+                latched=flash
             assert not page.locator('#adjust').is_visible()
             assert 'Offset' in page.locator('#timing').text_content()
             print('Eight real calibration taps produce local timing offset; no automatic play.',flush=True)
