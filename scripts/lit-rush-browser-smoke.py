@@ -82,7 +82,7 @@ with sync_playwright() as p:
             page.locator('#reset').press('Enter');page.locator('#confirm button[value=reset]').press('Enter');page.clock.run_for(100)
             page.clock.run_for(54000)
             assert 'Race finished:' in page.locator('#result').text_content(),page.locator('#result').text_content()
-            assert page.locator('#course option[value="1"]').is_disabled()
+            assert page.locator('#course').evaluate('(select) => select.options[1].disabled')
             print('1366×768 desktop keyboard and complete loss with untouched racing line',flush=True)
         print(f'{w}x{h} stage, sizing and four labeled standings passed',flush=True)
     assert not errors,errors
