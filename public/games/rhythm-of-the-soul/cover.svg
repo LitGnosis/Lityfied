@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+ <title>Rhythm of the Soul: two original songs</title>
+ <defs><radialGradient id="gold"><stop stop-color="#34284c"/><stop offset="1" stop-color="#0d091a"/></radialGradient><linearGradient id="ink" x2="0" y2="1"><stop stop-color="#eac5ff" stop-opacity=".07"/><stop offset="1" stop-color="#eac5ff" stop-opacity=".46"/></linearGradient></defs>
+ <rect width="800" height="440" fill="url(#gold)"/><rect x="23" y="23" width="754" height="394" rx="24" fill="none" stroke="#c39465" opacity=".64"/>
+ <circle cx="625" cy="210" r="141" fill="none" stroke="#c098d7" opacity=".23"/><circle cx="625" cy="210" r="121" fill="none" stroke="#facc87" opacity=".23"/>
+ <g stroke="#b283bf" opacity=".75"><path d="M503 71h194l56 263H449Z" fill="url(#ink)"/><path d="M551 71l-28 263m77-263 1 263m48-263 27 263" fill="none"/><path d="M475 212h247m-236-45h227m-205-52h194m-240 144h274" opacity=".23" fill="none"/></g>
+ <g stroke-width="2"><rect x="484" y="267" width="36" height="15" rx="6" fill="#ffdc87"/><rect x="548" y="199" width="34" height="12" rx="5" fill="#93eacb"/><path d="M610 139h24v65h13v14h-50v-14h13z" fill="#ceb1ff"/><rect x="672" y="243" width="41" height="15" rx="7" fill="#ff9dbd"/><path d="M683 250h19m-7-4 7 4-7 4" stroke="#40223b" fill="none" stroke-linecap="round"/></g><path d="M455 315h296" stroke="#ffd284" stroke-width="4"/>
+ <text x="54" y="99" fill="#ffcf8a" font-family="system-ui,sans-serif" font-size="18" letter-spacing="4">LIT GNOSIS ARCADE</text>
+ <text x="47" y="183" fill="#fff2d9" font-family="Georgia,serif" font-size="74" font-weight="bold">RHYTHM</text><text x="49" y="248" fill="#fff2d9" font-family="Georgia,serif" font-size="63" font-weight="bold">OF THE SOUL</text>
+ <text x="55" y="306" fill="#99e5d9" font-family="system-ui,sans-serif" font-size="17" letter-spacing="3">LANTERN PULSE</text><text x="55" y="337" fill="#dfbaf0" font-family="system-ui,sans-serif" font-size="17" letter-spacing="3">CITADEL SYNCOPATION</text>
+</svg>
