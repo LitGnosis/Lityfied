@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Play free, no-account Klondike solitaire from Lit Gnosis with the original Illusion Breaker collector deck.">
+<meta name="robots" content="noindex,follow">
+<title>Lit Gnosis Solitaire | Lityfied</title>
+<link rel="icon" href="/games/lit-gnosis-solitaire/art/seal.webp" type="image/webp">
+<link rel="stylesheet" href="/games/lit-gnosis-solitaire/game.css">
+<script type="module" src="/games/lit-gnosis-solitaire/game.mjs"></script>
+</head>
+<body>
+<header class="top">
+ <a class="home" href="/play" aria-label="Back to the Lityfied arcade"><img src="/games/lit-gnosis-solitaire/art/seal.webp" alt="" width="29" height="32"> LITYFIED PLAY</a>
+ <div class="game-switch" aria-label="Game selection"><button type="button" data-view="solitaire" aria-pressed="true">Solitaire</button><button type="button" data-view="memory" aria-pressed="false">Memory</button></div>
+</header>
+<main id="main">
+ <section id="solitaire" aria-labelledby="game-title">
+  <div class="mast">
+   <div><p class="eyebrow">LIT GNOSIS // ILLUSION BREAKER</p><h1 id="game-title">Lit Gnosis Solitaire</h1><p class="sub">A traditional draw-one Klondike table, built around the original collector deck.</p></div>
+   <div class="mode" aria-label="Timing mode"><button type="button" data-mode="relaxed" aria-pressed="true">Relaxed</button><button type="button" data-mode="timed" aria-pressed="false">Timed</button></div>
+  </div>
+  <div class="toolbar" aria-label="Game controls">
+   <span id="deal-label" class="metric"></span><span id="score-label" class="metric">Score 0</span><span id="time-label" class="metric" hidden>0:00</span>
+   <label for="deal-number">Deal</label><select id="deal-number" aria-label="Choose a proven winnable deal"></select><button type="button" id="new-deal">Play deal</button><button type="button" id="replay">Restart</button><button type="button" id="undo">Undo</button><button type="button" id="hint">Hint</button><button type="button" id="pause" disabled>Pause</button><button type="button" data-screen aria-pressed="false">Full screen</button>
+  </div>
+  <section class="felt" aria-label="Solitaire table">
+   <div class="piles zones" id="top-row" aria-label="Draw, waste and four foundations"></div>
+   <div class="piles" id="columns" aria-label="Seven tableau columns"></div>
+   <div id="loss" class="win" hidden><p class="eyebrow">TIME EXPIRED</p><h2>This time the clock won.</h2><button type="button" id="loss-replay">Restart timed deal</button> <button type="button" id="loss-relaxed">Continue relaxed</button></div>
+   <div id="win" class="win" hidden><p class="eyebrow">TABLE CLEARED</p><h2>You broke the pattern.</h2><button type="button" id="next-deal">Play the next deal</button></div>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite">Draw from the stock or choose a face-up card.</p>
+  <details class="rules settings"><summary>Settings &amp; local save</summary><div class="settings-controls"><label for="time-limit">Timed round</label><select id="time-limit"><option value="5">5 minutes</option><option value="8">8 minutes</option><option value="12" selected>12 minutes</option><option value="20">20 minutes</option></select><button type="button" id="music" aria-pressed="false">Music off</button><button type="button" id="save">Save to device</button><button type="button" id="load">Resume saved deal</button></div><p>The optional save stays in this browser. No account, analytics or external audio. Music is off by default. Changing the time setting restarts the clock, not the cards.</p></details>
+  <details class="rules"><summary>How to play</summary>
+   <p>Move all 52 cards to four foundations, from Ace to King by suit. On the tableau, build downward, alternating red and black. Move a single card or an ordered stack. Empty columns take Kings only. Select the top card of the waste, or tap the stock to draw a new card. When the stock is empty, tap to recycle the waste in order. No jokers.</p>
+   <p>Tap or click a source, then a destination. You can also drag with touch or mouse, or use Tab and Enter. Escape clears a selection. A hint shows a legal move, not a guaranteed winning move after every choice. All 64 original starts have a verified winning path. Undo and restart are available.</p>
+   <p>Score: +10 to a foundation, +5 for revealing a card or moving from waste to tableau, −10 to move a foundation top back, and −5 per stock recycle. Timed mode starts a countdown on the first move. Use Pause anytime; running out of time stops play until you restart or continue in Relaxed mode. No scores or data leave the page.</p>
+  </details>
+ </section>
+ <section id="memory" aria-labelledby="memory-title" hidden>
+  <div class="mast"><div><p class="eyebrow">LIT GNOSIS // SOVEREIGNTY ORACLE</p><h1 id="memory-title" tabindex="-1">Oracle Memory</h1><p class="sub">Match eight reflection cards. Take a breath between turns.</p></div><div class="mode"><button id="memory-reset" type="button">Shuffle cards</button><button type="button" data-screen aria-pressed="false">Full screen</button></div></div>
+  <div class="felt memory-shell"><div class="memory-board" id="memory-board" aria-label="Sixteen memory cards"></div></div>
+  <p id="memory-status" class="status" role="status" aria-live="polite">Choose two cards to find a pair.</p>
+  <details class="rules"><summary>How to play</summary><p>Flip two cards at a time. Matching titles stay open. The cards are prompts for private reflection, not predictions or advice. Each new game is local to this tab.</p></details>
+ </section>
+</main>
+<footer class="bottom">LIT GNOSIS · STAY LIT. <a href="/play">Back to Arcade</a></footer>
+</body>
+</html>
