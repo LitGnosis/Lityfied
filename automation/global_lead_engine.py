@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 FIELDS = ("run_timestamp_cst","slot","country_region","category","lead_name",
-          "website_url","contact_email","pitch_subject","pitch_body","status","source_url","country_evidence_url")
+          "website_url","contact_email","pitch_subject","pitch_body","status","source_url","country_evidence_url","track")
 COUNTRIES = {"UK","France","Germany","Spain","Mexico","Brazil","Colombia","Argentina","Nigeria",
              "South Africa","Kenya","India","Japan","South Korea","Philippines","Australia","Canada"}
 MAIL = re.compile(r"(?<![-.\w])[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+", re.I | re.ASCII)
@@ -148,6 +148,26 @@ ANGLES = {
 # Keep draft-only invites separate from editorial reviews; the affiliate program
 # has no verified signup URL, terms, payout basis or effective date yet.
 PROMOTER_PITCHES = {
+    "broadcast": {
+        "en": ("Editorial TV or radio guest inquiry", "Would your team consider a remote editorial segment about {focus}? I can share relevant clips and a short segment outline on request. This is not a request to purchase airtime."),
+        "es": ("Propuesta editorial para televisión o radio", "¿Considerarían una participación editorial a distancia sobre {focus}? Puedo compartir clips relevantes y un breve esquema si les interesa. No estoy solicitando comprar tiempo de emisión."),
+        "pt": ("Sugestão de pauta para TV ou rádio", "Sua equipe consideraria uma participação editorial remota sobre {focus}? Posso compartilhar trechos relevantes e um breve roteiro se houver interesse. Não estou solicitando a compra de espaço na programação."),
+    },
+    "press": {
+        "en": ("Newspaper or magazine editorial pitch", "Would your desk consider a reported piece or written Q&A about {focus}? I can offer my firsthand experience as an independent publisher and share public material for fact-checking. I am not seeking paid placement or favorable coverage."),
+        "es": ("Propuesta editorial para prensa escrita", "¿Consideraría su redacción un reportaje o entrevista escrita sobre {focus}? Puedo aportar mi experiencia como editor independiente y compartir fuentes públicas para la verificación. No busco un espacio pagado ni cobertura favorable."),
+        "pt": ("Sugestão de pauta para jornal ou revista", "Sua redação consideraria uma reportagem ou entrevista por escrito sobre {focus}? Posso contribuir com minha experiência como editor independente e compartilhar fontes públicas para a checagem. Não busco espaço pago nem cobertura favorável."),
+    },
+    "agency": {
+        "en": ("No-upfront-cost partnership eligibility inquiry", "Does your team consider partnerships on {focus} that require no retainer, setup fee, ad spend, or paid placement? This is a fit check only; no commission rate, referral link, client data, or commercial commitment is offered."),
+        "es": ("Consulta sobre colaboración sin costo inicial", "¿Evalúan colaboraciones sobre {focus} sin anticipo, gastos de configuración, inversión publicitaria ni espacio pagado? Solo consulto por elegibilidad; no ofrezco una tasa de comisión, un enlace de afiliado, datos de clientes ni compromisos comerciales."),
+        "pt": ("Consulta sobre parceria sem custo inicial", "Vocês avaliam parcerias sobre {focus} sem mensalidade antecipada, taxa de implantação, investimento em anúncios ou espaço pago? É apenas uma consulta de elegibilidade; não ofereço comissão, link de afiliado, dados de clientes nem compromisso comercial."),
+    },
+    "podcast": {
+        "en": ("Editorial podcast guest inquiry", "Would your show consider a remote guest conversation about {focus}? I can send a short outline or two sample questions. This is an editorial guest inquiry, not a paid booking or request to promote a product."),
+        "es": ("Propuesta editorial para un pódcast", "¿Considerarían una conversación a distancia sobre {focus}? Puedo compartir un breve esquema o dos preguntas. Es una propuesta editorial, no una reserva pagada ni una solicitud para promocionar un producto."),
+        "pt": ("Sugestão de entrevista para podcast", "Seu programa consideraria uma conversa remota sobre {focus}? Posso enviar um breve roteiro ou duas perguntas. É uma proposta editorial, sem contratação paga ou pedido de promoção de produto."),
+    },
     "reviewer": {
         "en": ("Published-book review copy inquiry", "Would you consider an approved digital review copy of {title}, if available in your preferred format? Reading and reviewing are optional; there is no payment, commission, or expectation of coverage or a positive review."),
         "es": ("Consulta sobre un ejemplar de lectura", "¿Considerarían un ejemplar digital autorizado de {title}, si está disponible en el formato que prefieren? Leerlo o reseñarlo es opcional; no hay pago, comisión ni expectativa de cobertura o de una reseña favorable."),
@@ -163,6 +183,15 @@ PROMOTER_PITCHES = {
         "es": ("Consulta sobre lectura en familia", "¿Considerarían una charla sobre la lectura en voz alta de Lil Lit: Adventures from Lantern Valley para su público adulto de cuidadores? Si resulta útil, puedo confirmar por separado la disponibilidad de un ejemplar. No solicito datos de menores, seguimiento, compras, comisiones ni reseñas."),
         "pt": ("Consulta sobre leitura em família", "Vocês considerariam uma conversa sobre a leitura em voz alta de Lil Lit: Adventures from Lantern Valley para seu público adulto de cuidadores? Se for útil, posso confirmar separadamente se há um exemplar disponível. Não solicito dados de menores, rastreamento, compras, comissões ou resenhas.")
     }
+}
+PROMOTER_LABELS = {
+    "broadcast": "TV / radio producer",
+    "press": "Newspaper / magazine editor",
+    "agency": "Performance / affiliate agency",
+    "podcast": "Podcast host",
+    "reviewer": "Book reviewer",
+    "newsletter": "Newsletter writer",
+    "parenting": "Adult parenting publication",
 }
 STARTERS = {
     "en": ("Hello {name},", "I’m Joey Sosa, founder of Lit Gnosis."),
@@ -183,6 +212,8 @@ def promoter_pitch(entry):
     body = question.format(title=entry.get("title"), focus=entry["focus"])
     family = entry["track"] == "parenting"
     website = "https://lityfied.com/lil-lit" if family else "https://litgnosis.com"
+    if entry["track"] in {"broadcast", "agency"}:
+        website += "\nhttps://lityfied.com"
     return f"{subject} | {entry['name']}", f"{greeting.format(name=entry['name'])}\n\n{bio} {body}\n\nJoey Sosa (@JoeyGotMeLit)\n{website}"
 
 
@@ -334,7 +365,7 @@ def run(args):
                     except (ValueError,OSError,ET.ParseError): pass
                 subject,body=pitch(ep,source)
                 row=dict(zip(FIELDS,(now.isoformat(),slot,e["country"],lane,e["name"],e["website"],email,subject,body,
-                        "ROUTE_REVIEW_REQUIRED" if lane == "J" else "DRAFT_READY",source,e["country_evidence"])))
+                        "ROUTE_REVIEW_REQUIRED" if lane == "J" else "DRAFT_READY",source,e["country_evidence"],e.get("track", "") if lane == "J" else "")))
                 new.append(row);seen_url.add(h)
                 if email: seen_mail.add(email)
             except (ValueError,OSError): failures+=1
@@ -354,7 +385,7 @@ def run(args):
                 "Draft only. Check prior correspondence, jurisdiction, route, and approve the exact recipient and text before sending.",""]
         for r in new:
             blocks.extend([f"## {r['lead_name']} ({r['country_region']})","",
-                f"Lane: {DEAL_LANES.get(r['category'], r['category'])}",
+                f"Lane: {PROMOTER_LABELS.get(r['track']) or DEAL_LANES.get(r['category'], r['category'])}",
                 f"Verified source: {r['source_url']} | Location evidence: {r['country_evidence_url']}",
                 f"Route: {r['contact_email'] or 'Use published submission instructions only; review eligibility before contact'}","",
                 f"Subject: {r['pitch_subject']}","",r["pitch_body"],""])
@@ -436,7 +467,11 @@ def promoter_fixture_test():
             run(args)
         with (tmp/"leads_database.csv").open(encoding="utf-8") as fp:
             rows = list(csv.DictReader(fp))
-        assert len(rows) == 3 and all(r["status"] == "ROUTE_REVIEW_REQUIRED" and not r["contact_email"] for r in rows)
+        assert len(rows) == len(PROMOTER_PITCHES) and all(r["status"] == "ROUTE_REVIEW_REQUIRED" and not r["contact_email"] for r in rows)
+        assert {row["track"] for row in rows} == set(PROMOTER_PITCHES)
+        digest = (tmp/"LATEST_11AM_11PM_PITCHES.md").read_text(encoding="utf-8")
+        assert all(f"Lane: {label}" in digest for label in PROMOTER_LABELS.values())
+        assert "50%" not in digest
         assert not list((tmp/"outbox_drafts").glob("*.eml"))
 
 
@@ -495,4 +530,5 @@ if __name__=="__main__":
         sys.exit("Discovery never sends. Use the separate private reviewed-dispatch command if authorized.")
     if args.self_test: self_test()
     else: run(args)
+
 
