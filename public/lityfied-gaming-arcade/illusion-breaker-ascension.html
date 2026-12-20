@@ -45,7 +45,7 @@ const RULES={standard:'Align the elevated mirror anchor.',reveal:'Reveal the ele
 const W=896,H=450,KEY='lityfied.ascension.campaign.checkpoint.v2',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function newStage(i=0,difficulty=1,kelp=0){
  const m=MAP[i],hp=[125,100,85][difficulty];
- return {i,difficulty,relics:kelp,mode:'play',hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
+ return {i,difficulty,relics:kelp,mode:'play',safeX:49,safeY:345,hp,energy:50,combo:0,comboTimer:0,reveal:0,asc:0,x:49,y:345,vx:0,vy:0,ground:false,dir:1,roll:0,def:0,atk:0,inv:0,t:0,shots:[],effects:[],found:false,node:false,relay:false,crate:1,events:[], foes:m.e.map(([x,k])=>({x,y:k==='watch'?280:358,k,hp:k==='boss'?360:k==='guard'?80:48,max:k==='boss'?360:k==='guard'?80:48,cool:.9,stun:0,blink:0}))}
 }
 const tell=(s,t)=>s.events.push(t);
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;
@@ -75,7 +75,7 @@ function step(s,dt,h={},p={}){
  const m=MAP[s.i],old=s.y;s.vy+=1130*dt;s.y+=s.vy*dt;s.ground=false;
  const floors=[...(m.pits||[]).some(([a,b])=>s.x>a&&s.x<b)?[]:[[0,380,W]],...m.p,...(s.reveal?[[m.h-54,260,115]]:[]),...(s.route?[[m.h-102,323,206]]:[])];
  for(const [px,py,pw] of floors)if(s.x>=px&&s.x<=px+pw&&s.vy>=0&&old+16<=py+3&&s.y+16>=py){s.y=py-16;s.vy=0;s.ground=true;break}
- if(s.y>H+40){hurt(s,24);s.x=49;s.y=345;s.vy=0;}
+ if(s.ground&&!(m.pits||[]).some(([a,b])=>s.x>a-31&&s.x<b+31)){s.safeX=s.x;s.safeY=s.y;} if(s.y>H+40){hurt(s,24);s.x=s.safeX;s.y=s.safeY-3;s.vy=0;tell(s,'Recovered at the last stable ledge.');}
  if(p.j||p.k)attack(s,!!p.k);
  const [nx,ny]=NODES[s.i];
  if(p.e&&m.rule!=='standard'&&Math.hypot(s.x-110,s.y-364)<52){
