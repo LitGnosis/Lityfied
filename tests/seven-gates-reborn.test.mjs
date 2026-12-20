@@ -46,11 +46,14 @@ test('watchlight sigils require real jump sequences and grounded active beam cos
  const s=start(5);floor(s);walk(s,165);jumpTo(s,242);jumpTo(s,444);walk(s,602);floor(s);jumpTo(s,692);assert.ok(open(s),s.flags.join(','));exit(s);
 });
 test('the final enemy rotates multiple phases and can be defeated by real moves',()=>{
- const s=start(7);floor(s);const phases=new Set();
+ const s=start(7);const phases=new Set();
  for(let i=0;i<2400&&s.status==='playing'&&!open(s);i++){
-  const b=s.boss,dx=b.x+b.w/2-(s.p.x+14),want=Math.abs(dx)>70||Math.sign(dx)!==s.p.d;
+  const b=s.boss,dx=b.x+b.w/2-(s.p.x+14),distance=Math.abs(dx),sign=Math.sign(dx);
+  const approach=distance>69||sign!==s.p.d;
+  const direction=distance<45?-sign:approach?sign:0;
+  const jump=b.phase>1&&b.t%2.6>2.38;
   phases.add(b.phase);
-  step(s,{right:want&&dx>0,left:want&&dx<0,attack:i%19===0,jump:false});
+  step(s,{right:direction>0,left:direction<0,attack:i%19===0,jump});
  }
  assert.ok(open(s),'remaining boss HP: '+s.boss.hp+' / player HP '+s.p.hp);assert.deepEqual([...phases],[1,2,3]);exit(s);
 });
