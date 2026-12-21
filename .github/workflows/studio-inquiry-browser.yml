@@ -1,0 +1,58 @@
+name: Studio browser acceptance
+on:
+  push:
+    branches: [qa/studio-inquiry-browser-20261221]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --include=dev && npm run build
+      - name: Chromium tests for inquiry flow
+        run: |
+          npm install --prefix /tmp/qa --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          /tmp/qa/node_modules/.bin/playwright install chromium
+          npm run start -- --hostname 127.0.0.1 --port 3100 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:3100/commercial-studio.html >/dev/null && break; sleep 1; done
+          node <<'JS'
+          const {chromium}=require('/tmp/qa/node_modules/playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              for(const width of [320,390,768,1440]){
+                const p=await browser.newPage({viewport:{width,height:920}});
+                const errors=[];
+                p.on('pageerror',e=>errors.push(String(e)));
+                await p.goto('http://127.0.0.1:3100/commercial-studio.html');
+                await p.click('a[href="/studio-pilot/brief.html"]');
+                await p.waitForSelector('#plans button');
+                for(const [plan,terms,amount] of [['anime','deposit','398.50'],['franchise','full','1,422.15'],['skit','full','282.15'],['orbit','monthly','899.00']]){
+                  await p.fill('[name=brand]','A & B');
+                  await p.fill('[name=market]','Local teams');
+                  await p.fill('[name=goal]','Book a call');
+                  await p.click('#next');
+                  await p.selectOption('[name=plan]',plan);
+                  await p.click('#next');
+                  await p.click('#next');
+                  await p.selectOption('#main-terms, [name=terms]',terms);
+                  assert((await p.innerText('#summary')).includes(amount));
+                  assert((await p.getAttribute('#email','href')).startsWith('mailto:litgnosisllc@gmail.com?'));
+                  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                  for(let j=0;j<3;j++)await p.click('#back');
+                }
+                assert.deepEqual(errors,[]);
+                console.log('PASS',width);
+                await p.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
