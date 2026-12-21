@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:24px clamp(16px,5vw,60px) 64px;max-width:820px;background:radial-gradient(ellipse 95% 540px at top right,#34204a,transparent),#090910;color:#eae6f2;font:16px/1.55 system-ui}
+nav,form div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{margin-bottom:54px}a,small{color:#f0cf90}small{letter-spacing:.13em}
+h1,h2{font:clamp(34px,7vw,64px)/1.08 Georgia;color:#ffdc99;margin:16px 0}
+h2{font-size:31px}p{color:#cec7da}
+section{background:#181622;border:1px solid #473b47;border-radius:20px;padding:clamp(16px,4vw,32px);margin:24px 0}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:22px;font-weight:650}
+label,output{display:block;margin:16px 0}
+select,input,textarea,button,.gold{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid #675c72;background:#0f0c16;color:white;font:inherit;min-height:50px;margin-top:6px}
+textarea{min-height:100px}button,.gold{text-align:center;cursor:pointer;font-weight:700;flex:1;margin:12px 0 0;text-decoration:none}
+.gold{color:#180f20;background:linear-gradient(115deg,#ffe9a7,#dfaa51)}
+output{white-space:pre-wrap;overflow-wrap:anywhere;color:#94e7dd}
+:focus-visible{outline:3px solid #94e7dd;outline-offset:3px}
+[hidden]{display:none}

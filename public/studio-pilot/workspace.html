@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Studio sandbox</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="workspace.mjs"></script></head>
+<body><main><small>LITYFIED / INTERNAL QA ONLY</small><h1>Studio sandbox</h1>
+<p>Use test details only. No production orders or real payments.</p>
+<form><label>Temporary sandbox key<input type="password" required autocomplete="off" pattern="[0-9a-f]{64}"></label><button>View or refresh project</button></form>
+<output role="status"></output>
+<button hidden class="gold" id="pay">Open Stripe test checkout</button>
+<section hidden><label>Revision note<textarea maxlength="500"></textarea></label><button id="revise">Request revision</button></section></main></body></html>
