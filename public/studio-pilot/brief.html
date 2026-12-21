@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Build your brief • Lityfied</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="brief.mjs"></script></head>
+<body><nav><a href="/commercial-studio.html">← LITYFIED</a><a href="#agency">Agency partners</a></nav>
+<main><small>COMMERCIAL STUDIO　 /　 PROJECT PLANNER</small>
+<h1>Give your product<br>a role in the story.</h1>
+<p>Plan a single commercial or four episodes a month. Preview the price, then review the email before sending it. These are estimates. No booking, automatic enrollment or charge.</p>
+<section><form autocomplete="off">
+<fieldset><legend>01　 Brand & audience</legend>
+<label>Brand or agency<input name="brand" maxlength="80" required placeholder="Your brand"></label>
+<label>Market and audience<input name="market" maxlength="90" required placeholder="Country and intended viewers"></label>
+<label>What should viewers do next?<textarea required maxlength="200" name="goal" placeholder="Try the demo, visit a store, book a call…"></textarea></label>
+</fieldset>
+<fieldset hidden disabled><legend>02　 Production</legend>
+<label>Package<select name="plan"><optgroup label="One commercial"></optgroup><optgroup label="Brand Universe Monthly • proposed"></optgroup></select></label>
+<p id="scope"></p>
+<label>Visual direction<select name="look"><option>Cinematic anime</option><option>Stylized 3D</option><option>Character comedy</option><option>Original brand lore</option></select></label>
+</fieldset>
+<fieldset hidden disabled><legend>03　 Script & voice</legend>
+<label>Primary language<select name="language"><option>English</option><option>Spanish</option><option>Portuguese</option><option>French</option><option>Arabic</option><option>Hindi</option></select></label>
+<label>Opening line, voice direction or additional languages<textarea name="script" maxlength="260" required>Write it for me</textarea></label>
+<label>Agency reference, if applicable<input name="agency" maxlength="40" pattern="[A-Za-z0-9_-]+"></label>
+<p>Use only cleared material. Leave out confidential information, payment details and private files.</p>
+</fieldset>
+<fieldset hidden disabled><legend>04　 Review your request</legend>
+<label>Proposed terms<select name="terms"></select></label>
+<output id="summary" aria-live="polite"></output>
+<p>USD before applicable tax. Discounts, rights, delivery, capacity and monthly terms require written confirmation. No automatic enrollment.</p>
+<a id="email" class="gold">Open email draft</a>
+<button type="button" id="copy">Copy request</button>
+<p id="status" role="status"></p>
+</fieldset>
+<div><button type="button" id="back" hidden>Back</button><button id="next" class="gold">Continue</button></div>
+</form></section>
+<section><small>BRAND UNIVERSE MONTHLY</small><h2>One cast. Four new scenes.</h2>
+<p>Reuse your approved character and voice. Each proposed monthly plan includes one consolidated revision round.</p><div id="plans"></div></section>
+<section id="agency"><small>AGENCY PARTNERS</small><h2>Keep the client relationship.</h2>
+<p>Choose a referral or a white-label production team. Proposed 20% share of eligible collected production revenue on approved projects and renewals after discounts and refunds, excluding tax and pass-through charges. Written approval required. No self-referrals or stacked commissions.</p>
+<label>Preview agency earnings<select id="example"></select></label><output id="credit" aria-live="polite"></output>
+<a class="gold" href="mailto:litgnosisllc@gmail.com?subject=Lityfied%20agency%20application&amp;body=Agency%20and%20website%3A%0AMarket%3A%0AReferral%20or%20white-label%3A%0AFirst%20project%20type%3A">Request partner terms</a></section>
+<p>Prefer webmail? Copy your request to litgnosisllc@gmail.com.</p>
+<noscript>Enable JavaScript for the calculator or contact the studio by email.</noscript></main></body></html>
