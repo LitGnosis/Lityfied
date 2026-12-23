@@ -153,12 +153,20 @@ const nextConfig: NextConfig = {
     { source: '/ai-studio/model-runtime/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/pose-capture/vendor/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
-    ...['/creator-lab/commercial-workflow.html', '/creator-lab/localization.html', '/creator-lab/graphics-workflow.html'].map(source => ({source,headers:[
+    ...['/creator-lab/commercial-workflow.html', '/creator-lab/localization.html', '/creator-lab/graphics-workflow.html', '/creator-lab/screenplay.html'].map(source => ({source,headers:[
       { key:'Content-Security-Policy', value:"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key:'Permissions-Policy', value:'camera=(), microphone=(), geolocation=(), payment=()' },
       { key:'Referrer-Policy', value:'no-referrer' },
       { key:'Cache-Control', value:'no-store' },
     ] })),
+    { source: '/creator-lab/longform-tools/:path*', headers: [
+      { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+      { key: 'Content-Disposition', value: 'attachment' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Content-Security-Policy', value: "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] },
+    { source: '/creator-lab/longform-tools/Lityfied_Local_Film_Production_Pack.zip', headers: [{ key: 'Content-Type', value: 'application/zip' }, { key: 'Content-Disposition', value: 'attachment; filename=Lityfied_Local_Film_Production_Pack.zip' }] },
     // The local planning tool handles unpublished working data; no form
     // submission or browser connect capability is necessary.
     { source: '/creator-lab/production.html', headers: [
