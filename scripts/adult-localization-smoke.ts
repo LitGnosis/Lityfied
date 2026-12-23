@@ -56,11 +56,11 @@ assert.ok(!family.includes('/universe/studio-front/premium-home.css'));
 assert.ok(root.includes('href="/rights" data-home-copy="license"'));
 assert.ok(root.includes('href="/commercial-studio.html" data-home-copy="hire"'));
 assert.ok(root.includes('href="/watch"'));
-assert.ok(root.includes('An independent story studio: original films, games and books from one universe.'));
+assert.ok(root.includes('An independent entertainment studio creating original films, animation, games, books and interactive experiences from the Lit Gnosis Universe.'));
 for (const [,slug] of pages) {
   const html = slug && isAdultHomeLocale(slug) ? renderLocalizedHome(root, slug) : root;
   const menu = html.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1] || '';
-  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/watch','/play','/books','/shop','/deals']);
+  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/watch','/play','/books','/creator-lab/landing.html','/shop','/deals']);
   assert.ok(html.indexOf('id="partner-showreel-title"') < html.indexOf('id="home-development"'));
   assert.ok(html.indexOf('id="home-development"') < html.indexOf('data-open-screening'));
 }

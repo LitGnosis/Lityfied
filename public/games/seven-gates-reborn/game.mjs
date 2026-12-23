@@ -14,7 +14,7 @@ const txt=(id,value)=>{const n=$(id);if(n.textContent!==String(value))n.textCont
 function beep(k){if(!sound||!audio||!tones[k])return;const n=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
  n.frequency.value=tones[k];n.type=k==='hurt'?'triangle':'sine';
  g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);n.connect(g);g.connect(audio.destination);n.start(t);n.stop(t+.17);}
-function persist(){try{localStorage.setItem(storeKey,JSON.stringify(progress));}catch{}}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(progress));txt('save-state','Saved locally · '+progress.completed+' / 7 gates cleared');return true;}catch{txt('save-state','Storage unavailable · progress cannot survive a reload');return false;}}
 function input(k,v){held[k]=v;if(v)pulse[k]=true;}
 function release(){for(const k of Object.keys(held))held[k]=false;for(const k of Object.keys(pulse))pulse[k]=false;for(const b of document.querySelectorAll('[data-input]'))b.setAttribute('aria-pressed','false');}
 function ui(){
@@ -67,6 +67,8 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{const k=keys[e.key]||keys[e.key.toLowerCase()];if(k)input(k,false);});
 window.addEventListener('blur',()=>{release();if(playing)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){release();if(playing)pause();}});
+$('reset-progress').addEventListener('click',()=>{if(!confirm('Erase all unlocked gates, shards and upgrades on this browser?'))return;Object.assign(progress,structuredClone(EMPTY));persist();begin(1);});
 for(const b of document.querySelectorAll('[data-input]')){
  const k=b.dataset.input;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!playing)return;b.setPointerCapture(e.pointerId);input(k,true);b.setAttribute('aria-pressed','true');});
@@ -155,4 +157,4 @@ function frame(t){
  }
  ui();world();requestAnimationFrame(frame);
 }
-shelf();panel('GATE '+s.level,s.gate.name,s.gate.text,'Awaken');requestAnimationFrame(frame);
+persist();shelf();panel('GATE '+s.level,s.gate.name,s.gate.text,progress.completed>0?'Resume next unlocked gate':'Awaken');requestAnimationFrame(frame);

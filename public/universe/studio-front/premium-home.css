@@ -25,7 +25,7 @@
 .metal-home .studio-showreel figcaption{display:flex;flex-direction:column;gap:.7rem;padding:.45rem}
 .metal-home .studio-showreel strong{font-size:clamp(1.25rem,2.4vw,2rem)}
 @media(max-width:760px){.metal-home .studio-showreel{grid-template-columns:1fr}}
-/* Concise, studio-first front door. The top navigation is only five direct destinations. */
+/* Concise, studio-first front door. The top navigation is only six direct destinations. */
 .metal-home .hero h1{font-size:clamp(2.8rem,6vw,5.8rem)}
 .metal-home .hero .lede{max-width:46ch}
 .metal-home .hero .studio-showreel{display:block;margin:0}
@@ -45,3 +45,5 @@
 @media(max-width:760px){.metal-home .development-grid{grid-template-columns:1fr}.metal-home .mast nav{justify-content:space-between;gap:.15rem}.metal-home .mast nav a{white-space:normal;text-align:center}}
 
 .episode-premiere{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,3vw,2rem);padding-block:1.5rem}.episode-premiere figure{margin:0}.episode-premiere img{width:100%;height:auto;display:block;border-radius:.7rem;border:1px solid #705b75}.episode-premiere h2{font-size:clamp(1.65rem,3.5vw,3rem);line-height:1.1;margin:.5rem 0 1rem}.episode-premiere .eyebrow{white-space:normal}@media(max-width:680px){.episode-premiere{grid-template-columns:1fr}}
+
+.metal-home .studio-tagline{font-size:clamp(1.1rem,2.1vw,1.65rem);font-weight:750;color:#f4ce82;margin:.3rem 0 .7rem;line-height:1.25}.metal-home .mast nav{flex-wrap:wrap}.metal-home .mast nav a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}

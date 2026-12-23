@@ -25,8 +25,8 @@ def main():
             assert landing.goto(origin+'/universe/arcade.html').status==200
             landing.get_by_role('link',name='Explore the game licensing & press kit').click()
             assert landing.url.endswith('/universe/arcade-partners.html')
-            assert landing.locator('main article').count()==3
-            for item in landing.locator('main article').all():
+            assert landing.locator('#titles article').count()==5 and landing.locator('.business-path').count()==4
+            for item in landing.locator('#titles article').all():
                 img=item.locator('img')
                 img.scroll_into_view_if_needed()
                 img.evaluate("(img) => img.decode()")
@@ -34,9 +34,10 @@ def main():
                 for link in item.locator('a[href^="/"]').all():
                     assert landing.request.get(origin+link.get_attribute('href')).ok
                 assert item.locator('a[href^="mailto:"]').count()==1
+            assert landing.locator('.business-path a[href^="mailto:"]').count()==4
             assert landing.request.get(origin+'/universe/assets/gameplay/arcade-press-kit.txt').ok
             assert landing.evaluate('document.documentElement.scrollWidth')<=landing.viewport_size['width']+2
-            results.append({'game':'Arcade partner kit','viewport':'390×844 touch emulation' if mobile else '1440×900 desktop','result':'PASS','evidence':'Adult lobby link, three captures, demo and download routes, three licensing email links, press kit and width verified.'})
+            results.append({'game':'Arcade partner kit','viewport':'390×844 touch emulation' if mobile else '1440×900 desktop','result':'PASS','evidence':'Adult lobby link, five captures, demo and download routes, five licensing email links, four commercial inquiry paths, press kit and width verified.'})
             landing.close()
             for name,path,target in [
                 ('crystal-awakening','/games/crystal-awakening/index.html','#board'),
