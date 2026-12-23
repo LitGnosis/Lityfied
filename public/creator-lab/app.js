@@ -101,10 +101,10 @@ async function aiStoryboard(){
   }catch(e){toast('AI service unavailable: '+e.message,true);cloudControls()}finally{button.disabled=false}
 }
 cloudActive=false;
-$('#cloudConnect').textContent='Open private AI studio';
-$('#cloudConnect').onclick=()=>location.assign('https://lityfied-growth-live-api-5697.onrender.com/unified');
+$('#cloudConnect').textContent='Open local production planner';
+$('#cloudConnect').onclick=()=>location.assign('/creator-lab/production.html');
 $('#cloudRecovery').hidden=true;$('#cloudRestore').hidden=true;$('#aiStoryboard').hidden=true;
-cloudLabel('Local projects stay on this device. Export a backup before moving to the private studio.');
+cloudLabel('Local storyboard projects stay on this device. Hosted cloud and generation are in development.');
 const initialTool=new URLSearchParams(location.search).get('tool');if(['home','library','story','poster','teaser'].includes(initialTool))show(initialTool);
 if(new URLSearchParams(location.search).get('start')==='1'){if(current())show('story');else openNew();}
 if(location.hash.startsWith('#storyboard=')){const fragment=location.hash.slice(12);history.replaceState(null,'',location.pathname+location.search);try{if(fragment.length>120000)throw Error('Storyboard exceeds import limit');const text=decodeURIComponent(fragment);const obj=JSON.parse(text);if(obj.kind!=='lityfied-project'||!obj.project||!Array.isArray(obj.project.shots))throw Error('Invalid storyboard');if(confirm('Import this AI storyboard as a new local project?'))importFile(new Blob([text],{type:'application/json'})).then(()=>{if(current())show('story')});}catch(e){toast('Storyboard import failed: '+e.message,true);}}

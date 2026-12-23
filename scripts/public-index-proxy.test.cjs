@@ -18,6 +18,8 @@ function call(path='/licensing',opts={}){
 const noindex=r=>r.headers.get('X-Robots-Tag')==='noindex, nofollow';
 test('canonical international endpoints are indexable only for exact signed-out GET and HEAD',()=>{
  assert.equal(new Set(fromSitemap).size,fromSitemap.length,'Duplicate sitemap canonical');
+ for(const canonical of fromSitemap) assert.equal(noindex(call(canonical)),false,'Sitemap public URL is blocked by noindex: '+canonical);
+ assert.ok(noindex(call('/certify')),'Non-operational certification stays available but out of search promotion');
  const rollout = ['/','/books','/guild','/invest','/channel-matrix.html','/es','/pt','/fr','/hi','/ja','/universe/continuum.html','/es/continuum','/pt/continuum','/fr/continuum','/hi/continuum','/ja/continuum'];
  for (const required of rollout) assert.ok(fromSitemap.includes(required),required);
  for(const path of rollout)for(const method of ['GET','HEAD']){
