@@ -86,6 +86,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/universe/watch-programming-episode-one.html",
   "/universe/watch-vespera-seventh-window.html",
   "/commercial-studio.html",
+  "/universe/branded-worlds/index.html",
   "/universe/arcade.html",
   "/universe/arcade-partners.html",
   "/universe/signal-runner.html",

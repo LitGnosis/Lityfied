@@ -214,6 +214,8 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
   }
   const partnerCta = {es:"Colabora con nosotros",pt:"Seja nosso parceiro",fr:"Devenez notre partenaire",hi:"हमारे साथ साझेदारी करें",ja:"提携のご相談",ar:"تعاون معنا",de:"Partner werden",ko:"파트너십 문의",id:"Bermitra dengan kami"} as const;
   html = html.replace('data-home-copy="partnerCta">Partner with us', 'data-home-copy="partnerCta">' + escapeHTML(partnerCta[locale]));
+  const businessNav = {es:"Empresas",pt:"Empresas",fr:"Entreprises",hi:"व्यवसाय",ja:"法人向け",ar:"الأعمال والشركات",de:"Unternehmen",ko:"기업 고객",id:"Bisnis & Perusahaan"} as const;
+  html = html.replace('data-home-copy="businessNav">Business &amp; Enterprise', 'data-home-copy="businessNav">' + escapeHTML(businessNav[locale]));
   const canonical = origin + path;
   const title = "Lityfied Studio | " + identity;
   const replacements = [
