@@ -392,7 +392,8 @@ export function initAnimation(root){
       assert(blob.size>0,'The recorder returned an empty file.');
       resultUrl=URL.createObjectURL(blob);const video=make('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=resultUrl;
       const a=make('a','Download recorded '+format.label,'la-btn');a.href=resultUrl;a.download=slug(p.title)+'-'+canvas.width+'x'+canvas.height+'.'+format.ext;
-      output.append(make('h3','Review the actual recorded file · '+dimensions),video,a,
+      const edit=make('a','Open in Lityfied Cut (download & import this file)','la-btn');edit.href='/creator-lab/editor';
+      output.append(make('h3','Review the actual recorded file · '+dimensions),video,a,edit,
         make('p','Native Canvas output '+dimensions+' · '+profile.fps+' fps capture target · '+frameCount+' frame draws · '+(frameWork/Math.max(frameCount,1)).toFixed(1)+' ms average draw; '+frameWorst.toFixed(0)+' ms slowest. Actual encoded frames and timing depend on the browser and device.'),
         make('p','Review-cut only. Check playback, audio, captions and rights before external delivery or publication. No automatic posting.'));
       if(format.reason)output.append(make('p',format.reason,'la-note'));

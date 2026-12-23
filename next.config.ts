@@ -160,6 +160,11 @@ const nextConfig: NextConfig = {
     { source: '/ai-studio/model-runtime/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/pose-capture/vendor/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    { source: '/creator-lab/editor/index.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ] },
     ...['/creator-lab/commercial-workflow.html', '/creator-lab/localization.html', '/creator-lab/graphics-workflow.html', '/creator-lab/screenplay.html', '/creator-lab/campaign-kit.html', '/creator-lab/carousel-workflow.html'].map(source => ({source,headers:[
       { key:'Content-Security-Policy', value:"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key:'Permissions-Policy', value:'camera=(), microphone=(), geolocation=(), payment=()' },
@@ -300,6 +305,7 @@ const nextConfig: NextConfig = {
     { source: '/sell-sheet', destination: 'https://litgnosis.com/sell-sheet', permanent: true },
     { source: '/universe', destination: '/universe.html', permanent: true },
     { source: '/glowville-game.html', destination: 'https://litgnosis.com/glowville-game.html', permanent: false },
+    { source: '/creator-lab/editor', destination: '/creator-lab/editor/index.html', permanent: false },
     { source: '/creator-lab', destination: '/creator-lab/landing.html', permanent: true },
     { source: '/universe/creator-lab.html', destination: '/creator-lab/landing.html', permanent: true },
     { source: '/read', destination: '/universe/tales.html', permanent: false },
