@@ -23,6 +23,6 @@ Proposed paid entitlement features are tested only with isolated synthetic accou
 
 - Verified English compact text generation and semantic note ranking with pinned, user-imported model files, actual local browser WASM inference. Downloads must be selected manually. No Qwen or multilingual generation claim.
 - Verified English-only neural narration and model-timed transcription with pinned user-provided packs. Bounded text/recording sizes; pronunciation and captions require review.
-- Real desktop and mobile WebGL 3D scene editing and animated GLB export. Camera remains denied.
+- Real desktop and mobile WebGL 3D scene editing and animated GLB export. Camera remains denied on the 3D workspace; a separate adult consent-gated local body-capture workspace is verified with virtual-camera input and a manually selected model.
 - Oracle Wars two-human pass-and-play; no cloud matchmaking, hosted accounts or multiplayer server.
 - Isolated hosted-identity and Stripe settlement review tests, plus default-disabled image quota code, are not deployed or enabled endpoints.
