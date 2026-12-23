@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Record your offer | Lityfied Studio</title>
+<link rel="stylesheet" href="/record-offer/record.css">
+<script src="/record-offer/record.js" defer></script>
+</head>
+<body>
+<main>
+<nav aria-label="Workspace navigation"><a href="/ai-studio?tool=audio">Return to AI Studio audio workspace</a></nav>
+<p class="eyebrow">LITYFIED STUDIO · PRIVATE AUDIO TOOL</p>
+<h1>Record your offer.</h1>
+<p class="intro">Capture up to 15 seconds of your own voice to introduce your product, service or idea. Your microphone starts only when you choose Record and approve the browser prompt.</p>
+<section aria-labelledby="record-heading">
+<h2 id="record-heading">Your local recording</h2>
+<p>Practice: say who you help, what you offer and the next step in one short sentence.</p>
+<label class="consent"><input type="checkbox" id="consent"> I have permission to capture this audio, and I want to use my microphone now.</label>
+<p id="timer" aria-label="Remaining recording time">15 seconds remaining</p>
+<div class="controls">
+<button id="start" disabled type="button">Record</button>
+<button id="stop" disabled type="button">Stop</button>
+<button id="reset" disabled type="button">Clear recording</button>
+</div>
+<p id="status" role="status" aria-live="polite">Nothing recorded yet.</p>
+<audio id="preview" controls preload="metadata" hidden aria-label="Listen to recording"></audio>
+<a id="download" hidden download>Download recording</a>
+<p class="fine">Only one take is retained in temporary page memory. Changing tabs stops capture, leaving this page clears it. A downloaded file stays on your device. No uploads, cloud services, automatic transcripts, or browser storage. Use the AI Studio audio workspace to manually import your downloaded audio if you choose. Format depends on browser support.</p>
+</section>
+</main>
+</body></html>
