@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#100d1c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>30-second commercial builder | Lityfied Studio</title><link rel="canonical" href="https://lityfied.com/creator-lab/commercial-workflow.html">
+<link rel="icon" href="/creator-lab/icon.svg"><link rel="stylesheet" href="/creator-lab/commercial-workflow.css"><script type="module" src="/creator-lab/commercial-workflow.js"></script>
+</head><body><a class="skip" href="#main">Skip to workspace</a><header><a href="/creator-lab/landing.html" data-copy="back">← Creator Lab</a><p>LITYFIED STUDIO</p></header>
+<main id="main"><h1 data-copy="title">30-second commercial builder</h1><p class="lede" data-copy="intro"></p><p class="notice" data-copy="private"></p>
+<section class="panel" aria-label="Commercial brief">
+<div class="fields"><label><span data-copy="language">Language</span><select id="language"></select></label><label><span data-copy="aspect">Aspect ratio</span><select id="aspect"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></label><label><span data-copy="style">Visual style</span><select id="style"></select></label></div>
+<label><span data-copy="brand">Brand or product name</span><input id="brand" maxlength="100" required autocomplete="off" dir="auto"></label>
+<div class="fields copy-fields"><label><span data-copy="hook">Hook</span><textarea id="hook" rows="3" maxlength="240" required autocomplete="off" dir="auto"></textarea></label><label><span data-copy="offer">Offer</span><textarea id="offer" rows="3" maxlength="240" required autocomplete="off" dir="auto"></textarea></label><label><span data-copy="cta">Call to action</span><textarea id="cta" rows="3" maxlength="240" required autocomplete="off" dir="auto"></textarea></label></div>
+<p data-copy="copyNote" class="small"></p><div class="actions"><button id="build" type="button" class="primary" data-copy="build">Build 30-second storyboard</button><button id="reset" type="button" data-copy="reset">Clear plan and inputs</button></div>
+</section>
+<p id="status" role="status" aria-live="polite" class="notice"></p>
+<section id="result" class="panel" hidden><h2 data-copy="plan">Editable shot plan</h2><p id="runtime" class="runtime" aria-live="polite"></p><div id="shots"></div><div class="actions"><button id="txt" type="button" data-copy="txt">Download production TXT</button><button id="json" type="button" class="primary" data-copy="json">Download animation project JSON</button></div></section>
+<section class="panel"><h2 data-copy="workflow">From storyboard to video</h2><ol id="steps"></ol><a class="button" href="/ai-studio?tool=animation" data-copy="open">Open local animation editor ↗</a></section>
+<noscript><p class="notice">Enable JavaScript to generate and edit the local storyboard; no external service is required.</p></noscript>
+</main><footer data-copy="footer">Lityfied Studio • Local commercial production planning only</footer>
+</body></html>

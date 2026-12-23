@@ -4,6 +4,8 @@ const LIMIT = 120, MAX_SCENES = 12, MAX_IMAGE = 3 * 1024 * 1024, MAX_AUDIO = 12 
 const MAX_PROJECT = 24 * 1024 * 1024;
 const THEMES = ['cosmic', 'lantern', 'geometric'];
 const MOVES = ['push', 'pan', 'still'];
+const LOOKS = ['original','amber','noir','twilight'];
+const CAPTION_STYLES = ['classic','cinema','settle'];
 const SHAPES = ['16:9', '9:16', '1:1'];
 const MIME_IMAGE = /^(image\/(?:png|jpeg|webp))$/i;
 const MIME_AUDIO = /^(audio\/(?:mpeg|mp3|wav|x-wav|wave|ogg|webm|aac|mp4|x-m4a|flac))$/i;
@@ -22,9 +24,18 @@ function hdEligibility(){
   if (Number.isFinite(navigator.deviceMemory)&&navigator.deviceMemory<4) return 'Reported device memory below 4 GB';
   return '';
 }
-function recordingProfile(requested){
-  const webm=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus');
-  const reason=requested==='1080'?(hdEligibility()||(!webm?'VP8 WebM encoder unavailable':'')):'';
+// Do not infer an AAC encoder from generic MP4 support. Never drop an
+// optional soundtrack to produce a nominal MP4 or rename a WebM file.
+export function recordingFormat(preferred,hasAudio,supported){
+  const webm=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(supported);
+  const mp4=(hasAudio?['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2']:['video/mp4;codecs=avc1','video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.42E01E']).find(supported);
+  if((preferred==='mp4'||preferred==='auto')&&mp4)return {mime:mp4,label:'MP4',ext:'mp4',reason:''};
+  if(webm)return {mime:webm,label:'WebM',ext:'webm',reason:(preferred==='mp4'||preferred==='auto')?(hasAudio?'Native H.264/AAC unavailable; soundtrack preserved in WebM.':'Native H.264 MP4 unavailable; WebM selected.'):''};
+  if(mp4)return {mime:mp4,label:'MP4',ext:'mp4',reason:'Native WebM unavailable; MP4 selected.'};
+  return null;
+}
+function recordingProfile(requested,format){
+  const reason=requested==='1080'?(hdEligibility()||(format.ext==='webm'&&!format.mime.includes('vp8')?'VP8 WebM encoder unavailable':'')):'';
   return {quality:reason?'720':requested,fps:requested==='1080'&&!reason?12:24,reason};
 }
 export function animationDuration(project){ return project.scenes.reduce((n,s)=>n+s.seconds,0); }
@@ -43,7 +54,7 @@ export function validateAnimationProject(raw){
   assert(raw?.schema===SCHEMA&&raw.version===1,'Unsupported storyboard project file.');
   assert(Array.isArray(raw.scenes)&&raw.scenes.length>=1&&raw.scenes.length<=MAX_SCENES,'Use one to twelve scenes.');
   const p={schema:SCHEMA,version:1,title:clip(raw.title,100)||'Untitled original story',
-    shape:option(raw.shape,SHAPES),quality:option(String(raw.quality),['720','1080']),burnCaptions:raw.burnCaptions!==false,
+    shape:option(raw.shape,SHAPES),quality:option(String(raw.quality),['720','1080']),burnCaptions:raw.burnCaptions!==false,look:option(raw.look,LOOKS),captionStyle:option(raw.captionStyle,CAPTION_STYLES),
     scenes:raw.scenes.map((s,i)=>{
       assert(s&&typeof s==='object','Invalid scene '+(i+1));
       assert(Number.isInteger(s.seconds)&&s.seconds>=1&&s.seconds<=20,'Each scene must be 1–20 seconds.');
@@ -108,6 +119,15 @@ function wrap(ctx,text,max,maxLines=3){
   }
   if(line&&out.length<maxLines)out.push(line);return out.slice(0,maxLines);
 }
+function applyCinematicLook(ctx,w,h,look){
+  if(look==='original'||!LOOKS.includes(look))return;
+  // Two fixed color stops; standard Canvas compositing, no readback or per-pixel
+  // resampling. This grades the existing scene, not its text or source file.
+  const grade=ctx.createLinearGradient(0,h, w,0);
+  const tones=look==='amber'?['rgba(36,54,73,.22)','rgba(235,163,70,.21)']:look==='noir'?['rgba(14,14,25,.40)','rgba(76,83,100,.15)']:['rgba(23,40,82,.29)','rgba(165,82,171,.19)'];
+  grade.addColorStop(0,tones[0]);grade.addColorStop(1,tones[1]);
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle=grade;ctx.fillRect(0,0,w,h);ctx.restore();
+}
 function paintFrame(ctx,w,h,project,images,seconds) {
   let base=0,i=0;
   for(;i<project.scenes.length-1;i++){if(seconds<base+project.scenes[i].seconds)break;base+=project.scenes[i].seconds;}
@@ -149,14 +169,33 @@ function paintFrame(ctx,w,h,project,images,seconds) {
       ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,m*.014,0,Math.PI*2);ctx.fill();ctx.restore();
     }
   }
+  applyCinematicLook(ctx,w,h,project.look);
   const vignette=ctx.createLinearGradient(0,0,0,h);vignette.addColorStop(0,'rgba(5,4,12,.65)');vignette.addColorStop(.31,'rgba(5,4,12,0)');vignette.addColorStop(.62,'rgba(5,4,12,0)');vignette.addColorStop(1,'rgba(5,4,12,.84)');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fcf6eb';ctx.font='600 '+Math.floor(m*.048)+'px sans-serif';
   const title=wrap(ctx,scene.title,w*.84,2);title.forEach((line,j)=>ctx.fillText(line,cx,h*.1+j*m*.055));
   ctx.font='500 '+Math.floor(m*.031)+'px sans-serif';
   if(project.burnCaptions&&scene.caption.trim()){
-    const lines=wrap(ctx,scene.caption,w*.82,4), step=m*.046, boxH=lines.length*step+m*.035;const top=h*.89-boxH;
-    ctx.fillStyle='rgba(0,0,0,.73)';ctx.fillRect(w*.06,top,w*.88,boxH);
-    ctx.fillStyle='#fff';lines.forEach((line,j)=>ctx.fillText(line,cx,top+m*.032+j*step));
+    if(project.captionStyle==='classic'){
+      const lines=wrap(ctx,scene.caption,w*.82,4), step=m*.046, boxH=lines.length*step+m*.035;const top=h*.89-boxH;
+      ctx.fillStyle='rgba(0,0,0,.73)';ctx.fillRect(w*.06,top,w*.88,boxH);
+      ctx.fillStyle='#fff';lines.forEach((line,j)=>ctx.fillText(line,cx,top+m*.032+j*step));
+    }else{
+      // Reflow all caption words into a safe area; never use a typewriter that
+      // hides content or claims synchronization with speech. A four-pixel-like
+      // settling offset is scene-time driven and fully readable from frame one.
+      let font=Math.floor(m*.037),lines=[];
+      const caption=scene.caption.trim().replace(/\s+/gu,' '),minFont=Math.max(10,Math.floor(m*.018));
+      for(let n=0;n<5;n++){
+        ctx.font='600 '+font+'px sans-serif';lines=wrap(ctx,caption,w*.78,256);
+        if(lines.length<=6||font<=minFont||n===4)break;
+        font=Math.max(minFont,Math.min(font-1,Math.floor(font*Math.sqrt(6/lines.length))));
+      }
+      const step=font*1.28,boxH=lines.length*step+m*.032,settle=project.captionStyle==='settle'?Math.max(0,1-(seconds-base)/.28)**2*m*.008:0;
+      const top=h*.89-boxH+settle;
+      ctx.fillStyle='rgba(5,5,13,.90)';ctx.fillRect(w*.07,top,w*.86,boxH);
+      ctx.fillStyle=color;ctx.fillRect(w*.07,top,Math.max(2,m*.004),boxH);
+      ctx.fillStyle='#fff';lines.forEach((line,j)=>ctx.fillText(line,cx,top+m*.016+step*.5+j*step));
+    }
   }
   ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,h-7,w,7);ctx.fillStyle=color;ctx.fillRect(0,h-7,w*Math.min(1,seconds/animationDuration(project)),7);
 }
@@ -164,6 +203,7 @@ function maxTotalOrThrow(p){assert(animationDuration(p)<=LIMIT,'Storyboard canno
 export function initAnimation(root){
   if(!(root instanceof Element))throw Error('Animation editor requires a root element.');
   root.replaceChildren();root.classList.add('la-studio');
+  let exportFormat='auto';
   let project=example(),rendering=false,loading=false,abort=false,previewId=0,resultUrl='',position=0;
   const images=new Map();
   const head=make('header',null,'la-head');
@@ -212,10 +252,21 @@ export function initAnimation(root){
     const name=textInput(project.title,100,v=>change(()=>{project.title=clip(v,100)||'Untitled original story';}));
     const shape=sel([['16:9','16:9 landscape'],['9:16','9:16 portrait'],['1:1','1:1 square']],project.shape,v=>change(()=>project.shape=v));
     const quality=sel([['720','720p / square 720'],['1080','1080p / square 1080 (desktop; 12 fps target)']],project.quality,v=>change(()=>project.quality=v));
+    const formats=sel([['auto','Automatic (best supported native format)'],['webm','WebM (browser-compatible)'],['mp4','MP4 (H.264; AAC required for soundtrack)']],exportFormat,v=>{exportFormat=v;refreshFormatNote();});
+    const formatNote=make('p','','la-note');
+    function refreshFormatNote(){
+      const selected=typeof MediaRecorder!=='undefined'&&typeof MediaRecorder.isTypeSupported==='function'?recordingFormat(exportFormat,!!project.audio,v=>MediaRecorder.isTypeSupported(v)):null;
+      renderBtn.textContent=selected?'Render real '+selected.label+' video':'Render local video';
+      formatNote.textContent=selected?(selected.reason||('Native '+selected.label+' encoder available. '+(project.audio?'Soundtrack included.':'Silent export.'))):'No supported native encoder; JSON and SRT exports remain available.';
+    }
+    refreshFormatNote();
+    const look=sel([['original','Original'],['amber','Amber / teal cinema'],['noir','Noir / slate'],['twilight','Twilight / violet']],project.look,v=>change(()=>project.look=v));
+    const captionLook=sel([['classic','Classic'],['cinema','Cinema · contrast panel'],['settle','Cinema · gentle scene entrance']],project.captionStyle,v=>change(()=>project.captionStyle=v));
+    const styleNote=make('p','Optional color looks grade the canvas only. Cinema captions use scene timing, not speech recognition or lip-sync. Original assets stay untouched.','la-note');
     const burn=make('input');burn.type='checkbox';burn.checked=project.burnCaptions;burn.addEventListener('change',()=>change(()=>project.burnCaptions=burn.checked));
     const audio=make('input');audio.type='file';audio.accept='audio/*';audio.addEventListener('change',async()=>{const f=audio.files?.[0];audio.value='';if(!f)return;busy(true);try{const next=await fileToData(f,MAX_AUDIO,MIME_AUDIO);validateAnimationProject({...project,audio:next});project.audio=next;rebuild();status.textContent='Audio selected: '+next.name+'. Audio is included in the render, not the visual-only preview.';}catch(e){report(e);}finally{busy(false);}});
     const soundLabel=make('p',project.audio?'Soundtrack: '+project.audio.name:'No soundtrack selected (silent render).');
-    form.append(label('Project title',name),label('Aspect ratio',shape),label('Resolution',quality),label('Burn scene captions into video',burn),
+    form.append(label('Project title',name),label('Aspect ratio',shape),label('Resolution',quality),label('Video format',formats),formatNote,label('Color look',look),label('Caption style',captionLook),styleNote,label('Burn scene captions into video',burn),
       label('Optional cleared soundtrack / narration (12 MB max)',audio),soundLabel,btn('Remove soundtrack',()=>{project.audio=null;rebuild();}));
     scenes.replaceChildren();
     project.scenes.forEach((s,i)=>{
@@ -248,15 +299,16 @@ export function initAnimation(root){
     if(rendering||loading)return;
     if(!rights.checked)return report(Error('Confirm usage rights before rendering.'));
     if(!canvas.captureStream||typeof MediaRecorder==='undefined')return report(Error('This browser cannot record Canvas video. Try a recent Chrome, Edge or Firefox browser.'));
-    const mime=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(v=>MediaRecorder.isTypeSupported(v));
-    if(!mime)return report(Error('This browser does not support WebM recording. You can still export project JSON and SRT captions.'));
     let stream,recorder,audioCtx,audioSource,sourceStream,timer,parts=[],frameTimer,abortReason='',frameCount=0,frameWork=0,frameWorst=0;
     try{
-      const p=validateAnimationProject(project),duration=animationDuration(p);let profile=recordingProfile(p.quality);
+      const p=validateAnimationProject(project),duration=animationDuration(p);
+      const format=recordingFormat(exportFormat,!!p.audio,v=>MediaRecorder.isTypeSupported(v));
+      assert(format,'This browser does not support compatible native recording. You can still export project JSON and SRT captions.');
+      let profile=recordingProfile(p.quality,format);
       if(document.hidden)throw Error('Keep the animation editor visible during rendering.');
       stopPreview();clearOutput();position=0;draw(0);
       rendering=true;abort=false;syncControls();
-      status.textContent='Preparing '+duration+'-second WebM render. Keep this page visible.';
+      status.textContent=(format.reason?format.reason+' ':'')+'Preparing '+duration+'-second '+format.label+' render. Keep this page visible.';
       // Resume in the original click gesture, before asynchronous image decoding.
       if(p.audio){
         const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -302,7 +354,7 @@ export function initAnimation(root){
       }else stream=canvas.captureStream(profile.fps);
       const frameTrack=stream.getVideoTracks()[0];
       if(sourceStream)sourceStream.getAudioTracks().forEach(track=>stream.addTrack(track));
-      recorder=new MediaRecorder(stream,{mimeType:profile.quality==='1080'?'video/webm;codecs=vp8,opus':mime,
+      recorder=new MediaRecorder(stream,{mimeType:format.mime,
         videoBitsPerSecond:profile.quality==='1080'?2900000:2500000,audioBitsPerSecond:128000});
       const done=new Promise((resolve,reject)=>{
         recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
@@ -331,16 +383,22 @@ export function initAnimation(root){
       clearTimeout(frameTimer);clearTimeout(timer);if(recorder.state!=='inactive')recorder.stop();
       await done;
       if(abort){status.textContent=(abortReason||'Export cancelled')+'. No partial video was offered.';return;}
-      const blob=new Blob(parts,{type:recorder.mimeType||'video/webm'});
+      const actual=(recorder.mimeType||format.mime).toLowerCase();
+      assert(actual.startsWith('video/'+format.ext),'Recorder returned an unexpected container; no mismatched file was offered.');
+      // Explicitly reject a reported non-AAC MP4 audio codec. Some browsers
+      // report only the requested container; actual downloaded file needs review.
+      if(format.ext==='mp4'&&actual.includes('codecs='))assert(/avc1|avc3/.test(actual)&&(!p.audio||/mp4a/.test(actual)),'Recorder returned unexpected MP4 codecs; no incompatible file was offered.');
+      const blob=new Blob(parts,{type:actual});
       assert(blob.size>0,'The recorder returned an empty file.');
       resultUrl=URL.createObjectURL(blob);const video=make('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=resultUrl;
-      const a=make('a','Download recorded WebM','la-btn');a.href=resultUrl;a.download=slug(p.title)+'-'+canvas.width+'x'+canvas.height+'.webm';
+      const a=make('a','Download recorded '+format.label,'la-btn');a.href=resultUrl;a.download=slug(p.title)+'-'+canvas.width+'x'+canvas.height+'.'+format.ext;
       output.append(make('h3','Review the actual recorded file · '+dimensions),video,a,
         make('p','Native Canvas output '+dimensions+' · '+profile.fps+' fps capture target · '+frameCount+' frame draws · '+(frameWork/Math.max(frameCount,1)).toFixed(1)+' ms average draw; '+frameWorst.toFixed(0)+' ms slowest. Actual encoded frames and timing depend on the browser and device.'),
         make('p','Review-cut only. Check playback, audio, captions and rights before external delivery or publication. No automatic posting.'));
+      if(format.reason)output.append(make('p',format.reason,'la-note'));
       if(profile.reason)output.append(make('p','720p fallback: '+profile.reason+'. This file is not 1080p.','la-note'));
       if(frameCount<Math.max(1,duration*profile.fps*.75))output.append(make('p','Device fell below the target draw count; review cadence or retry at 720p in a quiet browser tab.','la-note'));
-      status.textContent='WebM recorded: '+dimensions+' · '+Math.round(blob.size/1024)+' KB. '+(p.audio?'Soundtrack included.':'Silent export.')+(profile.reason?' 720p fallback: '+profile.reason+'.':'')+' Review and download the actual file.';
+      status.textContent=format.label+' recorded: '+dimensions+' · '+Math.round(blob.size/1024)+' KB. '+(p.audio?'Soundtrack included.':'Silent export.')+(profile.reason?' 720p fallback: '+profile.reason+'.':'')+(format.reason?' '+format.reason:'')+' Review and download the actual file.';
     }catch(e){report(e);}
     finally{clearTimeout(frameTimer);clearTimeout(timer);try{if(recorder&&recorder.state!=='inactive')recorder.stop()}catch{}try{audioSource?.stop()}catch{};
       stream?.getTracks().forEach(t=>t.stop());sourceStream?.getTracks().forEach(t=>t.stop());try{await audioCtx?.close()}catch{}rendering=false;syncControls();draw(0);}
