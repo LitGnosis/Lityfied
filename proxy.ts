@@ -160,7 +160,18 @@ export function proxy(request: NextRequest) {
     request.method === "GET" ||
     (request.method === "POST" && process.env.ENABLE_LITYFIED_INQUIRIES === "true")
   );
-  if (intakeAllowed) {
+  // Exact route exceptions: all new handlers independently enforce feature flags,
+  // strict same-origin methods, bounded validation, authentication where required.
+  const optionalAdultAllowed = (
+    path === "/api/aura-room" && request.method === "POST"
+  ) || (
+    path === "/adult/api/leaderboard" && (request.method === "GET" || request.method === "POST")
+  ) || (
+    /^\/adult\/api\/account\/(?:status|me|deals|deal|clients)$/.test(path) && request.method === "GET"
+  ) || (
+    /^\/adult\/api\/account\/(?:activate|login|logout|open-deal|advance)$/.test(path) && request.method === "POST"
+  );
+  if (intakeAllowed || optionalAdultAllowed) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

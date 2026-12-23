@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
       { key: 'Cache-Control', value: 'no-store' },
     ] })),
+    // Direct adult network pages isolate same-origin API access from offline embeds and family content.
+    ...['/universe/games/sovereign-aura/online/:path*','/adult/account/:path*','/adult/leaderboard/:path*'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' }, { key: 'Cache-Control', value: 'no-store, private' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ] })),
+    { source: '/adult/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store, private' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },
     // Sandboxed public adult embeds may have an opaque origin. Only their reviewed static JS is cross-origin readable.
     ...['fog-drift','tower-of-illusions','boundary-blitz','sovereign-aura'].flatMap(slug=>['game.js','game-core.js'].map(file=>({source:'/universe/games/'+slug+'/'+file,headers:[{key:'Access-Control-Allow-Origin',value:'*'}]}))),
     { source: '/universe/arcade-submit/index.html', headers: [
