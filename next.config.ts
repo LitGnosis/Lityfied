@@ -93,6 +93,14 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    // The local planning tool handles unpublished working data; no form
+    // submission or browser connect capability is necessary.
+    { source: '/creator-lab/production.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ] },
     // Publish only content-addressed, never-overwritten files in this directory.
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],

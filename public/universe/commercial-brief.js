@@ -13,11 +13,11 @@
     ["brief-region", "Market, language or territory"],
     ["brief-materials", "Materials I have permission to use"]
   ].map(([id, label]) => [get(id), label]);
-  const output = get("brief-preview"), copy = get("brief-copy"), feedback = get("brief-feedback");
+  const output = get("brief-preview"), copy = get("brief-copy"), download = get("brief-download"), feedback = get("brief-feedback");
   const primary = get("portfolio-email-brief"), openEmail = get("brief-open-email"), editor = get("brief-fields");
   const panel = get("brief-builder"), subjectLabel = get("brief-subject");
   const intent = get("brief-intent"), service = get("brief-package"), industry = get("brief-industry"), project = get("brief-project");
-  if (!output || !copy || !feedback || !primary || !openEmail || !editor || !panel || !subjectLabel || fields.some(([field]) => !field)) return;
+  if (!output || !copy || !download || !feedback || !primary || !openEmail || !editor || !panel || !subjectLabel || fields.some(([field]) => !field)) return;
   const originalEmail = primary.getAttribute("href");
   const defaultSubject = "Lityfied creative brief";
   const subjects = new Map([
@@ -42,6 +42,7 @@
       const value = field.value.trim();
       return label + ":" + (value ? " " + value.replace(/\r?\n/g, "\n  ") : "");
     }).join("\n");
+    download.disabled = !project.value.trim();
     const subject = subjects.get(intent.value) || defaultSubject;
     subjectLabel.textContent = subject;
     const hasDetail = fields.some(([field]) => field.value.trim() !== "");
@@ -94,9 +95,21 @@
   window.addEventListener("pageshow", update);
   editor.hidden = false;
   copy.hidden = false;
+  download.hidden = false;
   const incoming = new URLSearchParams(window.location.search);
   if ([select(industry, incoming.get("industry")), select(service, incoming.get("service")), select(intent, incoming.get("intent"))].some(Boolean)) openPanel();
   else update();
+  download.addEventListener("click", () => {
+    if (!project.value.trim()) return;
+    const keys = ["intent","service","industry","project","audience","format","targetDate","budget","region","materials"];
+    const brief = {schema:"lityfied-commercial-brief/v1",createdAt:new Date().toISOString(),fields:Object.fromEntries(fields.map(([field],i)=>[keys[i],field.value.trim()]))};
+    // A portable user-initiated file; no server upload, account or automated send.
+    const url = URL.createObjectURL(new Blob([JSON.stringify(brief,null,2)+"\n"],{type:"application/json"}));
+    const link = document.createElement("a");
+    link.href=url; link.download="lityfied-project-brief.json"; document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    feedback.textContent="Downloaded. You can attach this brief to your email. Nothing has been sent.";
+  });
   copy.addEventListener("click", async () => {
     update();
     try {
