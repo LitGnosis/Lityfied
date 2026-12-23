@@ -1,0 +1,6 @@
+# Browser-local subtitle / dubbing prep
+Route /creator-lab/localization.html. Edits six supported language texts (EN ES PT FR HI AR), keeps integer-millisecond cues, imports bounded plain SRT or WebVTT, manual translation fields and exact SRT/VTT exports; Arabic direction. JSON import/export contains project only, explicit manual file selection; no cloud, machine translation or audio generation. All languages must have a nonblank reviewed cue before subtitle export. Supports chronological overlapping cues. Rejects cue positioning/styles/markup, malformed timestamps, controls and size/count abuse; 1 MiB / 1000 cues. Files and editing state in browser memory only.
+
+Integration: add a link ONLY on adult Creator Lab / AI Studio pages and configure the existing isolated creator route-header array to include /creator-lab/localization.html. Exact policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'. Permissions policy camera=(), microphone=(), geolocation=(), payment=(); no-referrer; no-store; noindex,nofollow. No modifications to family routes.
+
+QA: node --test scripts/localization-core.test.mjs; CHROMIUM_PATH=/path/to/chromium python scripts/localization-browser-smoke.py

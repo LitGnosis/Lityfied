@@ -153,6 +153,12 @@ const nextConfig: NextConfig = {
     { source: '/ai-studio/model-runtime/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/pose-capture/vendor/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    ...['/creator-lab/commercial-workflow.html', '/creator-lab/localization.html', '/creator-lab/graphics-workflow.html'].map(source => ({source,headers:[
+      { key:'Content-Security-Policy', value:"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key:'Permissions-Policy', value:'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key:'Referrer-Policy', value:'no-referrer' },
+      { key:'Cache-Control', value:'no-store' },
+    ] })),
     // The local planning tool handles unpublished working data; no form
     // submission or browser connect capability is necessary.
     { source: '/creator-lab/production.html', headers: [
