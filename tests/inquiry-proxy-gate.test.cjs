@@ -5,11 +5,12 @@ const fs=require('node:fs');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../proxy.ts'),'utf8');
 const proxy=Function('NextResponse','process',source
  .replace(/^import .*;$/m,'')
- .replace('export function proxy(request: NextRequest)', 'function proxy(request)')
+ .replaceAll('request: NextRequest', 'request')
+ .replace('export function proxy(request)', 'function proxy(request)')
  .replace(/^export const config = .*;$/m,'')+'\nreturn proxy;');
 const response={next:()=>({status:200,headers:new Map()}),json:(_payload,options)=>options};
 function call(method,pathname,flag,readonly='true'){
- return proxy(response,{env:{RAILWAY_MIGRATION_READONLY:readonly,ENABLE_LITYFIED_INQUIRIES:flag}})({method,nextUrl:{pathname}});
+ return proxy(response,{env:{RAILWAY_MIGRATION_READONLY:readonly,ENABLE_LITYFIED_INQUIRIES:flag}})({method,headers:new Headers({'Host':'lityfied.com'}),nextUrl:{pathname,search:''}});
 }
 test('exact read-only intake GET is always available; POST requires exact true',()=>{
  for(const flag of [undefined,'false','TRUE',' true','true']){

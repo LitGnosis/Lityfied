@@ -1,6 +1,8 @@
 (() => {
   "use strict";
   const fields = [
+    ["brief-package", "Service of interest"],
+    ["brief-industry", "Sector / campaign type"],
     ["brief-project", "Project or organization"],
     ["brief-audience", "Audience and goal"],
     ["brief-format", "Format or channel"],
@@ -50,6 +52,16 @@
     const tooLong = update();
     feedback.textContent = tooLong ? "This brief is too long for an email link. Copy it into webmail instead." : "Ready to open in email or copy.";
   }));
+  document.querySelectorAll("[data-brief-industry], [data-brief-package]").forEach(link => {
+    link.addEventListener("click", () => {
+      if (link.dataset.briefIndustry) fields[1][0].value = link.dataset.briefIndustry;
+      if (link.dataset.briefPackage) fields[0][0].value = link.dataset.briefPackage;
+      panel.open = true;
+      update();
+      feedback.textContent = "Selected. Add your project details and open or copy your brief.";
+      fields[2][0].focus();
+    });
+  });
   window.addEventListener("pageshow", update);
   update();
   editor.hidden = false;

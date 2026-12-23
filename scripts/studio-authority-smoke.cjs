@@ -7,7 +7,7 @@ const domain='https://lityfied.com';
 const publicPath='/universe/passport.html';
 const passport=get('public'+publicPath),theater=get('public/universe/programming-theater/index.html'),home=get('public/index.html');
 const index=get('public/sitemap.xml'),proxy=get('proxy.ts');
-assert.match(home,/FEATURED PREMIERE \/ 01 · THE PROGRAMMING/);
+assert.match(home,/DEVELOPMENT SHOWCASE \/ 01 · THE PROGRAMMING/);
 assert.match(home,/28-SECOND DEVELOPMENT TEASER/);
 assert.match(home,/A concept preview, not a finished film/);
 assert.match(home,/data-open-screening href="\/universe\/tv\.html#studio-title"/);

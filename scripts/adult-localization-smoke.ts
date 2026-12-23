@@ -39,6 +39,11 @@ for (const [lang, slug, social] of pages) {
     assert.ok(proxy.includes('"' + path + '"'), path);
   }
   if (slug && isAdultHomeLocale(slug)) {
+    for (const key of ['create','partner','hire','license','sampleTitle','watchShort','watchDoc','playGames','showreel','reelScope']) {
+      const pattern = new RegExp('data-home-copy="' + key + '">([^<]+)<');
+      assert.ok(pattern.test(route));
+      assert.notEqual(route.match(pattern)?.[1], root.match(pattern)?.[1], 'untranslated homepage label: ' + slug + '/' + key);
+    }
     assert.ok(route.includes('href="' + codex(slug) + '"'));
     assert.ok(config.includes("source: '" + codex(slug) + "'"));
     for (const key of ['programming', 'illusion', 'glowville'] as const) assert.ok(route.includes(storyCopy[slug][key]));
@@ -47,6 +52,11 @@ for (const [lang, slug, social] of pages) {
 assert.equal(isAdultHomeLocale('constructor'), false);
 assert.equal(isAdultHomeLocale('eng'), false);
 assert.ok(!family.includes('/universe/adult-home-language.js'));
+assert.ok(!family.includes('/universe/studio-front/premium-home.css'));
+assert.ok(root.includes('href="/rights" data-home-copy="license"'));
+assert.ok(root.includes('href="/commercial-studio.html" data-home-copy="hire"'));
+assert.ok(root.includes('href="/watch"'));
+assert.ok(root.includes('href="/universe/tv.html?title=borrowed-door#lityfied-tv"'));
 const store = new Map<string,string>();
 let handler: { (event: unknown): void } | undefined;
 const nodes = [{ getAttribute: () => '/de', dataset: {} as Record<string,string> }];
