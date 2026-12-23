@@ -1,0 +1,27 @@
+/* Adult homepage only. The family experience keeps its own assets and routes. */
+.metal-home {
+  background:radial-gradient(ellipse at 82% 10%,#342148 0,transparent 48rem),radial-gradient(ellipse at 6% 35%,#25143c 0,transparent 37rem),#0a080e;
+}
+.metal-home .commercial-gateway,.metal-home .sample-lineup{margin-block:0 clamp(2.2rem,6vw,4.5rem)}
+.metal-home .commercial-gateway{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,3vw,2rem);align-items:center;border:1px solid #b78d52;background:linear-gradient(145deg,#251831,#120e1b);border-radius:12px;padding:clamp(1.2rem,3vw,2.5rem)}
+.metal-home .commercial-gateway h2{font-size:clamp(1.8rem,3.7vw,3.25rem);margin:.45rem 0 .8rem}
+.metal-home .commercial-gateway p:not(.eyebrow){max-width:53ch}
+.metal-home .commercial-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.metal-home .commercial-actions .button,.metal-home .commercial-actions .quiet-link{min-height:52px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.metal-home .sample-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.metal-home .sample-card{min-width:0;display:flex;flex-direction:column;gap:.65rem;padding:clamp(1rem,2.2vw,1.8rem);border:1px solid #765c7e;border-top:3px solid #f4cc86;border-radius:8px;background:linear-gradient(160deg,#21172d,#12101a);box-shadow:0 12px 25px #0004}
+.metal-home .sample-card h3,.metal-home .sample-card p{overflow-wrap:anywhere}
+.metal-home .sample-card p{flex-grow:1}
+.metal-home .sample-card .eyebrow{flex-grow:0}
+.metal-home .sample-card .button{text-align:center;margin-top:auto;min-height:48px}
+.metal-home .original-ident-link{margin-top:1rem}
+.metal-home .hero .eyebrow>span:first-child,.metal-home .commercial-gateway .eyebrow>span:first-child,.metal-home .sample-lineup .eyebrow>span:first-child{display:inline-block}
+.metal-home .eyebrow [data-home-copy]{width:auto;height:auto;display:inline;background:none;transform:none;margin:0}
+@media(max-width:760px){.metal-home .commercial-gateway,.metal-home .sample-grid{grid-template-columns:1fr}}
+@media(max-width:410px){.metal-home .commercial-actions{grid-template-columns:1fr}}
+
+.metal-home .studio-showreel{margin:0 0 1rem;background:#100b17;border:1px solid #765c7e;border-radius:10px;padding:clamp(.6rem,2vw,1rem);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:clamp(.9rem,3vw,2rem)}
+.metal-home .studio-showreel video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:5px;background:#060408}
+.metal-home .studio-showreel figcaption{display:flex;flex-direction:column;gap:.7rem;padding:.45rem}
+.metal-home .studio-showreel strong{font-size:clamp(1.25rem,2.4vw,2rem)}
+@media(max-width:760px){.metal-home .studio-showreel{grid-template-columns:1fr}}

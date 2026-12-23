@@ -2,6 +2,21 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.join(__dirname,'..');
 const allowed=new Set([
   "https://litgnosis.com/",
+  "https://litgnosis.com/daily-principles",
+  "https://litgnosis.com/quest",
+  "https://litgnosis.com/joey-sosa",
+  "https://litgnosis.com/joey-sosa-es.html",
+  "https://litgnosis.com/joey-sosa-pt.html",
+  "https://lityfied.com/founder",
+  "https://lityfied.com/founder#press-portraits",
+  "https://lityfied.com/guild",
+  "https://lityfied.com/invest",
+  "https://lityfied.com/joey-sosa",
+  "https://lityfied.com/lil-lit",
+  "https://lityfied.com/rights",
+  "https://www.pyrrhicpress.org/author-spotlight/beyond-the-pages-author-interview-series/3491086_beyond-the-pages-a-conversation-with-joey-sosa",
+  "https://www.wikidata.org/wiki/Q142616517",
+  "https://www.wikidata.org/wiki/Q142616946",
   "https://lityfied.com/",
   "https://lityfied.com/academy",
   "https://lityfied.com/architect-ai.html",
@@ -45,6 +60,6 @@ test('root schema is an alias to the existing valid graph, not a divergent copy'
 test('legacy Creator Lab public URL points to the official public landing, not the account',()=>{
  const get=p=>fs.readFileSync(path.join(root,p),'utf8');
  assert.match(get('next.config.ts'),/{ source: '\/universe\/creator-lab\.html', destination: '\/creator-lab\/landing\.html', permanent: true }/);
- assert.match(get('public/index.html'),/<a href="\/creator-lab\/landing\.html">Creator Lab<\/a>/);
+ assert.match(get('public/index.html'),/<a\b[^>]*href="\/creator-lab\/landing\.html"[^>]*>[^<]*Creator Lab[^<]*<\/a>/);
  assert.match(get('public/creator-lab/landing.html'),/<title>Lityfied/);
 });

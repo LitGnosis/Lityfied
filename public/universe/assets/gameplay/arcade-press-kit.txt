@@ -1,0 +1,28 @@
+LITYFIED STUDIO | UNIVERSE ARCADE
+Developer / publisher contact: Lit Gnosis LLC / Joey Sosa (@JoeyGotMeLit)
+Official site: https://lityfied.com
+Portfolio: https://lityfied.com/universe/arcade-partners.html
+Business inquiries: LitGnosisLLC@gmail.com
+
+CRYSTAL AWAKENING
+Genre: Solo crystal matching puzzle
+Public build: https://lityfied.com/games/crystal-awakening/index.html
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/crystal-awakening.webp
+Features: 30 gates; Challenge, Relaxed and Daily modes; touch, keyboard and pointer. Local Challenge progress.
+Status: Playable public build; partner evaluation required.
+
+ILLUSION BREAKER: ASCENSION
+Genre: Solo action platformer
+Public beta: https://lityfied.com/lityfied-gaming-arcade/illusion-breaker-ascension.html
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/illusion-breaker-ascension.webp
+Features: Cipher-9 in City of Mirrors; story progression, optional trials, hidden pathways and boss encounters; keyboard and touch controls. Local checkpoints.
+Status: Playable beta; not a finished commercial certification.
+
+SHADOW RUNNER
+Genre: Solo browser runner
+Public build: https://lityfied.com/universe/shadow-runner.html
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/shadow-runner.webp
+Features: Six worlds, lane movement, jump, slide, shield, optional 3D view and local daily challenge. Keyboard and touch controls.
+Status: Playable public build; partner evaluation required.
+
+Licensing inquiries: propose territory, platforms, technical requirements, term, audience and a fee or minimum guarantee. Nonexclusive distribution discussions are welcome; no license or clearance is granted by this kit. Do not assume SDK integration, platform certification, audience statistics, game localization, commercial advertising rights or monetization capabilities. Family content is a separate catalog and is not included in this commercial inquiry kit.
