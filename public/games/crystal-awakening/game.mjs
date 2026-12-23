@@ -9,22 +9,60 @@ let state,selected=null,focus=0,hinted=[],flashes=[],drag=null,ignoreClick=0;
 let sound=false,music=false,audio=null,ambientTimer=null,ambientBeat=0,paused=false,drops=[];
 const ambientNodes=new Set();
 const msPerDay=86400000, epoch=Date.UTC(2026,11,20);
-const dailyDay=()=>Math.floor((Date.now()-epoch)/msPerDay);
-const dailyID=()=>((dailyDay()%CAMPAIGN.length)+CAMPAIGN.length)%CAMPAIGN.length+1;
+const dailyDay=(now=Date.now())=>Math.floor((now-epoch)/msPerDay);
+const gateForDay=day=>((day%CAMPAIGN.length)+CAMPAIGN.length)%CAMPAIGN.length+1;
+const dailyID=()=>gateForDay(dailyDay());
 let save=normalizeSave(localRead(SAVE_KEY),dailyDay(),dailyID()), mode=save.activeMode, activeDailyDay=dailyDay();
 let stats=normalizeStats(localRead(STATS_KEY));
+const utcDate=()=>new Date().toISOString().slice(0,10);
+const shareParams=new URL(location.href).searchParams;
+const requested=shareParams.getAll('daily');
+let shared=false, sharedDay=null, previousMode=null, initialInvite=requested.length>0;
+function validInvite(){return requested.length===1&&requested[0]===utcDate();}
+function inviteNotice(){
+ $('play-shared').hidden=!validInvite()||shared;
+ if(requested.length&&!shared)$('share-note').textContent=validInvite()?'Today’s shared gate is available. Play a fresh board without changing saved progress.':'This daily challenge link is invalid or no longer current. Get a new link for today.';
+}
+function setSharedUI(active){
+ $('return-shared').hidden=!active;
+ const statsControls=['stats-enabled','clear-stats','reset-progress'];
+ for(const control of statsControls)$(control).disabled=active;
+ inviteNotice();
+}
+$('share-daily').addEventListener('click',async()=>{
+ const url=new URL(location.pathname,location.origin);url.searchParams.set('daily',utcDate());
+ $('share-url').value=url.href;$('share-url-label').hidden=false;
+ try{await navigator.clipboard.writeText(url.href);$('share-note').textContent='Daily challenge link copied. Valid until midnight UTC.';}
+ catch{$('share-url').focus();$('share-url').select();$('share-note').textContent='Copy the link shown below. Valid until midnight UTC.';}
+});
+$('play-shared').addEventListener('click',()=>{
+ const now=Date.now();
+ if(requested.length!==1||requested[0]!==new Date(now).toISOString().slice(0,10)){inviteNotice();return;}
+ previousMode=mode;
+ shared=true;sharedDay=dailyDay(now);mode='daily';
+ setSharedUI(true);updateModeUI();begin(gateForDay(sharedDay),true);
+});
+function leaveShared(nextMode=previousMode){
+ if(!shared)return;
+ shared=false;sharedDay=null;mode=nextMode;
+ setSharedUI(false);updateModeUI();initialInvite=true;resumeMode();initialInvite=false;
+}
+$('return-shared').addEventListener('click',()=>leaveShared());
+
 function showStats(){
  for(const key of METRICS) $('metric-'+key).textContent=stats.enabled?String(stats[key]):'—';
  $('stats-enabled').checked=stats.enabled;
 }
 function record(key){
- if(!stats.enabled)return;
+ if(initialInvite||shared||!stats.enabled)return;
  bumpStats(stats,key);
  const ok=localWrite(STATS_KEY,stats);
  $('stats-note').textContent=ok?'Private totals on this browser only; never sent to Lityfied.':'Storage unavailable. These totals last only for this open page.';
  showStats();
 }
 function persist(){
+ if(initialInvite){$('save-status').textContent='Saved games are kept unchanged until you choose to play.';return;}
+ if(shared){$('save-status').textContent='Shared challenge · saved games and play totals stay unchanged';return;}
  save.activeMode=mode;save.checkpoints[mode]=checkpoint(state,paused,mode==='daily'?activeDailyDay:null);
  const ok=localWrite(SAVE_KEY,save);
  $('save-status').textContent=ok?'Saved on this browser · resume any mode later':'Storage unavailable · progress cannot survive a reload';
@@ -111,7 +149,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 function note(s){$('status').textContent=s;}
 function unlockMaximum(){return Math.min(CAMPAIGN.length,save.completed.length+1);}
-function canOpen(id){return mode==='daily'?id===dailyID():mode==='relaxed'||id<=unlockMaximum();}
+function canOpen(id){return shared?id===gateForDay(sharedDay):mode==='daily'?id===dailyID():mode==='relaxed'||id<=unlockMaximum();}
 function pause(set=!paused){
  if(state.status!=='playing')return;
  paused=set;drag=null;
@@ -136,7 +174,7 @@ function buildMap(){
   m.addEventListener('click',()=>{if(l.id===state.level.id)return;if(state.status==='playing'&&state.steps>0&&!confirm('Switch gates? The current gate’s unfinished board will be replaced. Cleared gates stay unlocked.'))return;begin(l.id,true);});
   map.append(m);
  }
- $('map-note').textContent=mode==='daily'?'Only today’s gate is active in this mode.':mode==='relaxed'?'Practice any gate. Challenge progress stays separate.':save.completed.length+' / '+CAMPAIGN.length+' gates cleared · win to unlock the next gate.';
+ $('map-note').textContent=shared?'Only the shared gate is active in this session.':mode==='daily'?'Only today’s gate is active in this mode.':mode==='relaxed'?'Practice any gate. Challenge progress stays separate.':save.completed.length+' / '+CAMPAIGN.length+' gates cleared · win to unlock the next gate.';
 }
 function draw(animate=false){
  $('chapter').textContent='Gate '+String(state.level.id).padStart(2,'0')+' / '+CAMPAIGN.length;
@@ -169,7 +207,7 @@ function draw(animate=false){
 function begin(id,apply=false,resume=false){
  if(!canOpen(id))return;
  if(dlg.open)dlg.close();
- activeDailyDay=dailyDay();
+ activeDailyDay=shared?sharedDay:dailyDay();
  const restored=resume?restore(save.checkpoints[mode],mode,save.completed,activeDailyDay,dailyID()):null;
  state=restored?restored.state:startLevel(id);
  if(mode==='relaxed')state.unlimited=true;
@@ -177,7 +215,7 @@ function begin(id,apply=false,resume=false){
  if(!restored)record('starts');
  ambientSync();board.classList.toggle('paused',paused);$('pause-cover').hidden=!paused;$('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));
  selected=null;hinted=[];flashes=[];drops=[];drag=null;
- $('mode-info').textContent=mode==='challenge'?'Win and unlock the next gate across the 30-stage campaign.':mode==='relaxed'?'Practice any gate with unlimited moves. No Challenge progress is changed.':'Daily gate '+id+' · '+new Date().toISOString().slice(0,10)+' UTC. Changes at midnight UTC. No Challenge progress is changed.';
+ $('mode-info').textContent=shared?'Fresh shared gate '+id+' · '+requested[0]+' UTC. Unsaved; no rankings or rewards.':mode==='challenge'?'Win and unlock the next gate across the 30-stage campaign.':mode==='relaxed'?'Practice any gate with unlimited moves. No Challenge progress is changed.':'Daily gate '+id+' · '+new Date().toISOString().slice(0,10)+' UTC. Changes at midnight UTC. No Challenge progress is changed.';
  draw();buildMap();setFocus(Math.floor(SIZE*SIZE/2),apply);persist();
  if(restored&&state.status!=='playing'){showResult();return;}
  note(restored?(paused?'Saved game restored. Resume when ready.':'Saved game restored. Choose your next swap.'):(id===1?'Match three to awaken the first light.':'Gate '+id+' ready. Match crystals to reach every goal.'));
@@ -195,11 +233,11 @@ function showResult(){
  $('result-kicker').textContent=win?'Gate cleared':'No moves left';
  $('result-title').textContent=state.level.name;
  $('result-note').textContent=win?(state.unlimited?'All goals reached.':'All goals reached with '+state.moves+' moves left.'): 'Try the same gate again. Your previous gates are still unlocked.';
- $('next').textContent=win?(mode==='daily'?'Play today again':state.level.id===CAMPAIGN.length?'Play the final gate again':'Next gate'):'Try again';
+ $('next').textContent=win?(shared?'Play shared gate again':mode==='daily'?'Play today again':state.level.id===CAMPAIGN.length?'Play the final gate again':'Next gate'):'Try again';
  dlg.showModal();
 }
 function attempt(a,b){
- if(mode==='daily'&&activeDailyDay!==dailyDay()){begin(dailyID(),true);note('A new UTC day has begun. Today’s gate is ready.');return;}
+ if(!shared&&mode==='daily'&&activeDailyDay!==dailyDay()){begin(dailyID(),true);note('A new UTC day has begun. Today’s gate is ready.');return;}
  if(state.status!=='playing'||paused)return;
  const r=move(state,a,b);
  selected=null;hinted=[];flashes=[];drops=[];
@@ -264,8 +302,30 @@ board.addEventListener('pointerup',e=>{
  if(target===null)return;
  setFocus(target,e.pointerType==='mouse');attempt(last.i,target);
 });
-$('pause').addEventListener('click',()=>pause());
+// Chromium can omit a compatibility click on a legitimate touch immediately
+// after a board swipe. Activate a stationary touch/pen press directly and
+// consume only its ensuing compatibility click; other UI input stays native.
+const pauseButton=$('pause');
+let pausePress=null,pauseHandledUntil=0;
+pauseButton.addEventListener('pointerdown',e=>{
+ pauseHandledUntil=0;
+ if(e.isPrimary&&e.button===0&&(e.pointerType==='touch'||e.pointerType==='pen'))
+  pausePress={id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+pauseButton.addEventListener('pointercancel',()=>{pausePress=null;});
+pauseButton.addEventListener('pointerup',e=>{
+ const press=pausePress;pausePress=null;
+ if(!press||press.id!==e.pointerId||pauseButton.disabled||Math.hypot(e.clientX-press.x,e.clientY-press.y)>12)return;
+ const r=pauseButton.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+ pauseHandledUntil=performance.now()+450;pause();
+});
+pauseButton.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<pauseHandledUntil){pauseHandledUntil=0;return;}
+ pause();
+});
 for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>{
+ if(shared){leaveShared(button.dataset.mode);return;}
  if(button.dataset.mode===mode)return;
  persist();mode=button.dataset.mode;updateModeUI();
  resumeMode();
@@ -276,10 +336,10 @@ $('hint').addEventListener('click',()=>{
  const location=i=>'row '+(Math.floor(i/SIZE)+1)+', column '+(i%SIZE+1);
  note('Hint: swap '+location(pair[0])+' with '+location(pair[1])+'.');
 });
-$('restart').addEventListener('click',()=>{if(state.status==='playing'&&state.steps>0&&!confirm('Restart this gate? Your current board will be replaced. Cleared gates stay unlocked.'))return;begin(mode==='daily'?dailyID():state.level.id,true);});
+$('restart').addEventListener('click',()=>{if(state.status==='playing'&&state.steps>0&&!confirm('Restart this gate? Your current board will be replaced. Cleared gates stay unlocked.'))return;begin(shared?state.level.id:mode==='daily'?dailyID():state.level.id,true);});
 $('next').addEventListener('click',()=>{
  const advance=mode!=='daily'&&state.status==='won'&&state.level.id<CAMPAIGN.length;
- begin(mode==='daily'?dailyID():state.level.id+(advance?1:0),true);
+ begin(shared?state.level.id:mode==='daily'?dailyID():state.level.id+(advance?1:0),true);
 });
 $('review').addEventListener('click',()=>{dlg.close();setFocus(focus,true);});
 function resumeMode(){
@@ -297,4 +357,4 @@ $('reset-progress').addEventListener('click',()=>{
  if(!confirm('Erase all saved Crystal Awakening gates and boards on this browser? This cannot be undone.'))return;
  save=normalizeSave(null,dailyDay(),dailyID());mode='challenge';updateModeUI();begin(1,true);
 });
-showStats();if(stats.enabled)record('opens');else $('stats-note').textContent='Local play totals are off.';updateModeUI();resumeMode();
+showStats();inviteNotice();if(stats.enabled)record('opens');else $('stats-note').textContent='Local play totals are off.';updateModeUI();resumeMode();initialInvite=false;
