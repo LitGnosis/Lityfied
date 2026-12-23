@@ -1,0 +1,5 @@
+# AI Studio gated engineering
+These files are NOT in public/, NOT imported by production, and NOT hooked to Stripe.
+- local-inference: candidate Transformers.js 3.8.1, FLAN-T5-small q8 (95.1 MB weights), MiniLM q8 (exact manifest in source). Both feature gates false; browser tried real pinned runtime download but TLS certificate verification failed. No prompts transmitted. No TLS bypass or external CSP allowlist enabled. Do not activate until a real browser completes independent inference and exact licenses/download sizes are reviewed.
+- entitlements.mjs: proposed internal tier fixture only. No prices stored in the repository; no pricing display, payment, API route, cloud allowance, project enforcement or access change. Account/expiration/payment fixtures tested; never treat client input as a trusted server claim.
+- Hosted authentication, secure production database integration, shared quota and APIs remain gated. Cloudflare Workers Free plan verified (10k neurons per day; exceeding free allocation returns 429); actual remaining quota and safe server-side credential transfer not verified. Do not activate paid plan or model routes.

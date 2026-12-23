@@ -30,3 +30,21 @@ test('daily invalidated by UTC day; relaxed separate; private counters bounded a
  totals=normalizeStats({...totals,enabled:false});bumpStats(totals,'moves');assert.equal(totals.moves,0);
  assert.equal(normalizeStats({moves:'oops'}).moves,0);
 });
+
+import {normalizeDailyHistory,markDailyClear,dailyProgress} from '../public/games/crystal-awakening/save.mjs';
+test('daily clear history migrates old saves, deduplicates and stays bounded to the latest 30 UTC days',()=>{
+ assert.deepEqual(normalizeSave({completed:[1]},100,1).dailyCleared,[]);
+ assert.deepEqual(normalizeDailyHistory([101,100,100,70,71,99,NaN,'98'],100),[71,99,100]);
+ assert.deepEqual(markDailyClear([99,100],100,100),[99,100]);
+ assert.deepEqual(markDailyClear([99],99,100),[99]); // no award for a stale session
+ assert.deepEqual(normalizeSave({dailyCleared:[99,100]},100,1).dailyCleared,[99,100]);
+ assert.deepEqual(normalizeSave(null,100,1).dailyCleared,[]); // reset
+});
+test('daily progress displays yesterday’s still-active streak, today, missed days, and seven calendar positions',()=>{
+ assert.equal(dailyProgress([97,98,99],100).streak,3);
+ assert.equal(dailyProgress([97,98,99],100).today,false);
+ assert.equal(dailyProgress([97,98,99,100],100).streak,4);
+ assert.equal(dailyProgress([97,98,99],101).streak,0);
+ assert.deepEqual(dailyProgress([96,100],100).week.map(x=>x.cleared),[false,false,true,false,false,false,true]);
+ assert.equal(dailyProgress(Array.from({length:50},(_,i)=>51+i),100).streak,30);
+});

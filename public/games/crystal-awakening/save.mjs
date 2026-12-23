@@ -35,11 +35,26 @@ export function restore(snapshot,mode,completed,currentDay,currentDailyID){
  if(status!==expected||(status==='playing'&&!legalMoves(state.board).length))return null;
  return {state,paused:status==='playing'&&snapshot.paused===true};
 }
+// Keep at most 30 UTC dates; this is local game progress, not a player metric.
+export function normalizeDailyHistory(raw,day){
+ if(!Number.isSafeInteger(day))return [];
+ return [...new Set(Array.isArray(raw)?raw.filter(d=>Number.isSafeInteger(d)&&d<=day&&d>=day-29):[])].sort((a,b)=>a-b);
+}
+export function markDailyClear(raw,playedDay,currentDay){
+ const history=normalizeDailyHistory(raw,currentDay);
+ return playedDay===currentDay?normalizeDailyHistory([...history,playedDay],currentDay):history;
+}
+export function dailyProgress(raw,day){
+ const history=normalizeDailyHistory(raw,day),done=new Set(history);
+ let streak=0,cursor=done.has(day)?day:day-1;
+ while(done.has(cursor)){streak++;cursor--;}
+ return {today:done.has(day),streak,week:Array.from({length:7},(_,i)=>({day:day-6+i,cleared:done.has(day-6+i)}))};
+}
 export function normalizeSave(raw,day,id){
  const completed=cleanCompleted(raw?.completed),checkpoints={};
  for(const m of MODES){const restored=restore(raw?.checkpoints?.[m],m,completed,day,id);
   if(restored)checkpoints[m]=checkpoint(restored.state,restored.paused,m==='daily'?day:null);}
- return {completed,checkpoints,activeMode:MODES.includes(raw?.activeMode)?raw.activeMode:'challenge'};
+ return {completed,checkpoints,dailyCleared:normalizeDailyHistory(raw?.dailyCleared,day),activeMode:MODES.includes(raw?.activeMode)?raw.activeMode:'challenge'};
 }
 export function normalizeStats(raw){
  const enabled=raw?.enabled!==false;

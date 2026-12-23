@@ -1,5 +1,5 @@
 import {SIZE,COLORS,CAMPAIGN,startLevel,goalProgress,move,chooseMove} from './engine.mjs';
-import {SAVE_KEY,STATS_KEY,METRICS,checkpoint,restore,normalizeSave,normalizeStats,bumpStats} from './save.mjs';
+import {SAVE_KEY,STATS_KEY,METRICS,checkpoint,restore,normalizeSave,normalizeStats,bumpStats,markDailyClear,dailyProgress} from './save.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,attrs={})=>Object.assign(document.createElement(tag),attrs);
 const symbols=['◆','✶','●','▲','♢','✦'];
@@ -60,6 +60,19 @@ function record(key){
  $('stats-note').textContent=ok?'Private totals on this browser only; never sent to Lityfied.':'Storage unavailable. These totals last only for this open page.';
  showStats();
 }
+function drawDailyProgress(){
+ const day=dailyDay(),p=dailyProgress(save.dailyCleared,day);
+ $('daily-clear').textContent=p.today?'Today’s Daily gate is cleared!':'Clear today’s Daily gate to earn a mark.';
+ $('daily-streak').textContent='Current streak: '+p.streak+' '+(p.streak===1?'day':'days')+(p.streak===30?' (30-day history limit)':'');
+ const list=$('daily-history');list.replaceChildren();
+ for(const x of p.week){
+  const date=new Date(epoch+x.day*msPerDay).toISOString().slice(0,10),entry=el('li'),mark=el('strong',{textContent:x.cleared?'✓':'·'});
+  entry.dataset.cleared=String(x.cleared);
+  entry.setAttribute('aria-label',date+(x.cleared?' · cleared':' · not cleared'));
+  if(x.day===day)entry.setAttribute('aria-current','date');
+  mark.setAttribute('aria-hidden','true');entry.append(mark,document.createTextNode(date.slice(8)));list.append(entry);
+ }
+}
 function persist(){
  if(initialInvite){$('save-status').textContent='Saved games are kept unchanged until you choose to play.';return;}
  if(shared){$('save-status').textContent='Shared challenge · saved games and play totals stay unchanged';return;}
@@ -117,7 +130,7 @@ function ambientSync(){
  ambientStop();
  if(music&&!paused&&!document.hidden){ambientTone();ambientTimer=window.setInterval(ambientTone,1200);}
 }
-document.addEventListener('visibilitychange',ambientSync);
+document.addEventListener('visibilitychange',()=>{ambientSync();if(!document.hidden)drawDailyProgress();});
 $('mute').addEventListener('click',async()=>{
  if(sound){sound=false;}else{
   try {await audioAccess();sound=true;chirp('tap');}
@@ -216,7 +229,7 @@ function begin(id,apply=false,resume=false){
  ambientSync();board.classList.toggle('paused',paused);$('pause-cover').hidden=!paused;$('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));
  selected=null;hinted=[];flashes=[];drops=[];drag=null;
  $('mode-info').textContent=shared?'Fresh shared gate '+id+' · '+requested[0]+' UTC. Unsaved; no rankings or rewards.':mode==='challenge'?'Win and unlock the next gate across the 30-stage campaign.':mode==='relaxed'?'Practice any gate with unlimited moves. No Challenge progress is changed.':'Daily gate '+id+' · '+new Date().toISOString().slice(0,10)+' UTC. Changes at midnight UTC. No Challenge progress is changed.';
- draw();buildMap();setFocus(Math.floor(SIZE*SIZE/2),apply);persist();
+ draw();buildMap();setFocus(Math.floor(SIZE*SIZE/2),apply);drawDailyProgress();persist();
  if(restored&&state.status!=='playing'){showResult();return;}
  note(restored?(paused?'Saved game restored. Resume when ready.':'Saved game restored. Choose your next swap.'):(id===1?'Match three to awaken the first light.':'Gate '+id+' ready. Match crystals to reach every goal.'));
 }
@@ -225,6 +238,7 @@ function end(){
  if(win&&mode==='challenge'&&!save.completed.includes(state.level.id)){
   save.completed.push(state.level.id);save.completed.sort((a,b)=>a-b);
  }
+ if(win&&!shared&&!initialInvite&&mode==='daily'){save.dailyCleared=markDailyClear(save.dailyCleared,activeDailyDay,dailyDay());drawDailyProgress();}
  if(win)record('wins');
  persist();buildMap();chirp(win?'win':'tap');showResult();
 }
@@ -354,7 +368,7 @@ $('clear-stats').addEventListener('click',()=>{
  stats=normalizeStats({enabled:stats.enabled});const ok=localWrite(STATS_KEY,stats);showStats();$('stats-note').textContent=ok?'Local play totals cleared.':'Totals cleared for this page only; browser storage could not be updated.';
 });
 $('reset-progress').addEventListener('click',()=>{
- if(!confirm('Erase all saved Crystal Awakening gates and boards on this browser? This cannot be undone.'))return;
+ if(!confirm('Erase all saved Crystal Awakening gates, daily history and boards on this browser? This cannot be undone.'))return;
  save=normalizeSave(null,dailyDay(),dailyID());mode='challenge';updateModeUI();begin(1,true);
 });
 showStats();inviteNotice();if(stats.enabled)record('opens');else $('stats-note').textContent='Local play totals are off.';updateModeUI();resumeMode();initialInvite=false;

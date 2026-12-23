@@ -130,6 +130,13 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] },
+    // Dedicated adult workspace: no global CSP changes and no children routes.
+    ...['/ai-studio', '/ai-studio/:path*'].map(source => ({ source, headers: [
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+    ] })),
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     // The local planning tool handles unpublished working data; no form
     // submission or browser connect capability is necessary.
@@ -150,6 +157,7 @@ const nextConfig: NextConfig = {
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/ai-studio', destination: '/ai-studio/index.html' },
     { source: '/es/partners', destination: '/universe/partners-es.html' },
     { source: '/pt/partners', destination: '/universe/partners-pt.html' },
     { source: '/fr/partners', destination: '/universe/partners-fr.html' },
