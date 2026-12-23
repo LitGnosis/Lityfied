@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Branded Worlds | Lityfied Studio</title>
+<meta name="description" content="Two playable, fictional adult-facing interactive experiences, built on the same configurable Lityfied Studio runtime: a hospitality showroom and a customer-service training simulation.">
+<link rel="canonical" href="https://lityfied.com/universe/branded-worlds/index.html">
+<link rel="stylesheet" href="./worlds.css">
+</head>
+<body>
+<a class="skip" href="#experience">Skip to experience</a>
+<header class="mast"><a href="/">LITYFIED <span>STUDIO</span></a><nav aria-label="Studio"><a href="/commercial-studio.html">Commercial studio</a><a href="/universe/arcade-partners.html">Game licensing</a></nav></header>
+<main>
+<section class="intro"><p class="eyebrow">INTERACTIVE DESIGN · ORIGINAL STUDIO DEMONSTRATION</p><h1>Step inside a brand.</h1><p>Experience two fictional interactive worlds, created with one reusable browser runtime. Choose a showroom journey or rehearse a workplace conversation; see how each choice shapes the next step.</p><p class="small">For adult audiences and business evaluation. No account, payment, personal information, tracking or stored result.</p>
+<div class="chooser" aria-label="Choose an experience"><button type="button" data-world="showroom" aria-pressed="true"><strong>Aureline Lodge</strong><span>Interactive hospitality showroom</span></button><button type="button" data-world="training" aria-pressed="false"><strong>Northstar Service Lab</strong><span>Customer-service training simulation</span></button></div></section>
+<section id="experience" class="experience" data-theme="lodge" aria-label="Interactive experience">
+<div class="world-banner"><div class="brand-mark" aria-hidden="true">◈</div><div><p id="world-label" class="eyebrow"></p><h2 id="brand-name"></h2></div><p id="fictional" class="pill">Fictional demo</p></div>
+<div class="world-grid">
+<div class="art" id="art"><div class="sun" aria-hidden="true"></div><div class="mountain mountain-one" aria-hidden="true"></div><div class="mountain mountain-two" aria-hidden="true"></div><div class="building" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="art-copy"><span id="scene-kicker"></span><strong id="scene-name"></strong></div></div>
+<div class="story"><p id="progress" class="eyebrow"></p><progress id="meter" max="3" value="0" aria-label="Experience progress"></progress><h3 id="prompt" tabindex="-1"></h3><p id="description"></p><div id="choices" class="choices"></div><div id="feedback" class="feedback" role="status" hidden></div><div class="actions"><button type="button" id="next" hidden>Continue →</button><button type="button" id="reset">Restart experience</button></div></div>
+</div>
+<section class="recap" aria-labelledby="recap-heading"><h3 id="recap-heading">Your route</h3><ol id="journey"></ol><p id="result" role="status"></p></section>
+</section>
+<section class="details"><h2>Built for agency and enterprise experiences</h2><div class="cards"><article><h3>Interactive showrooms</h3><p>Guide adults through products, destinations and service options with branching journeys and clear explanations.</p></article><article><h3>Scenario training</h3><p>Rehearse realistic workplace choices and show immediate feedback. This sample is educational, not an accredited assessment.</p></article><article><h3>Reusable design</h3><p>Demo configuration supplies brand, theme, scenes, choices, feedback and completion logic. A commissioned edition can use approved original assets and reviewed content.</p></article></div><a class="business-link" href="/commercial-studio.html">Explore commissioned creative services →</a></section>
+<noscript>These interactive demonstrations require JavaScript. They do not require an account.</noscript>
+</main><footer>Lityfied Studio · Lit Gnosis LLC · Fictional studio samples; no actual hotel or client endorsement. <a href="/legal/privacy">Privacy</a></footer>
+<script type="module" src="./worlds.mjs"></script>
+</body>
+</html>

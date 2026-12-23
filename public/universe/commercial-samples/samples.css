@@ -1,0 +1,7 @@
+#industry-motion-samples .sample-card{min-width:0;overflow-wrap:anywhere}
+#industry-motion-samples .sample-card video{width:100%;height:auto;display:block;border-radius:9px;background:#130f1d;margin:.75rem 0;aspect-ratio:16/9}
+#industry-motion-samples .sample-tag{color:#e4c38c;font-size:.74rem;font-weight:700;letter-spacing:.075em}
+#industry-motion-samples summary{cursor:pointer;min-height:44px;display:list-item;padding:.65rem 0;color:#f0cd83}
+#industry-motion-samples .sample-card .cta{max-width:100%;white-space:normal}
+
+.enterprise-reel{max-width:58rem;margin:1rem auto 1.5rem;padding:1rem;border:1px solid #745b7a;border-radius:12px;background:#15101f}.enterprise-reel video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#100b17;border-radius:8px}.enterprise-reel figcaption{padding:.8rem 0 0}.enterprise-reel figcaption p{margin:.4rem 0 0}
