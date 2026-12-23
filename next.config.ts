@@ -141,6 +141,17 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
+    // Adult-only, explicit local camera start; never grant camera on family or sibling pages.
+    { source: '/pose-capture/index.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" },
+      { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), payment=()' },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] },
+    // Public immutable-version runtime only; no user data or models are cached here.
+    { source: '/ai-studio/model-runtime/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
+    { source: '/pose-capture/vendor/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=86400' }] },
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     // The local planning tool handles unpublished working data; no form
     // submission or browser connect capability is necessary.
