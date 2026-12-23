@@ -285,13 +285,21 @@ const nextConfig: NextConfig = {
     { source: '/schema.json', destination: '/universe/entity-schema.jsonld' },
     { source: '/licensing', destination: '/universe/licensing.html' },
     { source: '/studio-licensing', destination: '/studio-licensing/index.html' },
-    { source: '/certify', destination: '/universe/certify.html' },
     { source: '/academy', destination: '/universe/academy.html' },
     { source: '/events', destination: '/universe/events.html' },
     { source: '/wholesale', destination: '/universe/wholesale.html' },
     { source: '/community', destination: '/universe/community.html' },
   ],
   redirects: async () => [
+    // Redirect the disabled legacy storefront to the verified retailer-backed shop.
+    { source: '/products/:path*', destination: '/shop', permanent: false },
+    { source: '/cart', destination: '/shop', permanent: false },
+    { source: '/checkout', destination: '/shop', permanent: false },
+    { source: '/creator-lab/film-pilot.html', destination: '/creator-lab/screenplay.html', permanent: false },
+    { source: '/creator-lab/film-pilot', destination: '/creator-lab/screenplay.html', permanent: false },
+    { source: '/certify', destination: '/licensing', permanent: false },
+    { source: '/universe/certify.html', destination: '/licensing', permanent: false },
+
     { source: '/ip', destination: '/rights', permanent: true },
     { source: '/ip-catalog', destination: '/rights', permanent: true },
     { source: '/corporate', destination: '/invest', permanent: true },
