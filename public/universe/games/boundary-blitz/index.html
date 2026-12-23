@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Boundary Blitz: a 90-second original tactical verbal counter-duel from Lityfied Studio. Play locally without accounts or purchases.">
+<meta name="theme-color" content="#100d22">
+<title>Boundary Blitz: Counter Duel | Lityfied Studio</title>
+<link rel="stylesheet" href="./game.css">
+<script type="module" src="./game.js"></script>
+<link rel="stylesheet" href="/universe/games/shared/arcade-share.css"><script defer src="/universe/games/shared/arcade-share.js"></script></head>
+<body>
+<main class="shell">
+<header class="mast"><a href="/play">← Universe Arcade</a><span> LITYFIED ORIGINALS · LOCAL SOLO GAME</span></header>
+<section class="hero"><p class="eyebrow">Sovereignty Core · Verbal strategy</p><h1>Boundary <em>Blitz</em></h1><p>Stay composed. Read the tactic. Break the pressure shield before the 90-second clock runs out.</p></section>
+<section class="scoreboard" aria-label="Duel status">
+<div class="stat"><span>COMPOSURE</span><strong id="composure">100%</strong><meter id="composure-meter" min="0" max="100" value="100" aria-label="Composure"></meter></div>
+<div class="stat shield"><span>PRESSURE SHIELD</span><strong id="shield">150 / 150</strong><meter id="shield-meter" min="0" max="150" value="150" aria-label="Opposing pressure shield"></meter></div>
+<div class="stat"><span>ENERGY</span><strong id="energy">9 / 10</strong><meter id="energy-meter" min="0" max="10" value="9" aria-label="Energy"></meter></div>
+<div class="stat tempo"><span>TIME LEFT</span><strong id="timer">1:30</strong><progress id="timer-bar" max="90" value="90" aria-label="Time remaining"></progress></div>
+</section>
+<section class="arena" aria-labelledby="tactic">
+<div class="arena-top"><div><p class="eyebrow">Counter-duel opponent · fictional AI pattern</p><h2 id="opponent">The Deadline Broker</h2><p id="opponent-style">Urgency specialist</p></div><div class="sigil" aria-hidden="true"><div></div><span>◆</span></div></div>
+<div class="tactic-panel"><p class="eyebrow" id="round">Ready to duel</p><h3 id="tactic">Observe before reacting.</h3><p id="threat">Each opponent uses four different conversational pressure tactics. Select a matching response.</p><p class="hint" id="hint">A good counter weakens the shield; consecutive counters earn bonus damage.</p><div id="window-wrap" hidden><span id="window-label">Response window</span><progress id="window" max="6" value="6" aria-labelledby="window-label"></progress></div></div>
+<div class="arena-bottom"><span>Score <strong id="score">0</strong></span><span>Streak <strong id="streak">0</strong></span><span>Counters <strong id="counters">0</strong></span></div>
+</section>
+<div class="actionbar">
+<button id="start" class="primary" disabled>Begin duel</button><button id="pause" disabled>Pause</button><button id="restart" disabled>Restart</button><button id="mute" aria-pressed="true">Sound off</button>
+</div>
+<section class="deck" aria-labelledby="deck-heading">
+<h2 id="deck-heading">Choose a response card</h2><p>Keys 1–5 play cards, P pauses, M toggles sound, R restarts. Touch or click also works.</p>
+<div id="cards" class="cards"></div>
+</section>
+<section class="results"><h2>Round journal</h2><p id="announcement" role="status" aria-live="polite">Ready to begin.</p><ol id="journal"></ol></section>
+<details><summary>How to play</summary><p>Identify guilt, urgency, scope expansion or interruption. Each has one strong counter. A different card still damages the shield slightly but costs composure. Energy recovers by two each new round. Cards rest for one round after use. Ground &amp; Reset restores four energy and reduces incoming pressure. Break the shield before the timer expires; composure reaching zero ends the duel.</p><p>Fictional educational entertainment for adult players. The AI opponent is a local deterministic game pattern, not a language model or a live player. No real-money play, accounts or tracking.</p></details>
+<footer>Original local game · Lityfied Studio · Lit Gnosis Universe</footer>
+</main>
+</body>
+</html>
