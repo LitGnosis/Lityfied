@@ -212,6 +212,8 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
   for (const [i,key] of ["read","tagline","search","newsroom","divisions"].entries()) {
     html = html.replace(new RegExp('(data-home-copy="' + key + '">)[^<]*(</[^>]+>)'), (_match, start: string, end: string) => start + escapeHTML(discoveryLabels[locale][i]) + end);
   }
+  const partnerCta = {es:"Colabora con nosotros",pt:"Seja nosso parceiro",fr:"Devenez notre partenaire",hi:"हमारे साथ साझेदारी करें",ja:"提携のご相談",ar:"تعاون معنا",de:"Partner werden",ko:"파트너십 문의",id:"Bermitra dengan kami"} as const;
+  html = html.replace('data-home-copy="partnerCta">Partner with us', 'data-home-copy="partnerCta">' + escapeHTML(partnerCta[locale]));
   const canonical = origin + path;
   const title = "Lityfied Studio | " + identity;
   const replacements = [
@@ -257,7 +259,7 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
   html = html.replace('href="' + path + '" lang="' + lang + '" hreflang="' + lang + '"', 'href="' + path + '" lang="' + lang + '" hreflang="' + lang + '" aria-current="page"');
   html = html.replace('href="/" lang="en" hreflang="en" aria-current="page"', 'href="/" lang="en" hreflang="en"');
   // Keep working original sections and warn that assets and linked experiences may be in English.
-  html = html.replace('id="main">', 'id="main"><p class="shell locale-scope-note">' + languageNotice + '</p>');
+  html = html.replace(/(<main\b[^>]*id="main"[^>]*>)/, '$1<p class="locale-scope-note">' + languageNotice + '</p>');
   for (const section of ['shell studio-grid', 'shell panel pathways arcane-panel', 'shell family']) html = html.replace('<section class="' + section + '"', '<section lang="en" class="' + section + '"');
   html = html.replace('<footer>', '<footer lang="en">');
   const schema = {

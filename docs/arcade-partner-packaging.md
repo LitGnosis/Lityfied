@@ -63,3 +63,10 @@ link to ZIPs, store them in a public directory, grant access to private masters 
 represent a commercial agreement as signed. No approval, guaranteed fee, payout,
 SDK acceptance, console certification, advertising integration, aggregate analytics
 or dedicated controller support should be inferred from technical verification.
+
+Ascension and Seven Gates: Reborn include a shared, explicitly opt-in device-local
+play totals helper. It counts actual room/gate starts and successful save operations,
+not unique players or aggregate audience metrics. No network requests or identifiers
+are involved. Turning totals off deletes the totals only, preserving game progress.
+The helper is bundled under a relative path in private exports; it is never loaded
+on family titles. Crystal Awakening retains its separate existing local statistics.

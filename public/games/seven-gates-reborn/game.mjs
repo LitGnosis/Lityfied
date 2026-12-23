@@ -14,7 +14,7 @@ const txt=(id,value)=>{const n=$(id);if(n.textContent!==String(value))n.textCont
 function beep(k){if(!sound||!audio||!tones[k])return;const n=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
  n.frequency.value=tones[k];n.type=k==='hurt'?'triangle':'sine';
  g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);n.connect(g);g.connect(audio.destination);n.start(t);n.stop(t+.17);}
-function persist(){try{localStorage.setItem(storeKey,JSON.stringify(progress));txt('save-state','Saved locally · '+progress.completed+' / 7 gates cleared');return true;}catch{txt('save-state','Storage unavailable · progress cannot survive a reload');return false;}}
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(progress));window.LityfiedAdultPlayTotals?.record('saves');txt('save-state','Saved locally · '+progress.completed+' / 7 gates cleared');return true;}catch{txt('save-state','Storage unavailable · progress cannot survive a reload');return false;}}
 function input(k,v){held[k]=v;if(v)pulse[k]=true;}
 function release(){for(const k of Object.keys(held))held[k]=false;for(const k of Object.keys(pulse))pulse[k]=false;for(const b of document.querySelectorAll('[data-input]'))b.setAttribute('aria-pressed','false');}
 function ui(){
@@ -45,7 +45,7 @@ function panel(tag,title,copy,cta){
  $('overlay').hidden=false;ui();
 }
 function begin(level){
- s=start(level,progress);particles=[];playing=true;mode='playing';clock=0;last=performance.now();release();
+ window.LityfiedAdultPlayTotals?.record('starts');s=start(level,progress);particles=[];playing=true;mode='playing';clock=0;last=performance.now();release();
  $('overlay').hidden=true;canvas.focus({preventScroll:true});shelf();ui();
 }
 function pause(){
