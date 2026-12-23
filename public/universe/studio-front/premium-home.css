@@ -43,3 +43,5 @@
 .metal-home .development-grid h3{margin-bottom:.6rem}
 .metal-home .footer-disclosure{max-width:50rem}
 @media(max-width:760px){.metal-home .development-grid{grid-template-columns:1fr}.metal-home .mast nav{justify-content:space-between;gap:.15rem}.metal-home .mast nav a{white-space:normal;text-align:center}}
+
+.episode-premiere{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,3vw,2rem);padding-block:1.5rem}.episode-premiere figure{margin:0}.episode-premiere img{width:100%;height:auto;display:block;border-radius:.7rem;border:1px solid #705b75}.episode-premiere h2{font-size:clamp(1.65rem,3.5vw,3rem);line-height:1.1;margin:.5rem 0 1rem}.episode-premiere .eyebrow{white-space:normal}@media(max-width:680px){.episode-premiere{grid-template-columns:1fr}}

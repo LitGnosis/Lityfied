@@ -5,6 +5,7 @@ const get=(file)=>fs.readFileSync(path.join(publicRoot,file),'utf8');
 const slate=get('universe/screening-slate.html'), tv=get('universe/tv.html');
 assert.ok(tv.includes('href="/universe/screening-slate.html"'));
 const rows=[
+ ['programming-episode-one','programming-episode-one/episode.mp4',1],
  ['borrowed-door','the-borrowed-door.mp4',2],
  ['studio-ident','lityfied-studio-ident.mp4',2],
  ['programming-teaser','studio-front/programming-teaser-inline.mp4',0],
@@ -27,5 +28,5 @@ for(const [slug,asset,captionCount] of rows){
 assert.match(slate,/not yet released as full series/);
 assert.ok(slate.includes('href="/lil-lit"'));
 assert.ok(slate.includes('Caption tracks and broadcast master specifications have not been verified'));
-assert.equal(JSON.parse(slate.split('<script type="application/ld+json">')[1].split('</script>')[0]).mainEntity.itemListElement.length,13);
-console.log('Screening slate passes: 13 actual public selections; 4 first-party video and caption pages; explicit release/rights status; separate family destination.');
+assert.equal(JSON.parse(slate.split('<script type="application/ld+json">')[1].split('</script>')[0]).mainEntity.itemListElement.length,14);
+console.log('Screening slate passes: 14 actual public selections; 5 first-party video and caption pages; explicit release/rights status; separate family destination.');
