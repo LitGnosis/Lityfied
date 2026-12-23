@@ -7,6 +7,7 @@ const names=Object.keys(starters);
 const deckKey='lityfied-oracle-wars-local-deck-v1';
 const savedDeck=()=>{try{const list=JSON.parse(localStorage.getItem(deckKey));return validDeck(list)?list:null;}catch{return null;}};
 let scoreTimer=0,scoreBeat=0;
+let localDuel=false,handoff=false;
 let deck=starters[names[0]].slice(), game=null, selection=null, options=[], paused=false, leaving=false, muted=false, timer=0, previousMove=0, ctx,gain;
 const button=(text,run,className='')=>{const n=document.createElement('button');n.type='button';n.textContent=text;n.className=className;n.addEventListener('click',run);return n;};
 const el=(tag,text,className='')=>{const n=document.createElement(tag);n.className=className;if(text)n.textContent=text;return n;};
@@ -65,12 +66,16 @@ function renderDeck(focus=null){
   ((!n?.disabled&&n)||alt||$('start')).focus({preventScroll:true});
  }
 }
+function activeSeat(){return localDuel?game?.turn??0:0;}
+function seatLabel(i){return localDuel?'Player '+(i+1):i===0?'You':'CPU opponent';}
+function blocked(){return paused||leaving||handoff||game?.phase!=='active';}
 function clearSelection(){selection=null;options=[];}
 function matchStart(){
  if(!validDeck(deck))return;
  audio(); paused=false;leaving=false;clearSelection();previousMove=0;
- const cpu=starters[names[1+(Math.random()<.5?0:1)]];
- game=match(deck,cpu);
+ localDuel=$('play-mode').value==='local';handoff=localDuel;
+ const rival=localDuel?starters[$('rival-deck').value]:starters[names[1+(Math.random()<.5?0:1)]];
+ game=match(deck,rival,Math.random,{localDuel});
  soundtrack();$('setup').hidden=true;$('arena').hidden=false;render();$('status').focus({preventScroll:true});
 }
 function cardButton(c,run,enabled,{u=null,hand=false,chosen=false,target=false}={}){
@@ -85,48 +90,52 @@ function cardButton(c,run,enabled,{u=null,hand=false,chosen=false,target=false}=
 }
 function option(seat,uid){return options.some(x=>x.seat===seat&&x.uid===uid);}
 function resolve(target=null){
- if(!selection||paused||leaving)return;
- const {kind,ref}=selection,ok=kind==='play'?cast(game,0,ref,target):attack(game,0,ref,target);
+ if(!selection||blocked())return;
+ const {kind,ref}=selection,ok=kind==='play'?cast(game,activeSeat(),ref,target):attack(game,activeSeat(),ref,target);
  if(ok){clearSelection();tone(kind==='attack'?360:525);render();$('status').focus({preventScroll:true});}
 }
 function selectCard(h){
- if(!canPlay(game,0,h.iid)||paused||leaving)return;
+ if(blocked()||!canPlay(game,activeSeat(),h.iid))return;
  const c=catalogue[h.id];
- selection={kind:'play',ref:h.iid,title:c.name};options=targets(game,0,c)||[];
+ selection={kind:'play',ref:h.iid,title:c.name};options=targets(game,activeSeat(),c)||[];
  if(c.kind==='unit'||!options.length){resolve();return;}
  render();$('status').focus({preventScroll:true});
 }
 function selectAttacker(u){
- options=attackTargets(game,0,u.iid);if(!options.length)return;
+ if(blocked())return;options=attackTargets(game,activeSeat(),u.iid);if(!options.length)return;
  selection={kind:'attack',ref:u.iid,title:catalogue[u.id].name};render();$('status').focus({preventScroll:true});
 }
 function drawSeat(index){
- const p=game.seats[index],area=index===0?$('player'):$('opponent');
- const heading=el('strong',index===0?'You · Oracle':'CPU opponent · Oracle');
- const armed=p.armed?(index===0?' · '+(p.armed==='counterHit'?'Candle Ward armed':'False Door armed'):' · Counter armed'):'';
+ const mine=index===activeSeat();const p=game.seats[index],area=mine?$('player'):$('opponent');
+ const heading=el('strong',seatLabel(index)+' · Oracle');
+ const armed=p.armed?(mine&&!handoff?' · '+(p.armed==='counterHit'?'Candle Ward armed':'False Door armed'):' · Counter armed'):'';
  const stats=el('span',Math.max(0,p.health)+' HP · '+p.energy+'/'+p.maximum+' energy · '+p.deck.length+' deck · '+p.hand.length+' hand'+armed,'seat-stats');
  area.replaceChildren(heading,stats);
- if(option(index,null)&&!paused&&!leaving){const n=button('Target CPU Oracle',()=>resolve({seat:index,uid:null}),'valid-target');area.append(n);}
+ if(option(index,null)&&!blocked()){const n=button(localDuel?'Target '+seatLabel(index)+' Oracle':'Target CPU Oracle',()=>resolve({seat:index,uid:null}),'valid-target');area.append(n);}
 }
 function drawField(index){
- const f=index===0?$('own-field'):$('enemy-field'),field=game.seats[index].field;
- if(!field.length){f.replaceChildren(el('p',index===0?'Your summoning row is empty.':'The CPU has no characters.','empty'));return;}
+ const mine=index===activeSeat(),f=mine?$('own-field'):$('enemy-field'),field=game.seats[index].field;f.setAttribute('aria-label',localDuel?seatLabel(index)+' characters':mine?'Your characters':'Computer characters');
+ if(!field.length){f.replaceChildren(el('p',localDuel?seatLabel(index)+' has no characters.':mine?'Your summoning row is empty.':'The CPU has no characters.','empty'));return;}
  f.replaceChildren(...field.map(u=>{
-   const target=option(index,u.iid),canAttack=index===0&&!selection&&attackTargets(game,0,u.iid).length>0;
-   return cardButton(catalogue[u.id],()=>target?resolve({seat:index,uid:u.iid}):selectAttacker(u),!paused&&!leaving&&(target||canAttack),{u,target,chosen:selection?.ref===u.iid});
+   const target=option(index,u.iid),canAttack=mine&&!selection&&attackTargets(game,activeSeat(),u.iid).length>0;
+   return cardButton(catalogue[u.id],()=>target?resolve({seat:index,uid:u.iid}):selectAttacker(u),!blocked()&&(target||canAttack),{u,target,chosen:selection?.ref===u.iid});
  }));
 }
-function reset(){clearTimeout(timer);stopSoundtrack();game=null;clearSelection();paused=false;leaving=false;$('arena').hidden=true;$('setup').hidden=false;renderDeck();$('start').focus();}
+function reset(){clearTimeout(timer);stopSoundtrack();game=null;handoff=false;clearSelection();paused=false;leaving=false;$('arena').hidden=true;$('setup').hidden=false;renderDeck();$('start').focus();}
 function render(){
  clearTimeout(timer); if(!game)return;
- const my=game.seats[0],finished=game.phase==='finished';
+ const seat=activeSeat(),my=game.seats[seat],finished=game.phase==='finished';
  $('arena').dataset.phase=game.phase;$('arena').dataset.turn=String(game.turn);$('arena').dataset.moves=String(game.moves);
  $('pause').textContent=paused?'Resume':'Pause'; $('pause').disabled=finished||leaving;
- $('end').disabled=game.turn!==0||!(!paused&&!leaving&&!finished);
- $('cancel').hidden=!selection||paused||leaving||finished;
- drawSeat(1);drawSeat(0);drawField(1);drawField(0);
- $('hand').replaceChildren(...my.hand.map(h=>cardButton(catalogue[h.id],()=>selectCard(h),
-  !paused&&!leaving&&canPlay(game,0,h.iid),{hand:true,chosen:selection?.ref===h.iid})));
+ $('end').disabled=(!localDuel&&game.turn!==0)||blocked();
+ $('cancel').hidden=!selection||blocked();
+ drawSeat(1-seat);drawSeat(seat);drawField(1-seat);drawField(seat);
+ const cover=localDuel&&handoff&&!finished, hideHand=cover||(localDuel&&finished);
+ $('handoff').hidden=!cover;$('handoff-ready').disabled=paused||leaving;
+ $('handoff-title').textContent='Pass the device to '+seatLabel(seat);
+ $('hand-title').hidden=hideHand;$('hand-title').textContent=localDuel?seatLabel(seat)+' · hand':'Your hand';
+ $('hand').hidden=hideHand;$('hand').replaceChildren(...(hideHand?[]:my.hand.map(h=>cardButton(catalogue[h.id],()=>selectCard(h),
+  !blocked()&&canPlay(game,seat,h.iid),{hand:true,chosen:selection?.ref===h.iid}))));
  $('history').replaceChildren(...game.history.map(entry=>el('li',entry)));
  if(game.moves!==previousMove){
    previousMove=game.moves;const board=$('board');board.dataset.effect=game.effect;board.classList.remove('effect');void board.offsetWidth;board.classList.add('effect');
@@ -134,13 +143,16 @@ function render(){
  if(leaving){say('Leave this duel? The current match will be lost.');$('status').append(button('Keep playing',()=>{leaving=false;render();}),button('Return to deck workshop',reset));return;}
  if(finished){stopSoundtrack();say(game.history[0]);$('status').append(document.createTextNode(' '),button('Rematch',matchStart,'primary'),button('Edit deck',reset));return;}
  if(paused){say('Duel paused. Resume when ready.');return;}
+ if(cover){say('Round '+game.round+' · Pass to '+seatLabel(seat)+'.');return;}
  if(selection){say(selection.title+(selection.kind==='attack'?': choose a legal defender or Oracle.':': choose a legal target.'));return;}
  const since=game.history[0]||'';
- if(game.turn===0){say('Round '+game.round+' · Your turn. '+since);return;}
+ if(localDuel||game.turn===0){say('Round '+game.round+' · '+(localDuel?seatLabel(seat)+'’s turn.':'Your turn.')+' '+since);return;}
  say('Round '+game.round+' · CPU turn. '+since);
  timer=setTimeout(()=>{if(game?.turn!==1||paused||leaving)return;const before=game.moves;runAI(game);if(before!==game.moves)tone(250);render();},reduced.matches?135:315);
 }
-for(const name of names){const o=el('option',name);o.value=name;$('starter').append(o);}
+for(const name of names){const o=el('option',name);o.value=name;$('starter').append(o);$('rival-deck').append(o.cloneNode(true));}
+$('rival-deck').value=names[1];$('play-mode').addEventListener('change',()=>{$('rival-deck-label').hidden=$('play-mode').value!=='local';});
+$('handoff-ready').addEventListener('click',()=>{if(!localDuel||!handoff||paused||leaving||game?.phase!=='active')return;handoff=false;render();$('status').focus({preventScroll:true});});
 $('starter').addEventListener('change',()=>{deck=starters[$('starter').value].slice();renderDeck();});
 $('restore').addEventListener('click',()=>{deck=starters[$('starter').value].slice();renderDeck();});
 $('clear').addEventListener('click',()=>{deck=[];renderDeck();});
@@ -156,7 +168,7 @@ $('edit').addEventListener('click',()=>{const area=$('builder');area.hidden=!are
 $('pause').addEventListener('click',()=>{paused=!paused;render();});
 $('cancel').addEventListener('click',()=>{clearSelection();render();});
 $('leave').addEventListener('click',()=>{if(game.phase==='finished'){reset();return;}leaving=true;render();});
-$('end').addEventListener('click',()=>{if(paused||leaving)return;clearSelection();if(end(game,0)){render();$('status').focus({preventScroll:true});}});
+$('end').addEventListener('click',()=>{if(blocked())return;clearSelection();if(end(game,activeSeat())){handoff=localDuel;render();$('status').focus({preventScroll:true});}});
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Unmute':'Mute';$('mute').setAttribute('aria-pressed',String(muted));if(!muted)audio();if(gain)gain.gain.setValueAtTime(muted?0:.13,ctx.currentTime);});
 $('fullscreen').hidden=typeof document.documentElement.requestFullscreen!=='function';
 $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{say('Full screen is unavailable in this browser.');}});

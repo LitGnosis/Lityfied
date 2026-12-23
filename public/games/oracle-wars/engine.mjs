@@ -2,8 +2,8 @@ import {catalogue} from './cards.mjs';
 export const MAX={health:24,energy:8,board:4,hand:7,deck:12,copies:2};
 const other = seat=>1-seat;
 function note(s,message){s.history.unshift(message);s.history=s.history.slice(0,22);}
-const title=i=>i===0?'You':'CPU';
-const combatName=(s,i)=>i===0?'your Oracle':'CPU Oracle';
+const title=(s,i)=>s.localDuel?'Player '+(i+1):i===0?'You':'CPU';
+const combatName=(s,i)=>s.localDuel?'Player '+(i+1)+'’s Oracle':i===0?'your Oracle':'CPU Oracle';
 export function validDeck(deck){
   return Array.isArray(deck)&&deck.length===MAX.deck&&deck.every(id=>catalogue[id])&&new Set(deck).size>=7&&
     deck.every(id=>deck.filter(card=>card===id).length<=MAX.copies)&&deck.filter(id=>catalogue[id].kind==='unit').length>=7;
@@ -14,9 +14,9 @@ function shuffled(ids,random){
   return copy;
 }
 function stateFor(deck,random){return {deck:shuffled(deck,random),hand:[],field:[],health:MAX.health,energy:0,maximum:0,fatigue:0,armed:null,prevClass:null,combo:false};}
-export function match(one,two,random=Math.random){
+export function match(one,two,random=Math.random,{localDuel=false}={}){
   if(!validDeck(one)||!validDeck(two))throw new Error('Invalid deck');
-  const s={seats:[stateFor(one,random),stateFor(two,random)],turn:0,phase:'active',winner:null,round:1,id:0,history:[],effect:'',moves:0};
+  const s={localDuel:localDuel===true,seats:[stateFor(one,random),stateFor(two,random)],turn:0,phase:'active',winner:null,round:1,id:0,history:[],effect:'',moves:0};
   for(let n=0;n<3;n++){draw(s,0);draw(s,1);}
   openTurn(s);note(s,'Duel opened. Defeat the opposing Oracle.');return s;
 }
@@ -24,13 +24,13 @@ function conclude(s){
   const [me,cpu]=s.seats;
   if(me.health>0&&cpu.health>0)return;
   s.phase='finished';s.winner=me.health<=0&&cpu.health<=0?null:me.health>0?0:1;
-  s.effect='finish';note(s,s.winner===null?'The duel is a draw.':s.winner===0?'Victory. You broke the CPU Oracle’s seal.':'Defeat. The CPU Oracle broke your seal.');
+  s.effect='finish';note(s,s.winner===null?'The duel is a draw.':s.localDuel?'Player '+(s.winner+1)+' wins the duel.':s.winner===0?'Victory. You broke the CPU Oracle’s seal.':'Defeat. The CPU Oracle broke your seal.');
 }
 function draw(s,i){
   const p=s.seats[i],id=p.deck.shift();
-  if(!id){p.fatigue++;p.health-=p.fatigue;note(s,title(i)+' took '+p.fatigue+' fatigue damage from an empty deck.');conclude(s);return;}
+  if(!id){p.fatigue++;p.health-=p.fatigue;note(s,title(s,i)+' took '+p.fatigue+' fatigue damage from an empty deck.');conclude(s);return;}
   if(p.hand.length<MAX.hand)p.hand.push({id,iid:++s.id});
-  else note(s,title(i)+' had a full hand and discarded '+catalogue[id].name+'.');
+  else note(s,title(s,i)+' had a full hand and discarded '+catalogue[id].name+'.');
 }
 function openTurn(s){
   const p=s.seats[s.turn];p.maximum=Math.min(MAX.energy,p.maximum+1);p.energy=p.maximum;p.prevClass=null;p.combo=false;
@@ -71,7 +71,7 @@ export function cast(s,i,ref,target=null){
   const options=targets(s,i,c);
   if(c.kind==='action'&&options!==null&&!options.some(x=>tmatch(x,target)))return false;
   p.energy-=c.cost;p.hand.splice(p.hand.indexOf(h),1);s.moves++;
-  note(s,title(i)+(c.kind==='unit'?' summoned ':' played ')+c.name+'.');s.effect=c.cls;
+  note(s,title(s,i)+(c.kind==='unit'?' summoned ':' played ')+c.name+'.');s.effect=c.cls;
   if(c.kind==='action'&&!c.effect.startsWith('counter')&&opp.armed==='counterSpell'){
     opp.armed=null;p.prevClass=null;note(s,'False Door cancelled '+c.name+'.');s.effect='counter';return true;
   }
@@ -113,7 +113,7 @@ export function attack(s,i,ref,target){
   prune(s);return true;
 }
 export function aiAction(s){
-  if(s.phase!=='active'||s.turn!==1)return null;
+  if(s.localDuel||s.phase!=='active'||s.turn!==1)return null;
   const p=s.seats[1],opp=s.seats[0];
   for(const unit of p.field){
     const options=attackTargets(s,1,unit.iid);

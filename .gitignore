@@ -24,3 +24,6 @@ sent_journal.json
 # Python launch wizard and release checks
 __pycache__/
 *.py[cod]
+
+# Generated from integrity-pinned runtime archive; never commit model binaries.
+/public/ai-studio/model-runtime/
