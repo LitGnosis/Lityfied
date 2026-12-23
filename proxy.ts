@@ -135,6 +135,16 @@ function publicIndexRequest(request: NextRequest) {
  */
 export function proxy(request: NextRequest) {
   const localPath = request.nextUrl.pathname;
+  // Unreleased account and global-ranking pages are not customer-facing until
+  // the existing verified production flags are explicitly enabled. The API
+  // handlers remain separately fail-closed.
+  const accountPage = /^\/adult\/account(?:\/.*)?$/.test(localPath);
+  const leaderboardPage = /^\/adult\/leaderboard(?:\/.*)?$/.test(localPath);
+  if ((accountPage && process.env.ENABLE_LITYFIED_ADULT_ACCOUNTS !== "true") ||
+      (leaderboardPage && (process.env.ENABLE_LITYFIED_ADULT_ACCOUNTS !== "true" || process.env.ENABLE_LITYFIED_LEADERBOARDS !== "true"))) {
+    return NextResponse.json({error:"Not found"},{status:404,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+  }
+
   // Local workshop assets are off by default, even if this branch is deployed.
   if (localPath === "/studio-editor" || localPath === "/studio-editor.html" ||
       localPath === "/studio-editor/" || localPath.startsWith("/studio-editor/")) {

@@ -150,20 +150,11 @@ async function restoreCloud(){
   const key=window.prompt('Enter your Lityfied cloud recovery key. This will merge your cloud and local projects:');if(!key)return;
   cloudLabel('Recovering library…');try{await cloudCall('recover',{key:key.trim()});cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud library recovered on this device')}catch(e){toast(e.message,true);cloudControls()}
 }
-async function aiStoryboard(){
-  const p=requireProject();if(!p)return;
-  if(!cloudActive){const yes=confirm('AI-assisted scene generation requires a free private cloud session. Enable cloud saves first?');if(!yes)return;await enableCloud();if(!cloudActive)return}
-  if(!confirm('Send your story premise and style to a third-party AI model to develop three shot ideas? Free beta: limited daily generations.'))return;
-  const button=$('#aiStoryboard');button.disabled=true;cloudLabel('Developing cinematic shot ideas…');
-  try{const plan=await cloudCall('ai-plan',{concept:p.concept,style:p.style,kind:p.type});
-    for(const s of plan.shots){p.shots.push({id:rnd(),scene:s.scene,lens:s.lens,move:s.move,duration:s.duration,action:s.action})}p.shots=p.shots.slice(0,250);touch(p);renderShots();toast('Added '+plan.shots.length+' AI-directed shots');cloudLabel('AI scene ready · '+plan.remaining+' daily generations left');
-  }catch(e){toast('AI service unavailable: '+e.message,true);cloudControls()}finally{button.disabled=false}
-}
 cloudActive=false;
 $('#cloudConnect').textContent='Open local production planner';
 $('#cloudConnect').onclick=()=>location.assign('/creator-lab/production.html');
-$('#cloudRecovery').hidden=true;$('#cloudRestore').hidden=true;$('#aiStoryboard').hidden=true;
-cloudLabel('Local storyboard projects stay on this device. Hosted cloud and generation are in development.');
+$('#cloudRecovery').hidden=true;$('#cloudRestore').hidden=true;
+cloudLabel('Local storyboard projects stay on this device.');
 const initialTool=new URLSearchParams(location.search).get('tool');if(['home','library','story','poster','teaser'].includes(initialTool))show(initialTool);
 if(new URLSearchParams(location.search).get('start')==='1'){if(current())show('story');else openNew();}
 if(location.hash.startsWith('#storyboard=')){const fragment=location.hash.slice(12);history.replaceState(null,'',location.pathname+location.search);try{if(fragment.length>120000)throw Error('Storyboard exceeds import limit');const text=decodeURIComponent(fragment);const obj=JSON.parse(text);if(obj.kind!=='lityfied-project'||!obj.project||!Array.isArray(obj.project.shots))throw Error('Invalid storyboard');if(confirm('Import this AI storyboard as a new local project?'))importFile(new Blob([text],{type:'application/json'})).then(()=>{if(current())show('story')});}catch(e){toast('Storyboard import failed: '+e.message,true);}}
