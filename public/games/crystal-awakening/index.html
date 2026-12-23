@@ -23,6 +23,7 @@
 <div class="controls">
 <button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="hint">Hint</button><button type="button" id="restart">Restart</button><button type="button" id="mute" aria-pressed="false">Sound off</button><button type="button" id="music" aria-pressed="false">Music off</button><button type="button" id="full" aria-pressed="false">Full screen</button>
 </div>
+<div class="controls" aria-label="Daily challenge sharing"><button type="button" id="share-daily">Get today’s challenge link</button><button type="button" id="play-shared" hidden>Play shared daily gate</button><button type="button" id="return-shared" hidden>Return to saved game</button></div><p class="mode-info" id="share-note" role="status">Share the same UTC daily gate. No score or account information is included.</p><label id="share-url-label" hidden>Daily challenge link <input type="url" id="share-url" readonly aria-describedby="share-note"></label>
 </div>
 <div class="details"><section aria-labelledby="goal-title" class="inset"><p class="overline">YOUR MISSION</p><h2 id="goal-title">Goals</h2><div class="goals" id="goals"></div></section>
 <section class="inset" aria-labelledby="map-title"><p class="overline">PROGRESSION</p><h2 id="map-title">Gate map</h2><div id="map" class="map"></div><p id="map-note" class="small">Win to unlock the next gate.</p></section>

@@ -17,3 +17,5 @@ dialog{max-width:min(28rem,92vw);color:var(--ink);background:#261832;border:1px 
 .stats-choice input{width:1.2rem;height:1.2rem;accent-color:var(--warm)}
 .controls button,.modes button,.map button{min-height:44px}
 @media(max-width:480px){.shell{padding:0 .55rem}.game{padding:.55rem;gap:.8rem}.title{margin:.85rem .35rem}.board{gap:3px;padding:4px}.controls{gap:.35rem}.controls button{flex:1 0 auto}.map{gap:5px}}
+
+#share-url{display:block;width:100%;box-sizing:border-box;padding:.5rem;background:#180f20;color:var(--ink);border:1px solid #785580;border-radius:.42rem}#share-url-label{font-size:.82rem;color:var(--soft)}.controls [hidden],#share-url-label[hidden]{display:none}

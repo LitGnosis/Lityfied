@@ -1,0 +1,17 @@
+#codex-explorer-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+#codex-explorer-controls label { display: grid; gap: .4rem; color: #edcb8b; }
+#codex-explorer-controls input, #codex-explorer-controls select,
+#codex-explorer-controls button {
+  width: 100%; min-width: 0; min-height: 44px; padding: 10px; border-radius: 8px;
+  background: #191325; border: 1px solid #80669a; color: #f2ebff; font: inherit;
+}
+#codex-explorer-controls button { color: #edcb8b; cursor: pointer; }
+#codex-explorer-controls :focus-visible { outline: 3px solid #edcb8b; outline-offset: 3px; }
+#codex-explorer-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+#codex-explorer-grid article h3 { margin-top: .45rem; }
+#codex-explorer-grid article { min-width: 0; }
