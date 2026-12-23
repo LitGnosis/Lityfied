@@ -25,4 +25,23 @@ Gameplay capture: https://lityfied.com/universe/assets/gameplay/shadow-runner.we
 Features: Six worlds, lane movement, jump, slide, shield, optional 3D view and local daily challenge. Keyboard and touch controls.
 Status: Playable public build; partner evaluation required.
 
+LANTERN SIGNAL
+Genre: Solo relay-rotation puzzle
+Public build: https://lityfied.com/universe/lantern-signal.html
+Spanish: https://lityfied.com/universe/lantern-signal-es.html
+Brazilian Portuguese: https://lityfied.com/universe/lantern-signal-pt-br.html
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/lantern-signal.webp
+Features: Three main puzzles and a bonus; touch, keyboard and pointer with reversible rotation.
+Status: Playable public build; no game history stored, partner evaluation required.
+
+SEVEN GATES: REBORN
+Genre: Solo action platformer
+Public build: https://lityfied.com/games/seven-gates-reborn/index.html
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/seven-gates-reborn.webp
+Features: Seven distinct objectives, relics, routes, enemies and a multi-phase final encounter. Keyboard and touch; local unlocked gates, shards and upgrades.
+Status: Playable public build; partner evaluation required.
+
+PARTNER INQUIRY OPTIONS
+Browser portal distribution; adult branded/white-label editions; adult-sponsored campaigns; institutional game licensing. Provide platform, market, duration, SDK or access requirements, scope and proposed fee. These are potential agreements, not active licensing deals.
+
 Licensing inquiries: propose territory, platforms, technical requirements, term, audience and a fee or minimum guarantee. Nonexclusive distribution discussions are welcome; no license or clearance is granted by this kit. Do not assume SDK integration, platform certification, audience statistics, game localization, commercial advertising rights or monetization capabilities. Family content is a separate catalog and is not included in this commercial inquiry kit.

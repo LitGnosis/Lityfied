@@ -182,21 +182,35 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
     html = html.replace(new RegExp('(data-home-copy="' + key + '">)[^<]*(</[^>]+>)'), (_match, start: string, end: string) => start + escapeHTML(reel[locale][i]) + end);
   }
   const frontdoor = {
-    es:["Un estudio narrativo independiente: películas, juegos y libros originales de un mismo universo.","Tienda","Más de Lityfied","Explora el mundo, la comunidad de creadores y otras experiencias.","En desarrollo","Avances de proyectos y herramientas experimentales. No son producciones terminadas ni servicios plenamente lanzados.","Todos los recursos"],
-    pt:["Um estúdio narrativo independente: filmes, jogos e livros originais de um único universo.","Loja","Mais da Lityfied","Explore a mitologia, a comunidade de criadores e outras experiências.","Em desenvolvimento","Prévias de projetos e ferramentas experimentais. Não são produções concluídas nem serviços totalmente lançados.","Todos os recursos"],
-    fr:["Un studio narratif indépendant : films, jeux et livres originaux d’un même univers.","Boutique","En savoir plus sur Lityfied","Explorez les récits, la communauté créative et d’autres expériences.","En développement","Aperçus de projets et outils expérimentaux. Ce ne sont pas des productions achevées ni des services pleinement lancés.","Toutes les ressources"],
-    hi:["एक स्वतंत्र कहानी स्टूडियो: एक ही ब्रह्मांड की मौलिक फ़िल्में, गेम और पुस्तकें।","दुकान","Lityfied की और सामग्री","कथा-जगत, रचनाकार समुदाय और अन्य अनुभव देखें।","विकास में","प्रोजेक्ट के पूर्वावलोकन और प्रायोगिक टूल। ये पूरी तरह तैयार प्रस्तुतियाँ या सेवाएँ नहीं हैं।","सभी संसाधन"],
-    ja:["独立系ストーリースタジオ：ひとつのユニバースから生まれるオリジナル映画、ゲーム、書籍。","ショップ","Lityfiedのその他の情報","世界観、クリエイターコミュニティ、その他の体験を探る。","開発中","プロジェクトのプレビューと実験的な制作ツール。完成作品や正式公開済みのサービスではありません。","すべてのリソース"],
-    ar:["استوديو قصص مستقل: أفلام وألعاب وكتب أصلية من عالم واحد.","المتجر","المزيد من Lityfied","استكشف الحكايات ومجتمع المبدعين والتجارب الأخرى.","قيد التطوير","معاينات للمشاريع وأدوات تجريبية. ليست إنتاجات مكتملة أو خدمات مطلقة بالكامل.","جميع الموارد"],
-    de:["Ein unabhängiges Erzählstudio: originale Filme, Spiele und Bücher aus einem Universum.","Laden","Mehr von Lityfied","Entdecke die Welt, die Kreativgemeinschaft und weitere Erlebnisse.","In Entwicklung","Projektvorschauen und experimentelle Kreativwerkzeuge. Keine abgeschlossenen Produktionen oder vollständig veröffentlichten Dienste.","Alle Ressourcen"],
-    ko:["독립 스토리 스튜디오: 하나의 세계관에서 탄생한 오리지널 영화, 게임, 책.","상점","Lityfied 더 보기","세계관, 창작자 커뮤니티 및 기타 체험을 탐험하세요.","개발 중","프로젝트 미리보기 및 실험적인 창작 도구입니다. 완성된 작품이나 정식 출시 서비스가 아닙니다.","모든 리소스"],
-    id:["Studio cerita independen: film, gim, dan buku orisinal dari satu semesta.","Toko","Lainnya dari Lityfied","Jelajahi lore, komunitas kreator, dan pengalaman lainnya.","Dalam pengembangan","Pratinjau proyek dan alat kreasi eksperimental. Ini bukan produksi selesai atau layanan yang dirilis sepenuhnya.","Semua sumber daya"]
+    es:["Un estudio independiente de entretenimiento que crea películas, animación, juegos, libros y experiencias interactivas originales del universo Lit Gnosis.","Tienda","Más de Lityfied","Explora el mundo, la comunidad de creadores y otras experiencias.","En desarrollo","Avances de proyectos y herramientas experimentales. No son producciones terminadas ni servicios plenamente lanzados.","Todos los recursos"],
+    pt:["Um estúdio independente de entretenimento que cria filmes, animação, jogos, livros e experiências interativas originais do universo Lit Gnosis.","Loja","Mais da Lityfied","Explore a mitologia, a comunidade de criadores e outras experiências.","Em desenvolvimento","Prévias de projetos e ferramentas experimentais. Não são produções concluídas nem serviços totalmente lançados.","Todos os recursos"],
+    fr:["Un studio de divertissement indépendant qui crée des films, de l’animation, des jeux, des livres et des expériences interactives originales dans l’univers Lit Gnosis.","Boutique","En savoir plus sur Lityfied","Explorez les récits, la communauté créative et d’autres expériences.","En développement","Aperçus de projets et outils expérimentaux. Ce ne sont pas des productions achevées ni des services pleinement lancés.","Toutes les ressources"],
+    hi:["एक स्वतंत्र मनोरंजन स्टूडियो जो Lit Gnosis की दुनिया से मौलिक फ़िल्में, एनिमेशन, गेम, किताबें और इंटरैक्टिव अनुभव बनाता है।","दुकान","Lityfied की और सामग्री","कथा-जगत, रचनाकार समुदाय और अन्य अनुभव देखें।","विकास में","प्रोजेक्ट के पूर्वावलोकन और प्रायोगिक टूल। ये पूरी तरह तैयार प्रस्तुतियाँ या सेवाएँ नहीं हैं।","सभी संसाधन"],
+    ja:["Lit Gnosisの世界からオリジナル映画、アニメーション、ゲーム、書籍、インタラクティブ体験を生み出す独立系エンターテインメントスタジオ。","ショップ","Lityfiedのその他の情報","世界観、クリエイターコミュニティ、その他の体験を探る。","開発中","プロジェクトのプレビューと実験的な制作ツール。完成作品や正式公開済みのサービスではありません。","すべてのリソース"],
+    ar:["استوديو ترفيه مستقل يبتكر أفلامًا ورسومًا متحركة وألعابًا وكتبًا وتجارب تفاعلية أصلية من عالم Lit Gnosis.","المتجر","المزيد من Lityfied","استكشف الحكايات ومجتمع المبدعين والتجارب الأخرى.","قيد التطوير","معاينات للمشاريع وأدوات تجريبية. ليست إنتاجات مكتملة أو خدمات مطلقة بالكامل.","جميع الموارد"],
+    de:["Ein unabhängiges Unterhaltungsstudio für Originalfilme, Animation, Spiele, Bücher und interaktive Erlebnisse aus dem Lit Gnosis-Universum.","Laden","Mehr von Lityfied","Entdecke die Welt, die Kreativgemeinschaft und weitere Erlebnisse.","In Entwicklung","Projektvorschauen und experimentelle Kreativwerkzeuge. Keine abgeschlossenen Produktionen oder vollständig veröffentlichten Dienste.","Alle Ressourcen"],
+    ko:["Lit Gnosis 세계관을 바탕으로 오리지널 영화, 애니메이션, 게임, 책, 인터랙티브 경험을 만드는 독립 엔터테인먼트 스튜디오.","상점","Lityfied 더 보기","세계관, 창작자 커뮤니티 및 기타 체험을 탐험하세요.","개발 중","프로젝트 미리보기 및 실험적인 창작 도구입니다. 완성된 작품이나 정식 출시 서비스가 아닙니다.","모든 리소스"],
+    id:["Studio hiburan independen yang menciptakan film, animasi, gim, buku, dan pengalaman interaktif orisinal dari semesta Lit Gnosis.","Toko","Lainnya dari Lityfied","Jelajahi lore, komunitas kreator, dan pengalaman lainnya.","Dalam pengembangan","Pratinjau proyek dan alat kreasi eksperimental. Ini bukan produksi selesai atau layanan yang dirilis sepenuhnya.","Semua sumber daya"]
   } as const;
   const [identity, ...labels] = frontdoor[locale].map(escapeHTML);
   const slate = { es:'Cartelera', pt:'Catálogo de exibições', fr:'Catalogue de projections', hi:'प्रदर्शन सूची', ja:'上映作品一覧', ar:'قائمة العروض', de:'Vorführprogramm', ko:'상영 작품 목록', id:'Katalog pemutaran' };
   html = html.replace('data-home-copy="slate">Screening slate', 'data-home-copy="slate">' + escapeHTML(slate[locale]));
   for (const [i,key] of ['shop','more','moreBody','development','developmentBody','resources'].entries()) {
     html = html.replace(new RegExp('(data-home-copy="' + key + '">)[^<]*(</[^>]+>)'), (_match, start: string, end: string) => start + labels[i] + end);
+  }
+  const discoveryLabels = {
+    es:["Leer","Mundos originales. Posibilidades ilimitadas.","Buscar en el estudio","Noticias del estudio","Divisiones del estudio"],
+    pt:["Ler","Mundos originais. Possibilidades ilimitadas.","Buscar no estúdio","Notícias do estúdio","Divisões do estúdio"],
+    fr:["Lire","Mondes originaux. Possibilités illimitées.","Rechercher dans le studio","Actualités du studio","Divisions du studio"],
+    hi:["पढ़ें","मौलिक दुनिया। असीम संभावनाएँ।","स्टूडियो में खोजें","स्टूडियो समाचार","स्टूडियो विभाग"],
+    ja:["読む","独創的な世界。無限の可能性。","スタジオ内を検索","スタジオニュース","スタジオ部門"],
+    ar:["اقرأ","عوالم أصلية. إمكانات لا حدود لها.","ابحث في الاستوديو","أخبار الاستوديو","أقسام الاستوديو"],
+    de:["Lesen","Originelle Welten. Grenzenlose Möglichkeiten.","Studio durchsuchen","Studio-Nachrichten","Studio-Bereiche"],
+    ko:["읽기","독창적인 세계. 무한한 가능성.","스튜디오 검색","스튜디오 소식","스튜디오 부문"],
+    id:["Baca","Dunia orisinal. Kemungkinan tanpa batas.","Cari di studio","Berita studio","Divisi studio"]
+  } as const;
+  for (const [i,key] of ["read","tagline","search","newsroom","divisions"].entries()) {
+    html = html.replace(new RegExp('(data-home-copy="' + key + '">)[^<]*(</[^>]+>)'), (_match, start: string, end: string) => start + escapeHTML(discoveryLabels[locale][i]) + end);
   }
   const canonical = origin + path;
   const title = "Lityfied Studio | " + identity;
@@ -211,7 +225,7 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
     ['>Vault &amp; Creators</a>', '>' + vault + '</a>'],
     ['aria-label="Architect Passport"', 'aria-label="' + passport + '"'],
     ['>Passport <small', '>' + passport + ' <small'],
-    ['An independent story studio: original films, games and books from one universe.</p>', identity + '</p>'],
+    ['An independent entertainment studio creating original films, animation, games, books and interactive experiences from the Lit Gnosis Universe.</p>', identity + '</p>'],
     ['> Watch Screening</a>', '> ' + watchPremiere + '</a>'],
     ['>Enter Arcade <span', '>' + enterArcade + ' <span'],
     ['>Pick your next experience.</h2>', '>' + lineup + '</h2>'],

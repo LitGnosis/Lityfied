@@ -5,6 +5,7 @@
   const player = root.querySelector('#lityfied-tv-player');
   const tracks = [root.querySelector('#lityfied-tv-captions'), root.querySelector('#lityfied-tv-captions-es')].filter(Boolean);
   const share = root.querySelector('#lityfied-tv-share');
+  const titlePage = root.querySelector('#lityfied-tv-title-page');
   const status = root.querySelector('#lityfied-tv-status');
   const playing = root.querySelector('#lityfied-tv-now');
   const direct = root.querySelector('#lityfied-tv-direct');
@@ -73,6 +74,7 @@
     if (startAt !== null && (!cinema || !reload)) player.currentTime = startAt;
     playing.textContent = entry[0] + ' · ' + entry[1];
     direct.href = entry[2];
+    if (titlePage && buttons[index].dataset.tvSlug) titlePage.href = '/universe/watch-' + buttons[index].dataset.tvSlug + '.html';
     if (share && buttons[index].dataset.tvSlug) share.href = '/universe/tv.html?title=' + encodeURIComponent(buttons[index].dataset.tvSlug) + '#lityfied-tv';
     buttons.forEach((button, i) => { button.setAttribute('aria-pressed', String(i === index)); });
     updateNext();
