@@ -38,3 +38,21 @@ The output directory must be new and outside the repository/public tree. The pre
 ## Hosted invite gate: not activated
 
 This local UI is **not** remote or multi-user access. Do not reverse-proxy or deploy it as a public route. A hosted invite implementation needs actual per-user authentication/authorization, invitation expiry/revocation and single use; isolated jobs/storage, strict resource and concurrency budgets; moderated text/media inputs; validated MIME/size and user rights; scoped access to output plus retention/delete; no production credentials in the worker; and successful invite rejection, cross-user isolation, revocation, desktop/mobile playback, quota and recovery tests. Roll out only after those checks and owner authorization; do not create or activate payments. Existing family routes remain untouched.
+
+## Public browser-local narrated motion teaser
+
+The existing storyboard workspace offers a separate limited browser-local editor at
+`/workspace?tool=teaser`. Write the project/storyboard, supply your own recorded
+script narration or licensed soundtrack using an audio file (up to 25 MB), select
+“Match audio” for up to 59 seconds of input, and render/download original animated
+title cards. This is not automatic transcript alignment, synthesized narration,
+character animation, commercial clearance, or hosted AI generation. The audio
+file is not sent to a server. Longer audio cannot silently truncate. Supported
+formats depend on browser Canvas, AudioContext and MediaRecorder implementation;
+users must review each exported file.
+
+Run `CHROMIUM_PATH=/path/to/chromium python scripts/creator-teaser-browser-smoke.py`
+(or omit CHROMIUM_PATH when Playwright's Chromium is installed) against a local
+checkout. The test uses a synthetic local FFmpeg speech fixture strictly for QA,
+then exports through the actual browser workspace and decodes both video/audio
+tracks. It does not publish or enable paid providers.

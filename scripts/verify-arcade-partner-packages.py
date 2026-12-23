@@ -38,7 +38,7 @@ def validate_zip(archive,dest,slug,expected_hash):
   allowed={'README.txt','INTEGRATION.md','manifest.json','SHA256SUMS',*(item['path'] for item in manifest['files'])}
   assert allowed==set(names)
   expected_meta=builder.CATALOG[slug]
-  expected={'index.html':expected_meta['source'],**{x:str(PurePosixPath(expected_meta['source']).parent/x) for x in expected_meta['assets']},**expected_meta.get('locales',{})}
+  expected={'index.html':expected_meta['source'],**{x:str(PurePosixPath(expected_meta['source']).parent/x) for x in expected_meta['assets']},**expected_meta.get('locales',{}),**expected_meta.get('shared',{})}
   assert {item['path']:item['source'] for item in manifest['files']}=={key:'public/'+val for key,val in expected.items()}
   for item in manifest['files']:
    data=pack.read(item['path']);original=builder.source_bytes(item['source'].removeprefix('public/'))

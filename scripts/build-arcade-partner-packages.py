@@ -24,8 +24,8 @@ CATALOG={
   'languages':['en'],'runtime':'DOM, ES modules; Web Audio optional, fullscreen optional'},
  'illusion-breaker-ascension':{
   'title':'Illusion Breaker: Ascension','status':'Playable beta','source':'lityfied-gaming-arcade/illusion-breaker-ascension.html',
-  'assets':[],'controls':'A/D or arrows; Space, J/K, L, Shift, Q, E, R and on-screen touch controls',
-  'storage':'Local story and Custody room checkpoints and rewards; not exact player position.',
+  'assets':[],'shared':{'adult-play-totals.js':'universe/adult-play-totals.js'},'controls':'A/D or arrows; Space, J/K, L, Shift, Q, E, R and on-screen touch controls',
+  'storage':'Local story and Custody room checkpoints, optional private totals and rewards; not exact player position.',
   'languages':['en'],'runtime':'Canvas 2D; Web Audio optional, fullscreen optional'},
  'shadow-runner':{
   'title':'Shadow Runner','status':'Playable public build','source':'universe/shadow-runner.html',
@@ -41,9 +41,9 @@ CATALOG={
   'languages':['en','es','pt-BR'],'runtime':'DOM, inline script/style, SVG drawn in browser'},
  'seven-gates-reborn':{
   'title':'Seven Gates: Reborn','status':'Playable public build','source':'games/seven-gates-reborn/index.html',
-  'assets':['engine.mjs','game.mjs','game.css'],
+  'assets':['engine.mjs','game.mjs','game.css'],'shared':{'adult-play-totals.js':'universe/adult-play-totals.js'},
   'controls':'A/D or arrows; Space/W jump, F strike, E use, P pause; on-screen touch controls',
-  'storage':'Local unlocked gates, shards and upgrades; not exact player position.',
+  'storage':'Local unlocked gates, shards, upgrades and optional private totals; not exact player position.',
   'languages':['en'],'runtime':'Canvas 2D, ES modules; Web Audio optional, fullscreen optional'}
 }
 def digest(data):return sha256(data).hexdigest()
@@ -54,6 +54,7 @@ def source_bytes(path):
  return file.read_bytes()
 def adapt_html(data,slug):
  text=data.decode('utf-8')
+ if slug in ('illusion-breaker-ascension','seven-gates-reborn'):text=text.replace('src="/universe/adult-play-totals.js"','src="adult-play-totals.js"')
  # Only navigation hrefs are rewritten: the original canonical/hreflang site
  # metadata is retained. External studio links require an explicit user click.
  if slug=='lantern-signal':
@@ -110,7 +111,7 @@ def integration(meta):
 """).encode()
 def bundle(slug,source_revision):
  meta=CATALOG[slug];base=PurePosixPath(meta['source']).parent
- mappings={'index.html':meta['source'],**{x:str(base/x) for x in meta['assets']},**meta.get('locales',{})}
+ mappings={'index.html':meta['source'],**{x:str(base/x) for x in meta['assets']},**meta.get('locales',{}),**meta.get('shared',{})}
  files={};records=[]
  for dest,src in sorted(mappings.items()):
   original=source_bytes(src);data=adapt_html(original,slug) if dest.endswith('.html') else original

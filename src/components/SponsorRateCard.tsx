@@ -29,7 +29,7 @@ export function SponsorRateCard() {
     <header className={styles.hero}>
       <p className={styles.eyebrow}>Lityfied TV × Lit Gnosis Media Kit</p>
       <h1 id="sponsor-title">Sponsor rate card</h1>
-      <p>Three ways to support original lit sci-fi, animation and audio drama. Choose a starting package and tell us the audience you want to reach.</p>
+      <p>Three ways to support original lit sci-fi, animation and audio drama. Choose a starting package and tell us the audience you want to reach.<br /><a className={styles.download} href="/studio-licensing/sponsor-one-sheet.pdf" download>Download sponsor one-sheet (PDF)</a></p>
     </header>
     <aside className={styles.notice} aria-label="Availability">
       <strong>Inquiries only.</strong> Rates are in USD. The TV lineup is on demand. Continuous-feed and chat placements are planned, not currently guaranteed. Availability, scheduling, creative approval, disclosures, and final deliverables require a written agreement.
