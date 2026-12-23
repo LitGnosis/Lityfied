@@ -3,10 +3,19 @@ import type { NextConfig } from 'next';
 const security = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // Begin with a short host-only HSTS policy; no preload or subdomain scope.
+  { key: 'Strict-Transport-Security', value: 'max-age=86400' },
 ];
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   headers: async () => [
     { source: '/:path*', headers: security },
+    // API results may contain transactional or operational status. Never enter
+    // them in shared caches or search indexes; payment state remains unchanged.
+    { source: '/api/:path*', headers: [
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ] },
     ...['/facilitators', '/policies', '/partners', '/es/partners', '/pt/partners', '/fr/partners', '/hi/partners', '/ja/partners'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
@@ -18,6 +27,35 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'sha256-s9Dnkv0bI6+6ewRoTKDsir0yEHjwP1XG0//tw98hKms='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] })),
+    // The family landing and its story player are independent documents, not React commerce.
+    ...['/lil-lit', '/universe/lil-lit.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'sha256-hn3UzEdnsZwx/WkOi8wWZnuRnTGIdjVeSO0W/UfQum8='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] })),
+    { source: '/universe/glowville-lanterns.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] },
+    { source: '/universe/glowville-game.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'sha256-EWgkcIO7AboNBsToViZguKGzlnzfQzHo4o4Xw+XTbHQ='; style-src 'sha256-aL0yeXPQRBgFp8s/oCHv55D4iSeVpi9IAtl1k5pj4RY='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] },
+    // The commercial studio's current browser tools prepare editable email drafts
+    // and local downloads; playback and same-origin captions remain available.
+    { source: '/commercial-studio.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
+    { source: '/.well-known/security.txt', headers: [
+      { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+      { key: 'Cache-Control', value: 'public, max-age=3600' },
+    ] },
     // Standalone family release; no adult app runtime, cache, workers or connections.
     { source: '/family/lil-lit-coloring/:path*', headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-TjUgfAIhAEES+SICMp4C2YcxF5NQLn6NjDHmhQwkCgU='; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
@@ -193,6 +231,9 @@ const nextConfig: NextConfig = {
     { source: '/universe/partners-hi.html', destination: '/hi/partners', permanent: true },
     { source: '/universe/partners-ja.html', destination: '/ja/partners', permanent: true },
 
+    { source: '/privacy', destination: '/policies#privacy', permanent: true },
+    { source: '/terms', destination: '/policies#terms', permanent: true },
+    { source: '/security.txt', destination: '/.well-known/security.txt', permanent: true },
     { source: '/legal/privacy', destination: '/policies#privacy', permanent: true },
     { source: '/legal/returns', destination: '/policies#refunds', permanent: true },
     { source: '/legal/terms', destination: '/policies#terms', permanent: true },
