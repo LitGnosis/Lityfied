@@ -61,3 +61,16 @@ test('bounded CPU and viable complete human-side matches, no invalid action loop
  }
  assert.ok(won>0&&lost>0);console.log({wins:won,losses:lost});
 });
+
+test('local duel allows both human-controlled seats, rejects CPU actions and labels the actual winner',()=>{
+ const s=match(names[0],names[1],rand(9),{localDuel:true});
+ assert.equal(s.localDuel,true);
+ const a=put(s,0,'ink');s.seats[0].energy=8;
+ assert.ok(!cast(s,1,a));assert.ok(cast(s,0,a,{seat:1,uid:null}));
+ assert.match(s.history[0],/Player 1 played/);
+ assert.ok(end(s,0));assert.equal(s.turn,1);assert.equal(runAI(s),false);
+ const b=put(s,1,'ink');s.seats[1].energy=8;s.seats[0].health=2;
+ assert.ok(cast(s,1,b,{seat:0,uid:null}));
+ assert.equal(s.phase,'finished');assert.equal(s.winner,1);
+ assert.equal(s.history[0],'Player 2 wins the duel.');
+});

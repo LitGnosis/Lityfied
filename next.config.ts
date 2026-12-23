@@ -137,6 +137,10 @@ const nextConfig: NextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] })),
+    ...['/ai-studio/local-ml-worker.js', '/ai-studio/neural-audio-worker.js'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] })),
     { source: '/creator-lab/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     // The local planning tool handles unpublished working data; no form
     // submission or browser connect capability is necessary.

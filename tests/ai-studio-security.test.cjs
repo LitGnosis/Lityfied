@@ -7,7 +7,8 @@ test('AI studio is additive and linked only from adult experiences',()=>{
 });
 test('AI workspace CSP is route-scoped and denies camera/microphone/payment, remote scripts and frames',()=>{
  const cfg=read('next.config.ts'),scope=cfg.slice(cfg.indexOf("// Dedicated adult workspace"),cfg.indexOf("{ source: '/creator-lab/:path*'"));
- a.match(scope,/script-src 'self'/);a.match(scope,/connect-src 'self'/);a.match(scope,/frame-ancestors 'none'/);a.match(scope,/camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\)/);a.doesNotMatch(scope,/unsafe-eval|https:\/\//);
+ a.match(scope,/script-src 'self'/);a.match(scope,/connect-src 'self'/);a.match(scope,/frame-ancestors 'none'/);a.match(scope,/camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\)/);a.doesNotMatch(scope,/'unsafe-eval'|https:\/\//);
+ const workers=scope.indexOf("...['/ai-studio/local-ml-worker.js', '/ai-studio/neural-audio-worker.js']");a.ok(workers>0);a.doesNotMatch(scope.slice(0,workers),/wasm-unsafe-eval/);a.match(scope.slice(workers),/script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'/);
 });
 test('customer entry does not contain a model API, external import, credentials or hosted billing',()=>{
  for(const name of ['writing','audio','image','animation','commercial','lore','studio']){

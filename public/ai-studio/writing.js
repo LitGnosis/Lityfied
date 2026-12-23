@@ -1,10 +1,11 @@
+import {initLocalAI} from './local-ml.js';
 // Local drafting and production bridge. No language model is called by this module.
 const key='lityfied.ai-studio.writing.v1';
 const modes=['Screenplay','Episode outline','Character biography','Dialogue','Story','Commercial script','Book trailer','Podcast script','YouTube script','Short-form social script','Caption','Advertising copy','Business proposal','Production brief','Storyboard descriptions','Game dialogue','Spiritual or philosophical story','Multilingual writing assistance','Script revision','Continuity notes'];
 function el(tag,text='',attrs={}){const n=document.createElement(tag);n.textContent=text;for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);return n}
 function file(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=el('a','',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 export function initWriting(root){
- root.append(el('h3','Writing & showrunner planning'),el('p','Write, revise, checkpoint and export your own drafts. This is an editor, not automatic AI writing. A local language model has not passed verification and is not enabled.'));
+ root.append(el('h3','Writing & showrunner planning'),el('p','Write, revise, checkpoint and export your own drafts. The editor is manual. Optional local AI tools below generate drafts and search notes using verified model files.'));
  const f=(label,input)=>{const l=el('label',label);l.append(input);root.append(l);return input};
  const title=f('Project title',el('input','',{type:'text',maxlength:120,value:'Untitled project'}));
  const mode=f('Draft format',el('select'));for(const m of modes)mode.append(el('option',m,{value:m}));
@@ -22,5 +23,5 @@ export function initWriting(root){
  restore.onclick=()=>{const d=read()[Number(select.value)];if(!d)return;if(draft.value&&draft.value!==d.draft&&!confirm('Replace the current unsaved draft?'))return;title.value=d.title;mode.value=d.mode;draft.value=d.draft;revision.value=d.note;update();status.textContent='Checkpoint restored.'};
  clear.onclick=()=>{if(confirm('Clear only this workspace’s saved writing checkpoints? Current on-screen text remains.')){try{localStorage.removeItem(key);rows();status.textContent='Saved writing checkpoints cleared.'}catch{status.textContent='Storage could not be cleared.'}}};
  exp.onclick=()=>file('lityfied-draft.txt',current().title+'\n'+current().mode+'\n\n'+draft.value,'text/plain');json.onclick=()=>file('lityfied-draft.json',JSON.stringify(current(),null,2),'application/json');
- kit.onclick=()=>{const d=current();const clean=s=>s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'').trim();const pack={schema:'lityfied-showrunner-kit',version:1,revision:1,brief:{name:clean(d.title).slice(0,120)||'Untitled project',style:'',tone:'',constraints:clean(d.mode+' draft:\n'+d.draft).slice(0,500)},references:[],history:[]};file('lityfied-showrunner-kit.json',JSON.stringify(pack,null,2),'application/json');status.textContent='Reference kit exported with first 500 characters of production notes. Open Showrunner Kit to import.'};rows();update();
+ kit.onclick=()=>{const d=current();const clean=s=>s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'').trim();const pack={schema:'lityfied-showrunner-kit',version:1,revision:1,brief:{name:clean(d.title).slice(0,120)||'Untitled project',style:'',tone:'',constraints:clean(d.mode+' draft:\n'+d.draft).slice(0,500)},references:[],history:[]};file('lityfied-showrunner-kit.json',JSON.stringify(pack,null,2),'application/json');status.textContent='Reference kit exported with first 500 characters of production notes. Open Showrunner Kit to import.'};rows();update();initLocalAI(root);
 }

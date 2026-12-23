@@ -16,6 +16,17 @@ export function animationDimensions(shape, quality) {
   const q = quality === '1080' ? 1080 : 720, long = Math.round(q*16/9);
   return shape==='9:16'?[q,long]:shape==='1:1'?[q,q]:[long,q];
 }
+// Render HD only at full native output dimensions. Keep previews smaller.
+function hdEligibility(){
+  if (typeof matchMedia==='function'&&(matchMedia('(max-width: 730px)').matches||matchMedia('(pointer: coarse) and (max-width: 1024px)').matches)) return 'Small or touch-first viewport';
+  if (Number.isFinite(navigator.deviceMemory)&&navigator.deviceMemory<4) return 'Reported device memory below 4 GB';
+  return '';
+}
+function recordingProfile(requested){
+  const webm=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus');
+  const reason=requested==='1080'?(hdEligibility()||(!webm?'VP8 WebM encoder unavailable':'')):'';
+  return {quality:reason?'720':requested,fps:requested==='1080'&&!reason?12:24,reason};
+}
 export function animationDuration(project){ return project.scenes.reduce((n,s)=>n+s.seconds,0); }
 function assert(ok, msg){ if(!ok)throw Error(msg); }
 function readData(raw, mime, max, label){
@@ -157,7 +168,7 @@ export function initAnimation(root){
   const images=new Map();
   const head=make('header',null,'la-head');
   head.append(make('h2','Local animation studio'),make('p','Create procedural animated storyboards or animate cleared still images. No hosted AI, text-to-video generation or cloud uploads; everything stays in this tab unless you download it.'));
-  const notice=make('p','Sample: original procedural illustrations; no film footage or voice generation is included.','la-note');
+  const notice=make('p','Sample: original procedural illustrations; no film footage or voice generation is included. Real-time recording uses a 720p preview; Full HD export renders a native 1080 canvas at a lower 12 fps target on suitable desktops. Small or low-memory devices fall back to 720p and report why.','la-note');
   const status=make('p','Editing locally.','la-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const controls=make('div',null,'la-controls'),form=make('div',null,'la-fields'),scenes=make('div',null,'la-scenes'),media=make('section',null,'la-preview');
   const canvas=make('canvas');canvas.setAttribute('aria-label','Animated storyboard preview');canvas.setAttribute('role','img');
@@ -189,7 +200,7 @@ export function initAnimation(root){
   controls.append(titleBtn,demoBtn,backupBtn,label('Import JSON',importFile),captionBtn);
   function report(e){status.textContent=String(e?.message||e||'Export failed.');}
   function stopPreview(){if(previewId)cancelAnimationFrame(previewId);previewId=0;playBtn.textContent='Play preview';}
-  function draw(t){const [w,h]=animationDimensions(project.shape,project.quality);if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;position=number(t,0,animationDuration(project));previewRange.max=String(animationDuration(project));previewRange.value=String(position);timeText.textContent=position.toFixed(2)+' / '+animationDuration(project)+' seconds · '+w+' × '+h;paintFrame(ctx,w,h,project,images,position);}
+  function draw(t){const [w,h]=animationDimensions(project.shape,'720');if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;position=number(t,0,animationDuration(project));previewRange.max=String(animationDuration(project));previewRange.value=String(position);const [targetW,targetH]=animationDimensions(project.shape,project.quality);timeText.textContent=position.toFixed(2)+' / '+animationDuration(project)+' seconds · preview '+w+' × '+h+' · requested export '+targetW+' × '+targetH;paintFrame(ctx,w,h,project,images,position);}
   async function preload(p){const next=new Map();for(const s of p.scenes){const d=s.image?.data;if(d&&!next.has(d))next.set(d,await decodedImage(d));}return next;}
   function clearOutput(){if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl='';}output.replaceChildren();}
   function replaceProject(p,decoded=new Map()){stopPreview();clearOutput();project=p;images.clear();for(const [key,v]of decoded)images.set(key,v);rights.checked=false;position=0;rebuild();draw(0);status.textContent='Project loaded locally.';}
@@ -200,7 +211,7 @@ export function initAnimation(root){
     form.replaceChildren();
     const name=textInput(project.title,100,v=>change(()=>{project.title=clip(v,100)||'Untitled original story';}));
     const shape=sel([['16:9','16:9 landscape'],['9:16','9:16 portrait'],['1:1','1:1 square']],project.shape,v=>change(()=>project.shape=v));
-    const quality=sel([['720','720p / square 720'],['1080','1080p / square 1080 (experimental; desktop only)']],project.quality,v=>change(()=>project.quality=v));
+    const quality=sel([['720','720p / square 720'],['1080','1080p / square 1080 (desktop; 12 fps target)']],project.quality,v=>change(()=>project.quality=v));
     const burn=make('input');burn.type='checkbox';burn.checked=project.burnCaptions;burn.addEventListener('change',()=>change(()=>project.burnCaptions=burn.checked));
     const audio=make('input');audio.type='file';audio.accept='audio/*';audio.addEventListener('change',async()=>{const f=audio.files?.[0];audio.value='';if(!f)return;busy(true);try{const next=await fileToData(f,MAX_AUDIO,MIME_AUDIO);validateAnimationProject({...project,audio:next});project.audio=next;rebuild();status.textContent='Audio selected: '+next.name+'. Audio is included in the render, not the visual-only preview.';}catch(e){report(e);}finally{busy(false);}});
     const soundLabel=make('p',project.audio?'Soundtrack: '+project.audio.name:'No soundtrack selected (silent render).');
@@ -236,17 +247,16 @@ export function initAnimation(root){
   async function renderVideo(){
     if(rendering||loading)return;
     if(!rights.checked)return report(Error('Confirm usage rights before rendering.'));
-    if(project.quality==='1080'&&(!navigator.deviceMemory||navigator.deviceMemory<8||matchMedia('(max-width: 730px)').matches))return report(Error('1080p is experimental and requires a reported 8 GB or more of device memory and a desktop-size viewport. Select 720p for this device.'));
     if(!canvas.captureStream||typeof MediaRecorder==='undefined')return report(Error('This browser cannot record Canvas video. Try a recent Chrome, Edge or Firefox browser.'));
     const mime=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(v=>MediaRecorder.isTypeSupported(v));
     if(!mime)return report(Error('This browser does not support WebM recording. You can still export project JSON and SRT captions.'));
-    let stream,recorder,audioCtx,audioSource,sourceStream,timer,parts=[],frameTimer,abortReason='';
+    let stream,recorder,audioCtx,audioSource,sourceStream,timer,parts=[],frameTimer,abortReason='',frameCount=0,frameWork=0,frameWorst=0;
     try{
-      const p=validateAnimationProject(project),duration=animationDuration(p);
+      const p=validateAnimationProject(project),duration=animationDuration(p);let profile=recordingProfile(p.quality);
       if(document.hidden)throw Error('Keep the animation editor visible during rendering.');
       stopPreview();clearOutput();position=0;draw(0);
       rendering=true;abort=false;syncControls();
-      status.textContent='Preparing '+duration+'-second HD WebM render. Keep this page visible.';
+      status.textContent='Preparing '+duration+'-second WebM render. Keep this page visible.';
       // Resume in the original click gesture, before asynchronous image decoding.
       if(p.audio){
         const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -259,22 +269,60 @@ export function initAnimation(root){
       }
       const decoded=await preload(p);
       if(abort)return report(Error('Export cancelled.'));
-      stream=canvas.captureStream(24);
+      function resize(quality){const [w,h]=animationDimensions(p.shape,quality);canvas.width=w;canvas.height=h;}
+      if(profile.quality==='1080'){
+        // Measure real Canvas draws at native full-HD dimensions, not a scaled 720 preview.
+        // This is an early conservative gate, not a guarantee that the encoder can sustain 12fps.
+        resize('1080');
+        const times=[];
+        for(let k=0;k<6;k++){
+          if(abort||document.hidden)throw Error('Keep the editor visible for the render test.');
+          const start=performance.now();
+          paintFrame(ctx,canvas.width,canvas.height,p,decoded,duration*(k+.5)/6);
+          // Read one pixel to flush a queued raster operation before measuring.
+          ctx.getImageData(0,0,1,1);
+          times.push(performance.now()-start);
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        const avg=times.reduce((n,v)=>n+v,0)/times.length;
+        const worst=Math.max(...times);
+        if(avg>62||worst>125)profile={quality:'720',fps:24,reason:'Native HD drawing test exceeded this device’s frame budget ('+avg.toFixed(0)+' ms average, '+worst.toFixed(0)+' ms slowest)'};
+      }
+      resize(profile.quality);
+      paintFrame(ctx,canvas.width,canvas.height,p,decoded,0);
+      const dimensions=canvas.width+' × '+canvas.height;
+      // Manual frame capture avoids asking the recorder to sample more often
+      // than we actually draw, especially at native 1080.
+      let manual=false;
+      if(profile.quality==='1080'){
+        stream=canvas.captureStream(0);
+        const track=stream.getVideoTracks()[0];
+        manual=typeof track?.requestFrame==='function';
+        if(!manual){stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(profile.fps);}
+      }else stream=canvas.captureStream(profile.fps);
+      const frameTrack=stream.getVideoTracks()[0];
       if(sourceStream)sourceStream.getAudioTracks().forEach(track=>stream.addTrack(track));
-      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:p.quality==='1080'?4500000:2500000,audioBitsPerSecond:128000});
+      recorder=new MediaRecorder(stream,{mimeType:profile.quality==='1080'?'video/webm;codecs=vp8,opus':mime,
+        videoBitsPerSecond:profile.quality==='1080'?2900000:2500000,audioBitsPerSecond:128000});
       const done=new Promise((resolve,reject)=>{
         recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
         recorder.onerror=()=>reject(Error('Browser recording failed.'));
         recorder.onstop=resolve;
       });
       const run=new Promise(resolve=>{
-        const start=performance.now();recorder.start(250);audioSource?.start(0);
+        const interval=1000/profile.fps,start=performance.now();recorder.start(250);audioSource?.start(0);
         const frame=now=>{
           const elapsed=Math.min(duration,(now-start)/1000);
           if(abort||document.hidden||!root.isConnected){abortReason=abort?'Cancelled by user':document.hidden?'Tab hidden':'Editor removed';abort=true;resolve();return;}
+          const workStart=performance.now();
           paintFrame(ctx,canvas.width,canvas.height,p,decoded,elapsed);
-          status.textContent='Rendering '+elapsed.toFixed(1)+' / '+duration+' seconds…';
-          if(elapsed>=duration){resolve();return;}frameTimer=setTimeout(()=>frame(performance.now()),1000/24);
+          if(manual)frameTrack.requestFrame();
+          const work=performance.now()-workStart;frameCount++;frameWork+=work;frameWorst=Math.max(frameWorst,work);
+          status.textContent=(profile.reason?'720p fallback: '+profile.reason+'. ':'')+'Rendering '+dimensions+' · '+elapsed.toFixed(1)+' / '+duration+' seconds…';
+          // Allow the final frame to reach the recorder before stopping.
+          if(elapsed>=duration){frameTimer=setTimeout(resolve,interval);return;}
+          const next=start+(Math.floor((performance.now()-start)/interval)+1)*interval;
+          frameTimer=setTimeout(()=>frame(performance.now()),Math.max(0,next-performance.now()));
         };
         frameTimer=setTimeout(()=>frame(performance.now()),0);
         timer=setTimeout(()=>{abortReason='Render timed out';abort=true;resolve()},(duration+15)*1000);
@@ -286,9 +334,13 @@ export function initAnimation(root){
       const blob=new Blob(parts,{type:recorder.mimeType||'video/webm'});
       assert(blob.size>0,'The recorder returned an empty file.');
       resultUrl=URL.createObjectURL(blob);const video=make('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.src=resultUrl;
-      const a=make('a','Download recorded WebM','la-btn');a.href=resultUrl;a.download=slug(p.title)+'.webm';
-      output.append(make('h3','Review the actual recorded file'),video,a,make('p','Review-cut only. Check playback, audio, captions and rights before external delivery or publication. No automatic posting.'));
-      status.textContent='WebM recorded: '+Math.round(blob.size/1024)+' KB. '+(p.audio?'Soundtrack included.':'Silent export.')+' Review and download the actual file.';
+      const a=make('a','Download recorded WebM','la-btn');a.href=resultUrl;a.download=slug(p.title)+'-'+canvas.width+'x'+canvas.height+'.webm';
+      output.append(make('h3','Review the actual recorded file · '+dimensions),video,a,
+        make('p','Native Canvas output '+dimensions+' · '+profile.fps+' fps capture target · '+frameCount+' frame draws · '+(frameWork/Math.max(frameCount,1)).toFixed(1)+' ms average draw; '+frameWorst.toFixed(0)+' ms slowest. Actual encoded frames and timing depend on the browser and device.'),
+        make('p','Review-cut only. Check playback, audio, captions and rights before external delivery or publication. No automatic posting.'));
+      if(profile.reason)output.append(make('p','720p fallback: '+profile.reason+'. This file is not 1080p.','la-note'));
+      if(frameCount<Math.max(1,duration*profile.fps*.75))output.append(make('p','Device fell below the target draw count; review cadence or retry at 720p in a quiet browser tab.','la-note'));
+      status.textContent='WebM recorded: '+dimensions+' · '+Math.round(blob.size/1024)+' KB. '+(p.audio?'Soundtrack included.':'Silent export.')+(profile.reason?' 720p fallback: '+profile.reason+'.':'')+' Review and download the actual file.';
     }catch(e){report(e);}
     finally{clearTimeout(frameTimer);clearTimeout(timer);try{if(recorder&&recorder.state!=='inactive')recorder.stop()}catch{}try{audioSource?.stop()}catch{};
       stream?.getTracks().forEach(t=>t.stop());sourceStream?.getTracks().forEach(t=>t.stop());try{await audioCtx?.close()}catch{}rendering=false;syncControls();draw(0);}
