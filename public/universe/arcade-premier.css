@@ -1,0 +1,47 @@
+/* Arcade lobby visual enhancement. All artwork is decorative CSS, not gameplay footage. */
+:root{--arcade-bg:#080913;--arcade-panel:#15152b;--arcade-text:#f8f4ff;--arcade-muted:#c7bed5;--arcade-gold:#f2cc82;--arcade-violet:#a995ed}
+body{max-width:81rem;background:radial-gradient(ellipse at 9% 3%,#2b1d50 0,transparent 34rem),radial-gradient(ellipse at 92% 24%,#17363b 0,transparent 30rem),var(--arcade-bg);color:var(--arcade-text);padding:clamp(1rem,3.5vw,3rem)}
+[hidden]{display:none!important}
+header nav{border:1px solid #66547e;background:#141326;border-radius:1rem;padding:.65rem 1rem;align-items:center}
+header nav a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem .35rem}
+.arcade-hero{overflow:hidden;position:relative;border:1px solid #7c699a;border-radius:1.5rem;padding:clamp(1.5rem,5vw,4rem);margin:1rem 0;background:radial-gradient(circle at 88% 20%,#7660ad45,transparent 45%),linear-gradient(130deg,#1b1630,#0b0d1a 64%,#163337)}
+.arcade-hero:after{content:"";position:absolute;right:-6rem;top:-8rem;width:24rem;height:24rem;border:1px solid #d4a75f55;border-radius:50%;box-shadow:0 0 0 2rem #b9a6ff0a,0 0 0 5rem #d4a75f0b;pointer-events:none}
+.arcade-eyebrow{margin:.1rem 0 .4rem;color:var(--arcade-gold);font-weight:800;font-size:.78rem;letter-spacing:.12em}
+.arcade-hero h1{font-size:clamp(2.4rem,8vw,5rem);margin:.5rem 0 1rem;letter-spacing:-.055em}
+.arcade-hero h1 em{font-style:normal;color:var(--arcade-gold)}
+.arcade-hero p:not(.arcade-eyebrow){max-width:57ch}
+.arcade-hero-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;position:relative;z-index:1}
+.arcade-hero-actions .btn{background:var(--arcade-gold);border-color:var(--arcade-gold);color:#100b1b}
+.arcade-family-link{min-height:44px;display:inline-flex;align-items:center;color:#e8e2f5}
+.arcade-hero-note{font-size:.91rem;color:var(--arcade-muted)}
+.arcade-family{padding:1.2rem;border:1px solid #58776b;border-radius:1rem;background:#121e24}
+.arcade-family .games{grid-template-columns:repeat(2,minmax(0,1fr))}
+.arcade-family .games article{background:#14232b;border-color:#607c70}
+.arcade-family h2,.arcade-section-heading h2{margin:.3rem 0}
+#continuum-games{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.15rem}
+#continuum-games>article{grid-column:span 4;display:flex;min-width:0;flex-direction:column;padding:1.1rem;border:1px solid #64537e;background:linear-gradient(154deg,#1d1830,#121428);border-radius:1.05rem}
+#continuum-games>article h3{margin:0 0 .4rem}
+#continuum-games>article figure img{width:100%;height:auto;display:block}
+#continuum-games>article:focus-within{border-color:var(--arcade-gold)}
+#continuum-games>article p{color:var(--arcade-muted)}
+#continuum-games>article>.btn{margin-top:auto}
+#continuum-games .arcade-feature{grid-column:span 6;padding:1.2rem;min-height:23rem;isolation:isolate;border-color:#8771b7}
+.arcade-feature h3{font-size:clamp(1.35rem,3vw,2rem)}
+.arcade-feature .btn{color:#100b1b;background:var(--arcade-gold);border-color:var(--arcade-gold);font-weight:800}
+.arcade-card-meta{font-size:.75rem!important;font-weight:800;letter-spacing:.12em;color:var(--arcade-gold)!important;margin:.8rem 0 .3rem}
+.arcade-illustration{--glow:#9d8df2;--light:#e7d5ff;position:relative;isolation:isolate;overflow:hidden;min-height:clamp(8rem,24vw,12rem);border:1px solid #a995ed5c;border-radius:.7rem;background:radial-gradient(ellipse at 70% 42%,var(--glow),transparent 50%),linear-gradient(138deg,#111424,#382739);display:grid;place-items:center}
+.arcade-feature-fog-drift .arcade-illustration{--glow:#427d88;--light:#bafcff;background:repeating-linear-gradient(169deg,transparent 0 18px,#dffef810 22px 26px),radial-gradient(ellipse at 70% 42%,#427d88,transparent 60%),#141d2c}
+.arcade-feature-tower-of-illusions .arcade-illustration{--glow:#724f8f;--light:#ead4ff;background:repeating-linear-gradient(90deg,transparent 0 24px,#dbc7fa18 24px 26px),radial-gradient(ellipse at 70% 42%,#724f8f,transparent 65%),#181328}
+.arcade-feature-boundary-blitz .arcade-illustration{--glow:#b16d43;--light:#ffdfb6;background:repeating-linear-gradient(135deg,transparent 0 28px,#ffd9b015 28px 31px),radial-gradient(ellipse at 70% 42%,#b16d43,transparent 65%),#251b22}
+.arcade-feature-sovereign-aura .arcade-illustration{--glow:#577a55;--light:#edffb8;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 12deg,#c7f7b31a 12deg 13deg),radial-gradient(ellipse at 50% 50%,#557c58,transparent 55%),#142226}
+.arcade-orbit{position:absolute;width:8rem;height:8rem;transform:rotate(45deg);border:1px solid var(--light);box-shadow:0 0 0 1rem #f8f4ff0c,0 0 0 2rem #f8f4ff10,0 0 3rem var(--glow);border-radius:1.2rem}
+.arcade-art-mark{font-size:clamp(2.4rem,8vw,4rem);color:var(--light);font-weight:800;letter-spacing:.1em;z-index:1;text-shadow:0 0 1rem #131023}
+.btn{min-height:44px;line-height:1.35;display:inline-flex;justify-content:center;align-items:center;text-align:center;overflow-wrap:anywhere}
+.arcade-filters button{font-weight:700;border-radius:999px;min-height:44px;padding:.45rem 1rem}
+.arcade-filters button[aria-pressed=true]{background:#f2cc82;color:#100b1b;border-color:#f2cc82}
+#arcade-count{color:var(--arcade-muted);font-size:.9rem}
+@media(max-width:920px){#continuum-games>article{grid-column:span 6}}
+@media(max-width:590px){#continuum-games>article,#continuum-games .arcade-feature{grid-column:span 12}.arcade-family .games{grid-template-columns:1fr}.arcade-hero:after{display:none}.arcade-hero-actions{align-items:flex-start;flex-direction:column;gap:.4rem}.arcade-filters button{padding:.4rem .7rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.arcade-illustration{display:none}.arcade-hero:after{display:none}}
+.arcade-creator-entry{margin:1.4rem 0;padding:1.1rem 1.3rem;border:1px solid rgba(245,158,11,.38);border-radius:1rem;background:linear-gradient(135deg,#131626,#0b1020);color:#e7edf5}.arcade-creator-entry h2{color:#f59e0b;margin:0 0 .35rem}.arcade-creator-entry p{color:#bac9da}.arcade-creator-entry a{color:#00f5d4;text-decoration:underline;text-underline-offset:.25em}

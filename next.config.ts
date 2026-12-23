@@ -21,8 +21,25 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] })),
 
-    // Deny embedding everywhere except the standalone, public Daily Ritual document.
-    { source: '/:path((?!embed/ritual(?:/index\\.html)?$).*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
+    // Deny frames everywhere except Daily Ritual and these four standalone public adult games.
+    { source: '/:path((?!embed/ritual(?:/index\\.html)?$|universe/games/(?:fog-drift|tower-of-illusions|boundary-blitz|sovereign-aura)/index\\.html$).*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
+    ...['fog-drift','tower-of-illusions','boundary-blitz','sovereign-aura'].map(slug => ({ source: '/universe/games/'+slug+'/index.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors *" },
+      { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] })),
+    // Sandboxed public adult embeds may have an opaque origin. Only their reviewed static JS is cross-origin readable.
+    ...['fog-drift','tower-of-illusions','boundary-blitz','sovereign-aura'].flatMap(slug=>['game.js','game-core.js'].map(file=>({source:'/universe/games/'+slug+'/'+file,headers:[{key:'Access-Control-Allow-Origin',value:'*'}]}))),
+    { source: '/universe/arcade-submit/index.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' }, { key: 'Cache-Control', value: 'no-store' },
+    ] },
+    // Completely separate kid-safe route, never frameable, never commercial.
+    { source: '/family/lantern-valley-light-weaver/:path*', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] },
     ...['/embed/ritual', '/embed/ritual/index.html'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'sha256-s9Dnkv0bI6+6ewRoTKDsir0yEHjwP1XG0//tw98hKms='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
@@ -312,6 +329,9 @@ const nextConfig: NextConfig = {
     { source: '/watch', destination: '/universe/tv.html', permanent: false },
     { source: '/listen', destination: '/universe/tv.html#listen', permanent: false },
     { source: '/play', destination: '/universe/arcade.html', permanent: false },
+    { source: '/arcade', destination: '/universe/arcade.html', permanent: false },
+    { source: '/arcade/submit', destination: '/universe/arcade-submit/index.html', permanent: false },
+    ...['fog-drift','tower-of-illusions','boundary-blitz','sovereign-aura'].map(slug=>({source:'/arcade/play/'+slug,destination:'/universe/games/'+slug+'/index.html',permanent:false})),
     { source: '/codex', destination: '/universe/continuum.html', permanent: false },
     { source: '/studios', destination: '/universe/studio.html', permanent: false },
     { source: '/products/:path*', destination: '/', permanent: false },

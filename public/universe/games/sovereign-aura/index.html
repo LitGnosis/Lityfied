@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sovereign Aura, an original solo light arena from Lityfied Studio. Collect sparks, grow your aura and evade arena rivals.">
+<title>Sovereign Aura | Lityfied Universe Arcade</title>
+<link rel="stylesheet" href="game.css">
+<script type="module" src="game.js"></script>
+<link rel="stylesheet" href="/universe/games/shared/arcade-share.css"><script defer src="/universe/games/shared/arcade-share.js"></script></head>
+<body>
+<main class="shell">
+<header><div><p class="eyebrow">LITYFIED ORIGINALS · UNIVERSE ARCADE</p><h1>Sovereign Aura</h1><p class="tagline">Collect the light. Protect your space.</p></div><a class="back" href="/gaming">Arcade &amp; publishing</a></header>
+<section class="panel" aria-label="Arena">
+<div class="hud" aria-live="off">
+<div><span>TIME</span><strong id="timer">60</strong></div>
+<div><span>SCORE</span><strong id="score">0</strong></div>
+<div><span>AURA</span><strong id="aura">12</strong></div>
+<div><span>BEST</span><strong id="best">0</strong></div>
+</div>
+<div class="stage" id="stage"><canvas id="arena" width="960" height="640" tabindex="0" aria-label="Sovereign Aura arena. Arrow keys or WASD move; Space dodges."></canvas>
+<div id="intro" class="overlay"><div class="intro-copy"><p class="eyebrow">SOLO · 60 SECOND MATCH</p><h2>Own the orbit.</h2><p>Gather luminous sparks. Your aura grows with each pickup. Larger rivals can drain your aura on contact; dodge through them when your charge is ready.</p><button id="start" type="button" class="primary">Enter arena</button></div></div>
+</div>
+<div class="controls"><div id="stick" class="stick" aria-label="Touch or drag to move character"><div class="well"><span id="knob"></span></div><span>MOVE</span></div><div class="action-controls"><button id="dash" class="primary" type="button" aria-label="Dodge">DODGE · READY</button><p class="hint" id="dashHint">Space to dodge · 2.5s recharge</p></div></div>
+<div class="toolbar"><button id="pause" type="button" disabled>Pause</button><button id="mute" type="button" aria-pressed="false">Sound on</button><button id="restart" type="button">Restart</button></div>
+<p class="status" id="status" aria-live="polite">Ready to enter the arena.</p>
+</section>
+<section class="tips"><h2>Field notes</h2><p>WASD / arrows or touch joystick. Use Space or Dodge to slip through a rival. A gold aura is yours; the other four are computer-controlled. The score records only collected sparks. Best score is saved locally on this browser if storage is available. No account, network opponents, ads or tracked gameplay.</p></section>
+<footer>Original game by Lityfied Studio · Lit Gnosis LLC</footer>
+</main>
+</body></html>
