@@ -25,3 +25,21 @@
 .metal-home .studio-showreel figcaption{display:flex;flex-direction:column;gap:.7rem;padding:.45rem}
 .metal-home .studio-showreel strong{font-size:clamp(1.25rem,2.4vw,2rem)}
 @media(max-width:760px){.metal-home .studio-showreel{grid-template-columns:1fr}}
+/* Concise, studio-first front door. The top navigation is only five direct destinations. */
+.metal-home .hero h1{font-size:clamp(2.8rem,6vw,5.8rem)}
+.metal-home .hero .lede{max-width:46ch}
+.metal-home .hero .studio-showreel{display:block;margin:0}
+.metal-home .hero .studio-showreel figcaption{gap:.3rem;padding:.65rem .3rem 0}
+.metal-home .hero .studio-showreel strong{font-size:clamp(1rem,1.8vw,1.4rem)}
+.metal-home .hero .studio-showreel figcaption>span{color:var(--text);font-size:.88rem}
+.metal-home .home-disclosure{margin-block:0 1.1rem;padding:.95rem clamp(1rem,3vw,1.8rem);border:1px solid #765c7e;border-radius:8px;background:#15101d}
+.metal-home .home-disclosure summary,.metal-home .footer-disclosure summary{cursor:pointer;min-height:44px;padding:.5rem 0;color:var(--gold);font-weight:700}
+.metal-home summary:focus-visible{outline:3px solid #ffe0a7;outline-offset:3px}
+.metal-home .home-disclosure>p{margin:.65rem 0 1rem}
+.metal-home .home-disclosure>section{width:100%;margin-block:1rem}
+.metal-home .home-more-links{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1.3rem;padding:.5rem 0}
+.metal-home .home-more-links a{min-height:44px;display:inline-flex;align-items:center}
+.metal-home .development-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:center}
+.metal-home .development-grid h3{margin-bottom:.6rem}
+.metal-home .footer-disclosure{max-width:50rem}
+@media(max-width:760px){.metal-home .development-grid{grid-template-columns:1fr}.metal-home .mast nav{justify-content:space-between;gap:.15rem}.metal-home .mast nav a{white-space:normal;text-align:center}}

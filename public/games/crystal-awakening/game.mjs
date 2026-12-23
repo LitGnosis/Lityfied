@@ -1,25 +1,38 @@
 import {SIZE,COLORS,CAMPAIGN,startLevel,goalProgress,move,chooseMove} from './engine.mjs';
+import {SAVE_KEY,STATS_KEY,METRICS,checkpoint,restore,normalizeSave,normalizeStats,bumpStats} from './save.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,attrs={})=>Object.assign(document.createElement(tag),attrs);
 const symbols=['◆','✶','●','▲','♢','✦'];
-const storageKey='lityfied.crystal-awakening.v1';
-const readSave=()=>{
- try{
-  const saved=JSON.parse(localStorage.getItem(storageKey));
-  if(saved&&Array.isArray(saved.completed)){
-   const ids=[...new Set(saved.completed.filter(x=>Number.isInteger(x)&&x>=1&&x<=CAMPAIGN.length))].sort((a,b)=>a-b);
-   const contiguous=ids.filter((n,i)=>n===i+1);
-   return {completed:contiguous};
-  }
- }catch{}
- return {completed:[]};
-};
-let save=readSave(), state, selected=null, focus=0, hinted=[], flashes=[], drag=null, ignoreClick=0;
-let sound=false, music=false, audio=null, ambientTimer=null, ambientBeat=0, paused=false, mode='challenge', drops=[];
+const localRead=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
+const localWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
+let state,selected=null,focus=0,hinted=[],flashes=[],drag=null,ignoreClick=0;
+let sound=false,music=false,audio=null,ambientTimer=null,ambientBeat=0,paused=false,drops=[];
 const ambientNodes=new Set();
 const msPerDay=86400000, epoch=Date.UTC(2026,11,20);
 const dailyDay=()=>Math.floor((Date.now()-epoch)/msPerDay);
 const dailyID=()=>((dailyDay()%CAMPAIGN.length)+CAMPAIGN.length)%CAMPAIGN.length+1;
+let save=normalizeSave(localRead(SAVE_KEY),dailyDay(),dailyID()), mode=save.activeMode, activeDailyDay=dailyDay();
+let stats=normalizeStats(localRead(STATS_KEY));
+function showStats(){
+ for(const key of METRICS) $('metric-'+key).textContent=stats.enabled?String(stats[key]):'—';
+ $('stats-enabled').checked=stats.enabled;
+}
+function record(key){
+ if(!stats.enabled)return;
+ bumpStats(stats,key);
+ const ok=localWrite(STATS_KEY,stats);
+ $('stats-note').textContent=ok?'Private totals on this browser only; never sent to Lityfied.':'Storage unavailable. These totals last only for this open page.';
+ showStats();
+}
+function persist(){
+ save.activeMode=mode;save.checkpoints[mode]=checkpoint(state,paused,mode==='daily'?activeDailyDay:null);
+ const ok=localWrite(SAVE_KEY,save);
+ $('save-status').textContent=ok?'Saved on this browser · resume any mode later':'Storage unavailable · progress cannot survive a reload';
+}
+function updateModeUI(){
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+}
+
 const board=$('board'), buttons=[], map=$('map'), dlg=$('summary');
 // A synthetic click from a completed swipe/tap must not activate the result
 // modal that can appear during pointerup. A genuinely new pointerdown resets it.
@@ -105,7 +118,7 @@ function pause(set=!paused){
  $('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));
  $('pause-cover').hidden=!paused;
  board.classList.toggle('paused',paused);ambientSync();
- draw();note(paused?'Paused. Resume to continue.':'Resumed. Choose your next swap.');
+ draw();persist();note(paused?'Paused. Resume to continue.':'Resumed. Choose your next swap.');
 }
 function setFocus(i,apply=false){
  i=Math.max(0,Math.min(SIZE*SIZE-1,i));
@@ -120,7 +133,7 @@ function buildMap(){
   m.setAttribute('aria-label','Gate '+l.id+': '+l.name+(save.completed.includes(l.id)?', cleared':m.disabled?', locked':''));
   if(save.completed.includes(l.id))m.className='done';
   if(l.id===state.level.id)m.setAttribute('aria-current','step');
-  m.addEventListener('click',()=>begin(l.id,true));
+  m.addEventListener('click',()=>{if(l.id===state.level.id)return;if(state.status==='playing'&&state.steps>0&&!confirm('Switch gates? The current gate’s unfinished board will be replaced. Cleared gates stay unlocked.'))return;begin(l.id,true);});
   map.append(m);
  }
  $('map-note').textContent=mode==='daily'?'Only today’s gate is active in this mode.':mode==='relaxed'?'Practice any gate. Challenge progress stays separate.':save.completed.length+' / '+CAMPAIGN.length+' gates cleared · win to unlock the next gate.';
@@ -153,24 +166,32 @@ function draw(animate=false){
  $('hint').disabled=paused||state.status!=='playing';
  $('pause').disabled=state.status!=='playing';
 }
-function begin(id,apply=false){
+function begin(id,apply=false,resume=false){
  if(!canOpen(id))return;
  if(dlg.open)dlg.close();
- state=startLevel(id);
+ activeDailyDay=dailyDay();
+ const restored=resume?restore(save.checkpoints[mode],mode,save.completed,activeDailyDay,dailyID()):null;
+ state=restored?restored.state:startLevel(id);
  if(mode==='relaxed')state.unlimited=true;
- paused=false; ambientSync(); board.classList.remove('paused');$('pause-cover').hidden=true;$('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');
+ paused=restored?.paused??false;
+ if(!restored)record('starts');
+ ambientSync();board.classList.toggle('paused',paused);$('pause-cover').hidden=!paused;$('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));
  selected=null;hinted=[];flashes=[];drops=[];drag=null;
  $('mode-info').textContent=mode==='challenge'?'Win and unlock the next gate across the 30-stage campaign.':mode==='relaxed'?'Practice any gate with unlimited moves. No Challenge progress is changed.':'Daily gate '+id+' · '+new Date().toISOString().slice(0,10)+' UTC. Changes at midnight UTC. No Challenge progress is changed.';
- draw();buildMap();setFocus(Math.floor(SIZE*SIZE/2),apply);
- note(id===1?'Match three to awaken the first light.':'Gate '+id+' ready. Match crystals to reach every goal.');
+ draw();buildMap();setFocus(Math.floor(SIZE*SIZE/2),apply);persist();
+ if(restored&&state.status!=='playing'){showResult();return;}
+ note(restored?(paused?'Saved game restored. Resume when ready.':'Saved game restored. Choose your next swap.'):(id===1?'Match three to awaken the first light.':'Gate '+id+' ready. Match crystals to reach every goal.'));
 }
 function end(){
  const win=state.status==='won';
  if(win&&mode==='challenge'&&!save.completed.includes(state.level.id)){
   save.completed.push(state.level.id);save.completed.sort((a,b)=>a-b);
-  try{localStorage.setItem(storageKey,JSON.stringify(save));}catch{}
  }
- buildMap();chirp(win?'win':'tap');
+ if(win)record('wins');
+ persist();buildMap();chirp(win?'win':'tap');showResult();
+}
+function showResult(){
+ const win=state.status==='won';
  $('result-kicker').textContent=win?'Gate cleared':'No moves left';
  $('result-title').textContent=state.level.name;
  $('result-note').textContent=win?(state.unlimited?'All goals reached.':'All goals reached with '+state.moves+' moves left.'): 'Try the same gate again. Your previous gates are still unlocked.';
@@ -178,14 +199,15 @@ function end(){
  dlg.showModal();
 }
 function attempt(a,b){
+ if(mode==='daily'&&activeDailyDay!==dailyDay()){begin(dailyID(),true);note('A new UTC day has begun. Today’s gate is ready.');return;}
  if(state.status!=='playing'||paused)return;
  const r=move(state,a,b);
  selected=null;hinted=[];flashes=[];drops=[];
  if(!r.valid){draw();note("That swap doesn't make a match. No move used.");return;}
- state=r.state;flashes=r.cleared;drops=r.drops;
+ state=r.state;flashes=r.cleared;drops=r.drops;record('moves');
  draw(true);chirp('match');
  if(state.status!=='playing'){note(state.status==='won'?'Gate cleared.':'No moves left.');end();}
- else note(r.shuffled?'No swaps remained, so the crystals reshuffled.':r.chain>1?r.chain+' cascades! Keep going.':(state.unlimited?'Match made. Keep going.':'Match made. '+state.moves+' moves left.'));
+ else {persist();note(r.shuffled?'No swaps remained, so the crystals reshuffled.':r.chain>1?r.chain+' cascades! Keep going.':(state.unlimited?'Match made. Keep going.':'Match made. '+state.moves+' moves left.'));}
 }
 function select(i){
  if(state.status!=='playing'||paused)return;
@@ -222,8 +244,10 @@ board.addEventListener('pointerdown',e=>{
  const b=e.target.closest('[data-pos]');
  if(paused||!b||!e.isPrimary||e.button!==0)return;
  drag={id:e.pointerId,i:Number(b.dataset.pos),x:e.clientX,y:e.clientY};
+ if(e.pointerType==='touch'||e.pointerType==='pen')try{board.setPointerCapture(e.pointerId);}catch{}
 });
 board.addEventListener('pointercancel',()=>{drag=null;});
+board.addEventListener('lostpointercapture',()=>{drag=null;});
 board.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
  const last=drag;drag=null;
@@ -243,20 +267,34 @@ board.addEventListener('pointerup',e=>{
 $('pause').addEventListener('click',()=>pause());
 for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>{
  if(button.dataset.mode===mode)return;
- mode=button.dataset.mode;
- for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b===button));
- begin(mode==='daily'?dailyID():mode==='relaxed'?1:unlockMaximum());
+ persist();mode=button.dataset.mode;updateModeUI();
+ resumeMode();
 });
 $('hint').addEventListener('click',()=>{
- const pair=chooseMove(state);if(!pair)return;
+ const pair=chooseMove(state);if(!pair)return;record('hints');
  selected=null;hinted=pair;draw();
  const location=i=>'row '+(Math.floor(i/SIZE)+1)+', column '+(i%SIZE+1);
  note('Hint: swap '+location(pair[0])+' with '+location(pair[1])+'.');
 });
-$('restart').addEventListener('click',()=>begin(state.level.id,true));
+$('restart').addEventListener('click',()=>{if(state.status==='playing'&&state.steps>0&&!confirm('Restart this gate? Your current board will be replaced. Cleared gates stay unlocked.'))return;begin(mode==='daily'?dailyID():state.level.id,true);});
 $('next').addEventListener('click',()=>{
  const advance=mode!=='daily'&&state.status==='won'&&state.level.id<CAMPAIGN.length;
  begin(mode==='daily'?dailyID():state.level.id+(advance?1:0),true);
 });
 $('review').addEventListener('click',()=>{dlg.close();setFocus(focus,true);});
-begin(unlockMaximum());
+function resumeMode(){
+ const valid=restore(save.checkpoints[mode],mode,save.completed,dailyDay(),dailyID());
+ begin(valid?valid.state.level.id:mode==='daily'?dailyID():mode==='relaxed'?1:unlockMaximum(),false,!!valid);
+}
+$('stats-enabled').addEventListener('change',()=>{
+ stats=normalizeStats({enabled:$('stats-enabled').checked});const ok=localWrite(STATS_KEY,stats);showStats();
+ $('stats-note').textContent=!ok?'This storage change lasts only for this page; browser storage could not be updated.':stats.enabled?'Private totals are enabled.':'Local play totals are off and previous totals have been cleared.';
+});
+$('clear-stats').addEventListener('click',()=>{
+ stats=normalizeStats({enabled:stats.enabled});const ok=localWrite(STATS_KEY,stats);showStats();$('stats-note').textContent=ok?'Local play totals cleared.':'Totals cleared for this page only; browser storage could not be updated.';
+});
+$('reset-progress').addEventListener('click',()=>{
+ if(!confirm('Erase all saved Crystal Awakening gates and boards on this browser? This cannot be undone.'))return;
+ save=normalizeSave(null,dailyDay(),dailyID());mode='challenge';updateModeUI();begin(1,true);
+});
+showStats();if(stats.enabled)record('opens');else $('stats-note').textContent='Local play totals are off.';updateModeUI();resumeMode();

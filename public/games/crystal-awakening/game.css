@@ -7,3 +7,13 @@ dialog{max-width:min(28rem,92vw);color:var(--ink);background:#261832;border:1px 
 .tile .power-tag[hidden]{display:none}
 
 .modes{display:flex;gap:.36rem;flex-wrap:wrap}.modes button{font:inherit;font-size:.82rem;font-weight:700;min-height:39px;padding:.3rem .65rem;cursor:pointer;background:#30203a;color:#f9ead7;border-radius:.42rem;border:1px solid #785580}.modes [aria-pressed="true"]{background:#edbf78;color:#180d1c;border-color:#edbf78}.mode-info{font-size:.8rem;color:var(--soft);margin:.32rem 0 .65rem}.board-wrap{position:relative}.pause-cover{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:.2rem;background:#150d20e8;border:1px solid #9a758c;border-radius:.9rem;z-index:4;color:#ffe1ad;pointer-events:none}.pause-cover[hidden]{display:none}.pause-cover strong{font:2rem/1.2 Georgia,serif}.pause-cover span{color:var(--soft)}.board.paused .gem{animation-play-state:paused}.tile.fall .gem{animation:fall .32s cubic-bezier(.19,.7,.27,1) both}@keyframes fall{from{transform:translateY(var(--drop));opacity:.55}to{transform:translateY(0);opacity:1}}
+
+/* Visible saved-state signal and private play summary; touch controls remain generous. */
+.save-line{color:#a4e6c6;font-size:.8rem;margin:.32rem 0 0;font-weight:650;min-height:1.3em}
+.play-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.8rem 0}
+.play-stats div{background:#30203e;border:1px solid #5b426a;border-radius:.5rem;padding:.5rem}
+.play-stats dt{font-size:.73rem;color:var(--soft)}.play-stats dd{font-variant-numeric:tabular-nums;color:var(--warm);font-size:1.25rem;margin:0;font-weight:750}
+.stats-choice{display:flex;align-items:center;gap:.6rem;margin:.65rem 0;min-height:44px;font-size:.85rem}
+.stats-choice input{width:1.2rem;height:1.2rem;accent-color:var(--warm)}
+.controls button,.modes button,.map button{min-height:44px}
+@media(max-width:480px){.shell{padding:0 .55rem}.game{padding:.55rem;gap:.8rem}.title{margin:.85rem .35rem}.board{gap:3px;padding:4px}.controls{gap:.35rem}.controls button{flex:1 0 auto}.map{gap:5px}}

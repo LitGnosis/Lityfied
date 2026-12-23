@@ -35,10 +35,10 @@ assert.equal(visible().length,1);assert.match(visible()[0].textContent,/Illusion
 nodes['catalog-reset'].events.click();
 nodes['catalog-category'].value='audio';nodes['catalog-category'].events.change();
 assert.equal(visible().length,3);
-for (const c of html.matchAll(/href="mailto:LitGnosisLLC@gmail.com\?subject=Rights%20inquiry[^"]+"/g)) {
-  assert.match(c[0],/Territory%20and%20language/);assert.match(c[0],/Budget%20and%20timing/);
+for (const c of html.matchAll(/href="mailto:hello@litgnosis.com\?subject=Rights%20inquiry[^"]+"/g)) {
+  assert.match(c[0],/cc=litgnosisllc%40gmail.com/);assert.match(c[0],/Territory%20and%20language/);assert.match(c[0],/Budget%20and%20timing/);
 }
-assert.equal((html.match(/href="mailto:LitGnosisLLC@gmail.com\?subject=Rights%20inquiry/g)||[]).length,cards.length);
+assert.equal((html.match(/href="mailto:hello@litgnosis.com\?subject=Rights%20inquiry/g)||[]).length,cards.length);
 const investor=fs.readFileSync(path.join(root,'invest.html'),'utf8');
 assert.match(investor,/Business office: Wilmington, Delaware/);
 assert.doesNotMatch(investor,/Dallas \/ Addison, Texas/);
