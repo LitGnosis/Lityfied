@@ -39,7 +39,7 @@ for (const [lang, slug, social] of pages) {
     assert.ok(proxy.includes('"' + path + '"'), path);
   }
   if (slug && isAdultHomeLocale(slug)) {
-    for (const key of ['create','partner','hire','license','sampleTitle','watchShort','watchDoc','playGames','showreel','reelScope']) {
+    for (const key of ['shop','more','development','slate','partner','hire','license','sampleTitle','watchShort','watchDoc','playGames','showreel','reelScope']) {
       const pattern = new RegExp('data-home-copy="' + key + '">([^<]+)<');
       assert.ok(pattern.test(route));
       assert.notEqual(route.match(pattern)?.[1], root.match(pattern)?.[1], 'untranslated homepage label: ' + slug + '/' + key);
@@ -56,6 +56,14 @@ assert.ok(!family.includes('/universe/studio-front/premium-home.css'));
 assert.ok(root.includes('href="/rights" data-home-copy="license"'));
 assert.ok(root.includes('href="/commercial-studio.html" data-home-copy="hire"'));
 assert.ok(root.includes('href="/watch"'));
+assert.ok(root.includes('An independent story studio: original films, games and books from one universe.'));
+for (const [,slug] of pages) {
+  const html = slug && isAdultHomeLocale(slug) ? renderLocalizedHome(root, slug) : root;
+  const menu = html.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1] || '';
+  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/watch','/play','/books','/shop','/deals']);
+  assert.ok(html.indexOf('id="partner-showreel-title"') < html.indexOf('id="home-development"'));
+  assert.ok(html.indexOf('id="home-development"') < html.indexOf('data-open-screening'));
+}
 assert.ok(root.includes('href="/universe/tv.html?title=borrowed-door#lityfied-tv"'));
 const store = new Map<string,string>();
 let handler: { (event: unknown): void } | undefined;
