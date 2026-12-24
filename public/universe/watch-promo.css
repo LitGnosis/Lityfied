@@ -1,0 +1,12 @@
+.watch-promo-preferences,.watch-house-card{margin:1rem 0;padding:clamp(.85rem,2vw,1.1rem);border:1px solid #b89ce760;border-radius:.8rem;background:linear-gradient(140deg,#1b1730,#131a2a);color:#f8f4ff}
+.watch-promo-preferences h3,.watch-house-card h3{margin:.25rem 0;color:#f8f4ff;font-size:1.1rem;line-height:1.25}
+.watch-promo-preferences p,.watch-house-card p{margin:.4rem 0;color:#e1d6ee;line-height:1.45}
+.watch-promo-preferences button,.watch-house-card button,.watch-house-cta{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:.4rem;margin:.35rem .45rem .35rem 0;padding:.56rem .8rem;border-radius:.55rem;border:1px solid #ad98d9;background:#201b35;color:#f8f4ff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.watch-promo-preferences button[aria-pressed=true],.watch-house-cta{background:#f0cf89;color:#181123;border-color:#f0cf89}
+.watch-promo-preferences button:disabled{opacity:.55;cursor:default}
+.watch-promo-preferences :focus-visible,.watch-house-card :focus-visible{outline:3px solid #a6f0e6;outline-offset:3px}
+.watch-house-card .watch-house-label{font-size:.72rem;letter-spacing:.11em;font-weight:800;color:#f0cf89}
+.watch-promo-preferences .watch-promo-note,.watch-house-card .watch-promo-note{font-size:.8rem;color:#c3b6d4}
+#watch-promo-status{font-weight:650;color:#f0cf89}
+#watch-promo-metrics[hidden]{display:none}
+@media(max-width:400px){.watch-promo-preferences button,.watch-house-card button,.watch-house-cta{max-width:100%;font-size:.9rem}}
