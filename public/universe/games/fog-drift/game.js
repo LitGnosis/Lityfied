@@ -65,11 +65,12 @@ function render(){ctx.drawImage(backdrop,0,0);
  $('score').textContent=Math.floor(score);$('combo').textContent='×'+combo;$('speed').textContent=Math.round(speed*3.6)+' km/h';$('boost').value=boost;$('fog').value=fog;
 }
 const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'drift',Shift:'boost'};
-window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat){pause();return}const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(e.target.closest?.('button,a')&&e.key===' ')return;e.preventDefault();if(state==='racing')keys.add(k)}});
+window.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;if(e.key.toLowerCase()==='r'&&!e.repeat){e.preventDefault();reset();return}if(e.key.toLowerCase()==='p'&&!e.repeat){pause();return}const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(e.target.closest?.('button,a')&&e.key===' ')return;e.preventDefault();if(state==='racing')keys.add(k)}});
 window.addEventListener('keyup',e=>{const k=map[e.key]||map[e.key.toLowerCase()];if(k)keys.delete(k)});
 document.querySelectorAll('[data-action]').forEach(b=>{const k=b.dataset.action;const stop=e=>{keys.delete(k);b.classList.remove('active')};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='racing')return;b.setPointerCapture(e.pointerId);keys.add(k);b.classList.add('active')});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,stop)});
 window.addEventListener('blur',()=>{keys.clear();document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));if(state==='racing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='racing')pause()});
 $('restart').addEventListener('click',e=>{reset();e.currentTarget.blur()});$('pause').addEventListener('click',e=>{pause();e.currentTarget.blur()});$('mute').addEventListener('click',()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'Sound off':'Sound on';sound(500,.1)});
 function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(state==='racing')update(dt);render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 })();
+
 

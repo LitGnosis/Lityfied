@@ -6,7 +6,7 @@ function action(){if(s.status==='ready'){s.status='playing';sound(440)}else if(s
 function pause(){if(s.status==='playing'){s.status='paused';clear()}else if(s.status==='paused')s.status='playing';hud()}
 function restart(){reset(s);clear();sound(180);hud()}
 const keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',e:'pulse',Shift:'pulse'};
-window.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key,control=keys[key];if(control){if(e.target instanceof HTMLButtonElement&&(key===' '||key==='Enter'))return;e.preventDefault();held[control]=true;}else if(key==='p'&&!e.repeat)pause();else if(key==='r'&&!e.repeat)restart()});
+window.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;const key=e.key.length===1?e.key.toLowerCase():e.key,control=keys[key];if(control){if(e.target instanceof HTMLButtonElement&&(key===' '||key==='Enter'))return;e.preventDefault();held[control]=true;}else if(key==='p'&&!e.repeat)pause();else if(key==='r'&&!e.repeat)restart()});
 window.addEventListener('keyup',e=>{const c=keys[e.key.length===1?e.key.toLowerCase():e.key];if(c)held[c]=false});
 document.querySelectorAll('[data-control]').forEach(b=>{const k=b.dataset.control;const end=()=>{held[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=true;b.classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,end)});
 window.addEventListener('blur',()=>{clear();if(s.status==='playing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(s.status==='playing')pause()}});
@@ -44,4 +44,5 @@ function draw(){const n=s.level.n;templeArt(n);ctx.drawImage(art,0,0);
  ctx.fillStyle='#c69a71';ctx.beginPath();ctx.moveTo(-p.w*.46,p.h*.35);ctx.quadraticCurveTo(-p.w*.54,p.h*.02,0,0);ctx.quadraticCurveTo(p.w*.54,p.h*.02,p.w*.48,p.h*.35);ctx.closePath();ctx.fill();
  ctx.fillStyle='#231833';ctx.fillRect(-p.w*.18,p.h*.16,p.w*.5,p.h*.17);ctx.fillStyle='#ffdc95';ctx.fillRect(p.w*.08,p.h*.20,p.w*.16,2);ctx.fillStyle='#ffdc95';ctx.fillRect(-p.w*.38,p.h*.44,p.w*.76,2);ctx.fillStyle='#dec0ff';ctx.fillRect(-p.w*.11,p.h*.47,p.w*.22,p.h*.22);ctx.restore();}
 function loop(ts){const delta=last?Math.min(.1,(ts-last)/1000):0;last=ts;acc+=delta;while(acc>=DT){const ground=s.player.ground;step(s,held,DT);if(ground&&!s.player.ground&&s.player.vy<0)sound(280,.09,'triangle');if(s.deaths!==lastDeaths){lastDeaths=s.deaths;sound(95,.24,'triangle');get('status').textContent='Trap triggered. Restarted level '+s.level.n+'.'}if(s.pulse>lastPulse+.5)sound(710,.15);lastPulse=s.pulse;acc-=DT}draw();hud();requestAnimationFrame(loop)}requestAnimationFrame(loop);hud();
+
 
