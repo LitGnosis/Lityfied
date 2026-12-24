@@ -1,0 +1,32 @@
+# Watch catalog candidate review (operator-only, $0)
+Do not publish an Internet Archive item merely because it appears in a collection, title search, or its uploader asserts CC/public domain. A title's legal status, particular edition/transfer, source terms, poster artwork, soundtrack, caption and audience safety require independent review. These tools do not grant rights, download media, play external content, confirm a running TV schedule, or touch the production database. No hosted seed route, admin POST endpoint, API credential or payment change is included.
+
+## Private metadata candidates
+`scripts/seedWatchCatalog.mjs` is a Node CLI using only the fixed Internet Archive advancedsearch and exact-item metadata JSON endpoints (HTTPS GET, no redirects, 12s per request, 2 MiB streamed body, 60s run deadline plus current request, 1–10 rows, 1–2 pages, maximum 12 exact-item inspections). No arbitrary URL, host, user-defined query, media path, remote proxy or external feed import is accepted. The 12 fixed searches include spirituality, psychology, classic TV, public-domain cartoon collection, animation/cartoons, educational films, SciFi/Horror, Film Noir, martial arts, feature films, etree movies and NASA movies. All search claims remain **unverified**. The queue is local, ignored by Git, not served by Next, and idempotently deduplicated by Archive identifier (source memberships merge; initial evidence and inspected metadata retained). Its default file is `.watch-catalog/candidates.json`; the CLI initializes 18 manual review references for the requested four Blender project pages, seven NASA Cosmic Cycles source pages and seven additional requested film/cartoon titles pending exact edition identification. No sample test clips or fabricated relabeling/episodes are included.
+
+```sh
+node scripts/seedWatchCatalog.mjs --help
+node scripts/seedWatchCatalog.mjs
+node scripts/seedWatchCatalog.mjs --source educationalfilms --source nasa --rows 5 --pages 1
+node scripts/seedWatchCatalog.mjs --source Film_Noir --rows 2 --inspect-first 1
+node scripts/seedWatchCatalog.mjs --all --rows 5 --pages 1 --dry-run
+# An exact existing candidate identifier may be inspected; arbitrary URL inputs are rejected:
+node scripts/seedWatchCatalog.mjs --inspect <existing-identifier>
+```
+
+Failed/unreachable requests are reported, exit nonzero, and neither erase prior evidence nor create an approved title. All candidates remain `pending-rights-review`. The operator must explicitly review each exact item. A source's subject label, uploader license string, or title is never a rights decision, age rating or verified runtime. The candidate file cannot be imported directly into the public manifest.
+
+## Curated adult-only open catalog
+The separately curated `public/universe/open-catalog/reviewed-catalog.json` uses schema `lityfied-open-catalog/v1`. Review entries require title, identity, authentic official reference and specific rights evidence. A link-only reference is not a playable stream; a local approved silent playback file or hardcoded reviewed remote NASA video-only variant requires a measured runtime and explicit verifiedSilent flag. No external poster URLs; only separately reviewed local artwork, or clear title fallback. All reviewed media references must match the strict source/host/path allowlist. The five independently inspected NASA video-only source/media/runtime pairs are explicit constraints (four Cosmic Cycles variants and Disappearing Ice at 1080p). Roman Space Telescope mezzanine B-roll remains reference-only pending review of recognizable-person likeness restrictions; the other three Cosmic Cycles candidates’ WebM files reportedly contain audio and must not be activated by analogy. This structural validator does not itself prove rights, playback, content classification or media silence; verify those independently before editing a curated manifest. No automatic public entry creation or family classification is available. Do not use Google sample streams or relabel existing owned clips as new episodes.
+
+```sh
+node scripts/validateWatchCatalog.mjs
+node --test tests/watch-catalog-ingest.test.mjs tests/srt-to-vtt.test.mjs
+```
+
+## Captions
+Convert an existing local authorized SRT, with strict bounded UTF-8 inputs, ordered valid times, cue text escaping, exact time preservation and no URL/network access:
+```sh
+node scripts/srt-to-vtt.mjs local-input.srt local-output.vtt
+```
+An existing output is retained if byte-identical; a different existing file is not overwritten. No external caption service, automatic translation or caption rights is implied.

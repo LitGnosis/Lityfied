@@ -27,3 +27,6 @@ __pycache__/
 
 # Generated from integrity-pinned runtime archive; never commit model binaries.
 /public/ai-studio/model-runtime/
+
+# Private operator-only candidate metadata (never public or committed)
+.watch-catalog/
