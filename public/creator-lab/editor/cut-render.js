@@ -74,7 +74,7 @@ function cleanMedia(list){
 async function prepareVisuals(p,assets){
  const items=[];
  try{
-  for(const clip of p.visuals){
+  for(const clip of [...p.visuals,...p.layers.map(c=>({...c,kind:'image'}))]){
    const a=localAsset(assets,clip.assetId), url=URL.createObjectURL(a.file);
    const item={clip,url,video:null,image:null};items.push(item);
    if(clip.kind==='video'){
@@ -154,7 +154,13 @@ export function createCutRenderer({canvas,assets,onStatus=()=>{},onTime=()=>{}})
   for(const c of project.audio){
    const end=c.start+c.duration;if(end<=offset)continue;
    const overlap=Math.max(c.start,offset),span=end-overlap,source=ac.createBufferSource(),volume=ac.createGain();
-   source.buffer=buffers.get(c.assetId).buffer;volume.gain.value=c.volume;
+   source.buffer=buffers.get(c.assetId).buffer;
+   const envelope=t=>c.volume*Math.min(1,c.fadeIn?Math.max(0,t/c.fadeIn):1,c.fadeOut?Math.max(0,(c.duration-t)/c.fadeOut):1);
+   const startTime=base+overlap-offset, elapsed=overlap-c.start;
+   volume.gain.setValueAtTime(envelope(elapsed),startTime);
+   const points=[c.fadeIn,c.duration-c.fadeOut,c.duration];
+   if(c.fadeIn&&c.fadeOut&&c.fadeIn+c.fadeOut>c.duration)points.push(c.duration*c.fadeIn/(c.fadeIn+c.fadeOut));
+   for(const t of [...new Set(points)].sort((a,b)=>a-b))if(t>elapsed)volume.gain.linearRampToValueAtTime(envelope(t),startTime+t-elapsed);
    source.connect(volume);volume.connect(mix);
    source.start(base+overlap-offset,c.inPoint+overlap-c.start,Math.min(span,source.buffer.duration-(c.inPoint+overlap-c.start)));
    source.onended=()=>{try{volume.disconnect()}catch{}};
@@ -185,6 +191,13 @@ export function createCutRenderer({canvas,assets,onStatus=()=>{},onTime=()=>{}})
    paintSource(b,source,w,h,item.clip.colorLook);
    assert(drawTransition(ctx,{previous:stageA,current:stageB},elapsed/Math.min(TRANSITION,item.clip.duration),w,h,item.clip.transition),'Transition failed.');
   }else paintSource(ctx,source,w,h,item.clip.colorLook);
+  for(let n=0;n<p.layers.length;n++){
+   const c=p.layers[n];if(t<c.start||t>=c.start+c.duration)continue;
+   const im=items[p.visuals.length+n]?.image;assert(im?.naturalWidth,'Local image overlay missing.');
+   const u=clamp((t-c.start)/c.duration,0,1),e=u*u*(3-2*u),lerp=(a,b)=>a+(b-a)*e;
+   const scale=lerp(c.scale,c.endScale),ratio=Math.min(w/im.naturalWidth,h/im.naturalHeight)*scale,dw=im.naturalWidth*ratio,dh=im.naturalHeight*ratio;
+   ctx.save();ctx.globalAlpha=c.opacity;ctx.drawImage(im,lerp(c.x,c.endX)*w-dw/2,lerp(c.y,c.endY)*h-dh/2,dw,dh);ctx.restore();
+  }
   for(const cue of p.overlays){
    if(t<cue.start||t>=cue.start+cue.duration)continue;
    const style=cue.captionStyle|| (cue.preset==='title'?'pop':cue.preset==='lower-third'?'clean-pill':'minimal-cinema');
@@ -223,9 +236,10 @@ export function createCutRenderer({canvas,assets,onStatus=()=>{},onTime=()=>{}})
   const validated=validateProject(project,assets);
   assert(duration(validated)<=60,'Use a timeline of up to 60 seconds.');
   assert(!validated.visuals.some(c=>c.kind==='video'&&c.volume!==undefined&&c.volume!==0),'Embedded video audio is unsupported; set visual volume to zero and use the separate audio lane.');
+  assert(validated.layers.length<=(mobileDevice()?3:6),'Too many local image layers for this device.');
   assert(validated.visuals.length<=limits().videos,'Use at most '+limits().videos+' visual clips on this device.');
   if(!validated.visuals.length){cleanMedia(items);items=[];p=validated;position=0;fitCanvas();ctx.fillStyle='#080713';ctx.fillRect(0,0,canvas.width,canvas.height);onTime(0);status('Add a local visual clip to begin.');return true;}
-  const ids=new Set([...validated.visuals,...validated.audio].map(c=>c.assetId));let bytes=0;
+  const ids=new Set([...validated.visuals,...validated.audio,...validated.layers].map(c=>c.assetId));let bytes=0;
   for(const id of ids){const a=localAsset(assets,id);bytes+=a.file.size;if(a.kind!=='audio')assert(withinVisual(a.width,a.height),'Visual source must have verified dimensions within 4MP / 4096px before decode.');if(a.kind!=='image')assert(Number.isFinite(a.duration)&&a.duration>0&&a.duration<=limits().sourceSeconds,'Local source duration exceeds '+limits().sourceSeconds+' seconds; trim locally first.');}
   assert(bytes<=limits().total,'Local project source files exceed '+limits().total/MiB+'MiB total.');
   const prior=loadQueue;

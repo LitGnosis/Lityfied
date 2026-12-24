@@ -1,9 +1,9 @@
 // Deterministic local canvas presets. No DOM injection, font fetch, network, or inference.
 const items = a => Object.freeze(a.map(([id,label])=>Object.freeze({id,label})));
 export const CAPTION_STYLES=items([['pop','Pop'],['cyber-neon','Cyber Neon'],['clean-pill','Clean Pill'],['sovereign-gold','Sovereign Gold'],['karaoke-fill','Karaoke Fill'],['minimal-cinema','Minimal Cinema']]);
-export const COLOR_LOOKS=items([['none','Neutral'],['warm','Warm'],['cool','Cool'],['soft-film','Soft Film'],['mono','Monochrome']]);
-export const TRANSITIONS=items([['none','Cut'],['dissolve','Dissolve'],['dip','Dip to Black'],['soft-zoom','Soft Zoom']]);
-const filters=Object.freeze({'none':'none','warm':'sepia(13%) saturate(108%) contrast(102%)','cool':'hue-rotate(8deg) saturate(91%) brightness(101%)','soft-film':'contrast(91%) saturate(89%) brightness(103%)','mono':'grayscale(100%) contrast(101%)'});
+export const COLOR_LOOKS=items([['none','Neutral'],['warm','Warm'],['cool','Cool'],['soft-film','Soft Film'],['mono','Monochrome'],['teal-orange','Teal & orange'],['neon-night','Neon night'],['storybook','Warm storybook'],['commercial-clean','Commercial clean']]);
+export const TRANSITIONS=items([['none','Cut'],['dissolve','Dissolve'],['dip','Dip to Black'],['soft-zoom','Soft Zoom'],['whip-pan','Whip pan'],['glitch','Glitch shift'],['zoom-punch','Zoom punch'],['flash','Soft flash']]);
+const filters=Object.freeze({'none':'none','warm':'sepia(13%) saturate(108%) contrast(102%)','cool':'hue-rotate(8deg) saturate(91%) brightness(101%)','soft-film':'contrast(91%) saturate(89%) brightness(103%)','mono':'grayscale(100%) contrast(101%)','teal-orange':'sepia(15%) saturate(132%) contrast(112%)','neon-night':'saturate(155%) contrast(120%) hue-rotate(7deg)','storybook':'sepia(22%) saturate(112%) brightness(105%)','commercial-clean':'contrast(106%) saturate(105%) brightness(103%)'});
 export function colorFilter(look='none'){return Object.hasOwn(filters,look)?filters[look]:filters.none}
 const looks=Object.freeze({
  'pop':{fill:'#ffffff',stroke:'#15121f',background:'rgba(12,8,20,.76)',weight:800,accent:'#f9d471'},
@@ -131,6 +131,13 @@ export function drawTransition(ctx,{previous,current}={},progress,width,height,k
    ctx.globalAlpha=p<.5?1-2*p:2*p-1;
    return paint(ctx,p<.5?previous:current,width,height);
   }
+  if(k==='whip-pan'||k==='glitch'){
+   const dx=(k==='whip-pan'?width*.9:width*.024)*Math.sin(Math.PI*p);
+   ctx.save();ctx.translate(-dx,0);paint(ctx,previous,width,height,1.1);ctx.restore();
+   ctx.globalAlpha=p;ctx.save();ctx.translate(dx,0);paint(ctx,current,width,height,1.1);ctx.restore();return true;
+  }
+  if(k==='flash'){paint(ctx,p<.5?previous:current,width,height);ctx.globalAlpha=.25*Math.sin(Math.PI*p);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);return true;}
+  if(k==='zoom-punch'){paint(ctx,previous,width,height,1+.20*p);ctx.globalAlpha=p;return paint(ctx,current,width,height,1+.20*(1-p));}
   if(!paint(ctx,previous,width,height,k==='soft-zoom'?1+.04*p:1))return false;
   ctx.globalAlpha=p;
   return paint(ctx,current,width,height,k==='soft-zoom'?1+.04*(1-p):1);

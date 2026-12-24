@@ -1,7 +1,7 @@
 // Pure, deterministic local project model; no media bytes, persistence or network.
 export const MAX_SECONDS=60, MAX_VISUALS=40, MAX_OVERLAYS=40, MAX_AUDIO=24;
 const ASPECTS=['16:9','9:16','1:1','4:5'], PRESETS=['title','caption','lower-third'];
-const CAPTION_STYLES=['pop','cyber-neon','clean-pill','sovereign-gold','karaoke-fill','minimal-cinema'],COLOR_LOOKS=['none','warm','cool','soft-film','mono'],TRANSITIONS=['none','dissolve','dip','soft-zoom'];
+const CAPTION_STYLES=['pop','cyber-neon','clean-pill','sovereign-gold','karaoke-fill','minimal-cinema'],COLOR_LOOKS=['none','warm','cool','soft-film','mono','teal-orange','neon-night','storybook','commercial-clean'],TRANSITIONS=['none','dissolve','dip','soft-zoom','whip-pan','glitch','zoom-punch','flash'];
 const choice=(value,allowed,fallback)=>{const v=value===undefined?fallback:value;if(!allowed.includes(v))fail('Unsupported style or effect.');return v;};
 const fail=(message)=>{throw Error(message)};
 const safeId=id=>typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id);
@@ -23,10 +23,10 @@ function asset(v,assets,kind,requiredEnd){
  if(requiredEnd!==undefined&&(!Number.isFinite(a.duration)||a.duration<=0||requiredEnd>a.duration+.001))fail('Clip exceeds source media duration.');
  return v;
 }
-export function freshProject(){return {schema:'lityfied-cut/v1',version:1,aspect:'16:9',visuals:[],overlays:[],audio:[]};}
+export function freshProject(){return {schema:'lityfied-cut/v1',version:1,aspect:'16:9',visuals:[],overlays:[],audio:[],layers:[]};}
 export function duration(p){return secs(p.visuals.reduce((n,c)=>n+ms(c.duration),0));}
 export function validateProject(project,assets){
- const p=object(project,['schema','version','aspect','visuals','overlays','audio'],'project');
+ const p=object(project,['schema','version','aspect','visuals','overlays','audio'],'project',['layers']);
  if(p.schema!=='lityfied-cut/v1'||p.version!==1||!ASPECTS.includes(p.aspect)||!Array.isArray(p.visuals)||p.visuals.length>MAX_VISUALS||!Array.isArray(p.overlays)||p.overlays.length>MAX_OVERLAYS||!Array.isArray(p.audio)||p.audio.length>MAX_AUDIO)fail('Unsupported or oversized cut project.');
  let offset=0;const seen=new Set();
  const visuals=p.visuals.map(c=>{
@@ -39,18 +39,20 @@ export function validateProject(project,assets){
   if(offset>MAX_SECONDS*1000)fail('Timeline exceeds 60 seconds.');
   return {id:c.id,assetId:c.assetId,start,duration:d,inPoint,speed,kind:c.kind,volume,colorLook:choice(c.colorLook,COLOR_LOOKS,'none'),transition:choice(c.transition,TRANSITIONS,'none')};
  });
+ if(p.layers!==undefined&&(!Array.isArray(p.layers)||p.layers.length>8))fail('Use up to eight image layers.');
  const total=secs(offset);
  const window=(c,label)=>{const start=time(c.start),d=time(c.duration,.1);if(ms(start)+ms(d)>offset)fail(label+' extends beyond visual timeline. Adjust or remove the cue before shortening visuals.');return {start,duration:d}};
  const overlays=p.overlays.map(c=>{object(c,['id','start','duration','text','preset','x','y','scale'],'overlay',['captionStyle']);id(c.id,'overlay',seen);if(!PRESETS.includes(c.preset))fail('Invalid text preset.');return {id:c.id,...window(c,'Overlay'),text:str(c.text,500),preset:c.preset,x:num(c.x,0,1,'x position'),y:num(c.y,0,1,'y position'),scale:num(c.scale,.5,2,'text scale'),captionStyle:choice(c.captionStyle,CAPTION_STYLES,'minimal-cinema')};});
- const audio=p.audio.map(c=>{object(c,['id','assetId','start','duration','inPoint','volume'],'audio cue');id(c.id,'audio',seen);const timing=window(c,'Audio cue'),inPoint=time(c.inPoint,0,3600);asset(c.assetId,assets,'audio',inPoint+timing.duration);return {id:c.id,assetId:c.assetId,...timing,inPoint,volume:num(c.volume,0,1,'volume')};});
- return {schema:p.schema,version:1,aspect:p.aspect,visuals,overlays,audio};
+ const audio=p.audio.map(c=>{object(c,['id','assetId','start','duration','inPoint','volume'],'audio cue',['fadeIn','fadeOut']);id(c.id,'audio',seen);const timing=window(c,'Audio cue'),inPoint=time(c.inPoint,0,3600);asset(c.assetId,assets,'audio',inPoint+timing.duration);return {id:c.id,assetId:c.assetId,...timing,inPoint,volume:num(c.volume,0,1,'volume'),fadeIn:time(c.fadeIn??0,0,timing.duration),fadeOut:time(c.fadeOut??0,0,timing.duration)};});
+ const layers=(p.layers??[]).map(c=>{object(c,['id','assetId','start','duration','x','y','scale','opacity'],'image layer',['endX','endY','endScale']);id(c.id,'layer',seen);asset(c.assetId,assets,'image');return {id:c.id,assetId:c.assetId,...window(c,'Image layer'),x:num(c.x,0,1,'x'),y:num(c.y,0,1,'y'),scale:num(c.scale,.05,1,'scale'),opacity:num(c.opacity,0,1,'opacity'),endX:num(c.endX??c.x,0,1,'end x'),endY:num(c.endY??c.y,0,1,'end y'),endScale:num(c.endScale??c.scale,.05,1,'end scale')};});
+ return {schema:p.schema,version:1,aspect:p.aspect,visuals,overlays,audio,layers};
 }
 function recalc(p){let n=0;p.visuals.forEach(c=>{c.start=secs(n);n+=ms(c.duration)});return p}
 function find(p,id){const i=p.visuals.findIndex(c=>c.id===id);if(i<0)fail('Visual clip not found.');return i;}
 export function appendVisual(project,clip,assets){const p=validateProject(project,assets);p.visuals.push({...clip,start:duration(p)});return validateProject(p,assets);}
 export function splitVisual(project,id,at,assets){
  const p=validateProject(project,assets),i=find(p,id),c=p.visuals[i],split=time(at),first=ms(split)-ms(c.start),second=ms(c.duration)-first;if(first<100||second<100)fail('Split must leave at least 0.1 seconds on each side.');
- const taken=new Set([...p.visuals,...p.overlays,...p.audio].map(c=>c.id));let rightId;
+ const taken=new Set([...p.visuals,...p.overlays,...p.audio,...p.layers].map(c=>c.id));let rightId;
  for(let n=1;n<=100;n++){const candidate='split-'+c.id.slice(0,50)+'-'+n;if(!taken.has(candidate)){rightId=candidate;break;}}
  if(!rightId)fail('Unable to assign a unique split ID.');
  const inPoint=c.kind==='video'?secs(ms(c.inPoint+secs(first)*c.speed)):0;
@@ -67,5 +69,7 @@ export const upsertOverlay=(p,c,a)=>upsert(p,'overlays',c,a);
 export const removeOverlay=(p,id,a)=>remove(p,'overlays',id,a);
 export const upsertAudio=(p,c,a)=>upsert(p,'audio',c,a);
 export const removeAudio=(p,id,a)=>remove(p,'audio',id,a);
+export const upsertLayer=(p,c,a)=>upsert(p,'layers',c,a);
+export const removeLayer=(p,id,a)=>remove(p,'layers',id,a);
 export function setAspect(p,aspect,assets){return validateProject({...p,aspect},assets);}
 export function createHistory(project=freshProject()){let current=validateProject(project),past=[],future=[];return {get current(){return validateProject(current)},apply(next){const n=validateProject(next);past.push(current);if(past.length>40)past.shift();current=n;future=[];return this.current},undo(){if(past.length){future.push(current);current=past.pop()}return this.current},redo(){if(future.length){past.push(current);current=future.pop()}return this.current},canUndo(){return !!past.length},canRedo(){return !!future.length}};}
