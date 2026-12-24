@@ -8,6 +8,9 @@
 - [Illumination Continuum](https://lityfied.com/universe/continuum.html): Fictional canon. Archetypes are storytelling devices, not diagnoses.
 - [Living Atlas](https://lityfied.com/universe/atlas.html): Worldbuilding and resource map; a narrative district is not necessarily a playable 3D world.
 - [Screening Network](https://lityfied.com/universe/tv.html): On-demand works and development previews, not a live channel or completed feature slate.
+- [Channel guide](https://lityfied.com/watch/live): Two synchronized schedules using published film and podcast material; scheduled on-demand playback, not continuous live broadcast.
+- [TV mode](https://lityfied.com/watch/tv): Keyboard/remote-style channel navigation in a compatible web browser; not a certified native television app.
+- [Shorts theater](https://lityfied.com/watch/shorts): Released short films with captions and preserved original landscape framing.
 
 ## Play and reflect · general/adult
 - [Universe Arcade](https://lityfied.com/universe/arcade.html): Public index of released games and interactive stories.

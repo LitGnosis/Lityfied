@@ -30,7 +30,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test tests/watch-guide-api.test.mjs
       - run: node scripts/live-guide-smoke.cjs
-      - run: npx tsx --test tests/*.test.cjs tests/*.test.mjs tests/*.test.ts
+      - run: npx tsx --test tests/*.test.cjs tests/*.test.mjs tests/*.test.ts scripts/*.test.cjs scripts/*.test.mjs
       - run: npx next typegen && npm run typecheck
       - uses: actions/setup-python@v5
         with:
