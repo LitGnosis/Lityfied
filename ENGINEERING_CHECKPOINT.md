@@ -18,6 +18,12 @@ See [DEPLOYMENT_LOG.md](DEPLOYMENT_LOG.md) for exact production receipt; [TEST_R
 ## Current verified release — 12:00 UTC
 [#362](https://github.com/LitGnosis/Lityfied/pull/362) added the verified Watch Together discovery link, reviewed catalog canonical/sitemap/AI discovery references, and seven current engineering reports. Runtime commit 721528980aa5ec4e26b40dfbe19300f772f8e1e0; Render dep-dcmgi6rl550s738kt0vg live 12:00:17 UTC; exact tree 7836321f4825dbcb8e2f4ee1b37fb45d32c63de8. All 339 named tests, build/typecheck, security browser checks and all three CI workflows green. Six live assets matched exactly; party status available; guide three channels; no new costs. This checkpoint update is documentation-only; no runtime deployment required.
 
+## Adult monetization release — 12:26 UTC
+PRs #364–#369 merged. Runtime commit 34e11e5641625f6086dbcb65b9af9ca6b5d3863b; Render receipt dep-dcmguie8bjmc7388svug live 12:26:37 UTC. Exact tested tree c9cff3af1ab9a74ac35172be76fb929b57c3fdb2. See [adult monetization release](docs/WATCH_MONETIZATION_RELEASE.md) and [test results](TEST_RESULTS.md).
+- Three active channels retained; real HLS low-resolution variants, UTC drift/visibility reconnect and rollover handling preserved/improved. Five playable silent NASA videos plus nineteen official source-only references; no candidate auto-publication.
+- Actual adult /watch/advertise route, browsing house offers, optional QR codes and consented non-interrupting house-card policy. Actual desktop and mobile Chromium sponsor draft/download, opt-in toggle/clear, QR/TV and isolated family route passed with no external requests. Root ads.txt/app-ads.txt reserve no authorized sellers, not live ad delivery. Actual live unseeded film produced first static offer after 90.45 eligible seconds; next threshold 570.45; no interruption and local consent clear passed.
+- Local staged SQL candidate remains inactive and unapplied; no account merge or ad network claimed. Preserve existing sponsor rates, pricing, Stripe and family boundaries.
+
 ## Resume
 Read the latest production commit and Render receipt before editing. Re-run the actual test entry points below, not only static UI inspections. For blocked hosted accounts, intake and settlement, recover authorized private DB identity and restricted roles first; never open public DB access or repurpose other apps' credentials. Add new content only once owner-approved and rights/delivery information verified. See [REMAINING_BLOCKERS.md](REMAINING_BLOCKERS.md).
 
