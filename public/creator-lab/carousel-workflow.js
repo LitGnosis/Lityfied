@@ -1,9 +1,9 @@
-import {fresh,normalize,resizeSlides,design,validateAsset,fromDraft} from './carousel-core.js';
+import {fresh,normalize,resizeSlides,design,validateAsset,fromDraft,zipPNGs} from './carousel-core.js';
 import {dimensions,renderGraphic} from './graphics-workflow-core.js';
-const $=id=>document.getElementById(id),canvas=$('preview'),ctx=canvas.getContext('2d',{alpha:false}),shared=['brand','palette','type','aspect','direction','layout'],nums=['x','y','zoom','darken'],copy=['title','body','cta'];
+const $=id=>document.getElementById(id),canvas=$('preview'),ctx=canvas.getContext('2d',{alpha:false}),shared=['brand','brandPrimary','brandSecondary','palette','type','aspect','direction','layout'],nums=['x','y','zoom','darken'],copy=['title','body','cta'];
 let project=fresh(),index=0,photo=null,logo=null,busy=false,ok=false;
 const say=s=>$('status').textContent=s;
-function inputs(disabled){for(const id of [...shared,...nums,...copy,'count','slide','photo','logo','clearPhoto','clearLogo','restore','rights','save'])$(id).disabled=disabled;$('export').disabled=disabled||!ok||!$('rights').checked;}
+function inputs(disabled){for(const id of [...shared,...nums,...copy,'count','slide','photo','logo','clearPhoto','clearLogo','restore','rights','save'])$(id).disabled=disabled;$('export').disabled=disabled||!ok||!$('rights').checked;$('exportAll').disabled=disabled||!ok||!$('rights').checked||!project.slides.every(s=>s.title.trim());}
 function fill(){
  for(const k of shared)$(k).value=project[k];for(const k of nums)$(k).value=project[k]*100;
  $('count').value=project.slides.length;$('slide').replaceChildren(...project.slides.map((s,i)=>new Option('Slide '+(i+1),String(i))));$('slide').value=index;
@@ -29,6 +29,20 @@ $('count').addEventListener('change',()=>{read();const n=Number($('count').value
 $('rights').addEventListener('change',()=>inputs(busy));$('photo').onchange=()=>upload('photo');$('logo').onchange=()=>upload('logo');
 $('clearPhoto').onclick=()=>{photo?.close?.();photo=null;project.photo=null;fill();preview()};$('clearLogo').onclick=()=>{logo?.close?.();logo=null;project.logo=null;fill();preview()};
 $('export').onclick=async()=>{if(busy||!$('rights').checked)return;lock();let c;try{read();const state=design(project,index),[w,h]=dimensions(state.aspect);c=document.createElement('canvas');c.width=w;c.height=h;if(!renderGraphic(c.getContext('2d',{alpha:false}),w,h,state,photo,logo).ok)throw Error('Text cannot fit export dimensions.');const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG export failed.')),'image/png'));download(basename()+'-slide-'+String(index+1).padStart(2,'0')+'-'+w+'x'+h+'.png',blob);say('Downloaded slide '+(index+1)+' · '+w+' × '+h+' native PNG.');}catch(e){say(e.message)}finally{if(c)c.width=c.height=1;unlock()}};
+$('exportAll').onclick=async()=>{
+ if(busy||!$('rights').checked)return;lock();let c;
+ try{read();const verified=normalize(project,{validateAssets:false}),files=[];let bytes=0;
+  for(let i=0;i<verified.slides.length;i++){
+   const state=design(verified,i),[w,h]=dimensions(state.aspect);c=document.createElement('canvas');c.width=w;c.height=h;
+   if(!renderGraphic(c.getContext('2d',{alpha:false}),w,h,state,photo,logo).ok)throw Error('Slide '+(i+1)+' text cannot fit. Edit the slide before exporting.');
+   const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG export failed.')),'image/png'));c.width=c.height=1;c=null;
+   bytes+=blob.size;if(bytes>32*1024*1024)throw Error('Campaign ZIP is too large; export slides individually.');
+   files.push({name:basename()+'-slide-'+String(i+1).padStart(2,'0')+'-'+w+'x'+h+'.png',bytes:new Uint8Array(await blob.arrayBuffer())});say('Rendering slide '+(i+1)+' of '+verified.slides.length+'…');
+   await new Promise(r=>setTimeout(r,0));
+  }
+  download(basename()+'-campaign.zip',new Blob(zipPNGs(files),{type:'application/zip'}));say('Downloaded '+files.length+' native PNGs in a single campaign ZIP. No watermark.');
+ }catch(e){say(e.message)}finally{if(c)c.width=c.height=1;unlock()}
+};
 $('save').onclick=()=>{if(busy)return;try{read();const saved=normalize(project,{validateAssets:false});download(basename()+'.campaign.json',new Blob([JSON.stringify(saved)],{type:'application/json'}));say('Downloaded private campaign JSON with uploaded assets.');}catch(e){say(e.message)}};
-$('restore').onchange=async()=>{if(busy)return;const f=$('restore').files?.[0];$('restore').value='';if(!f)return;lock();let p=null,l=null;try{if(f.size<1||f.size>4*1024*1024)throw Error('Campaign JSON exceeds 4 MB or is empty.');const raw=JSON.parse(await f.text()),importDraft=raw?.schema!=='lityfied-campaign-carousel',next=importDraft?fromDraft(raw):normalize(raw,{validateAssets:false});p=await bitmap(next.photo,'photo');l=await bitmap(next.logo,'logo');photo?.close?.();logo?.close?.();photo=p;p=null;logo=l;l=null;project=next;index=0;$('rights').checked=false;fill();preview();say(importDraft?'Brand/campaign draft imported locally. Review imported copy, select a palette and complete blank slides. No source artwork imported.':'Private campaign restored locally. Reconfirm artwork rights before exporting PNGs.');}catch(e){p?.close?.();l?.close?.();say(e.message)}finally{unlock()}};
+$('restore').onchange=async()=>{if(busy)return;const f=$('restore').files?.[0];$('restore').value='';if(!f)return;lock();let p=null,l=null;try{if(f.size<1||f.size>4*1024*1024)throw Error('Campaign JSON exceeds 4 MB or is empty.');const raw=JSON.parse(await f.text()),importDraft=raw?.schema!=='lityfied-campaign-carousel',next=importDraft?fromDraft(raw):normalize(raw,{validateAssets:false});p=await bitmap(next.photo,'photo');l=await bitmap(next.logo,'logo');photo?.close?.();logo?.close?.();photo=p;p=null;logo=l;l=null;project=next;index=0;$('rights').checked=false;fill();preview();say(importDraft?'Brand/campaign draft imported locally. Review imported copy and colors, choose a base palette and complete blank slides. No source artwork imported.':'Private campaign restored locally. Reconfirm artwork rights before exporting PNGs.');}catch(e){p?.close?.();l?.close?.();say(e.message)}finally{unlock()}};
 fill();preview();

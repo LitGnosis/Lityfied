@@ -4,3 +4,10 @@ Adult-only /creator-lab/campaign-kit.html supplements the existing commercial pr
 Exact header for this adult document only: Content-Security-Policy default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'. Permissions-Policy camera=(), microphone=(), geolocation=(), payment=(); no-referrer; no-store; noindex,nofollow. Do not change family routes. Files explicit local download; no storage or egress.
 
 QA: node --test scripts/campaign-brand.test.mjs; CHROMIUM_PATH=/path/to/chromium python scripts/campaign-brand-browser-smoke.py
+
+
+## December 24 — brand-color handoff and multi-slide export
+
+The carousel imports supported primary and secondary hex colors from a local brand kit or campaign draft and applies them as an exact color stripe and design accent on a legible dark derived palette. The color values survive portable project save/restore; legacy v1 projects without these optional values continue to load. Users may edit or remove the custom colors. No image fetching or browser storage.
+
+With 5–7 completed slides and confirmed rights, the carousel assembles native PNGs sequentially, then packages them into a standards-compatible stored ZIP (CRC32 and central directory) with a 32 MiB PNG payload cap. It aborts as a whole on a failed slide or oversized pack; individual exports remain available. Every output retains native aspect and no added watermark. Blank slides cannot be batch-exported. No new servers, subscriptions, APIs, or payment changes.

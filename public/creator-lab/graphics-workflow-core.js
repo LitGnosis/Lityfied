@@ -16,9 +16,19 @@ export const LAYOUTS=['thumbnail','poster','brand'];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const validText=(s,len)=>typeof s==='string'&&s.length<=len&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(s);
 export function dimensions(aspect,quality='base'){const f=FORMATS[aspect];if(!f)throw Error('Invalid canvas format.');return quality==='high'?f.map(n=>Math.round(n*4/3)):f.slice();}
+const isColor=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+const rgb=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16));
+const blend=(a,b,t)=>'#'+rgb(a).map((c,i)=>Math.round(c+(rgb(b)[i]-c)*t).toString(16).padStart(2,'0')).join('');
+export function resolvePalette(s){
+ const p=PALETTES[s.palette];
+ if(!s.brandPrimary&&!s.brandSecondary)return p;
+ const a=s.brandPrimary||p.accent,b=s.brandSecondary||a;
+ return {...p,base:blend('#080810',a,.11),deep:blend('#111121',a,.22),light:blend('#161628',b,.32),accent:a,secondary:b,ink:'#ffffff',muted:'#f3f3f4'};
+}
 export function validateDesign(state){
  const s=state||{};
  if(!Object.hasOwn(FORMATS,s.aspect)||!Object.hasOwn(PALETTES,s.palette)||!LAYOUTS.includes(s.layout)||!Object.hasOwn(TYPE,s.type)||!['base','high'].includes(s.quality))throw Error('Choose a valid design, palette and format.');
+ if((s.brandPrimary!==undefined&&s.brandPrimary!==''&&!isColor(s.brandPrimary))||(s.brandSecondary!==undefined&&s.brandSecondary!==''&&!isColor(s.brandSecondary)))throw Error('Invalid custom brand color.');
  if(!validText(s.title,160)||!validText(s.subtitle,240)||!validText(s.brand,100)||!s.title.trim())throw Error('Enter a title of up to 160 characters, brand up to 100 and subtitle up to 240.');
  if(!['auto','ltr','rtl'].includes(s.direction)||!['cover','contain'].includes(s.fit)||![s.zoom,s.x,s.y,s.darken].every(Number.isFinite)||s.zoom<1||s.zoom>1.8||s.x<0||s.x>1||s.y<0||s.y>1||s.darken<0||s.darken>.8)throw Error('Invalid layout adjustment.');
  return s;
@@ -104,7 +114,7 @@ function boxes(w,h,layout,hasPhoto,rtl,logo){
  return {photo,text:{...text,y:by,h:Math.max(0,text.h-(by-text.y))},logo:logoBox,center,m,brandH,gap,pad};
 }
 export function renderGraphic(ctx,w,h,state,pic=null,logo=null,{qualityLabel='preview'}={}){
- const s=validateDesign(state),p=PALETTES[s.palette],type=TYPE[s.type],dir=textDirection(s.title,s.direction);
+ const s=validateDesign(state),p=resolvePalette(s),type=TYPE[s.type],dir=textDirection(s.title,s.direction);
  const b=boxes(w,h,s.layout,!!pic,dir==='rtl',!!logo),m=b.m;
  ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle=safeGradient(ctx,w,h,p);ctx.fillRect(0,0,w,h);drawPattern(ctx,w,h,p);
  let photoScale=null;
@@ -115,6 +125,7 @@ export function renderGraphic(ctx,w,h,state,pic=null,logo=null,{qualityLabel='pr
   const g=ctx.createLinearGradient(0,h*.36,0,h*.49);g.addColorStop(0,p.base+'00');g.addColorStop(1,p.base);rect(ctx,{x:0,y:h*.36,w,h:h*.13},g);
  }
  if(s.layout==='brand'){ctx.strokeStyle=p.accent+'7a';ctx.lineWidth=Math.max(2,m*.002);ctx.strokeRect(b.pad*.55,b.pad*.55,w-b.pad*1.1,h-b.pad*1.1);}
+ if(p.secondary){rect(ctx,{x:0,y:h-m*.007,w:w/2,h:m*.007},p.accent);rect(ctx,{x:w/2,y:h-m*.007,w:w/2,h:m*.007},p.secondary);}
  if(logo&&b.logo)drawLogo(ctx,logo,b.logo);
  const brandStyle={family:type.family,weight:'700',min:m*.018,max:m*.039,leading:1.22};
  const headStyle={family:type.family,weight:type.head,min:m*.033,max:m*(s.layout==='thumbnail'?.125:.105),leading:1.18};
@@ -133,7 +144,7 @@ export function renderGraphic(ctx,w,h,state,pic=null,logo=null,{qualityLabel='pr
  const barW=Math.min(b.text.w*.32,m*.18),barY=Math.max(b.text.y-10,y-gap*.57),barX=b.center?b.text.x+(b.text.w-barW)/2:dir==='rtl'?b.text.x+b.text.w-barW:b.text.x;
  if(s.brand&&gap>4)rect(ctx,{x:barX,y:barY,w:barW,h:Math.max(2,m*.004)},p.accent);
  const align=b.center?'center':'start';
- drawFit(ctx,brandFit,brandBox,brandStyle,p.accent,textDirection(s.brand,s.direction),align);
+ drawFit(ctx,brandFit,brandBox,brandStyle,p.secondary?p.ink:p.accent,textDirection(s.brand,s.direction),align);
  drawFit(ctx,headFit,headBox,headStyle,p.ink,dir,align);
  drawFit(ctx,subFit,subBox,bodyStyle,p.muted,textDirection(s.subtitle,s.direction),align);
  const ok=brandFit.ok&&headFit.ok&&subFit.ok;
