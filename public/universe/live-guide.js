@@ -1,7 +1,19 @@
 (()=>{
 'use strict';
-const {channels,schedule}=window.LityfiedLiveGuide||{};
-if(!channels||!schedule)return;
+const {channels,schedule,makeClock,MAX_RTT}=window.LityfiedLiveGuide||{};
+if(!channels||!schedule||!makeClock)return;
+const synchronizedClock=makeClock(()=>performance.now(),()=>Date.now());
+const now=()=>synchronizedClock.read().epochMs;
+let syncPending=false,lastAttempt=-Infinity;
+async function syncClock(){
+ if(syncPending||performance.now()-lastAttempt<15000)return;syncPending=true;lastAttempt=performance.now();const start=lastAttempt;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MAX_RTT);
+ try{const r=await fetch('/feed/utc-clock',{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+  if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))return;
+  const body=await r.text();if(body.length>128)return;const sample=JSON.parse(body);if(synchronizedClock.accept(sample?.epochMs,start,performance.now())){lastSecond=-1;tick();}
+ }catch{/* Keep the most recent usable sample, otherwise show the device fallback. */}
+ finally{clearTimeout(timer);syncPending=false;}
+}
 const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channel-audio'),join=$('join-channel'),status=$('channel-status'),cc=$('channel-captions'),direct=$('channel-direct'),clock=$('utc-clock');
 if(![video,audio,join,status,cc,direct,clock].every(Boolean))return;
 const buttons=channels.map(c=>$('channel-'+c.id));
@@ -37,8 +49,8 @@ function tune(at){
  Promise.resolve(m.play()).catch(err=>{if(active&&version===token&&err.name!=='AbortError')stop('Playback could not start. Join again, or open the original item.');});
 }
 function render(){
- const ms=Date.now(),at=schedule(selected,ms);
- clock.textContent=formatter.format(ms)+' UTC';
+ const reading=synchronizedClock.read(),ms=reading.epochMs,at=schedule(selected,ms);
+ clock.textContent=formatter.format(ms)+' UTC';$('clock-source').textContent=reading.source==='server'?'Server UTC synchronized':'Device-clock fallback · server synchronization pending or unavailable';
  for(const c of channels){
   const p=schedule(c.id,ms);$('now-'+c.id).textContent=p.program.title;$('next-'+c.id).textContent='Next: '+p.next.title+' · '+formatter.format(p.nextAt)+' UTC';
  }
@@ -59,7 +71,7 @@ function render(){
  if(lineup.dataset.channel!==selected){lineup.dataset.channel=selected;lineup.replaceChildren(...current().programs.map(p=>{const li=document.createElement('li');li.textContent=p.title+' · '+Math.round(p.ms/1000)+'s';return li;}));}
 }
 function tick(){
- const ts=Date.now(),at=schedule(selected,ts);
+ const ts=now(),at=schedule(selected,ts);
  if(Math.floor(ts/1000)!==lastSecond){lastSecond=Math.floor(ts/1000);render();}
  if(!active||document.hidden)return;
  if(index!==at.index){tune(at);return;}
@@ -67,9 +79,9 @@ function tick(){
  if(!loading&&!ended&&m.readyState>=2&&!m.seeking&&Math.abs(m.currentTime-at.elapsed/1000)>1.5)seek(m,at);
 }
 for(const [i,b] of buttons.entries())b.addEventListener('click',()=>{if(selected===channels[i].id)return;stop('Channel selected. Press Join to start.');selected=channels[i].id;caption='off';render();});
-join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,Date.now()));});
+join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,now()));});
 for(const m of [video,audio]){
- m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,Date.now());if(at.index!==index){tune(at);return;}seek(m,at);});
+ m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}seek(m,at);});
  m.addEventListener('playing',()=>{if(active&&m===media()){loading=false;tell('Playing scheduled '+(m===audio?'audio':'video')+'.');}});
  m.addEventListener('waiting',()=>{if(active&&m===media())tell('Buffering the scheduled program…');});
  m.addEventListener('pause',()=>{if(active&&m===media()&&!loading&&!ended&&!m.ended&&m.paused)stop('Paused. Join again to catch the current moment.');});
@@ -81,7 +93,7 @@ video.textTracks.addEventListener('change',()=>{const track=Array.from(video.tex
 $('channel-pip').addEventListener('click',async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await video.requestPictureInPicture();}catch{tell('Picture-in-picture is not available for this playback.');}});
 $('channel-airplay').addEventListener('click',()=>{try{media().webkitShowPlaybackTargetPicker();}catch{tell('AirPlay is not available on this device.');}});
 $('channel-fullscreen').addEventListener('click',async()=>{try{if(video.requestFullscreen)await video.requestFullscreen();else video.webkitEnterFullscreen();}catch{tell('Fullscreen is not available on this device.');}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();syncClock();}});
 window.addEventListener('pagehide',()=>{active=false;release(video);release(audio);});
 // D-pad / keyboard navigation only among visible explicit controls; preserve native media and form keys.
 document.addEventListener('keydown',ev=>{
@@ -92,5 +104,5 @@ document.addEventListener('keydown',ev=>{
  const directional=all.filter(e=>e!==ev.target).map(e=>{const r=e.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;return {e,primary:ev.key==='ArrowRight'?dx:ev.key==='ArrowLeft'?-dx:ev.key==='ArrowDown'?dy:-dy,cross:ev.key==='ArrowLeft'||ev.key==='ArrowRight'?Math.abs(dy):Math.abs(dx)};}).filter(v=>v.primary>5).sort((a,b)=>(a.primary+a.cross*2.5)-(b.primary+b.cross*2.5));
  if(directional[0]){ev.preventDefault();directional[0].e.focus();}
 });
-window.setInterval(tick,500);render();
+window.setInterval(tick,500);window.setInterval(()=>{if(!document.hidden)syncClock();},60000);render();syncClock();
 })();
