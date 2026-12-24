@@ -66,3 +66,9 @@ Runtime b8d3e5177bb4f12fa3c92a8841597b959ea2337b; existing Render service deploy
 
 ### Reference-matched homepage visual polish: verified live
 PR #402 merged 87510b29fb889cf80aa3cfe39da2fbb2e0474456; Render dep-dcmntbcipgvc739qbfm0 live 2026-12-24 20:21:52Z. All CI checks passed. Live mobile and desktop verified: loaded owned brand art (1440×810), all three NASA source covers (960×540), start-watching navigation, one synchronized UTC channel (desktop successful on retry), mobile poster playback at 1920×1080 with exact 618.133-second silent-source duration. No new content, account/billing changes or costs.
+
+### Gaming partnership portfolio candidate (Dec 24)
+- Node regression suite: 398/398 passed.
+- Next production build: passed.
+- Desktop and mobile Chromium: all four featured gameplay demos, decoded captures, title-specific licensing brief, five prior evaluation titles, investor navigation, no external requests: passed.
+- Actual current gameplay captured on desktop and mobile; WebGL2 confirmed for Fog Drift and Sovereign Aura. Remote CI and production verification pending.
