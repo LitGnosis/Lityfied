@@ -9,6 +9,12 @@ on:
       - 'public/universe/tv-mode.html'
       - 'public/universe/shorts*'
       - 'public/universe/tv.html'
+      - 'public/universe/watch-app/**'
+      - 'public/universe/screening-progress.js'
+      - 'tests/streaming-discovery*'
+      - 'tests/public-surface-security-browser.py'
+      - 'tests/watch-app-*'
+      - 'tests/watch-theater*'
       - 'public/universe/anime-studio.html'
       - 'public/universe/anime-studio/**'
       - 'public/universe/arcade*'
@@ -29,7 +35,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,3 +72,25 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-3d-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-submission-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-player-browser.py
+      - name: Native Watch component browser tests
+        run: |
+          CHROMIUM_BIN="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          EXPECT_WATCH_APP=1 node --test tests/watch-app-boundary.test.mjs
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-hero-browser.py
+          CHROMIUM_EXECUTABLE="$CHROMIUM_BIN" python tests/watch-app-shell-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-rails-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-live-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-theater-browser.py
+      - name: Real native Watch route and family boundaries
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          RAILWAY_MIGRATION_READONLY: 'true'
+        run: |
+          npx next build
+          npm run start -- --hostname 127.0.0.1 --port 4261 >/tmp/watch-app-next.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for n in $(seq 1 30); do curl -fsS http://127.0.0.1:4261/watch >/dev/null && break; sleep 1; done
+          CHROMIUM_BIN="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-integrated-browser.py
+          LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-boundary-browser.py

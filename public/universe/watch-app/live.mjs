@@ -1,0 +1,139 @@
+// Scheduled on-demand discovery only. No media playback, storage, telemetry or external calls.
+const ORIGIN='https://lityfied.com';
+const definitions=Object.freeze({
+ prime:{slug:'lityfied-prime',name:'Lityfied Prime',type:'video',label:'Originals · video',titles:{
+  'The Programming — The Signal Beneath the Signal':[224833,'/universe/programming-episode-one/poster.webp'],
+  'The Borrowed Door':[34000,'/universe/studio-front/borrowed-door-poster.webp'],
+  'Vespera and the Seventh Window':[60000,'/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg'],
+  'Lityfied Studio Ident':[19008,'/universe/studio-front/ident.webp']
+ }},
+ mindset:{slug:'lit-gnosis-mindset',name:'Lit Gnosis Mindset',type:'audio',label:'Podcast · audio only',titles:{
+  'Emotional Hostages vs. Inner Anchors':[68127,null],
+  'Why Familiarity Feels Like Safety (Even When It Hurts)':[97672,null],
+  'Shadow Work for Beginners: What Did I Add to the Story?':[666384,null],
+  'A Boundary You Can Keep':[205322,null]
+ }},
+ space:{slug:'lityfied-space-visuals',name:'Lityfied Space Visuals',type:'video',label:'NASA SVS · silent visualizations',titles:{
+  'Cosmic Cycles: The Sun':[639572,'/universe/open-catalog/assets/cosmic-cycles-sun.jpg'],
+  'Cosmic Cycles: Earth as Art':[361828,'/universe/open-catalog/assets/cosmic-cycles-earth-as-art.jpg'],
+  'Cosmic Cycles: The Moon':[618133,'/universe/open-catalog/assets/cosmic-cycles-moon.jpg'],
+  'Cosmic Cycles: Echoes of the Big Bang':[947012,'/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg'],
+  'Disappearing Ice':[208700,'/universe/open-catalog/assets/disappearing-ice.jpg']
+ }}
+});
+const podcastPoster='/universe/studio-front/podcast-cover.webp';
+const ids=Object.keys(definitions);
+export const REFRESH_MS=45000,MIN_REFRESH_MS=10000,MAX_RTT_MS=2500,MAX_AGE_MS=120000;
+function isoMs(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return NaN;
+ const n=Date.parse(value);return Number.isFinite(n)&&new Date(n).toISOString()===value?n:NaN;
+}
+function program(item,channel){
+ if(!item||typeof item!=='object'||item.is_kids_safe!==false||typeof item.title!=='string'||!Object.hasOwn(channel.titles,item.title))throw Error('Unknown scheduled title');
+ const [duration,poster]=channel.titles[item.title];
+ if(item.duration_seconds!==duration/1000||item.poster_url!==(poster===null?null:ORIGIN+poster))throw Error('Invalid scheduled metadata');
+ const start=isoMs(item.start_utc),end=isoMs(item.end_utc);
+ if(!Number.isSafeInteger(start)||end-start!==duration)throw Error('Invalid scheduled interval');
+ return {title:item.title,start,end,poster:poster||podcastPoster};
+}
+export function validateGuide(data){
+ if(!data||data.schema_version!==1||data.mode!=='scheduled_on_demand'||data.kids_catalog!==false||!Number.isSafeInteger(data.server_epoch_ms)||data.server_epoch_ms!==isoMs(data.server_utc)||data.server_epoch_ms<Date.UTC(2000,0,1)||data.server_epoch_ms>=Date.UTC(2100,0,1)||!Array.isArray(data.channels)||data.channels.length!==3)throw Error('Invalid guide response');
+ const channels=ids.map(id=>{
+  const matches=data.channels.filter(c=>c?.id===id),c=matches[0],d=definitions[id];
+  if(matches.length!==1||c.slug!==d.slug||c.name!==d.name||c.media_type!==d.type||c.is_kids_safe!==false||c.watch_url!==ORIGIN+'/watch/live?channel='+id||!Array.isArray(c.up_next)||c.up_next.length!==4||(id==='space'&&c.silent!==true))throw Error('Unknown channel');
+  const list=[program(c.now_playing,d),...c.up_next.map(p=>program(p,d))];
+  if(data.server_epoch_ms<list[0].start||data.server_epoch_ms>=list[0].end||list.some((p,i)=>i>0&&p.start!==list[i-1].end))throw Error('Inconsistent guide schedule');
+  return {id,name:d.name,label:d.label,href:'/watch/live?channel='+id,programs:list};
+ });
+ return {epochMs:data.server_epoch_ms,channels};
+}
+export function channelAt(channel,epochMs){
+ if(!Number.isFinite(epochMs))return null;
+ const i=channel.programs.findIndex(p=>epochMs>=p.start&&epochMs<p.end);
+ if(i<0||!channel.programs[i+1])return null;
+ const current=channel.programs[i];return {current,next:channel.programs[i+1],progress:Math.max(0,Math.min(100,(epochMs-current.start)/(current.end-current.start)*100))};
+}
+function el(tag,className,text){
+ const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;
+}
+const utc=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+export function mountLiveRow(root){
+ if(!root||!['/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
+ root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
+ const head=el('div','watch-live-head'),heading=el('h2','', 'Now on the scheduled channels'),link=el('a','watch-live-guide-link','Full TV guide →');
+ link.href='/watch/live';head.append(heading,link);
+ const explanation=el('p','watch-live-description','UTC-scheduled playback of released programs, not a live broadcast. Select a channel to tune in.');
+ const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
+ const rail=el('div','watch-live-rail');rail.hidden=true;
+ const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';nav.append(fallback);
+ root.append(head,explanation,status,rail,nav);
+ let snapshot=null,anchor=null,visible=false,tickTimer=null,pollTimer=null,retryTimer=null,request=null,lastAttempt=-Infinity,stopped=false;
+ const cards=new Map();
+ function fallbackState(message){snapshot=null;anchor=null;rail.hidden=true;nav.hidden=false;status.textContent=message;cards.clear();rail.replaceChildren()}
+ function makeCard(c){
+  const card=el('article','watch-live-card'),a=el('a','watch-live-card-link');a.href=c.href;
+  const art=el('div','watch-live-art'),poster=el('img','');poster.alt='';poster.loading='lazy';poster.decoding='async';
+  const badge=el('span','watch-live-badge','SCHEDULED LIVE');art.append(poster,badge);
+  const name=el('p','watch-live-channel',c.name),mode=el('p','watch-live-mode',c.label);
+  const title=el('h3','watch-live-program'),bar=el('progress','watch-live-progress');bar.max=100;bar.value=0;
+  bar.setAttribute('aria-label','Scheduled program progress');
+  const next=el('p','watch-live-next');a.append(art,name,mode,title,bar,next);card.append(a);rail.append(card);
+  return {poster,title,bar,next};
+ }
+ function timeNow(){return anchor?.epochMs+(performance.now()-anchor?.mono)}
+ function draw(){
+  if(!snapshot||!anchor)return;
+  const mono=performance.now(),age=mono-anchor.received;
+  if(age<0||age>MAX_AGE_MS){fallbackState('Current schedule could not be confirmed. Open the guide to retry.');return}
+  const now=timeNow();
+  const rows=snapshot.channels.map(c=>[c,channelAt(c,now)]);
+  if(rows.some(([,p])=>!p)){fallbackState('Schedule update needed. Open the guide to retry.');return}
+  for(const [c,p] of rows){
+   let v=cards.get(c.id);if(!v){v=makeCard(c);cards.set(c.id,v)}
+   if(v.poster.getAttribute('src')!==p.current.poster)v.poster.src=p.current.poster;
+   if(v.title.textContent!==p.current.title)v.title.textContent=p.current.title;
+   v.bar.value=p.progress;
+   const nextText='Next: '+p.next.title+' · '+utc.format(p.next.start)+' UTC';
+   if(v.next.textContent!==nextText)v.next.textContent=nextText;
+  }
+  rail.hidden=false;nav.hidden=true;
+ }
+ async function refresh(force=false){
+  if(stopped||!visible||document.hidden||request||(performance.now()-lastAttempt<(force?MIN_REFRESH_MS:REFRESH_MS)))return;
+  const start=performance.now();lastAttempt=start;
+  const controller=new AbortController();request=controller;
+  const timeout=setTimeout(()=>controller.abort(),MAX_RTT_MS);
+  try{
+   const response=await fetch('/api/watch/live/guide',{method:'GET',cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal,headers:{Accept:'application/json'}});
+   if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('Guide unavailable');
+   const length=Number(response.headers.get('content-length')||0);if(length>65536)throw Error('Guide too large');
+   const reader=response.body?.getReader();if(!reader)throw Error('Empty guide');let size=0;const chunks=[];
+   try {for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536){await reader.cancel();throw Error('Guide too large')}chunks.push(value)}}finally{reader.releaseLock()}
+   const bytes=new Uint8Array(size);let offset=0;for(const part of chunks){bytes.set(part,offset);offset+=part.byteLength}
+   const data=validateGuide(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
+   const end=performance.now();if(request!==controller||controller.signal.aborted||!visible||document.hidden||stopped)return;
+   if(end-start>MAX_RTT_MS)throw Error('Slow guide response');
+   const candidate=data.epochMs+(end-start)/2,prior=anchor?timeNow():candidate;
+   if(candidate<prior-MAX_RTT_MS)throw Error('Stale guide');
+   snapshot=data;anchor={epochMs:Math.max(candidate,prior),mono:end,received:end};
+   status.textContent='Schedule synchronized to UTC.';draw();
+  }catch{
+   if(request!==controller||!visible||document.hidden||stopped)return;
+   // Do not show a fabricated schedule or stale LIVE badge after a failed refresh.
+   fallbackState('Current schedule is unavailable. Open the guide to retry.');
+  }finally{clearTimeout(timeout);if(request===controller)request=null}
+ }
+ function suspend(){if(retryTimer!==null){clearTimeout(retryTimer);retryTimer=null}if(tickTimer!==null){clearInterval(tickTimer);tickTimer=null}if(pollTimer!==null){clearInterval(pollTimer);pollTimer=null}request?.abort();request=null}
+ function activate(){if(stopped||!visible||document.hidden){suspend();return}if(tickTimer!==null)return;
+  draw();const retryDelay=MIN_REFRESH_MS-(performance.now()-lastAttempt);
+  if(retryDelay>0){retryTimer=setTimeout(()=>{retryTimer=null;void refresh(true)},retryDelay+5)}else void refresh(true);tickTimer=setInterval(draw,1000);pollTimer=setInterval(()=>void refresh(),REFRESH_MS);
+ }
+ function visibility(){if(document.hidden)suspend();else activate()}
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(visible)activate();else suspend()},{threshold:0}):null;
+ if(observer)observer.observe(root);else{visible=true;activate()}
+ document.addEventListener('visibilitychange',visibility);
+ function stop(){stopped=true;suspend();observer?.disconnect();document.removeEventListener('visibilitychange',visibility)}
+ window.addEventListener('pagehide',stop,{once:true});
+ return {stop};
+}
+if(typeof document!=='undefined')mountLiveRow(document.getElementById('watch-app-live'));

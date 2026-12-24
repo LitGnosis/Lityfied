@@ -1,0 +1,29 @@
+/* Native Watch presentation, scoped to adult TV home only. Legacy content
+   remains available without JavaScript and in explicit disclosure panels. */
+.streaming-home #watch-app-shell:empty,.streaming-home #watch-app-hero:empty,.streaming-home #watch-app-rails:empty,.streaming-home #watch-app-live:empty{display:none}
+.streaming-home.watch-app-hero-ready .stream-hero,.streaming-home.watch-app-shell-ready>.top,.streaming-home.watch-app-shell-ready .stream-quick,.streaming-home.watch-app-shell-ready>footer{display:none!important}
+body.streaming-home.watch-app-shell-ready{--wa-bg:#07090f;--wa-gold:#f59e0b;--wa-cyan:#00f5d4;--wa-top:56px;--bg:#07090f;--surface:#131a2b;--surface-2:#1e162b;--line:#3c3549;--gold:#f59e0b;--muted:#c9c3d1;--text:#fff;background:radial-gradient(ellipse at 50% 0%,#f59e0b29 0%,#07090f 62%);background-attachment:fixed;color:#fff}
+.streaming-home.watch-app-shell-ready main{max-width:1680px;padding:clamp(.4rem,1.5vw,1.4rem) clamp(1rem,2.6vw,2.6rem) 4rem;margin-inline:auto;min-width:0}
+.streaming-home.watch-app-shell-ready :where(h1,h2,h3){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.035em}
+.streaming-home.watch-app-ready main>details.watch-app-disclosure{margin:1.5rem 0;border:1px solid #f59e0b38;border-radius:16px;background:#111420;padding:0 1rem;overflow:clip}
+.streaming-home.watch-app-ready .watch-app-disclosure>summary{padding:1rem 0;cursor:pointer;color:#fff1da;font-weight:700;min-height:48px;list-style:none}
+.streaming-home.watch-app-ready .watch-app-disclosure>summary::-webkit-details-marker{display:none}
+.streaming-home.watch-app-ready .watch-app-disclosure>summary::after{content:'+';float:right;color:#f59e0b;font-size:1.25rem}
+.streaming-home.watch-app-ready .watch-app-disclosure[open]>summary::after{content:'−'}
+.streaming-home.watch-app-ready .watch-app-disclosure[open]>*:not(summary){margin-block:.6rem 1rem}
+.streaming-home.watch-app-ready #watch-app-continue{border:1px solid #f59e0b26;background:#10141f;border-radius:15px;padding:.1rem .9rem;margin:.4rem 0 1.4rem}
+.streaming-home.watch-app-ready #watch-app-continue summary{min-height:48px;color:#f5e6d3;cursor:pointer;font-size:1rem;font-weight:750}
+.streaming-home.watch-app-ready #watch-app-continue [data-progress-list]{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;padding:.65rem 0;list-style:none}
+.streaming-home.watch-app-ready #watch-app-continue [data-progress-list] li:has(.watch-app-progress-art){display:flex;flex-direction:column;flex:0 0 clamp(220px,31vw,310px);gap:.45rem;align-items:stretch;scroll-snap-align:start;min-width:0;padding:.5rem;border-radius:12px;background:#171b29;border:1px solid #414459}
+.streaming-home.watch-app-ready .watch-app-progress-art{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:.5rem;background:#07090f}
+.streaming-home.watch-app-ready .watch-app-progress-bar{width:100%;height:.28rem;accent-color:#f59e0b;background:#353444;border:0;border-radius:99px;overflow:hidden}
+.streaming-home.watch-app-ready .watch-app-progress-bar::-webkit-progress-bar{background:#353444}
+.streaming-home.watch-app-ready .watch-app-progress-bar::-webkit-progress-value{background:#f59e0b}
+.streaming-home.watch-app-ready .watch-app-progress-bar::-moz-progress-bar{background:#f59e0b}
+.streaming-home.watch-app-ready #watch-app-continue [data-progress-list] li button{align-self:flex-start;width:auto}
+.streaming-home.watch-app-ready .watch-app-watchlist{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:1.5rem}
+.streaming-home.watch-app-ready .watch-app-watchlist a{color:#f9cf85}
+.streaming-home.watch-app-ready #watchlist-app{background:#111420}
+.streaming-home.watch-app-shell-ready :focus-visible{outline:3px solid #00f5d4;outline-offset:3px}
+.streaming-home.watch-app-shell-ready :where(section,details)[id]{scroll-margin-top:8rem}
+@media(max-width:767px){.streaming-home.watch-app-shell-ready main{padding-inline:14px;padding-bottom:calc(6rem + env(safe-area-inset-bottom));}.streaming-home.watch-app-ready .watch-app-watchlist{grid-template-columns:minmax(0,1fr)}.streaming-home.watch-app-ready #watch-app-continue [data-progress-list] li:has(.watch-app-progress-art){flex-basis:68vw}.streaming-home.watch-app-ready main>details.watch-app-disclosure{margin:1rem 0;padding:0 .7rem}}

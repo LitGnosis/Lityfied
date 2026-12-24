@@ -38,6 +38,7 @@ with sync_playwright() as pw:
    assert not violations,violations
    assert not errs,errs
   watch=visit('/watch')
+  library=page.locator('#watch-app-library-details');library.evaluate('(e)=>e.open=true')
   expect(page.locator('#screening-cards article:visible')).to_have_count(13)
   page.locator('#library-search').fill('Vespera')
   expect(page.locator('#screening-cards article:visible')).to_have_count(1)
@@ -45,6 +46,7 @@ with sync_playwright() as pw:
   expect(page.locator('#screening-cards article:visible')).to_have_count(13)
   page.locator('.resume-discovery').evaluate('(e)=>e.open=true')
   # Pinned existing resume handler really executes, and storage stays opt-in.
+  page.locator('#watch-app-device').evaluate('(e)=>e.open=true')
   page.locator('#resume-watch').check()
   assert page.evaluate("JSON.parse(localStorage.getItem('lityfied.screening.resume.v1')).enabled") is True
   page.locator('#clear-watch').click()
