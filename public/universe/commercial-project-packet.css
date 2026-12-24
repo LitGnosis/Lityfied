@@ -1,0 +1,13 @@
+#project-packet{border:1px solid #5f4868;border-radius:1rem;background:#18131f;padding:1rem;margin:1.25rem 0}
+#project-packet summary{cursor:pointer;color:#f9cd86;font-weight:750;padding:.45rem;min-height:44px}
+#project-packet fieldset{border:1px solid #5f4868;border-radius:.6rem;padding:.8rem;min-width:0}
+#project-packet legend{font-weight:700;color:#f9cd86}
+#project-packet label{display:block;margin:.35rem 0;color:#e7dbed}
+#project-packet input:not([type=checkbox]),#project-packet select,#project-packet textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;border:1px solid #6f5b7b;background:#100d16;color:#fff4dd;border-radius:.5rem;padding:.55rem;font:inherit}
+#project-packet textarea{resize:vertical}
+#project-packet :focus-visible{outline:3px solid #8aede6;outline-offset:3px}
+#project-packet .packet-actions,#packet-languages{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+#packet-languages label{display:flex;align-items:center;min-height:44px;border:1px solid #5f4868;border-radius:.6rem;padding:.5rem}
+#packet-languages input{width:1.15rem;height:1.15rem}
+#packet-milestones,#project-packet .packet-note-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem;margin:.7rem 0}
+#project-packet #packet-feedback{color:#b6efeb}
