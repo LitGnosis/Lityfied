@@ -36,6 +36,9 @@ const allowed=new Set([
   "https://lityfied.com/universe/museum-of-illusions.html",
   "https://lityfied.com/universe/studio.html",
   "https://lityfied.com/universe/tv.html",
+  "https://lityfied.com/watch/live",
+  "https://lityfied.com/watch/tv",
+  "https://lityfied.com/watch/shorts",
   "https://lityfied.com/wholesale"
 ]);
 test('LLM resource indexes are limited to the public canonical allowlist',()=>{
