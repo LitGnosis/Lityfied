@@ -1,4 +1,5 @@
 import { storyCopy } from "@/src/data/translations";
+import { streamHomeCopy } from "@/src/data/stream-home-copy";
 
 const copy = {
   "es": [
@@ -163,6 +164,14 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
     const pattern = new RegExp('(<(?:h2|p) data-story-copy="' + key + '">)[^<]*(</(?:h2|p)>)');
     html = html.replace(pattern, (_match, start: string, end: string) => start + escapeHTML(translated) + end);
   }
+  // Stable markers for the current streaming-first homepage, not the old page layout.
+  // Replace every occurrence (two shorts share the Watch short label); preserve original titles.
+  for (const [key, value] of Object.entries(streamHomeCopy(locale))) {
+    const copyPattern = new RegExp('(data-stream-copy="' + key + '">)[^<]*(</[^>]+>)', 'g');
+    html = html.replace(copyPattern, (_match, start: string, end: string) => start + escapeHTML(value) + end);
+    const ariaPattern = new RegExp('aria-label="[^"]*" data-stream-aria="' + key + '"', 'g');
+    html = html.replace(ariaPattern, () => 'aria-label="' + escapeHTML(value) + '" data-stream-aria="' + key + '"');
+  }
   for (let i = 0; i < premiumKeys.length; i++) {
     const expression = new RegExp('(data-home-copy="' + premiumKeys[i] + '">)[^<]*(</[^>]+>)');
     html = html.replace(expression, (_match, start: string, end: string) => start + escapeHTML(premium[locale][i]) + end);
@@ -263,7 +272,7 @@ export function renderLocalizedHome(html: string, locale: AdultHomeLocale) {
   // Keep working original sections and warn that assets and linked experiences may be in English.
   html = html.replace(/(<main\b[^>]*id="main"[^>]*>)/, '$1<p class="locale-scope-note">' + languageNotice + '</p>');
   for (const section of ['shell studio-grid', 'shell panel pathways arcane-panel', 'shell family']) html = html.replace('<section class="' + section + '"', '<section lang="en" class="' + section + '"');
-  html = html.replace('<footer>', '<footer lang="en">');
+  // Current footer navigation is localized. Brand names and the Stay Lit signature remain original.
   const schema = {
     "@context": "https://schema.org", "@type": "WebPage", url: canonical,
     name: "Lityfied Studio", description: frontdoor[locale][0],

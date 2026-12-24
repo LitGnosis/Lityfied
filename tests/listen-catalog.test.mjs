@@ -11,7 +11,7 @@ test('reject enclosure outside exact public podcast audio namespace',()=>{
  for(const s of ['http://litgnosis.com/podcast/audio/a.mp3','https://litgnosis.com.evil.example/podcast/audio/a.mp3','https://litgnosis.com/podcast/audio/../a.mp3','https://litgnosis.com/podcast/audio/a.mp3?redirect=https://evil.test','javascript:alert(1)','https://litgnosis.com/podcast/audio/a.mp3#anything','https://litgnosis.com/podcast/audio/a%2fb.mp3','https://user@litgnosis.com/podcast/audio/a.mp3'])assert.equal(isPublicEpisodeSource(s),false,s);
 });
 test('Listen is adult scoped and linked from watch, homepage and sitemap',()=>{
- assert.match(readFileSync('public/index.html','utf8'),/href="\/listen">Listen/);
+ assert.match(readFileSync('public/index.html','utf8'),/href="\/listen" data-stream-copy="listen">Listen<\/a>/);
  assert.match(readFileSync('public/universe/tv.html','utf8'),/href="\/listen">Podcasts/);
  assert.match(readFileSync('next.config.ts','utf8'),/source: '\/listen', destination: '\/universe\/listen.html'/);
  assert.match(readFileSync('public/sitemap.xml','utf8'),/https:\/\/lityfied.com\/universe\/listen.html/);

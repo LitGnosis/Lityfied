@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { isAdultHomeLocale, renderLocalizedHome } from '../lib/localized-home';
 import { storyCopy } from '../src/data/translations';
+import { streamKeys, streamHomeCopy } from '../src/data/stream-home-copy';
 
 const origin = 'https://lityfied.com';
 const pages = [
@@ -38,33 +39,42 @@ for (const [lang, slug, social] of pages) {
     assert.equal(count(row[2], /<xhtml:link /g),11);
     assert.ok(proxy.includes('"' + path + '"'), path);
   }
+  const locale = slug && isAdultHomeLocale(slug) ? slug : 'en';
+  const expected=streamHomeCopy(locale), esc=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  for(const key of streamKeys){
+    const marked=[...route.matchAll(new RegExp('data-stream-copy="'+key+'">([^<]*)<','g'))];
+    const aria=[...route.matchAll(new RegExp('aria-label="([^"]*)" data-stream-aria="'+key+'"','g'))];
+    assert.ok(marked.length+aria.length,locale+'/'+key);
+    for(const m of [...marked,...aria])assert.equal(m[1],esc(expected[key]),locale+'/'+key);
+  }
   if (slug && isAdultHomeLocale(slug)) {
-    for (const key of ['shop','more','development','slate','partner','hire','license','sampleTitle','watchShort','watchDoc','playGames','showreel','reelScope']) {
+    for (const key of ['create','read','shop','businessNav','hire','samples','sampleTitle','tagline','showreel']) {
       const pattern = new RegExp('data-home-copy="' + key + '">([^<]+)<');
       assert.ok(pattern.test(route));
       assert.notEqual(route.match(pattern)?.[1], root.match(pattern)?.[1], 'untranslated homepage label: ' + slug + '/' + key);
     }
-    assert.ok(route.includes('href="' + codex(slug) + '"'));
     assert.ok(config.includes("source: '" + codex(slug) + "'"));
-    for (const key of ['programming', 'illusion', 'glowville'] as const) assert.ok(route.includes(storyCopy[slug][key]));
   }
+  assert.ok(route.includes('data-story-copy="programming">'+esc(storyCopy[locale].programming)));
+  for(const title of ['The Programming','The Borrowed Door','Vespera and the Seventh Window'])assert.ok(route.includes('<h3 lang="en">'+title+'</h3>'));
+
 }
 assert.equal(isAdultHomeLocale('constructor'), false);
 assert.equal(isAdultHomeLocale('eng'), false);
 assert.ok(!family.includes('/universe/adult-home-language.js'));
 assert.ok(!family.includes('/universe/studio-front/premium-home.css'));
-assert.ok(root.includes('href="/rights" data-home-copy="license"'));
+assert.ok(root.includes('href="/deals" data-home-copy="businessNav"'));
 assert.ok(root.includes('href="/commercial-studio.html" data-home-copy="hire"'));
 assert.ok(root.includes('href="/watch"'));
 assert.ok(root.includes('An independent entertainment studio creating original films, animation, games, books and interactive experiences from the Lit Gnosis Universe.'));
 for (const [,slug] of pages) {
   const html = slug && isAdultHomeLocale(slug) ? renderLocalizedHome(root, slug) : root;
-  const menu = html.match(/<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/)?.[1] || '';
-  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/watch','/play','/books','/creator-lab/landing.html','/shop','/deals']);
-  assert.ok(html.indexOf('id="partner-showreel-title"') < html.indexOf('id="home-development"'));
-  assert.ok(html.indexOf('id="home-development"') < html.indexOf('data-open-screening'));
+  const menu = html.match(/<nav[^>]*data-stream-aria="primaryNav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ['/watch','/listen','/play','/ai-studio','/books','/shop','/deals']);
+  assert.ok(html.indexOf('id="hero-title"') < html.indexOf('id="selected-title"'));
+  assert.ok(html.indexOf('id="selected-title"') < html.indexOf('id="studio-preview-title"'));
 }
-assert.ok(root.includes('href="/universe/tv.html?title=borrowed-door#lityfied-tv"'));
+assert.ok(root.includes('href="/universe/watch-borrowed-door.html"'));
 const store = new Map<string,string>();
 let handler: { (event: unknown): void } | undefined;
 const nodes = [{ getAttribute: () => '/de', dataset: {} as Record<string,string> }];
@@ -81,4 +91,4 @@ vm.runInNewContext(preference, context);
 assert.equal(nodes[0].dataset.preferred,'true');
 const familyContext = { ...context, location: { pathname: '/universe/glowville-lanterns.html' }, document: { querySelector: () => { throw new Error('family DOM accessed'); } }, localStorage: { getItem: () => { throw new Error('family storage accessed'); } } };
 vm.runInNewContext(preference, familyContext);
-console.log('10 adult home pages and 10 Codex pages verified; locale links, Arabic RTL, switcher preference and family boundary passed.');
+console.log('10 adult home pages and 10 Codex pages verified; current translated cards and controls, Arabic RTL, legacy preference helper isolation and family boundary passed.');
