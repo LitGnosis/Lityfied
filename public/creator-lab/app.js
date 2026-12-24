@@ -3,12 +3,10 @@
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], STORAGE='lityfied.creatorlab.v2';
 let store={projects:[],current:null},activeView='home',renderAbort=false,rendering=false,previewTimer=0,posterJob=0,musicFile=null;
-let cloudActive=false, cloudTimer=0, cloudSaving=false, cloudPending=false, cloudPaused=false;
-const CLOUD_FLAG='lityfied.creator.cloud.enabled.v1';
 const rnd=()=>crypto.randomUUID?crypto.randomUUID():'p-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clean=s=>String(s||'').trim(), byId=id=>store.projects.find(p=>p.id===id),current=()=>byId(store.current),safeText=(s,max=2000)=>clean(s).slice(0,max);
 function safeGet(){try{const data=JSON.parse(localStorage.getItem(STORAGE)||'null');if(data&&Array.isArray(data.projects)){store.projects=data.projects.filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.shots)).slice(0,40);store.current=data.current;}else store={projects:[],current:null}}catch(_){store={projects:[],current:null}}}
-function save(){try{localStorage.setItem(STORAGE,JSON.stringify(store))}catch(e){toast('Local storage is full. Export a project backup.',true)}refreshMetrics();if(cloudActive&&!cloudPaused)queueCloudSync()}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(store))}catch(e){toast('Local storage is full. Export a project backup.',true)}refreshMetrics()}
 function toast(msg,error=false){const t=$('#toast');t.textContent=msg;t.className='toast'+(error?' error':'');t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3900)}
 function download(name,data,mime){const blob=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),120000)}
 function slug(s){return clean(s).replace(/[^\w-]+/g,'-').replace(/-+/g,'-').toLowerCase().slice(0,45)||'lityfied'}
@@ -19,7 +17,7 @@ function touch(p){p.updatedAt=new Date().toISOString();save()}
 function requireProject(){const p=current();if(p)return p;toast('Create a project to use this tool.',true);openNew();return null}
 function refreshMetrics(){$('#metricProjects').textContent=store.projects.length;$('#metricShots').textContent=store.projects.reduce((a,p)=>a+p.shots.length,0)}
 function createTile(p){const b=document.createElement('button');b.className='project-tile';b.style.textAlign='left';b.style.color='inherit';const t=document.createElement('strong');t.textContent=p.title;const sub=document.createElement('small');sub.className='type';sub.textContent=p.type+' · '+p.shots.length+' shots';const desc=document.createElement('p');desc.textContent=p.concept;const time=document.createElement('small');time.textContent='Edited '+new Date(p.updatedAt).toLocaleDateString();b.append(t,sub,desc,time);b.onclick=()=>{store.current=p.id;save();show('story');toast('Opened '+p.title)};return b}
-function renderProjects(){for(const id of ['recentProjects','libraryProjects']){const area=$('#'+id);area.replaceChildren();const items=id==='recentProjects'?store.projects.slice(0,3):store.projects;if(!items.length){const el=document.createElement('div');el.className='empty';el.style.gridColumn='1/-1';const b=document.createElement('b');b.textContent='Your next story begins here';const span=document.createElement('span');span.textContent='Create a project to build your first shot list.';el.append(b,span);area.append(el)}items.forEach(p=>area.append(createTile(p)));}if(store.projects.length){const panel=document.createElement('div');panel.style.marginTop='20px';panel.className='toolbar';const backup=document.createElement('button');backup.className='btn';backup.textContent='Download current project JSON';backup.onclick=()=>{const p=current();if(p)download(slug(p.title)+'.lityfied.json',JSON.stringify({kind:'lityfied-project',version:1,project:p},null,2),'application/json')};const remove=document.createElement('button');remove.className='btn danger';remove.textContent='Delete current project';remove.onclick=async()=>{const p=current();if(!p||!confirm('Delete '+p.title+' from this browser? Export a backup first.'))return;if(cloudActive){try{await cloudCall('delete',{id:p.id})}catch(e){return toast('Cloud deletion failed. Try again; project is still safe locally.',true)}}store.projects=store.projects.filter(x=>x.id!==p.id);store.current=store.projects[0]?.id||null;save();renderProjects();renderShots();toast('Project deleted')};panel.append(backup,remove);$('#libraryActions').replaceChildren(panel);}else $('#libraryActions').replaceChildren();}
+function renderProjects(){for(const id of ['recentProjects','libraryProjects']){const area=$('#'+id);area.replaceChildren();const items=id==='recentProjects'?store.projects.slice(0,3):store.projects;if(!items.length){const el=document.createElement('div');el.className='empty';el.style.gridColumn='1/-1';const b=document.createElement('b');b.textContent='Your next story begins here';const span=document.createElement('span');span.textContent='Create a project to build your first shot list.';el.append(b,span);area.append(el)}items.forEach(p=>area.append(createTile(p)));}if(store.projects.length){const panel=document.createElement('div');panel.style.marginTop='20px';panel.className='toolbar';const backup=document.createElement('button');backup.className='btn';backup.textContent='Download current project JSON';backup.onclick=()=>{const p=current();if(p)download(slug(p.title)+'.lityfied.json',JSON.stringify({kind:'lityfied-project',version:1,project:p},null,2),'application/json')};const remove=document.createElement('button');remove.className='btn danger';remove.textContent='Delete current project';remove.onclick=()=>{const p=current();if(!p||!confirm('Delete '+p.title+' from this browser? Export a backup first.'))return;store.projects=store.projects.filter(x=>x.id!==p.id);store.current=store.projects[0]?.id||null;save();renderProjects();renderShots();toast('Project deleted')};panel.append(backup,remove);$('#libraryActions').replaceChildren(panel);}else $('#libraryActions').replaceChildren();}
 function show(view){if(view!=='home'&&view!=='library'&&!current()){openNew();return}activeView=view;$$('.view').forEach(e=>e.classList.toggle('active',e.id==='view-'+view));$$('.nav[data-view]').forEach(e=>e.classList.toggle('active',e.dataset.view===view));$('#crumb').textContent='Creator Lab / '+({home:'Overview',story:'Storyboard Studio',poster:'Graphics & Posters',teaser:'Motion Teaser',library:'My Projects'}[view]||view);if(view==='story')renderShots();if(view==='poster')loadPoster();if(view==='teaser')loadTeaser();if(view==='home'||view==='library')renderProjects();window.scrollTo({top:0,behavior:'smooth'})}
 function openNew(){$('#projectModal').classList.remove('hidden');setTimeout(()=>$('#newProjectName').focus(),60)}function closeNew(){$('#projectModal').classList.add('hidden')}
 function makeField(label,input){const wrap=document.createElement('label');wrap.className='label';wrap.textContent=label;wrap.append(input);return wrap}
@@ -107,56 +105,8 @@ $$('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)
 $('#addShot').onclick=addShot;$('#exportFountain').onclick=fountain;$('#exportShotCsv').onclick=csv;$('#posterDownload').onclick=posterDownload;['posterTitle','posterTagline','posterPalette','posterType'].forEach(id=>$('#'+id).addEventListener('input',posterChange));$('#teaserRender').onclick=makeTeaser;$('#teaserStop').onclick=()=>{renderAbort=true};$('#teaserPreview').onclick=teaserPreview;$('#teaserDuration').onchange=loadTeaser;$('#teaserMusic').onchange=e=>{musicFile=e.target.files[0]||null;toast(musicFile?'Audio selected for next export':'Audio cleared')};$('#backupAll').onclick=exportAll;$('#importButton').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>{importFile(e.target.files[0]);e.target.value=''};$('#cmdButton').onclick=openCmd;$('#commandLayer').onclick=e=>{if(e.target===$('#commandLayer'))closeCmd()};$('#commandSearch').oninput=e=>renderCommands(e.target.value);document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if($('#commandLayer').classList.contains('open'))closeCmd();else openCmd()}if(e.key==='Escape'){closeCmd();closeNew()}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();const p=current();if(p)download(slug(p.title)+'.lityfied.json',JSON.stringify({kind:'lityfied-project',version:1,project:p},null,2),'application/json');else exportAll()}});
 // No service worker registration in this recovery release.
 safeGet();refreshMetrics();renderProjects();loadTeaser();
-// Optional recovery-key cloud library. Work remains local if the network is unavailable.
-function cloudEndpoint(){return '/creator-lab/api'}
-async function cloudCall(action,other={}){
-  const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),15000);
-  try{const response=await fetch(cloudEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',signal:timeout.signal,body:JSON.stringify({action,...other})});
-    const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||('Cloud error '+response.status));return data;
-  }finally{clearTimeout(timer)}
-}
-function cloudLabel(message){$('#cloudStatus').textContent='☁ '+message}
-function cloudControls(){ $('#cloudConnect').textContent=cloudActive?'Sync projects now':'Enable free cloud save';$('#cloudRecovery').hidden=!cloudActive;cloudLabel(cloudActive?'Private cloud backup enabled · projects also saved locally':'Your projects save on this device') }
-function queueCloudSync(){if(!cloudActive)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudSyncCurrent,1400)}
-async function cloudSyncCurrent(){
-  if(!cloudActive)return;const p=current();if(!p)return;if(cloudSaving){cloudPending=true;return}cloudSaving=true;
-  const snapshot=JSON.parse(JSON.stringify(p));cloudLabel('Saving '+snapshot.title+' to private cloud…');
-  try{await cloudCall('save',{project:snapshot});cloudLabel('Saved '+snapshot.title+' securely · '+new Date().toLocaleTimeString())}
-  catch(e){cloudLabel('Offline copy saved · cloud sync will retry');setTimeout(()=>{if(cloudActive)queueCloudSync()},12000)}
-  finally{cloudSaving=false;if(cloudPending){cloudPending=false;queueCloudSync()}}
-}
-async function cloudMerge(){
-  const remote=(await cloudCall('list')).projects||[];const map=new Map(remote.map(p=>[p.id,p]));const uploaded=[];cloudPaused=true;
-  for(const local of store.projects){const saved=map.get(local.id);if(!saved||String(local.updatedAt||'')>String(saved.updatedAt||'')){map.set(local.id,local);uploaded.push(local)}}
-  store.projects=[...map.values()].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,40);
-  if(!store.projects.some(p=>p.id===store.current))store.current=store.projects[0]?.id||null;
-  save();cloudPaused=false;renderProjects();if(activeView==='story')renderShots();
-  for(const project of uploaded){try{await cloudCall('save',{project})}catch(e){cloudLabel('Offline copy safe · some cloud saves need retry');return}}
-  cloudLabel('Cloud library synced · '+store.projects.length+' project(s)');
-}
-async function enableCloud(){
-  $('#cloudConnect').disabled=true;cloudLabel('Connecting private backup…');
-  try{await cloudCall('start');cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud backup enabled. Save your recovery key to protect your work.')}
-  catch(e){cloudLabel('Cloud unavailable · projects are still saved on this device');toast('Cloud backup: '+e.message,true)}
-  finally{$('#cloudConnect').disabled=false}
-}
-async function showRecovery(){
-  if(!cloudActive)return;try{const data=await cloudCall('show-recovery');
-    const key=data.key;const text='Your Lityfied recovery key (save somewhere private):\n\n'+key+'\n\nAnyone with this key can open your cloud projects.';
-    const copy=confirm(text+'\n\nPress OK to copy it.');if(copy){if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(key);else window.prompt('Copy your recovery key:',key);toast('Recovery key copied. Store it securely.')}
-  }catch(e){toast('Recovery key: '+e.message,true)}
-}
-async function restoreCloud(){
-  const key=window.prompt('Enter your Lityfied cloud recovery key. This will merge your cloud and local projects:');if(!key)return;
-  cloudLabel('Recovering library…');try{await cloudCall('recover',{key:key.trim()});cloudActive=true;localStorage.setItem(CLOUD_FLAG,'1');cloudControls();await cloudMerge();toast('Cloud library recovered on this device')}catch(e){toast(e.message,true);cloudControls()}
-}
-cloudActive=false;
-$('#cloudConnect').textContent='Open local production planner';
-$('#cloudConnect').onclick=()=>location.assign('/creator-lab/production.html');
-$('#cloudRecovery').hidden=true;$('#cloudRestore').hidden=true;
-cloudLabel('Local storyboard projects stay on this device.');
 const initialTool=new URLSearchParams(location.search).get('tool');if(['home','library','story','poster','teaser'].includes(initialTool))show(initialTool);
 if(new URLSearchParams(location.search).get('start')==='1'){if(current())show('story');else openNew();}
-if(location.hash.startsWith('#storyboard=')){const fragment=location.hash.slice(12);history.replaceState(null,'',location.pathname+location.search);try{if(fragment.length>120000)throw Error('Storyboard exceeds import limit');const text=decodeURIComponent(fragment);const obj=JSON.parse(text);if(obj.kind!=='lityfied-project'||!obj.project||!Array.isArray(obj.project.shots))throw Error('Invalid storyboard');if(confirm('Import this AI storyboard as a new local project?'))importFile(new Blob([text],{type:'application/json'})).then(()=>{if(current())show('story')});}catch(e){toast('Storyboard import failed: '+e.message,true);}}
+if(location.hash.startsWith('#storyboard=')){const fragment=location.hash.slice(12);history.replaceState(null,'',location.pathname+location.search);try{if(fragment.length>120000)throw Error('Storyboard exceeds import limit');const text=decodeURIComponent(fragment);const obj=JSON.parse(text);if(obj.kind!=='lityfied-project'||!obj.project||!Array.isArray(obj.project.shots))throw Error('Invalid storyboard');if(confirm('Import this storyboard as a new local project?'))importFile(new Blob([text],{type:'application/json'})).then(()=>{if(current())show('story')});}catch(e){toast('Storyboard import failed: '+e.message,true);}}
 
 })();
