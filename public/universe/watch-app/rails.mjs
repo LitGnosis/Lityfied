@@ -1,7 +1,7 @@
 // Reviewed first-party references only. Navigation does not preload films or external media.
 // Existing Watch library and reviewed open-catalog manifest are source-of-truth references.
 import {VIDEO,durationLabel} from './longform-catalog.mjs';
-export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA visualization',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Silent video',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
+export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA Space Visuals',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Optional classical music',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
 export const TITLES=NASA;
 export const MOODS=Object.freeze({
  science:{label:'Explore the cosmos',ids:NASA.map(t=>t.id)},
@@ -11,12 +11,12 @@ export const MOODS=Object.freeze({
 });
 const byId=new Map(NASA.map(t=>[t.id,t]));
 export const moodTitles=mood=>(MOODS[mood]?.ids||MOODS.science.ids).map(id=>byId.get(id));
-const rows=[['Science & space','Reviewed NASA video-only visualizations, minimum 10 minutes and 1080p source.',NASA]];
+const rows=[['Space Visuals collection','NASA visualizations, not films or narrated shows. 10+ minutes · 1080p · Optional classical soundtrack.',NASA]];
 const el=(doc,tag,className,text)=>{const n=doc.createElement(tag);if(className)n.className=className;if(text)n.textContent=text;return n;};
 function link(doc,href,label,cls){const a=el(doc,'a',cls,label);a.href=href;if(href.startsWith('https://')){a.referrerPolicy='no-referrer';}return a;}
 function cover(doc,t){
  const art=el(doc,'div','wr-cover wr-'+t.theme);art.setAttribute('aria-hidden','true');
- art.append(el(doc,'span','wr-mast',t.source?'OPEN DISCOVERY':'LITYFIED WATCH'));
+ art.append(el(doc,'span','wr-mast',t.source?'SPACE VISUALS':'LITYFIED WATCH'));
  const image=el(doc,'img','wr-art');image.src=t.art;image.alt='';image.loading='lazy';image.decoding='async';image.width=960;image.height=540;
  image.addEventListener('error',()=>{image.remove();art.classList.add('wr-fallback');},{once:true});art.append(image);
  art.append(el(doc,'span','wr-cover-title',t.title),el(doc,'span','wr-cover-type',t.source?'NASA · source artwork':'Illustrated cover art'));return art;
@@ -30,7 +30,7 @@ function card(doc,t){
  if(t.play&&doc.body.classList.contains('streaming-frontdoor'))a.dataset.watchAppPlay=t.play;
  a.append(cover(doc,t));li.append(a,el(doc,'h4','wr-title',t.title),el(doc,'p','wr-meta',t.category+(t.detail?' · '+t.detail:'')));
  if(t.play){
-  const p=el(doc,'button','wr-native','Play silent video');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','Play silent video: '+t.title);li.append(p);
+  const p=el(doc,'button','wr-native','View visuals');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','View visuals with optional music: '+t.title);li.append(p);
  }else{
   const external=t.href.startsWith('https://');
   li.append(link(doc,t.href,t.source?'Open NASA catalog':external?'Original listing ↗':'Open documentary','wr-native'));
@@ -55,9 +55,9 @@ function shelf(doc,title,subtitle,titles){
 export function mountWatchRails(root){
  if(!root||!['/','/watch','/universe/tv.html'].includes(root.ownerDocument.location?.pathname)||root.dataset.railsMounted==='true')return;
  const doc=root.ownerDocument;root.dataset.railsMounted='true';root.classList.add('wr-app');
- const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Choose your next story.'),el(doc,'p','wr-note','Explore released titles and reviewed open catalog entries. Portraits are illustrated promotional cover designs, not footage. Recommendations follow your mood choice only; no viewing history is read.'));
+ const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Explore the cosmos.'),el(doc,'p','wr-note','Explore reviewed scientific visualizations, separately from films and narrated shows. NASA source files are originally silent; separate, credited public-domain piano music is optional. Topic selections do not use viewing history.'));
  const mood=el(doc,'div','wr-moods');mood.setAttribute('role','group');mood.setAttribute('aria-label','Choose a viewing mood');
- const selected=shelf(doc,'Recommended for this mood','Editorial suggestions, not personalized rankings.',moodTitles('science'));
+ const selected=shelf(doc,'Space Visuals','NASA scientific visualizations · Optional classical music.',moodTitles('science'));selected.section.id='space-visuals';
  Object.entries(MOODS).forEach(([id,m])=>{const b=el(doc,'button','wr-chip',m.label);b.type='button';b.setAttribute('aria-pressed',String(id==='science'));b.addEventListener('click',()=>{for(const control of mood.children)control.setAttribute('aria-pressed',String(control===b));selected.populate(moodTitles(id));});mood.append(b);});
  const promo=el(doc,'aside','wr-promo');promo.append(el(doc,'div','wr-promo-kicker','MORE WAYS TO WATCH'),el(doc,'h3',null,'Explore more from the studio.'),el(doc,'p',null,'Curate a watchlist or see separately labeled studio and podcast resources.'),link(doc,'/listen','Listen to podcasts','wr-promo-action'),link(doc,'#watchlist-app','Open watchlist','wr-promo-action'));
  const retro=el(doc,'section','wr-empty');retro.append(el(doc,'h3',null,'Retro cinema'),el(doc,'p',null,'No approved in-page retro film masters are listed for playback here. Reviewed historical film source listings are available in the separate open catalog.'),link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
@@ -82,10 +82,10 @@ export function mountWatchRails(root){
    a.append(image,el(doc,'span','wr-destination-title',title),el(doc,'span','wr-destination-sub',sub));li.append(a);tiles.append(li);
   }
   discover.append(tiles);
-  selected.section.querySelector('.wr-row-title').textContent='Recommended';
-  selected.section.querySelector('.wr-row-subtitle').textContent='Full-length HD screenings · Science & space';
+  selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
+  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional public-domain music. Not films or narrated shows.';
   const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,retro,unavailable);
-  root.append(selected.section,live,discover,promo,explore,family);
+  root.append(discover,selected.section,live,promo,explore,family);
  }else root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

@@ -25,10 +25,11 @@ const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',m
 const current=()=>channels.find(c=>c.id===selected);
 const media=()=>current().type==='audio'?audio:video;
 const tell=s=>{status.textContent=s;};
+let visualVerified=false; const visualMusic=window.LityfiedVisualSoundtrack?.mount(video,video.parentElement,()=>active&&visualVerified&&media()===video);
 const retention=window.LityfiedLiveRetention?.create({channels,schedule,formatter,tune:id=>selectChannel(id,true)});
 function release(m){m.pause();m.removeAttribute('src');m.removeAttribute('crossorigin');for(const t of m.querySelectorAll('track'))t.remove();m.load();}
 function stop(message='Channel stopped. Join again to catch the current moment.'){
- token++;active=false;loading=false;ended=false;buffering=false;index=-1;release(video);release(audio);
+ token++;active=false;visualVerified=false;visualMusic?.clear();loading=false;ended=false;buffering=false;index=-1;release(video);release(audio);
  join.textContent='Join channel';join.setAttribute('aria-pressed','false');tell(message);render();
 }
 function setTracks(p){
@@ -53,11 +54,12 @@ function catchCurrentMoment(m,at,urgent=false){
 }
 function tune(at){
  if(!active)return;
- loading=true;ended=false;buffering=false;hasAdvanced=false;lastProgressAt=performance.now();lastPlaybackTime=0;lastCorrection=-Infinity;index=at.index;const version=++token,m=media();
+ visualVerified=false;visualMusic?.clear();loading=true;ended=false;buffering=false;hasAdvanced=false;lastProgressAt=performance.now();lastPlaybackTime=0;lastCorrection=-Infinity;index=at.index;const version=++token,m=media();
  // The other player never remains loaded. Do not overlap audio/video.
  if(m===video){release(audio);if(at.program.poster)video.poster=at.program.poster;else video.removeAttribute('poster');setTracks(at.program);if(at.program.external){video.crossOrigin='anonymous';video.muted=true;}else video.removeAttribute('crossorigin');}else{release(video);cc.disabled=true;}
+ if(m===video&&at.program.external){const trackId=at.program.poster?.split("/").at(-1)?.replace(/\.jpg$/,"");visualMusic?.select(trackId);}
  m.src=at.program.src;
- if(m===video)m.addEventListener('loadedmetadata',()=>{if(active&&version===token&&(m.videoWidth<1280||m.videoHeight<720||m.duration<600||Math.abs(m.duration-at.program.ms/1000)>1))stop('The source did not meet the approved HD program metadata.');},{once:true});
+ if(m===video)m.addEventListener('loadedmetadata',()=>{if(active&&version===token&&(m.videoWidth<1280||m.videoHeight<720||m.duration<600||Math.abs(m.duration-at.program.ms/1000)>1))stop('The source did not meet the approved HD program metadata.');else if(active&&version===token)visualVerified=true;},{once:true});
  seek(m,at);tell('Joining '+at.program.title+'…');
  Promise.resolve(m.play()).catch(err=>{if(active&&version===token&&err.name!=='AbortError')stop('Playback could not start. Join again, or open the original item.');});
 }
@@ -67,7 +69,7 @@ function render(){
  for(const c of channels){
   const p=schedule(c.id,ms);$('now-'+c.id).textContent=p.program.title;$('next-'+c.id).textContent='Next: '+p.next.title+' · '+formatter.format(p.nextAt)+' UTC';
  }
- $('screen-title').textContent=at.program.title;$('screen-kind').textContent=at.program.kind;
+ $('screen-title').textContent=at.program.title;$('screen-kind').textContent=at.program.silent?'Space Visuals · optional classical music':at.program.kind;
  $('screen-next').textContent='Next: '+at.next.title+' · '+formatter.format(at.nextAt)+' UTC';
  const seconds=Math.floor(at.elapsed/1000),remaining=Math.ceil(at.remaining/1000);
  $('screen-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' into this program · '+remaining+'s until next';
@@ -120,7 +122,7 @@ for(const [i,b] of buttons.entries())b.addEventListener('click',()=>selectChanne
 join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,now()));});
 for(const m of [video,audio]){
  m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}seek(m,at);});
- m.addEventListener('playing',()=>{if(active&&m===media()){loading=false;buffering=false;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}catchCurrentMoment(m,at);tell(current().silent?'Playing scheduled silent visualization · no audio.':'Playing scheduled '+(m===audio?'audio':'video')+'.');}});
+ m.addEventListener('playing',()=>{if(active&&m===media()){loading=false;buffering=false;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}catchCurrentMoment(m,at);tell(current().silent?'Playing scheduled Space Visuals · optional public-domain piano soundtrack.':'Playing scheduled '+(m===audio?'audio':'video')+'.');}});
  m.addEventListener('waiting',()=>{if(active&&m===media()){buffering=true;tell('Buffering the scheduled program…');}});
  m.addEventListener('pause',()=>{if(active&&m===media()&&!loading&&!ended&&!m.ended&&m.paused)stop('Paused. Join again to catch the current moment.');});
  m.addEventListener('ended',()=>{if(active&&m===media()){ended=true;tick();}});
@@ -140,7 +142,7 @@ function regainVisibility(){
 }
 document.addEventListener('visibilitychange',regainVisibility);
 window.addEventListener('online',regainVisibility);
-window.addEventListener('pagehide',()=>{active=false;loading=false;release(video);release(audio);});
+window.addEventListener('pagehide',()=>{active=false;loading=false;visualMusic?.clear();release(video);release(audio);});
 window.addEventListener('pageshow',ev=>{if(ev.persisted){stop('Guide restored. Join again to catch the current moment.');regainVisibility();}});
 // D-pad / keyboard navigation only among visible explicit controls; preserve native media and form keys.
 document.addEventListener('keydown',ev=>{

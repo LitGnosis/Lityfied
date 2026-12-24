@@ -12,6 +12,9 @@ on:
       - 'public/universe/shorts*'
       - 'public/universe/tv.html'
       - 'public/universe/watch-app/**'
+      - 'public/universe/visual-soundtrack.js'
+      - 'public/universe/space-visuals/**'
+      - 'tests/visual-soundtrack-browser.py'
       - 'public/universe/screening-progress.js'
       - 'tests/streaming-discovery*'
       - 'tests/public-surface-security-browser.py'
@@ -90,6 +93,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-live-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-theater-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-full-length-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/visual-soundtrack-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'

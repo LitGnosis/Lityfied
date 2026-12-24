@@ -5,7 +5,7 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textCont
 function officialLink(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;}
 function fallback(title){const box=el('div',null,'poster-fallback');box.append(el('strong',title),el('span','Poster unavailable · title text only'));return box;}
 function closePlayback(){
- if(!active)return;const {video,button,stage,message,item}=active;active=null;video.pause();video.removeAttribute('src');video.replaceChildren();video.load();stage.replaceChildren();button.textContent='Play silent video';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Play silent video: '+item.title);message.textContent='Video closed.';
+ if(!active)return;const {video,button,stage,message,item,music}=active;active=null;music?.clear();video.pause();video.removeAttribute('src');video.replaceChildren();video.load();stage.replaceChildren();button.textContent=window.LityfiedVisualSoundtrack?.trackFor(item.id)?'Play visuals':'Play silent video';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',(window.LityfiedVisualSoundtrack?.trackFor(item.id)?'Play visuals: ':'Play silent video: ')+item.title);message.textContent='Video closed.';
 }
 function card(item){
  const article=el('article',null,'title-card');article.id='catalog-'+item.id;
@@ -16,14 +16,14 @@ function card(item){
  }else cover.append(fallback(item.title));
  const meta=el('p',KINDS[item.kind]+' · '+item.year+(item.runtimeSeconds?' · '+runtime(item.runtimeSeconds):'')+(item.playback?.resolution?' · '+item.playback.resolution+' (source metadata)':''),'meta');
  const title=el('h3',item.title),description=el('p',item.description);
- const availabilityText=el('p',item.playback?(item.playback.type==='local-silent-video'?'Approved local silent video · no soundtrack':'Approved NASA silent visualization · streams from official media host'):'Official source page only · no in-page video');
+ const availabilityText=el('p',item.playback?(item.playback.type==='local-silent-video'?'Approved local silent video · no soundtrack':(window.LityfiedVisualSoundtrack?.trackFor(item.id)?'NASA Space Visuals · optional public-domain piano accompaniment':'Approved NASA silent visualization · streams from official media host')):'Official source page only · no in-page video');
  const rights=el('details'),summary=el('summary','Rights, credits and source');
  rights.append(summary,el('p',item.rights.status==='verified-public-domain'?'Verified public-domain basis: '+item.rights.basis:'Verified license basis: '+item.rights.basis),el('p','Reviewed: '+item.rights.reviewedAt),officialLink('Read rights source',item.rights.sourceUrl));
  const actions=el('div',null,'actions');
  article.append(cover,meta,title,description,availabilityText,el('p','Credit: '+item.rights.attribution,'title-credit'),rights,actions);
  actions.append(officialLink('Open official source page ↗',item.officialPage));
  if(item.playback){
-  const button=el('button','Play silent video','action');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Play silent video: '+item.title);
+  const button=el('button',window.LityfiedVisualSoundtrack?.trackFor(item.id)?'Play visuals':'Play silent video','action');button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',(window.LityfiedVisualSoundtrack?.trackFor(item.id)?'Play visuals: ':'Play silent video: ')+item.title);
   const stage=el('div'),message=el('p',null,'play-status');message.setAttribute('role','status');message.setAttribute('aria-live','polite');actions.prepend(button);article.append(stage,message);
   button.addEventListener('click',()=>{
    if(active?.button===button){closePlayback();message.textContent='Video closed.';return;}
@@ -31,9 +31,9 @@ function card(item){
    const video=el('video');video.controls=true;video.playsInline=true;video.preload='none';video.muted=true;if(item.playback.type==='reviewed-remote-silent-video'){video.crossOrigin='anonymous';video.setAttribute('referrerpolicy','no-referrer');}video.setAttribute('aria-label','Silent video: '+item.title);
    if(item.poster)video.poster=item.poster;
    if(item.playback.captions){const track=el('track');track.kind='captions';track.src=item.playback.captions;track.srclang='en';track.label='English';video.append(track);}
-   stage.append(video);active={video,button,stage,message,item};button.textContent='Close video';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Close video: '+item.title);message.textContent='Opening approved silent video…';video.src=item.playback.src;
-   video.addEventListener('loadedmetadata',()=>{if(active?.video===video&&(video.duration<600||video.videoWidth<1280||video.videoHeight<720||Math.abs(video.duration-item.runtimeSeconds)>1)){closePlayback();message.textContent='Source no longer meets the reviewed HD duration requirements.';}});
-   video.addEventListener('playing',()=>{if(active?.video===video)message.textContent='Playing silent video. No soundtrack.';});
+   stage.append(video);let verified=false;const music=window.LityfiedVisualSoundtrack?.mount(video,stage,()=>verified);music?.select(item.id);active={video,button,stage,message,item,music};button.textContent='Close video';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Close video: '+item.title);message.textContent='Opening approved silent video…';video.src=item.playback.src;
+   video.addEventListener('loadedmetadata',()=>{if(active?.video===video&&(video.duration<600||video.videoWidth<1280||video.videoHeight<720||Math.abs(video.duration-item.runtimeSeconds)>1)){closePlayback();message.textContent='Source no longer meets the reviewed HD duration requirements.';}else if(active?.video===video){verified=true;}});
+   video.addEventListener('playing',()=>{if(active?.video===video)message.textContent=window.LityfiedVisualSoundtrack?.trackFor(item.id)?'Playing Space Visuals; original NASA source is silent, optional piano soundtrack.':'Playing silent video. No soundtrack.';});
    video.addEventListener('error',()=>{if(active?.video===video){closePlayback();message.textContent='This video is unavailable. Open the official source page instead.';}});
    video.play()?.catch(()=>{if(active?.video===video)message.textContent='Use the video controls to start the silent video.';});
   });

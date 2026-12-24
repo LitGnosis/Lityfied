@@ -38,7 +38,7 @@ try:
    expect(page.locator('#up-next li')).to_have_count(4)
    expect(page.locator('#up-next li').first).to_contain_text('Cosmic Cycles: The Moon')
    assert page.locator('video').evaluate('(v)=>v.paused&&!v.getAttribute("src")')
-   assert page.locator('audio').evaluate('(a)=>a.paused&&!a.getAttribute("src")')
+   assert page.locator('audio').evaluate_all('(players)=>players.length===2&&players.every(a=>a.paused&&!a.getAttribute("src"))')
    assert page.evaluate('localStorage.length===0 && sessionStorage.length===0')
    assert not errors,errors
    context.close()
