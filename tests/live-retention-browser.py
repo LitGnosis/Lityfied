@@ -11,7 +11,7 @@ EPOCH=1798070400000
 START=EPOCH+224833-9000
 class H(SimpleHTTPRequestHandler):
  def end_headers(self):
-  self.send_header('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self';media-src 'self' https://litgnosis.com;connect-src 'self';worker-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'")
+  self.send_header('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self';media-src 'self' https://litgnosis.com https://assets.science.nasa.gov;connect-src 'self';worker-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'")
   super().end_headers()
  def do_GET(self):
   if self.path=='/feed/utc-clock':
@@ -43,7 +43,7 @@ try:
    openbtn=page.locator('#open-surfer');openbtn.click()
    dlg=page.locator('#channel-surfer');expect(dlg).to_be_visible()
    assert dlg.evaluate('(e)=>e.open && e.scrollWidth<=e.clientWidth+1')
-   assert dlg.locator('article').count()==2
+   assert dlg.locator('article').count()==3
    assert dlg.locator('progress').first.evaluate('(e)=>e.value>90')
    if os.environ.get('RETENTION_SCREENSHOTS'):page.screenshot(path='/tmp/lityfied-retention-release/'+('mobile' if mobile else 'desktop')+'.png')
    selected=dlg.get_by_role('button',name='Watch now: Lityfied Prime');expect(selected).to_be_focused()
@@ -52,20 +52,21 @@ try:
     page.keyboard.press('ArrowDown');assert dlg.evaluate('e=>e.contains(document.activeElement)')
    f=dlg.get_by_role('button',name='Follow Lityfied Prime');f.click();expect(f).to_have_attribute('aria-pressed','true')
    f2=dlg.get_by_role('button',name='Follow Lit Gnosis Mindset');f2.click();expect(f2).to_have_attribute('aria-pressed','true')
+   f3=dlg.get_by_role('button',name='Follow Lityfied Space Visuals');f3.click();expect(f3).to_have_attribute('aria-pressed','true')
    if mobile:dlg.locator('#close-surfer').tap()
    else:page.keyboard.press('Escape')
    expect(dlg).not_to_be_visible();expect(openbtn).to_be_focused()
-   expect(page.locator('#follow-digest li')).to_have_count(2)
+   expect(page.locator('#follow-digest li')).to_have_count(3)
    expect(page.locator('#reminder-status')).to_contain_text('Starting on the schedule: The Borrowed Door',timeout=14000)
    expect(page.locator('#saved-reminders li')).to_have_count(0)
    expect(page.locator('#screen-title')).to_have_text('The Borrowed Door')
    assert page.locator('#progress-prime').evaluate('(e)=>e.value>=0 && e.value<90')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    data=page.evaluate("JSON.parse(localStorage.getItem('lityfied-channel-retention-v1'))")
-   assert sorted(data['follows'])==['mindset','prime'] and not data['reminders']
+   assert sorted(data['follows'])==['mindset','prime','space'] and not data['reminders']
    # Browser reload retains only explicit local preferences.
-   page.reload();expect(page.locator('#follow-digest li')).to_have_count(2)
-   page.locator('#follow-prime').click();expect(page.locator('#follow-digest li')).to_have_count(1)
+   page.reload();expect(page.locator('#follow-digest li')).to_have_count(3)
+   page.locator('#follow-prime').click();expect(page.locator('#follow-digest li')).to_have_count(2)
    page.locator('#clear-retention').click();expect(page.locator('#follow-digest li')).to_have_count(0)
    assert page.evaluate("localStorage.getItem('lityfied-channel-retention-v1')===null")
    # Tune the actual video channel by explicit user gesture in the modal.
@@ -75,7 +76,7 @@ try:
    page.locator('#join-channel').click();assert page.locator('#channel-video').evaluate('(v)=>!v.getAttribute("src")&&v.paused')
    assert not errors,errors;assert not page.evaluate('window.testCSP||[]'),page.evaluate('window.testCSP||[]')
    assert all(url.startswith(origin) for url in requests),[url for url in requests if not url.startswith(origin)]
-   print('PASS', 'mobile' if mobile else 'TV desktop keyboard','real two-channel progress, modal focus/Escape, follow/persist/clear, optional notification permission, actual scheduled reminder transition, tune/stop, strict production CSP; only local fixture requests')
+   print('PASS', 'mobile' if mobile else 'TV desktop keyboard','real three-channel progress, modal focus/Escape, follow/persist/clear, optional notification permission, actual scheduled reminder transition, tune/stop, strict production CSP; only local fixture requests')
    context.close()
   b.close()
 finally:server.shutdown()

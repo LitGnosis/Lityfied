@@ -18,13 +18,13 @@ const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channe
 if(![video,audio,join,status,cc,direct,clock].every(Boolean))return;
 const buttons=channels.map(c=>$('channel-'+c.id));
 let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'prime';
-let active=false,index=-1,token=0,loading=false,ended=false,caption='off',lastSecond=-1;
+let active=false,index=-1,token=0,loading=false,ended=false,caption='off',lastSecond=-1,externalStart=0;
 const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const current=()=>channels.find(c=>c.id===selected);
 const media=()=>current().type==='audio'?audio:video;
 const tell=s=>{status.textContent=s;};
 const retention=window.LityfiedLiveRetention?.create({channels,schedule,formatter,tune:id=>selectChannel(id,true)});
-function release(m){m.pause();m.removeAttribute('src');for(const t of m.querySelectorAll('track'))t.remove();m.load();}
+function release(m){m.pause();m.removeAttribute('src');m.removeAttribute('crossorigin');for(const t of m.querySelectorAll('track'))t.remove();m.load();}
 function stop(message='Channel stopped. Join again to catch the current moment.'){
  token++;active=false;loading=false;ended=false;index=-1;release(video);release(audio);
  join.textContent='Join channel';join.setAttribute('aria-pressed','false');tell(message);render();
@@ -43,9 +43,9 @@ function setTracks(p){
 function seek(m,at){const target=Math.max(0,at.elapsed/1000),end=Number.isFinite(m.duration)?Math.max(0,m.duration-.08):target;try{m.currentTime=Math.min(target,end);}catch{/* seek after metadata */}}
 function tune(at){
  if(!active)return;
- loading=true;ended=false;index=at.index;const version=++token,m=media();
+ loading=true;ended=false;externalStart=at.program.external?performance.now():0;index=at.index;const version=++token,m=media();
  // The other player never remains loaded. Do not overlap audio/video.
- if(m===video){release(audio);video.poster=at.program.poster;setTracks(at.program);}else{release(video);cc.disabled=true;}
+ if(m===video){release(audio);if(at.program.poster)video.poster=at.program.poster;else video.removeAttribute('poster');setTracks(at.program);if(at.program.external)video.crossOrigin='anonymous';else video.removeAttribute('crossorigin');}else{release(video);cc.disabled=true;}
  m.src=at.program.src;seek(m,at);tell('Joining '+at.program.title+'…');
  Promise.resolve(m.play()).catch(err=>{if(active&&version===token&&err.name!=='AbortError')stop('Playback could not start. Join again, or open the original item.');});
 }
@@ -59,14 +59,16 @@ function render(){
  $('screen-next').textContent='Next: '+at.next.title+' · '+formatter.format(at.nextAt)+' UTC';
  const seconds=Math.floor(at.elapsed/1000),remaining=Math.ceil(at.remaining/1000);
  $('screen-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' into this program · '+remaining+'s until next';
- direct.href=at.program.page||at.program.src;direct.textContent=at.program.page?'Open original title':'Open original MP3';
+ direct.href=at.program.page||at.program.src;direct.textContent=at.program.external?'Open NASA source & credits':at.program.page?'Open original title':'Open original MP3';
+ const credit=$('space-credit');credit.hidden=!at.program.external;
+ if(at.program.external)direct.rel='noopener noreferrer';else direct.removeAttribute('rel');
  for(const b of buttons)b.setAttribute('aria-pressed',String(b.id==='channel-'+selected));
  const isAudio=current().type==='audio';video.hidden=isAudio;audio.hidden=!isAudio;$('audio-stage').hidden=!isAudio;
- $('caption-wrap').hidden=isAudio;
+ $('caption-wrap').hidden=isAudio||current().silent===true;
  const pip=$('channel-pip');pip.hidden=isAudio||!document.pictureInPictureEnabled||typeof video.requestPictureInPicture!=='function';
  const air=$('channel-airplay');air.hidden=typeof media().webkitShowPlaybackTargetPicker!=='function';
  $('channel-fullscreen').hidden=isAudio||!(typeof video.requestFullscreen==='function'||typeof video.webkitEnterFullscreen==='function');
- if(!active&&!isAudio)video.poster=at.program.poster;
+ if(!active&&!isAudio){if(at.program.poster)video.poster=at.program.poster;else video.removeAttribute('poster');}
  if(!active){cc.disabled=true;}
  const nextFour=$('up-next');
  if(nextFour){
@@ -86,6 +88,7 @@ function tick(){
  if(!active||document.hidden)return;
  if(index!==at.index){tune(at);return;}
  const m=media();
+ if(loading&&externalStart&&performance.now()-externalStart>60000){stop('NASA video did not start. Join again or open the official NASA source and credits.');return;}
  if(!loading&&!ended&&m.readyState>=2&&!m.seeking&&Math.abs(m.currentTime-at.elapsed/1000)>1.5)seek(m,at);
 }
 function selectChannel(id,playNow=false){
@@ -97,11 +100,11 @@ for(const [i,b] of buttons.entries())b.addEventListener('click',()=>selectChanne
 join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,now()));});
 for(const m of [video,audio]){
  m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}seek(m,at);});
- m.addEventListener('playing',()=>{if(active&&m===media()){loading=false;tell('Playing scheduled '+(m===audio?'audio':'video')+'.');}});
+ m.addEventListener('playing',()=>{if(active&&m===media()){loading=false;tell(current().silent?'Playing scheduled silent visualization · no audio.':'Playing scheduled '+(m===audio?'audio':'video')+'.');}});
  m.addEventListener('waiting',()=>{if(active&&m===media())tell('Buffering the scheduled program…');});
  m.addEventListener('pause',()=>{if(active&&m===media()&&!loading&&!ended&&!m.ended&&m.paused)stop('Paused. Join again to catch the current moment.');});
  m.addEventListener('ended',()=>{if(active&&m===media()){ended=true;tick();}});
- m.addEventListener('error',()=>{if(active&&m===media()&&m.error)stop('This program could not load. Join again or open the original item.');});
+ m.addEventListener('error',()=>{if(active&&m===media()&&m.error)stop(current().silent?'NASA video could not load in this browser. Join again or open the official NASA source and credits.':'This program could not load. Join again or open the original item.');});
 }
 cc.addEventListener('change',()=>{caption=cc.value;for(const t of video.textTracks)t.mode=t.language===caption?'showing':'disabled';});
 video.textTracks.addEventListener('change',()=>{const track=Array.from(video.textTracks).find(t=>t.mode==='showing');if(track){caption=track.language;cc.value=caption;}else if(active&&!loading&&media()===video&&Array.from(cc.options).some(o=>o.value===caption)){caption='off';cc.value='off';}});

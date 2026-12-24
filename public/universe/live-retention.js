@@ -58,7 +58,7 @@ window.LityfiedLiveRetention=Object.freeze({
   });
   const rowMap=new Map();
   for(const c of channels){
-   const row=create('article'),heading=create('h3',c.name),kind=create('p',c.type==='video'?'Scheduled video':'Scheduled audio only'),now=create('p'),next=create('p'),progress=create('progress');
+   const row=create('article'),heading=create('h3',c.name),kind=create('p',c.silent?'Scheduled silent visualization':c.type==='video'?'Scheduled video':'Scheduled audio only'),now=create('p'),next=create('p'),progress=create('progress');
    kind.className='muted';now.className='surfer-now';next.className='muted';progress.max=100;progress.value=0;progress.className='channel-progress';progress.setAttribute('aria-label',c.name+' current program progress');
    const actions=create('div'),watch=makeButton('Watch now'),follow=makeButton('Follow');
    actions.className='surfer-actions';watch.setAttribute('aria-label','Watch now: '+c.name);follow.setAttribute('aria-label','Follow '+c.name);follow.setAttribute('aria-pressed','false');
