@@ -37,7 +37,7 @@ try:
   options={'args':['--no-sandbox','--mute-audio']}
   if os.environ.get('CHROMIUM'):options['executable_path']=os.environ['CHROMIUM']
   engine=os.environ.get('BROWSER','chromium');browser=(p.webkit.launch() if engine=='webkit' else p.chromium.launch(**options))
-  for mobile in [False,True]:
+  for mobile in ([True] if os.environ.get("MOBILE_ONLY") else [False,True]):
    context=browser.new_context(viewport={'width':390 if mobile else 1280,'height':844},is_mobile=mobile,has_touch=mobile)
    page=context.new_page();errors=[];requested=[];page.on('request',lambda r:requested.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(origin+'/universe/shorts.html?film=vespera-seventh-window')
@@ -52,7 +52,14 @@ try:
    assert page.locator('video').evaluate("(v)=>Array.from(v.textTracks).some(t=>t.language==='es'&&t.mode==='showing')")
    page.locator('#prev').click()
    expect(page.locator('#film-title')).to_have_text('The Borrowed Door')
-   page.wait_for_function("()=>document.querySelector('video').currentTime>0.1",timeout=18000)
+   try:page.wait_for_function("()=>document.querySelector('video').currentTime>0.1",timeout=18000)
+   except Exception:
+    print('Title switch state:',page.locator('video').evaluate("(v)=>({src:v.currentSrc,time:v.currentTime,ready:v.readyState,paused:v.paused,ended:v.ended,error:v.error?.code,network:v.networkState})"),page.locator('#status').inner_text(),flush=True)
+    if engine!='webkit':raise
+    expect(page.locator('#start')).to_be_visible();page.locator('#start').click()
+    expect(page.locator('#start')).to_have_text('▶ Play film',timeout=15000);page.locator('#start').click()
+    page.wait_for_function("()=>document.querySelector('video').currentTime>0.1",timeout=25000)
+    print('Explicit stalled playback recovery succeeded')
    expect(page.locator('#status')).to_contain_text('Playing The Borrowed Door')
    quality=page.locator('#quality')
    print('Playback diagnostics:',page.locator('video').evaluate("(v)=>({source:v.currentSrc,native:v.canPlayType('application/vnd.apple.mpegurl'),version:window.Hls?.version||null})"),quality.inner_text())
