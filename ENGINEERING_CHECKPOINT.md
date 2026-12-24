@@ -15,6 +15,9 @@ See [DEPLOYMENT_LOG.md](DEPLOYMENT_LOG.md) for exact production receipt; [TEST_R
 - Actual catalog and guide desktop/mobile playback confirmed. All 12 Archive metadata searches returned; 55 unique pending candidates and 18 manual target references; repeat run byte-identical. Only five reviewed 1080p NASA video-only titles (46m15.245s) play here; 11 Library of Congress/Blender source-only links do not embed films. No commercial or family route changes.
 - Latest exact runtime passed 339 named JS/TS tests, build/typecheck, redacted secret scans, all three CI workflows, and actual production security gates. All ten language routes returned 200 (two transient proxy 503s passed on retry). Do not publish owner show's private review master as an approved release without owner quality approval.
 
+## Current verified release — 12:00 UTC
+[#362](https://github.com/LitGnosis/Lityfied/pull/362) added the verified Watch Together discovery link, reviewed catalog canonical/sitemap/AI discovery references, and seven current engineering reports. Runtime commit 721528980aa5ec4e26b40dfbe19300f772f8e1e0; Render dep-dcmgi6rl550s738kt0vg live 12:00:17 UTC; exact tree 7836321f4825dbcb8e2f4ee1b37fb45d32c63de8. All 339 named tests, build/typecheck, security browser checks and all three CI workflows green. Six live assets matched exactly; party status available; guide three channels; no new costs. This checkpoint update is documentation-only; no runtime deployment required.
+
 ## Resume
 Read the latest production commit and Render receipt before editing. Re-run the actual test entry points below, not only static UI inspections. For blocked hosted accounts, intake and settlement, recover authorized private DB identity and restricted roles first; never open public DB access or repurpose other apps' credentials. Add new content only once owner-approved and rights/delivery information verified. See [REMAINING_BLOCKERS.md](REMAINING_BLOCKERS.md).
 
