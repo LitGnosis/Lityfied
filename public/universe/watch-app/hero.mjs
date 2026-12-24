@@ -17,7 +17,7 @@ export function mountHero(root) {
   if (!root || root.dataset.heroReady || !["/", "/watch", "/universe/tv.html"].includes(location.pathname)) return;
   const frontdoor=document.body.classList.contains('streaming-frontdoor');
   // Owned promotional artwork is clearly labeled as an invitation, never as a film.
-  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Explore narrated podcasts, browser games, creator tools and curated space visuals.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
+  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Watch curated Space Visuals, play original browser games, and create with our studio tools.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
   const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Explore studio destinations and Space Visuals; use left and right arrows to browse"});
   const title = el("h1", {class:"wah-title"}, frontdoor?"Discover Lityfied TV":"Explore Space Visuals");
   const label = el("p", {class:"wah-kicker"}, "LITYFIED ENTERTAINMENT & VISUALS");
@@ -30,7 +30,7 @@ export function mountHero(root) {
     if(index===0) img.setAttribute("fetchpriority","high");
     const content = el("div",{class:"wah-copy"});
     const play = item.brand ? el("a",{class:"wah-play",href:item.href,"aria-label":"Start watching: browse the streaming library"},"Start watching") : el("a",{class:"wah-play",href:item.href,"data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  View Space Visuals");
-    const details = el("a",{class:"wah-details",href:item.brand?"/arcade":item.href},item.brand?"Play games":"Title details");
+    const details = el("a",{class:"wah-details",href:item.brand?"/studio-home":item.href},item.brand?"Studio & enterprise":"Title details");
     const actions = el("div",{class:"wah-actions"}); actions.append(play,details);
     content.append(el("p",{class:"wah-kind"},item.kind),el("h2",{},item.title),el("p",{class:"wah-sub"},item.sub),el("p",{class:"wah-meta"},item.detail),el("p",{class:"wah-description"},item.description),actions,el("p",{class:"wah-credit"},item.artLabel));
     slide.append(img,content); track.append(slide); slides.push(slide);
@@ -43,8 +43,7 @@ export function mountHero(root) {
   const rotation = el("button",{type:"button",class:"wah-rotation","aria-pressed":"false"},"Auto-advance off");
   const status = el("span",{class:"wah-position",role:"status","aria-live":"polite"});
   const controls = el("div",{class:"wah-controls"});
-  if(frontdoor){const scrub=el("div",{class:"wah-scrub"});scrub.append(previous,strip,next);controls.append(status,rotation);root.append(heading,track,scrub,controls);}
-  else{controls.append(previous,status,next,rotation);root.append(heading,track,controls,strip);}
+  const scrub=el("div",{class:"wah-scrub"});scrub.append(previous,strip,next);controls.append(status,rotation);root.append(heading,track,scrub,controls);
   root.dataset.heroReady = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let active=0, timer=null, auto=false, scrollTimer=null;
@@ -99,6 +98,6 @@ export function mountHero(root) {
   window.addEventListener("resize",()=>show(active,false),{passive:true});
   select(0);
   // Auto-advance only visual cards on mobile; no media is loaded or played.
-  if(matchMedia("(max-width: 767px)").matches&&!reduced.matches&&!document.hidden)start();
+  if(!frontdoor&&matchMedia("(max-width: 767px)").matches&&!reduced.matches&&!document.hidden)start();
 }
 if(typeof document!=="undefined") mountHero(document.getElementById("watch-app-hero"));

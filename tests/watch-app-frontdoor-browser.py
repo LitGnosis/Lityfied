@@ -25,7 +25,9 @@ with sync_playwright() as p:
   expect(q.locator('#space-visuals .wr-row-subtitle')).to_contain_text('Not films or narrated shows')
   assert q.locator('.wah-brand-slide').count()==1
   expect(q.locator('.wah-slide').nth(1).locator('.wah-kind')).to_have_text('SPACE VISUALS · NASA SVS')
-  assert q.locator('.wr-destinations').bounding_box()['y'] < q.locator('#space-visuals').bounding_box()['y']
+  assert q.locator('#space-visuals').bounding_box()['y'] < q.locator('.wr-destinations').bounding_box()['y']
+  expect(q.get_by_role('link',name='Hire our studio')).to_have_attribute('href','/commercial-studio.html')
+  expect(q.get_by_role('link',name='Partner with us')).to_have_attribute('href','/partners')
   expect(q.locator('.wr-frontdoor-promo')).to_be_visible()
   expect(q.locator('#watch-app-rails .wr-poster-link').first).to_be_visible()
   assert q.locator('link[rel="canonical"]').get_attribute('href')=='https://lityfied.com/'
