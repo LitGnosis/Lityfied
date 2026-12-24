@@ -1,6 +1,8 @@
 'use strict';
 // Run with Chromium: PLAYWRIGHT_MODULE=playwright CHROMIUM_PATH=/usr/bin/chromium node scripts/global-localization-smoke.cjs
 const assert = require('node:assert/strict');
+const {streamHomeCopy,streamKeys} = require('../src/data/stream-home-copy.ts');
+const {storyCopy} = require('../src/data/translations.js');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.LITYFIED_SMOKE_URL || 'http://127.0.0.1:4883';
 const otherLanguages = ['es', 'pt', 'fr', 'hi', 'ja', 'ar', 'de', 'ko', 'id'];
@@ -23,18 +25,44 @@ const otherOrigin = raw => new URL(raw).origin !== new URL(base).origin;
       for (const locale of otherLanguages) {
         assert(await p.locator('a[href="/'+locale+'"]').count(), 'Missing locale link '+locale);
       }
-      await p.locator('a[href="/es"]').first().click();
-      await p.waitForURL('**/es');
-      for (const locale of otherLanguages) {
-        const res=await p.goto(base+'/'+locale, {waitUntil:'domcontentloaded'});
-        assert.equal(res?.status(),200,locale);
+      // The current compact language picker is a disclosure; exercise the
+      // real visible links rather than bypassing the interaction or clicking a hidden anchor.
+      for (const locale of ['en', ...otherLanguages]) {
+        const path=locale==='en'?'/':'/'+locale;
+        if(locale!=='en'){
+          await p.locator('.language-picker summary').click();
+          assert(await p.locator('.language-picker a[href="'+path+'"]').isVisible(), 'Language link hidden: '+locale);
+          const [res]=await Promise.all([
+            p.waitForResponse(response=>response.url()===base+path&&response.request().isNavigationRequest()),
+            p.locator('.language-picker a[href="'+path+'"]').click()
+          ]);
+          assert.equal(res.status(),200,locale);
+          await p.waitForURL(base+path);
+        }
         await p.locator('h1').waitFor();
         assert.match(await p.locator('html').getAttribute('lang'),new RegExp('^'+locale+'(?:-|$)','i'));
         assert(await p.locator('link[rel="canonical"]').count());
         assert(await p.locator('link[hreflang="x-default"]').count());
         if(locale==='ar') assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
-        const desc = await p.locator('[data-story-copy=programming]').innerText();
-        assert(!/^A signal interrupts/.test(desc), 'Untranslated screening synopsis: '+locale);
+        const cards=p.locator('.work');
+        assert.equal(await cards.count(),3,locale);
+        assert.deepEqual(await cards.locator('h3').allTextContents(),['The Programming','The Borrowed Door','Vespera and the Seventh Window']);
+        assert.equal(await p.locator('[data-story-copy=programming]').innerText(),storyCopy[locale].programming);
+        const expected=streamHomeCopy(locale);
+        for(const key of streamKeys){
+          const copy=p.locator('[data-stream-copy="'+key+'"]'),aria=p.locator('[data-stream-aria="'+key+'"]');
+          assert((await copy.count())+(await aria.count())>0,'Missing rendered marker: '+key);
+          for(const actual of await copy.allTextContents())assert.equal(actual.trim(),expected[key],locale+'/'+key);
+          for(const node of await aria.all())assert.equal(await node.getAttribute('aria-label'),expected[key],locale+'/'+key);
+        }
+        assert.equal(await p.locator('.language-picker [aria-current=page]').count(),1);
+        assert.equal(await p.locator('.language-picker [aria-current=page]').getAttribute('href'),path);
+        if(locale!=='en'){
+          for(const key of ['programming','borrowedSynopsis','vesperaSynopsis']){
+            const rendered=key==='programming'?await p.locator('[data-story-copy=programming]').innerText():await p.locator('[data-stream-copy="'+key+'"]').innerText();
+            assert.notEqual(rendered,key==='programming'?storyCopy.en.programming:streamHomeCopy('en')[key], 'Untranslated current card: '+locale+'/'+key);
+          }
+        }
         const layout=await p.evaluate(() => ({fits:document.documentElement.scrollWidth<=innerWidth,shift:globalSmokeShifts.reduce((x,y)=>x+y,0)}));
         assert(layout.fits,'Horizontal overflow '+locale+' at '+width);
         assert(layout.shift<0.1,'Unexpected layout shift '+locale+' at '+width+' ('+layout.shift+')');
@@ -62,7 +90,7 @@ const otherOrigin = raw => new URL(raw).origin !== new URL(base).origin;
         assert.deepEqual(familyErrors,[], 'JavaScript errors in family view');
         await fctx.close();
       }
-      console.log(width+': localized routes, adult endpoints, and isolated family network/storage PASS');
+      console.log(width+': all ten localized home pages, language disclosure navigation, three exact current synopses, localized controls/ARIA, original titles, metadata, adult endpoints and isolated family network/storage PASS');
     }
   } finally {
     await browser.close();

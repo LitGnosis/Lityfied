@@ -54,6 +54,7 @@ test('adult local planners and family TV retain separate deny-by-default network
   for(const token of ["default-src 'none'","connect-src 'none'","worker-src 'none'","object-src 'none'","base-uri 'none'","frame-ancestors 'none'","form-action 'none'"])assert.ok(csp.includes(token),[route,token]);
   assert.equal(h['cache-control'],'no-store');
   assert.equal(h['referrer-policy'],'no-referrer');
+  for(const feature of ['camera=()','microphone=()','geolocation=()','payment=()'])assert.ok(h['permissions-policy'].includes(feature),[route,feature]);
   if(route!=='/watch/kids')assert.match(h['x-robots-tag'],/noindex/);
   if(route==='/universe/creator-review.html'||route.startsWith('/watch/')&&route!=='/watch/kids')assert.ok(csp.includes("media-src 'none'"));
  }
