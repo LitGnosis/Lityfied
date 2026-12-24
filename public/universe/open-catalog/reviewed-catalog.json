@@ -1,4 +1,285 @@
 {
   "schema": "lityfied-open-catalog/v1",
-  "entries": []
+  "entries": [
+    {
+      "id": "cosmic-cycles-sun",
+      "title": "Cosmic Cycles 1: The Sun",
+      "year": 2023,
+      "kind": "visualization",
+      "description": "A close look at the dynamic surface and magnetic activity of our nearest star.",
+      "officialPage": "https://science.nasa.gov/svs/cosmic-cycles-1-the-sun/",
+      "poster": "/universe/open-catalog/assets/cosmic-cycles-sun.jpg",
+      "runtimeSeconds": 639.572,
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "NASA-created visualization under NASA SVS usage guidance. Only the exact independently checked video-only rendition is offered; no soundtrack or affiliation is implied. Observe separately credited source materials.",
+        "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+        "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
+        "reviewedAt": "2026-12-24"
+      },
+      "playback": {
+        "type": "reviewed-remote-silent-video",
+        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm",
+        "verifiedSilent": true,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "cosmic-cycles-earth-as-art",
+      "title": "Cosmic Cycles 3: Earth as Art",
+      "year": 2023,
+      "kind": "visualization",
+      "description": "Satellite imagery reveals patterns in the landscapes and waters of Earth.",
+      "officialPage": "https://science.nasa.gov/svs/cosmic-cycles-3-earth-as-art/",
+      "poster": "/universe/open-catalog/assets/cosmic-cycles-earth-as-art.jpg",
+      "runtimeSeconds": 361.828,
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "NASA-created visualization under NASA SVS usage guidance. Only the exact independently checked video-only rendition is offered; no soundtrack or affiliation is implied. Observe separately credited source materials.",
+        "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+        "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
+        "reviewedAt": "2026-12-24"
+      },
+      "playback": {
+        "type": "reviewed-remote-silent-video",
+        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014319/Cosmic_Cycles-Earth_as_Art_Concert_1080.webm",
+        "verifiedSilent": true,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "cosmic-cycles-moon",
+      "title": "Cosmic Cycles 4: The Moon",
+      "year": 2023,
+      "kind": "visualization",
+      "description": "A visual journey over the lunar surface, from craters to its changing illumination.",
+      "officialPage": "https://science.nasa.gov/svs/cosmic-cycles-4-the-moon/",
+      "poster": "/universe/open-catalog/assets/cosmic-cycles-moon.jpg",
+      "runtimeSeconds": 618.133,
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "NASA-created visualization under NASA SVS usage guidance. Only the exact independently checked video-only rendition is offered; no soundtrack or affiliation is implied. Observe separately credited source materials.",
+        "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+        "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
+        "reviewedAt": "2026-12-24"
+      },
+      "playback": {
+        "type": "reviewed-remote-silent-video",
+        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm",
+        "verifiedSilent": true,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "cosmic-cycles-big-bang",
+      "title": "Cosmic Cycles 7: Echoes of the Big Bang",
+      "year": 2023,
+      "kind": "visualization",
+      "description": "Scientific visualizations explore the history and evolving structure of the universe.",
+      "officialPage": "https://science.nasa.gov/svs/cosmic-cycles-7-echoes-of-the-big-bang/",
+      "poster": "/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg",
+      "runtimeSeconds": 947.012,
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "NASA-created visualization under NASA SVS usage guidance. Only the exact independently checked video-only rendition is offered; no soundtrack or affiliation is implied. Observe separately credited source materials.",
+        "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+        "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
+        "reviewedAt": "2026-12-24"
+      },
+      "playback": {
+        "type": "reviewed-remote-silent-video",
+        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm",
+        "verifiedSilent": true,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "disappearing-ice",
+      "title": "Disappearing Ice",
+      "year": 2018,
+      "kind": "visualization",
+      "description": "A data-driven view of changes in Arctic sea-ice age. This is the silent, unlabeled version.",
+      "officialPage": "https://svs.gsfc.nasa.gov/4616/",
+      "poster": "/universe/open-catalog/assets/disappearing-ice.jpg",
+      "runtimeSeconds": 208.7,
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "NASA-created visualization under NASA SVS usage guidance. Only the exact independently checked video-only rendition is offered; no soundtrack or affiliation is implied. Observe separately credited source materials.",
+        "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio; visualization by Cindy Starr; AMSR2 data courtesy of JAXA.",
+        "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
+        "reviewedAt": "2026-12-24"
+      },
+      "playback": {
+        "type": "reviewed-remote-silent-video",
+        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm",
+        "verifiedSilent": true,
+        "resolution": "1080p"
+      }
+    },
+    {
+      "id": "loc-00694408",
+      "title": "A Trip Down Market Street Before the Fire",
+      "year": 1906,
+      "kind": "documentary",
+      "description": "Early motion-picture record of San Francisco street life. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694408/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694425",
+      "title": "San Francisco Earthquake and Fire, April 18, 1906",
+      "year": 1906,
+      "kind": "documentary",
+      "description": "Historical documentation of the city after the disaster. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694425/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694433",
+      "title": "The San Francisco Disaster",
+      "year": 1906,
+      "kind": "documentary",
+      "description": "Archival film of the earthquake and fire aftermath. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694433/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694420",
+      "title": "A Trip to Berkeley",
+      "year": 1906,
+      "kind": "documentary",
+      "description": "Early historical footage of Berkeley. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694420/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694427",
+      "title": "Scenes in San Francisco, No. 1",
+      "year": 1906,
+      "kind": "documentary",
+      "description": "Scenes from the historical San Francisco film collection. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694427/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694428",
+      "title": "Scenes in San Francisco, No. 2",
+      "year": 1906,
+      "kind": "documentary",
+      "description": "A second archival record from the San Francisco film collection. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694428/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694417",
+      "title": "Over Route of Roosevelt Parade in an Automobile",
+      "year": 1903,
+      "kind": "documentary",
+      "description": "Early automobile-view documentation of San Francisco. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694417/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress collection states the films are in the public domain and free to use and reuse. This is a source reference, not an independently cleared or tested digital stream.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "blender-big-buck-bunny",
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "kind": "animation",
+      "description": "Animated comedy about a rabbit and mischievous woodland creatures. Official studio reference only; no embedded playback or child-safety claim.",
+      "officialPage": "https://studio.blender.org/projects/big-buck-bunny/",
+      "rights": {
+        "status": "verified-licensed",
+        "basis": "Blender Open Movie project publishes title-specific Creative Commons attribution information. Review its original credits and conditions; this catalog links to the official project only, and does not reproduce the movie or soundtrack.",
+        "attribution": "Blender Foundation / original Open Movie project contributors (full title-specific credits at the official source).",
+        "sourceUrl": "https://peach.blender.org/about/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "blender-sintel",
+      "title": "Sintel",
+      "year": 2010,
+      "kind": "animation",
+      "description": "A fantasy short about a young wanderer and her dragon companion. Official studio reference only; no embedded playback or child-safety claim.",
+      "officialPage": "https://studio.blender.org/projects/sintel/",
+      "rights": {
+        "status": "verified-licensed",
+        "basis": "Blender Open Movie project publishes title-specific Creative Commons attribution information. Review its original credits and conditions; this catalog links to the official project only, and does not reproduce the movie or soundtrack.",
+        "attribution": "Blender Foundation / original Open Movie project contributors (full title-specific credits at the official source).",
+        "sourceUrl": "https://durian.blender.org/sharing/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "blender-tears-of-steel",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "kind": "film",
+      "description": "A science-fiction short combining live action and computer-generated imagery. Official studio reference only; no embedded playback or child-safety claim.",
+      "officialPage": "https://studio.blender.org/projects/tears-of-steel/",
+      "rights": {
+        "status": "verified-licensed",
+        "basis": "Blender Open Movie project publishes title-specific Creative Commons attribution information. Review its original credits and conditions; this catalog links to the official project only, and does not reproduce the movie or soundtrack.",
+        "attribution": "Blender Foundation / original Open Movie project contributors (full title-specific credits at the official source).",
+        "sourceUrl": "https://mango.blender.org/about/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "blender-elephants-dream",
+      "title": "Elephants Dream",
+      "year": 2006,
+      "kind": "animation",
+      "description": "Two travelers explore a surreal mechanical world. Official studio reference only; no embedded playback or child-safety claim.",
+      "officialPage": "https://studio.blender.org/projects/elephants-dream/",
+      "rights": {
+        "status": "verified-licensed",
+        "basis": "Blender Open Movie project publishes title-specific Creative Commons attribution information. Review its original credits and conditions; this catalog links to the official project only, and does not reproduce the movie or soundtrack.",
+        "attribution": "Blender Foundation / original Open Movie project contributors (full title-specific credits at the official source).",
+        "sourceUrl": "https://orange.blender.org/download/",
+        "reviewedAt": "2026-12-24"
+      }
+    }
+  ]
 }

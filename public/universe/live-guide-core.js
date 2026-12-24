@@ -17,12 +17,12 @@ const mindset=[
 const nasaMedia='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/';
 const nasaSource='https://science.nasa.gov/svs/';
 const space=[
- ['Cosmic Cycles: The Sun',639572,'a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm','cosmic-cycles-1-the-sun/'],
- ['Cosmic Cycles: Earth as Art',361828,'a014319/Cosmic_Cycles-Earth_as_Art_Concert_1080.webm','cosmic-cycles-3-earth-as-art/'],
- ['Cosmic Cycles: The Moon',618133,'a014320/MoonCosmicCycles_NoAudioH264.webm','cosmic-cycles-4-the-moon/'],
- ['Cosmic Cycles: Echoes of the Big Bang',947012,'a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm','cosmic-cycles-7-echoes-of-the-big-bang/']
-].map(([title,ms,file,slug])=>({title,ms,src:nasaMedia+file,page:nasaSource+slug,kind:'Silent scientific visualization · no narration or soundtrack',credit:'NASA Goddard Scientific Visualization Studio',license:'https://science.nasa.gov/svs/svs-faq/',silent:true,external:true}));
-space.push({title:'Disappearing Ice',ms:208700,src:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm',page:'https://science.nasa.gov/svs/disappearing-ice-101/',kind:'Silent scientific visualization · no narration or soundtrack',credit:'NASA Goddard Scientific Visualization Studio',license:'https://science.nasa.gov/svs/svs-faq/',silent:true,external:true});
+ ['Cosmic Cycles: The Sun',639572,'a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm','cosmic-cycles-1-the-sun/','cosmic-cycles-sun'],
+ ['Cosmic Cycles: Earth as Art',361828,'a014319/Cosmic_Cycles-Earth_as_Art_Concert_1080.webm','cosmic-cycles-3-earth-as-art/','cosmic-cycles-earth-as-art'],
+ ['Cosmic Cycles: The Moon',618133,'a014320/MoonCosmicCycles_NoAudioH264.webm','cosmic-cycles-4-the-moon/','cosmic-cycles-moon'],
+ ['Cosmic Cycles: Echoes of the Big Bang',947012,'a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm','cosmic-cycles-7-echoes-of-the-big-bang/','cosmic-cycles-big-bang']
+].map(([title,ms,file,slug,poster])=>({title,ms,src:nasaMedia+file,page:nasaSource+slug,poster:"/universe/open-catalog/assets/"+poster+".jpg",kind:'Silent scientific visualization · no narration or soundtrack',credit:'NASA Goddard Scientific Visualization Studio',license:'https://science.nasa.gov/svs/svs-faq/',silent:true,external:true}));
+space.push({title:'Disappearing Ice',ms:208700,src:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm',page:'https://science.nasa.gov/svs/disappearing-ice-101/',poster:'/universe/open-catalog/assets/disappearing-ice.jpg',kind:'Silent scientific visualization · no narration or soundtrack',credit:'NASA Goddard Scientific Visualization Studio; Cindy Starr; AMSR2 data courtesy of JAXA',license:'https://science.nasa.gov/svs/svs-faq/',silent:true,external:true});
 const channels=Object.freeze([
  Object.freeze({id:'prime',name:'Lityfied Prime',type:'video',programs:Object.freeze(prime.map(Object.freeze))}),
  Object.freeze({id:'mindset',name:'Lit Gnosis Mindset',type:'audio',programs:Object.freeze(mindset.map(Object.freeze))}),
