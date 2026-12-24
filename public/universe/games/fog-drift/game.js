@@ -43,7 +43,7 @@ function buildCity(){
  const haze=bg.createLinearGradient(0,horizon-35,0,horizon+100);haze.addColorStop(0,'#ea97b600');haze.addColorStop(.6,'#936a9c35');haze.addColorStop(1,'#10132600');bg.fillStyle=haze;bg.fillRect(0,horizon-35,W,135);
 }
 buildCity();
-function render(){ctx.drawImage(backdrop,0,0);
+function render2D(){ctx.drawImage(backdrop,0,0);
  for(let i=50;i>0;i--){let z1=i*5,z2=(i-1)*5,n=Math.floor((distance+z1)/7);roadStrip(z1,z2,-1.35,1.35,n%2?'#22233e':'#1a2040');roadStrip(z1,z2,-1,1,n%2?'#262b40':'#24273a');roadStrip(z1,z2,-1.03,-.98,n%2?'#c78aff':'#6f52a8');roadStrip(z1,z2,.98,1.03,n%2?'#5dfce3':'#268c92');roadStrip(z1,z2,-1.2,-1.12,n%2?'#3b2d5b':'#271b46');roadStrip(z1,z2,1.12,1.2,n%2?'#1e4a56':'#173242');if(n%3===0){roadStrip(z1,z2,-.012,.012,'#72a6b0');roadStrip(z1,z2,-.51,-.49,'#515975');roadStrip(z1,z2,.49,.51,'#515975')}if(n%4===0){roadStrip(z1,z2,-1.31,-1.18,'#a56ce8');roadStrip(z1,z2,1.18,1.31,'#43e6dc')}}
  // Illuminated elevated roadway rails, integrated into the actual perspective.
  for(let i=45;i>0;i--){const z1=i*5,z2=(i-1)*5;for(const sign of [-1,1]){const a=point(z1,sign*1.30),b=point(z2,sign*1.30),upA=4+35*a.p,upB=4+35*b.p;ctx.lineWidth=1+3*b.p;ctx.strokeStyle=sign<0?'#8b73be':'#4eaaa9';ctx.beginPath();ctx.moveTo(a.x,a.y-upA);ctx.lineTo(b.x,b.y-upB);ctx.stroke();if(Math.floor((distance+z1)/9)!==Math.floor((distance+z2)/9)){ctx.strokeStyle=sign<0?'#ba9bf0':'#8cf1e6';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x,b.y-upB);ctx.stroke()}}}
@@ -62,15 +62,39 @@ function render(){ctx.drawImage(backdrop,0,0);
  ctx.fillStyle='#0c1429';ctx.fillRect(-43,16,86,9);ctx.shadowColor='#6ffff2';ctx.shadowBlur=14;ctx.fillStyle='#cbfff7';ctx.fillRect(-41,10,24,4);ctx.fillRect(17,10,24,4);ctx.shadowColor='#ff6888';ctx.fillStyle='#ff9aba';ctx.fillRect(-11,18,22,3);ctx.shadowBlur=0;
  ctx.strokeStyle='#ad9aff';ctx.lineWidth=.8;ctx.strokeRect(-7,7,14,8);ctx.restore();
  const veil=ctx.createLinearGradient(0,H*(.76-fog*.004),0,H);veil.addColorStop(0,'rgba(116,99,164,0)');veil.addColorStop(1,'rgba(162,144,188,'+(.12+fog*.006)+')');ctx.fillStyle=veil;ctx.fillRect(0,horizon,W,H-horizon);
- $('score').textContent=Math.floor(score);$('combo').textContent='×'+combo;$('speed').textContent=Math.round(speed*3.6)+' km/h';$('boost').value=boost;$('fog').value=fog;
 }
+function updateHUD(){ $('score').textContent=Math.floor(score);$('combo').textContent='×'+combo;$('speed').textContent=Math.round(speed*3.6)+' km/h';$('boost').value=boost;$('fog').value=fog;}
+const viewButton=$('view-mode'),viewStatus=$('view-status');
+let threeRenderer=null,wants3D=true,viewEpoch=0,frameId=0,alive=true,lastDrawState='';
+function modeUI(mode,message){canvas.dataset.renderMode=mode;viewButton.setAttribute('aria-pressed',String(mode==='webgl2'));viewButton.textContent=mode==='webgl2'?'Use 2D view':'Enable 3D view';viewStatus.textContent=message;viewButton.disabled=false;}
+function release3D(){viewEpoch++;if(threeRenderer){try{threeRenderer.dispose()}catch{}threeRenderer=null;}}
+async function enhance(){
+ const token=++viewEpoch;viewButton.disabled=true;viewStatus.textContent='Checking local WebGL2…';
+ try{
+  const mod=await import('../shared/three-game-renderer.mjs');if(token!==viewEpoch||!alive||!wants3D)return;
+  threeRenderer=mod.createFogDrift3D(canvas);if(!threeRenderer)throw Error('WebGL2 unavailable');
+  modeUI('webgl2','3D perspective view · same race rules');render();
+ }catch{if(token===viewEpoch){release3D();wants3D=false;modeUI('canvas2d','2D compatibility view · 3D unavailable');render();}}
+}
+function render(){
+ if(threeRenderer){
+  const ok=threeRenderer.draw({time:t,distance,x,speed,boost,fog,objects,steering:(keys.has('right')?1:0)-(keys.has('left')?1:0),boosting:keys.has('boost')&&boost>0&&state==='racing'});
+  if(ok){updateHUD();return;}release3D();wants3D=false;modeUI('canvas2d','2D compatibility view · 3D renderer stopped');
+ }
+ render2D();updateHUD();
+}
+viewButton.addEventListener('click',()=>{if(threeRenderer){wants3D=false;release3D();modeUI('canvas2d','2D compatibility view');render();}else{wants3D=true;enhance();}});
+
 const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'drift',Shift:'boost'};
 window.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;if(e.key.toLowerCase()==='r'&&!e.repeat){e.preventDefault();reset();return}if(e.key.toLowerCase()==='p'&&!e.repeat){pause();return}const k=map[e.key]||map[e.key.toLowerCase()];if(k){if(e.target.closest?.('button,a')&&e.key===' ')return;e.preventDefault();if(state==='racing')keys.add(k)}});
 window.addEventListener('keyup',e=>{const k=map[e.key]||map[e.key.toLowerCase()];if(k)keys.delete(k)});
 document.querySelectorAll('[data-action]').forEach(b=>{const k=b.dataset.action;const stop=e=>{keys.delete(k);b.classList.remove('active')};b.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='racing')return;b.setPointerCapture(e.pointerId);keys.add(k);b.classList.add('active')});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,stop)});
 window.addEventListener('blur',()=>{keys.clear();document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));if(state==='racing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='racing')pause()});
 $('restart').addEventListener('click',e=>{reset();e.currentTarget.blur()});$('pause').addEventListener('click',e=>{pause();e.currentTarget.blur()});$('mute').addEventListener('click',()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'Sound off':'Sound on';sound(500,.1)});
-function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(state==='racing')update(dt);render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(now){if(!alive)return;const dt=clamp((now-last)/1000,0,.05);last=now;if(state==='racing')update(dt);if(!document.hidden&&(state==='racing'||state!==lastDrawState)){render();lastDrawState=state;}frameId=requestAnimationFrame(frame)}
+window.addEventListener('pagehide',()=>{alive=false;cancelAnimationFrame(frameId);release3D();if(audio){audio.close().catch(()=>{});audio=null;}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!alive){alive=true;last=performance.now();lastDrawState='';if(wants3D)enhance();frameId=requestAnimationFrame(frame);}});
+modeUI('canvas2d','2D compatibility view');frameId=requestAnimationFrame(frame);enhance();
 })();
 
 
