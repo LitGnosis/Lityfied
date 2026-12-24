@@ -1,0 +1,7 @@
+# Watch discovery and recently watched
+
+The existing public Watch hub has 13 genuine titles in three horizontal shelves. The title/category search and local Watchlist work on the current catalog rather than the older eight-entry layout. Legacy standalone smoke checks have been updated (not disabled): all 13 exact IDs, normalized title search, each shelf's visibility, no results, reset/focus, adult-only catalog, deduplication, opt-in/clear and unavailable-storage behavior.
+
+On the Watch hub's Continue Watching & playback settings panel, a separate **Remember recently watched titles** checkbox appears only when local progress is enabled. Prior progress consent does not enable the separate history. On allowlisted title pages, the actual media-ended event adds the title and timestamp, removes the unfinished position and shows a link under Recently watched. Reaching the end is not necessarily viewing every minute. No server sync, analytics, user identifier or cross-account claim. Local data expires after 90 days, and disabling one setting clears its related data; disabling progress clears both. No family page runs this script. Clear history is independent of clearing unfinished positions. Watchlist and linear-TV progress settings are unchanged.
+
+Desktop and 390px mobile Chromium executed real playback, separately opted into the history, reached the end of Borrowed Door, verified the history on Watch, cleared it, separately opted out, then passed all pre-existing resume and cross-tab privacy checks. Storage-denied fallback maintained playback.

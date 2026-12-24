@@ -17,14 +17,17 @@
   const video = ownedId ? document.querySelector('video[data-screening-title]') : null;
   const remember=PANEL.querySelector('[data-remember]'), clear=PANEL.querySelector('[data-clear-progress]'),
     results=PANEL.querySelector('[data-progress-list]'), status=PANEL.querySelector('[data-progress-status]'),
+    recent=PANEL.querySelector('[data-recent-list]'), clearRecent=PANEL.querySelector('[data-clear-recent]'), recentRemember=PANEL.querySelector('[data-recent-remember]'),
     resume=PANEL.querySelector('[data-resume-title]'), restart=PANEL.querySelector('[data-restart-title]');
   if (!remember||!clear||!results||!status||(ownedId&&(!video||!resume||!restart))) return;
-  const blank=()=>({enabled:false,positions:Object.create(null)});
+  const blank=()=>({enabled:false,positions:Object.create(null),recentEnabled:false,recent:Object.create(null)});
   function sanitize(raw, now=Date.now()) {
     const state=blank();
     if (raw?.enabled!==true) return state;
-    state.enabled=true;
+    state.enabled=true;state.recentEnabled=raw.recentEnabled===true;
     for (const name of Object.keys(CATALOG)) {
+      const done=raw.recent?.[name];
+      if(state.recentEnabled&&Number.isFinite(done)&&done<=now+60000&&done>=now-STORAGE_DAYS*DAY)state.recent[name]=done;
       const row=raw.positions?.[name];
       if (!row||!Number.isInteger(row.second)||row.second<3||
           row.second>Math.floor(CATALOG[name].duration-2)||!Number.isFinite(row.updatedAt)||
@@ -73,6 +76,13 @@
       });item.append(link,detail,remove);results.append(item);
     }
     if(!rows.length){const li=document.createElement('li');li.textContent=state.enabled?'No unfinished titles saved yet.':'Turn on saving to build your list.';results.append(li);}
+    if(recent&&clearRecent&&recentRemember){
+      recentRemember.checked=state.recentEnabled;recentRemember.disabled=unavailable||!state.enabled;
+      recent.replaceChildren();const history=Object.keys(state.recent).sort((a,b)=>state.recent[b]-state.recent[a]);
+      clearRecent.hidden=!history.length;clearRecent.disabled=unavailable;
+      for(const name of history){const li=document.createElement('li'),link=document.createElement('a'),detail=document.createElement('span');link.href='/universe/watch-'+name+'.html';link.textContent=CATALOG[name].title;detail.textContent='Playback reached the end';li.append(link,detail);recent.append(li);}
+      if(!history.length){const li=document.createElement('li');li.textContent=state.recentEnabled?'No recent finished titles yet.':'Enable recently watched separately to remember titles that reach the end.';recent.append(li);}
+    }
   }
   // Read the latest shared opt-in state immediately before every update. A tab
   // cannot recreate saved data after another tab has disabled local saving.
@@ -92,12 +102,23 @@
       unavailable=false;
       const current=read();current.enabled=true;
       if(write(current)){resetUntilPlayback=false;lastWritten=null;render();status.textContent='Saving enabled for this browser only.';capture(true);}
-    }else if(disable()){render();status.textContent='Saving is off and all title-page positions are cleared.';}
+    }else if(disable()){render();status.textContent='Saving is off and all title-page positions and recent titles are cleared.';}
   });
   clear.addEventListener('click',()=>{
     const current=latest();if(!current)return;
     current.positions=Object.create(null);lastWritten=null;pendingSeek=null;resetUntilPlayback=true;
     if(write(current)){render();remember.focus();status.textContent='All saved title-page positions cleared.';}
+  });
+  recentRemember?.addEventListener('change',()=>{
+    const current=latest();if(!current)return;
+    current.recentEnabled=recentRemember.checked;
+    if(!current.recentEnabled)current.recent=Object.create(null);
+    if(write(current)){render();status.textContent=current.recentEnabled?'Recently watched enabled on this browser.':'Recently watched disabled and cleared.';}
+  });
+  clearRecent?.addEventListener('click',()=>{
+    const current=latest();if(!current)return;
+    current.recent=Object.create(null);
+    if(write(current)){render();remember.focus();status.textContent='Recently watched titles cleared.';}
   });
   window.addEventListener('storage',event=>{
     if(event.key!==KEY&&event.key!==null)return;
@@ -155,6 +176,12 @@
   video.addEventListener('timeupdate',()=>capture());
   video.addEventListener('seeked',()=>capture(true));
   video.addEventListener('pause',()=>capture(true));
-  video.addEventListener('ended',()=>{if(state.enabled&&state.positions[ownedId]&&forget(ownedId)){render();status.textContent='Finished. Your saved position was removed.';}});
+  video.addEventListener('ended',()=>{
+    if(!state.enabled||!video.ended||!Number.isFinite(video.duration)||Math.abs(video.duration-CATALOG[ownedId].duration)>1)return;
+    const current=latest();if(!current)return;
+    delete current.positions[ownedId];if(current.recentEnabled)current.recent[ownedId]=Date.now();
+    lastWritten=null;pendingSeek=null;resetUntilPlayback=true;
+    if(write(current)){render();status.textContent=current.recentEnabled?'Playback reached the end. Saved locally in recently watched.':'Finished. Your saved position was removed.';}
+  });
   window.addEventListener('pagehide',()=>capture(true));
 })();
