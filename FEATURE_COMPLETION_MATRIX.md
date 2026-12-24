@@ -51,3 +51,5 @@ Statuses mean verified production delivery only when the corresponding productio
 | Nice Gets Played 60-minute anime | Private review fails visual QA; not published | True-motion $0 hosted feature-film capacity not verified. |
 
 | Streaming-first public apex | Live verified (PR #400) | Same verified Watch catalog and player; mobile navigation, direct theater posters, existing studio and locale links |
+
+Gaming partner portfolio: VERIFIED LIVE (PR #404): 4 real gameplay captures, 4 current games, 5 legacy evaluations, title-specific licensing brief builder and funded co-development roadmap. No signed partnerships, global scores, or hosted multiplayer claimed.

@@ -80,3 +80,5 @@ Owner supplied three Tubi/KronosTV phone references and asked whether the earlie
 
 ### Dec 24 — Gaming partnership portfolio candidate
 Added four current gameplay captures, title-specific licensing briefs, and a nonbinding licensing-first / funded co-development roadmap. Updated investor and partner pages to describe only verified active programming. Local build and 398 regression tests passed; desktop and mobile portfolio browser checks passed. Pending remote CI, deployment, and live confirmation. No new spend, no contract or external outreach.
+
+**Production verification:** PR #404 merged at 96cdbec37b6006f0a0ed2c1a9990a6b3237a7e3f; Render dep-dcmo8hkipgvc739rsc3g live 2026-12-24 20:45:52 UTC. CI passed, production desktop/mobile portfolio and gameplay checks passed. Next: evaluate new authorized content and licensing responses; no new development contracts or spending without secured funding.
