@@ -50,15 +50,16 @@ with sync_playwright() as p:
   else:
    # CI stays deterministic/offline. Confirm reviewed exact source request then explicit failure.
    page.route('https://assets.science.nasa.gov/**/MoonCosmicCycles_NoAudioH264.webm',lambda r:r.abort())
-  page.goto(origin+'/watch');expect(page.locator('.wah-slide')).to_have_count(3);expect(page.locator('.wr-card')).to_have_count(6)
+  page.goto(origin+'/watch');expect(page.locator('.wah-slide')).to_have_count(3);expect(page.locator('.wr-card')).to_have_count(3)
+  assert sorted(page.locator('#space-visuals button[data-watch-app-play]').evaluate_all('els=>els.map(e=>e.dataset.watchAppPlay)'))==['cosmic-cycles-big-bang','cosmic-cycles-moon','cosmic-cycles-sun']
   assert all(r.startswith(origin) for r in requests),requests
   assert not page.locator('video[src]').count()
   assert page.locator('[data-tv-slug]').count()==3
   click=lambda l:l.tap() if mobile else l.click()
   click(page.get_by_role('button',name='Search',exact=True));page.fill('#watch-app-query','Moon');expect(page.locator('.watch-app-matches li')).to_have_count(1)
   assert 'Moon' in page.locator('.watch-app-matches').inner_text();click(page.get_by_role('button',name='Close',exact=True))
-  click(page.get_by_role('button',name='The Moon',exact=True));expect(page.locator('.wr-shelf').first.locator('.wr-card')).to_have_count(1)
-  click(page.locator('.wr-shelf').first.locator('[data-watch-app-play]'));expect(page.locator('#watch-app-theater')).to_have_attribute('open','')
+  click(page.locator('.wr-discovery-details summary'));click(page.get_by_role('button',name='The Moon',exact=True));expect(page.locator('.wr-shelf').first.locator('.wr-card')).to_have_count(1)
+  play=page.locator('#space-visuals button[data-watch-app-play]');play.evaluate('e=>e.scrollIntoView({block:"center"})');click(play);expect(page.locator('#watch-app-theater')).to_have_attribute('open','')
   moon='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm'
   page.wait_for_function("()=>document.querySelector('#lityfied-tv-player').getAttribute('src')!==null || document.querySelector('#lityfied-tv-status').textContent.includes('unavailable')")
   assert moon in requests,requests
