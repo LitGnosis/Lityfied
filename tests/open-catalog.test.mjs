@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {SCHEMA,validateManifest,filterCatalog,runtime} from '../public/universe/open-catalog/catalog-core.mjs';
-const entry=()=>({id:'test-nasa',title:'Synthetic review fixture',year:2026,kind:'visualization',description:'Synthetic silent integration test metadata, not a public title.',officialPage:'https://science.nasa.gov/svs/cosmic-cycles-1-the-sun/',rights:{status:'verified-public-domain',basis:'Test fixture, not a real rights assertion',attribution:'Synthetic test source',sourceUrl:'https://science.nasa.gov/svs/svs-faq/',reviewedAt:'2026-12-24'},runtimeSeconds:639.572,playback:{type:'reviewed-remote-silent-video',src:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm',verifiedSilent:true}});
+const entry=()=>({id:'test-nasa',title:'Synthetic review fixture',year:2026,kind:'visualization',description:'Synthetic silent integration test metadata, not a public title.',officialPage:'https://science.nasa.gov/svs/cosmic-cycles-1-the-sun/',rights:{status:'verified-public-domain',basis:'Test fixture, not a real rights assertion',attribution:'Synthetic test source',sourceUrl:'https://science.nasa.gov/svs/svs-faq/',reviewedAt:'2026-12-24'},runtimeSeconds:639.572,playback:{type:'reviewed-remote-silent-video',src:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm',verifiedSilent:true,resolution:'1080p'}});
 const wrap=e=>({schema:SCHEMA,entries:[e]});
 test('reviewed manifest only, exact duration to ms, and genuine source links',()=>{
  const actual=JSON.parse(readFileSync(new URL('../public/universe/open-catalog/reviewed-catalog.json',import.meta.url),'utf8'));
@@ -17,7 +17,7 @@ test('reviewed manifest only, exact duration to ms, and genuine source links',()
 });
 test('pending, unknown metadata and unmeasured or audio-capable playback fail closed',()=>{
  for(const change of [
-  e=>e.rights.status='pending',e=>e.rights.attribution='',e=>e.rights.reviewedAt='2026-02-30',e=>e.rights.basis='',e=>e.pending=true,e=>e.rating=5,e=>e.audience='kids',e=>e.playback.verifiedSilent=false,e=>delete e.runtimeSeconds,e=>e.runtimeSeconds=NaN,e=>e.runtimeSeconds=1.1234,e=>e.playback.type='external-embed'
+  e=>e.rights.status='pending',e=>e.rights.attribution='',e=>e.rights.reviewedAt='2026-02-30',e=>e.rights.basis='',e=>e.pending=true,e=>e.rating=5,e=>e.audience='kids',e=>e.playback.verifiedSilent=false,e=>delete e.runtimeSeconds,e=>e.runtimeSeconds=NaN,e=>e.runtimeSeconds=1.1234,e=>e.playback.type='external-embed',e=>e.playback.resolution='480p',e=>e.runtimeSeconds=599
  ]){const e=entry();change(e);assert.throws(()=>validateManifest(wrap(e)));}
  assert.throws(()=>validateManifest({schema:SCHEMA,entries:[entry(),entry()]}));
 });
@@ -34,7 +34,7 @@ test('direct media allowlist refuses third-party and unsafe URLs or unapproved p
  for(const u of ['https://example.com/film','https://science.nasa.gov/movie.mp4','javascript:alert(1)','https://127.0.0.1/']){const e=entry();e.officialPage=u;assert.throws(()=>validateManifest(wrap(e)),u);}
 });
 test('safe local playback and actual links-only titles have separate filter states',()=>{
- const a=entry();a.playback={type:'local-silent-video',src:'/universe/open-catalog/media/fixture.mp4',verifiedSilent:true};
+ const a=entry();assert.throws(()=>validateManifest(wrap({...a,playback:{type:'local-silent-video',src:'/universe/open-catalog/media/fixture.mp4',verifiedSilent:true}})));
  const b=entry();b.id='source-only';b.title='Learning resource';b.kind='education';delete b.playback;delete b.runtimeSeconds;
  const list=validateManifest({schema:SCHEMA,entries:[a,b]}).entries;
  assert.equal(filterCatalog(list,{query:'Learning'}).length,1);

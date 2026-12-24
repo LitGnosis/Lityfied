@@ -1,84 +1,14 @@
 {
   "schemaVersion": 1,
-  "scope": "First-party public viewing editions only. Public files are not commercial delivery masters or proof of rights availability.",
+  "scope": "Studio brand and portfolio samples only; not full-length streaming programs or commercial delivery masters.",
   "validation": {
-    "source": "Fixed allowlist of the four public title pages and public partner showreel; local repository source assets only.",
+    "source": "Fixed allowlist of the studio bumper and corporate portfolio reel, not streaming programs; local repository source assets only.",
     "mediaChecks": "FFprobe stream and container metadata; full FFmpeg picture/audio decode with error exit; SHA-256 of exact local public file bytes.",
     "captionChecks": "UTF-8 WebVTT structure, ordered cue starts, positive duration, cue text and ending bounds; SHA-256 of exact public track bytes. Timing and syntax only, not editorial, translation or certified SDH verification.",
     "posterChecks": "FFprobe image dimensions and SHA-256 of public promotional image bytes. No artwork-delivery approval implied.",
     "status": "No broadcast, commercial rights, channel placement, E&O, exclusivity or contract approval is asserted."
   },
   "titles": [
-    {
-      "id": "borrowed-door",
-      "title": "The Borrowed Door",
-      "programType": "Published animated micro-short",
-      "viewingPage": "https://lityfied.com/universe/watch-borrowed-door.html",
-      "notes": "Original narrative micro-short. The metadata describes the public MP4, not the adaptive TV variant or a commercial master.",
-      "media": {
-        "url": "https://lityfied.com/universe/the-borrowed-door.mp4",
-        "bytes": 802216,
-        "sha256": "ec3356238def6b439c0eb6af3cdcbd8f9814f948a2f98c1353a0db57b5d0a235",
-        "container": "MP4",
-        "durationSeconds": 34,
-        "totalBitrateBps": 188756,
-        "video": {
-          "codec": "h264",
-          "profile": "High",
-          "width": 960,
-          "height": 540,
-          "averageFrameRate": "24/1",
-          "pixelFormat": "yuv420p",
-          "fieldOrder": "progressive",
-          "bitrateBps": 71517
-        },
-        "audio": {
-          "codec": "aac",
-          "profile": "LC",
-          "sampleRateHz": 44100,
-          "channels": 1,
-          "channelLayout": "mono",
-          "bitrateBps": 110689
-        }
-      },
-      "publicPoster": {
-        "url": "https://lityfied.com/universe/studio-front/borrowed-door-poster.webp",
-        "bytes": 10700,
-        "sha256": "9d7c8be6f2fb0fbfcb31cc53dee78b74931f43d22eb3dd905b911b63db3d13fb",
-        "width": 960,
-        "height": 540
-      },
-      "captions": [
-        {
-          "language": "en",
-          "label": "English",
-          "url": "https://lityfied.com/universe/the-borrowed-door-en.vtt",
-          "bytes": 427,
-          "sha256": "e560e4fb8d7d2c3a38cfab29e2bde256025bb2c800654ee55f1693967f4fb147",
-          "format": "WebVTT",
-          "cues": 6,
-          "firstCueSeconds": 0,
-          "lastCueEndSeconds": 34,
-          "overlapCount": 0,
-          "timingCheck": "passed"
-        },
-        {
-          "language": "es",
-          "label": "Spanish",
-          "url": "https://lityfied.com/universe/the-borrowed-door-es.vtt",
-          "bytes": 479,
-          "sha256": "10855c93191a7564918136561956013cf855eaf54609894f4b50c9f8dc705000",
-          "format": "WebVTT",
-          "cues": 6,
-          "firstCueSeconds": 0,
-          "lastCueEndSeconds": 34,
-          "overlapCount": 0,
-          "timingCheck": "passed"
-        }
-      ],
-      "sourceDecode": "passed",
-      "availability": "Public screening/portfolio viewing only; commercial rights and delivery by separate written agreement."
-    },
     {
       "id": "studio-ident",
       "title": "Lityfied Studio Ident",
@@ -142,119 +72,6 @@
           "cues": 1,
           "firstCueSeconds": 0,
           "lastCueEndSeconds": 4,
-          "overlapCount": 0,
-          "timingCheck": "passed"
-        }
-      ],
-      "sourceDecode": "passed",
-      "availability": "Public screening/portfolio viewing only; commercial rights and delivery by separate written agreement."
-    },
-    {
-      "id": "programming-teaser",
-      "title": "THE PROGRAMMING — Development Teaser",
-      "programType": "Development preview",
-      "viewingPage": "https://lityfied.com/universe/watch-programming-teaser.html",
-      "notes": "AI-assisted development preview. Not a completed feature film. No verified timed-text tracks are linked on this public page.",
-      "media": {
-        "url": "https://lityfied.com/universe/studio-front/programming-teaser-inline.mp4",
-        "bytes": 2312629,
-        "sha256": "a7a1c1c4bc807d133211f53a0ec987da7b9b6cc9b7ff7f9d67df01de1c8948ef",
-        "container": "MP4",
-        "durationSeconds": 28.01,
-        "totalBitrateBps": 660515,
-        "video": {
-          "codec": "h264",
-          "profile": "Main",
-          "width": 1280,
-          "height": 720,
-          "averageFrameRate": "30/1",
-          "pixelFormat": "yuv420p",
-          "fieldOrder": "progressive",
-          "bitrateBps": 560137
-        },
-        "audio": {
-          "codec": "aac",
-          "profile": "LC",
-          "sampleRateHz": 48000,
-          "channels": 2,
-          "channelLayout": "stereo",
-          "bitrateBps": 91272
-        }
-      },
-      "publicPoster": {
-        "url": "https://lityfied.com/universe/studio-front/hero-studio.webp",
-        "bytes": 40292,
-        "sha256": "340023382b4296c107ab477c8eaa002d011eb4fa170c0d08129baeb939c5ac26",
-        "width": 1280,
-        "height": 720
-      },
-      "captions": [],
-      "sourceDecode": "passed",
-      "availability": "Public screening/portfolio viewing only; commercial rights and delivery by separate written agreement."
-    },
-    {
-      "id": "vespera-seventh-window",
-      "title": "Vespera and the Seventh Window",
-      "programType": "Published Friday Lore episode 01 short",
-      "viewingPage": "https://lityfied.com/universe/watch-vespera-seventh-window.html",
-      "notes": "Illustrated lore short. Public web edition only.",
-      "media": {
-        "url": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/short.mp4",
-        "bytes": 3030014,
-        "sha256": "555fcb206e1926aa59e50e3b87a856485004cdaf92a1cf31a9617cdd738dc44e",
-        "container": "MP4",
-        "durationSeconds": 60,
-        "totalBitrateBps": 404001,
-        "video": {
-          "codec": "h264",
-          "profile": "High",
-          "width": 1280,
-          "height": 720,
-          "averageFrameRate": "24/1",
-          "pixelFormat": "yuv420p",
-          "fieldOrder": "progressive",
-          "bitrateBps": 284262
-        },
-        "audio": {
-          "codec": "aac",
-          "profile": "LC",
-          "sampleRateHz": 48000,
-          "channels": 2,
-          "channelLayout": "stereo",
-          "bitrateBps": 113964
-        }
-      },
-      "publicPoster": {
-        "url": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg",
-        "bytes": 44105,
-        "sha256": "dd8051b3b1389472b1684db4fe93b5a015347777f5c3dcdf2375ca3c2dad590f",
-        "width": 960,
-        "height": 540
-      },
-      "captions": [
-        {
-          "language": "en",
-          "label": "English",
-          "url": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/en.vtt",
-          "bytes": 836,
-          "sha256": "d01fca91427145c6f1dc98d3adbf3ab2f765509481d388c7a04b2934824a44f3",
-          "format": "WebVTT",
-          "cues": 13,
-          "firstCueSeconds": 7.3,
-          "lastCueEndSeconds": 51.184,
-          "overlapCount": 0,
-          "timingCheck": "passed"
-        },
-        {
-          "language": "es",
-          "label": "Spanish",
-          "url": "https://lityfied.com/universe/friday-lore/vespera-and-the-seventh-window/es.vtt",
-          "bytes": 892,
-          "sha256": "b53fafb709ab2ac5804f1fe5b22968ac43153242e10d58ce50cadad707b32ead",
-          "format": "WebVTT",
-          "cues": 14,
-          "firstCueSeconds": 7.3,
-          "lastCueEndSeconds": 51.184,
           "overlapCount": 0,
           "timingCheck": "passed"
         }

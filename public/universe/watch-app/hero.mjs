@@ -1,10 +1,11 @@
 // Editorially selected, already published first-party titles. Art is promotional,
 // not a claim about a film's resolution. No movie loads until a viewer chooses it.
-export const featured = Object.freeze([
-  { slug: "borrowed-door", title: "The Borrowed Door", sub: "A tale from Vesper Span", kind: "Animated micro-short", detail: "0:34 · No spoken dialogue", description: "A traveler approaches a door that opens for a memory. What changes when a memory is shared rather than surrendered?", art: "stream-borrowed.webp", artLabel: "Illustrated promotional artwork" },
-  { slug: "vespera-seventh-window", title: "Vespera and the Seventh Window", sub: "Friday Lore 01", kind: "Lore short", detail: "1:00 · On-demand", description: "Step inside the illustrated lore of the Lit Gnosis Universe and discover Vespera’s seventh window.", art: "stream-vespera.webp", artLabel: "Illustrated promotional artwork" },
-  { slug: "studio-ident", title: "Lityfied Studio Ident", sub: "Step inside the Unprogrammed Universe", kind: "Studio signature", detail: "0:19 · No spoken dialogue", description: "An animated starfield and rotating portal introduce the worlds of Lityfied.", art: "ident.webp", artLabel: "Studio artwork" },
-].map(Object.freeze));
+import {VIDEO,durationLabel} from './longform-catalog.mjs';
+export const featured = Object.freeze(VIDEO.map(item=>Object.freeze({
+ slug:item.id,title:item.title,sub:'Reviewed science visualization',kind:'NASA · Open cinema',
+ detail:durationLabel(item.duration)+' · 1080p source · Silent video',description:item.description,
+ art:item.poster,artLabel:'NASA SVS · Source artwork · No endorsement',href:item.href
+})));
 
 function el(tag, attrs = {}, text = "") {
   const node = document.createElement(tag);
@@ -22,16 +23,16 @@ export function mountHero(root) {
   const slides = [], thumbs = [];
   for (const [index,item] of featured.entries()) {
     const slide = el("article",{class:"wah-slide","aria-label":item.title+" "+item.sub});
-    const img = el("img",{class:"wah-art",src:"/universe/studio-front/"+item.art,alt:"",decoding:"async",loading:index===0?"eager":"lazy"});
+    const img = el("img",{class:"wah-art",src:item.art,alt:"",decoding:"async",loading:index===0?"eager":"lazy"});
     if(index===0) img.setAttribute("fetchpriority","high");
     const content = el("div",{class:"wah-copy"});
-    const play = el("a",{class:"wah-play",href:"/universe/watch-"+item.slug+".html","data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  Watch now");
-    const details = el("a",{class:"wah-details",href:"/universe/watch-"+item.slug+".html"},"Title details");
+    const play = el("a",{class:"wah-play",href:item.href,"data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  Watch silent video");
+    const details = el("a",{class:"wah-details",href:item.href},"Title details");
     const actions = el("div",{class:"wah-actions"}); actions.append(play,details);
     content.append(el("p",{class:"wah-kind"},item.kind),el("h2",{},item.title),el("p",{class:"wah-sub"},item.sub),el("p",{class:"wah-meta"},item.detail),el("p",{class:"wah-description"},item.description),actions,el("p",{class:"wah-credit"},item.artLabel));
     slide.append(img,content); track.append(slide); slides.push(slide);
     const thumb = el("button",{type:"button",class:"wah-thumb","aria-label":"Feature "+item.title,"aria-pressed":"false"});
-    thumb.append(el("img",{src:"/universe/studio-front/"+item.art,alt:"",width:"96",height:"54",loading:"lazy",decoding:"async"}),el("span",{},item.title));
+    thumb.append(el("img",{src:item.art,alt:"",width:"96",height:"54",loading:"lazy",decoding:"async"}),el("span",{},item.title));
     strip.append(thumb); thumbs.push(thumb);
   }
   const previous = el("button",{type:"button",class:"wah-nav","aria-label":"Previous featured title"},"‹");

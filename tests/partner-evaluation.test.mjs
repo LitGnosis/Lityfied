@@ -6,9 +6,9 @@ const page=read('public/corporate/partner-evaluation.html');
 const invest=read('public/universe/invest.html');
 test('dated inventory counts match the reviewed public catalog, not finance or audience metrics',()=>{
  const watch=read('public/universe/tv.html');
- assert.ok((watch.match(/data-screening-id="/g)||[]).length>=13);
- assert.match(page,/13\+<\/strong><span>Screening listings/);
- assert.match(invest,/13\+<\/strong><span>Public screening listings/);
+ assert.ok((watch.match(/data-screening-id="/g)||[]).length===3);
+ assert.match(page,/3<\/strong><span>Reviewed HD open-catalog screenings/);
+ assert.match(invest,/3<\/strong><span>Reviewed HD open-catalog screenings/);
  assert.match(read('public/corporate/gaming.html'),/Five playable titles/);
  assert.match(read('public/commercial-studio.html'),/Watch six original commercial concepts/);
  assert.match(page,/Portfolio inventory · not audience or sales/);
