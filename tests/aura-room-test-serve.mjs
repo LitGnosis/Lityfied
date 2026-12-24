@@ -5,8 +5,12 @@ const root='/universe/games/sovereign-aura/',files=new Map([[root+'online/','pub
 createServer(async(req,res)=>{
  try{
  if(req.url==='/api/aura-room'){
-  const delay=Number(process.env.AURA_TEST_DELAY_MS)||0;if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));
-  const r=await api(new Request(origin+req.url,{method:req.method,headers:req.headers,body:Readable.toWeb(req),duplex:'half'}));
+  const routed=new Request(origin+req.url,{method:req.method,headers:req.headers,body:Readable.toWeb(req),duplex:'half'});
+  const data=await routed.clone().json().catch(()=>null);
+  const waiting=['create','join'].includes(data?.action)?Number(process.env.AURA_TEST_OPEN_DELAY_MS)||0:0;
+  const delay=waiting||Number(process.env.AURA_TEST_DELAY_MS)||0;
+  if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));
+  const r=await api(routed);
   res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));return
  }
  const f=files.get(req.url);if(!f){res.writeHead(404);res.end();return}
@@ -14,4 +18,5 @@ createServer(async(req,res)=>{
  res.end(await readFile(f))
  }catch{res.writeHead(500);res.end()}
 }).listen(19191,'127.0.0.1')
+
 

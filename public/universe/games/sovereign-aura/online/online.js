@@ -1,12 +1,15 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d',{alpha:false}),keys=new Set();
- const W=960,H=640;let room='',token='',seq=0,active=false,loopId=0,inflightToken='',errors=0,dodge=false,pointer=null,joy={x:0,y:0},state=null,previous=null,received=0,roundTrip=0;
+ const W=960,H=640;let room='',token='',seq=0,active=false,loopId=0,inflightToken='',errors=0,dodge=false,pointer=null,joy={x:0,y:0},state=null,previous=null,received=0,roundTrip=0,opening=false;
  function status(text){$('status').textContent=text}
  function lobby(text){$('lobbyStatus').textContent=text}
  async function request(body,auth=''){
   const headers={'Content-Type':'application/json'};if(auth)headers.Authorization='Bearer '+auth;
-  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),3000);
+  // Opening an invitation can tolerate a slower connection. Keep active poll
+  // and leave deadlines unchanged: this is not a promise of low match latency.
+  const wait=body.action==='create'||body.action==='join'?12000:3000;
+  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),wait);
   try{
    const r=await fetch('/api/aura-room',{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal});
    const result=await r.json();if(!r.ok){const e=new Error(typeof result.error==='string'?result.error:'Room unavailable.');e.status=r.status;throw e}
@@ -16,14 +19,19 @@
  function buttons(disabled){$('create').disabled=disabled;$('joinForm').querySelector('button').disabled=disabled}
  function clearInput(){keys.clear();dodge=false;pointer=null;joy={x:0,y:0};$('knob').style.transform='translate(0px,0px)'}
  async function open(action,code){
-  buttons(true);lobby('Checking the invitation service…');
+  if(opening||active)return;
+  opening=true;buttons(true);lobby('Checking the invitation service…');
+  const patience=setTimeout(()=>lobby(action==='create'?'Still creating your private room. Please wait…':'Still joining your friend’s room. Please wait…'),3000);
   try{
    const r=await request(action==='create'?{action}:{action,room:code});
    room=r.room;token=r.token;state=r.state;seq=0;errors=0;active=true;previous=null;received=performance.now();roundTrip=0;
    $('lobby').hidden=true;$('match').hidden=false;$('inviteBox').hidden=action!=='create';$('invite').value=action==='create'?room:'';
    canvas.focus({preventScroll:true});update();schedule()
-  }catch(e){lobby(e.message||'Invitation service unavailable.')}
-  finally{buttons(false)}
+  }catch(e){
+   if(e.name==='AbortError')lobby(action==='create'?'Room creation timed out. No automatic retry. If a room was opened without a code reaching you, it will expire; try again manually.':'Joining timed out. No automatic retry. Ask your friend for a fresh invitation if the original is no longer available.');
+   else lobby(e.message||'Invitation service unavailable.');
+  }
+  finally{clearTimeout(patience);opening=false;buttons(false)}
  }
  $('create').addEventListener('click',()=>open('create'));
  $('joinForm').addEventListener('submit',e=>{e.preventDefault();const code=$('joinCode').value.trim();if(!/^[A-Za-z0-9_-]{24}$/.test(code)){lobby('Enter the full invitation code.');return}open('join',code)});
@@ -102,4 +110,5 @@ function background(){ctx.drawImage(arenaArt,0,0)}
  }
  requestAnimationFrame(paint);
 })();
+
 
