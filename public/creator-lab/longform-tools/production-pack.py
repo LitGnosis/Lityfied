@@ -145,9 +145,9 @@ def make_pack(source,dest,style):
             a,b=s['start_frame'],s['end_frame']
             w.writerow([csv_safe(v) for v in (s['id'],a,b,timing(a),timing(b),b-a,s['action'],s['camera'],s.get('image','PROXY CARD'))])
     if plan['acts']:
-        assembly={'schema':'lityfied-longform/v1','width':1920,'height':1080,'fps':24,'acts':[]}
+        assembly={'schema':'lityfied-longform/v1','width':1920,'height':1080,'fps':24,'expected_total_frames':plan['duration_frames'],'acts':[]}
         if plan['duration_frames']%FPS==0: assembly['expected_total_seconds']=plan['duration_frames']//FPS
-        byid={s['id']:s for s in plan['shots']}
+        byid={s['id']:s for s in plan['shots']}; edits=[]
         with (dest/'expected-assembly-clips.csv').open('w',newline='',encoding='utf-8') as f:
             w=csv.writer(f);w.writerow(('expected_relative_path','source_shot_id','exact_duration_frames','status'))
             for i,act in enumerate(plan['acts'],1):
@@ -155,12 +155,25 @@ def make_pack(source,dest,style):
                 for j,sid in enumerate(act['shotIds'],1):
                     name=f'{aid}/shot-{j:04d}.mp4'
                     shot=byid[sid]
-                    clip={'file':name};frames=shot['end_frame']-shot['start_frame']
+                    frames=shot['end_frame']-shot['start_frame'];clip={'file':name,'expected_frames':frames}
                     if frames%FPS==0: clip['expected_seconds']=frames//FPS
                     clips.append(clip)
+                    edits.append((name,shot['start_frame'],frames))
                     w.writerow([name,csv_safe(sid),shot['end_frame']-shot['start_frame'],'NOT RENDERED'])
                 assembly['acts'].append({'id':aid,'clips':clips})
         (dest/'assembly-template.json').write_text(json.dumps(assembly,indent=2),'utf-8')
+        # CMX 3600-style 24 fps cut-only EDL: source names are planned paths,
+        # record code starts at 01h00m00s; no fabricated media, motion or dubbing.
+        # Chunk at 999 events to stay within conventional EDL event numbering.
+        for offset in range(0,len(edits),999):
+            lines=['TITLE: LITYFIED PLANNED CUT '+str(offset//999+1),'FCM: NON-DROP FRAME','']
+            for index,(name,start,duration) in enumerate(edits[offset:offset+999],1):
+                reel=f'{offset+index:08d}'
+                rec=FPS*3600+start
+                lines.append(f'{index:03d}  {reel} V     C        {timing(0)} {timing(duration)} {timing(rec)} {timing(rec+duration)}')
+                lines.append('* FROM CLIP NAME: '+name)
+                lines.append('')
+            (dest/f'planned-cut-{offset//999+1:03d}.edl').write_text('\n'.join(lines),'ascii')
     status={}
     for lang in LANGS:
         cues=[c for s in plan['shots'] for c in s['captions'].get(lang,[])]
@@ -175,3 +188,4 @@ if __name__=='__main__':
     a=ap.parse_args()
     try: p=make_pack(a.manifest,a.output,a.style); print(f"Prepared {len(p['shots'])} shots, {p['duration_frames']} frames")
     except (ValueError,OSError,KeyError,TypeError,ArithmeticError,wave.Error) as e: ap.exit(2,f'Validation failed: {e}\n')
+

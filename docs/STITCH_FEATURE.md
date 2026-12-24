@@ -6,7 +6,7 @@ This is an owner-local **assembly and finishing tool**, not an automatic movie g
 Python 3.11+, FFmpeg/FFprobe with libx264 and AAC, ordinary local storage. No Python packages, new hosting, paid model, credit or external API. Run on your computer, not the production Render web service. Large projects can take substantial local compute and disk space; free software does not guarantee a particular render speed or film quality.
 
 1. Put your actual video shots inside one private input folder, with names matching the storyboard's assembly manifest.
-2. Save a JSON manifest like the following. Each listed item is a real clip, not an image, placeholder, URL or prompt. Order is literal and repeats must be listed explicitly. Optional expected_seconds on each clip and expected_total_seconds at top level must be positive finite JSON numbers aligned to full frames at the selected FPS. If the probed normalized frame count differs, the tool rejects the plan before output. No automatic stretching or trimming to a planned duration.
+2. Save a JSON manifest like the following. Each listed item is a real clip, not an image, placeholder, URL or prompt. Order is literal and repeats must be listed explicitly. Optional expected_frames on each clip and expected_total_frames at top level must be positive integers and are preferred for fractional-second cuts. Legacy expected_seconds and expected_total_seconds remain supported and must be positive finite JSON numbers aligned to full frames at the selected FPS. If both representations are supplied, they must agree. If the probed normalized frame count differs, the tool rejects the plan before output. No automatic stretching or trimming to a planned duration.
 
 ```json
 {
@@ -41,6 +41,8 @@ python3 stitch-feature.py film-manifest.json \
   --output "/private/film-review" --threads 2
 ```
 
+For a fast non-rendering inventory, run `python3 stitch-feature.py film-manifest.json --input-root /private/rendered-shots --preflight`. It probes and hashes each unique planned clip, validates exact timing, lists shots with no source audio, and reports a lower bound for normalized PCM storage. No output directory or files are created; this is not a decode, loudness or artistic review. A full assembly then validates every normalized source and output via FFmpeg.
+
 Add `--act-masters` from the start if you also want one verified H.264/AAC review MP4 per act. This uses additional local disk and processing. Do not toggle that option within an existing output folder because it is part of the manifest identity.
 
 ## What successfully assembled media contains
@@ -59,3 +61,4 @@ The user owns artistic quality decisions. Verify cut continuity, soundtrack, voi
 Rerun the identical command in the same output directory to reuse checksum-verified shot masters, act outputs and final media. Source hashes, ordered act/clip structure and profile must match; a changed source/manifest/tool version requires a new output directory. A changed/corrupt receipt or media blocks reuse rather than overwriting. The script does not overwrite an existing unreceipted master. Keep review files private and backed up.
 
 A normal stop leaves valid completed clips available for restart. A machine crash may leave `.assembly.lock` and hidden partial temporary files. After confirming no assembly process is active, the owner may remove the stale lock and rerun. Never delete a real or unrecognized master merely to restart. If there is an incomplete media/receipt pair, preserve it for review and choose a new private output folder. Outputs are owner-only and never added to Git.
+

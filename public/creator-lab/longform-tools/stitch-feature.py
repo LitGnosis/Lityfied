@@ -188,6 +188,16 @@ def expected_frames(value,fps,label):
     require(units.denominator==1,f"{label} must align to a complete frame at {fps} fps; use a whole-frame duration.")
     return int(units)
 
+def frame_count(value,label):
+    require(type(value) is int and value>0 and value<=MAX_SECONDS*30, f"{label} must be a positive integer frame count.")
+    return value
+
+def planned_frames(obj,frame_key,seconds_key,fps,label):
+    exact=frame_count(obj[frame_key],label+" frames") if frame_key in obj else None
+    sec=expected_frames(obj[seconds_key],fps,label+" seconds") if seconds_key in obj else None
+    require(exact is None or sec is None or exact==sec, f"{label}: planned frame and second counts disagree.")
+    return exact if exact is not None else sec
+
 def plan_manifest(manifest,root,tool_id):
     require(isinstance(manifest,dict) and manifest.get("schema")==SCHEMA,"Unsupported longform manifest schema.")
     width=manifest.get("width");height=manifest.get("height");fps=manifest.get("fps")
@@ -202,42 +212,54 @@ def plan_manifest(manifest,root,tool_id):
         identifiers.add(aid);clips=act.get("clips");require(isinstance(clips,list) and clips,"Acts must have at least one clip.")
         expanded=[]
         for row in clips:
-            require(isinstance(row,dict) and "file" in row and set(row)<= {"file","expected_seconds"},"Each clip needs a relative 'file' and optional 'expected_seconds'. List repeated clips explicitly.")
+            require(isinstance(row,dict) and "file" in row and set(row)<= {"file","expected_seconds","expected_frames"},"Each clip needs a relative 'file' and optional 'expected_frames' and/or 'expected_seconds'. List repeated clips explicitly.")
             name=row["file"];file=source_file(root,name)
             if file not in source_cache:
                 metadata=inspect_source(file,fps);source_hash=sha(file)
                 key=digest({"source_sha256":source_hash,"profile":profile})
                 source_cache[file]={"key":key,"source_sha256":source_hash,"file":name,**metadata}
             item=source_cache[file];entry={**item,"file":name}
-            if "expected_seconds" in row:
-                planned=expected_frames(row["expected_seconds"],fps,"Clip expected_seconds")
+            planned=planned_frames(row,"expected_frames","expected_seconds",fps,"Clip duration")
+            if planned is not None:
                 require(planned==item["frames"],f"Act {aid} clip {count+1}: planned {planned} frames but probed {item['frames']} normalized frames.")
                 entry["expected_frames"]=planned
             expanded.append(entry);total+=item["frames"];count+=1
             require(count<=MAX_CLIPS and total<=MAX_SECONDS*fps,"Assembly exceeds 6000 clips or four hours.")
         plan.append({"id":aid,"clips":expanded,"frames":sum(c["frames"] for c in expanded)})
-    planned_total=None
-    if "expected_total_seconds" in manifest:
-        planned_total=expected_frames(manifest["expected_total_seconds"],fps,"expected_total_seconds")
+    planned_total=planned_frames(manifest,"expected_total_frames","expected_total_seconds",fps,"Total duration")
+    if planned_total is not None:
         require(planned_total==total,f"Planned total {planned_total} frames but probed {total} normalized frames.")
     return profile,plan,total,planned_total
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("manifest",type=Path);parser.add_argument("--input-root",required=True,type=Path);parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("manifest",type=Path);parser.add_argument("--input-root",required=True,type=Path);parser.add_argument("--output",type=Path);parser.add_argument("--preflight",action="store_true",help="Probe and hash every planned input; report exact readiness without creating output or rendering.")
     parser.add_argument("--threads",type=int,default=2);parser.add_argument("--act-masters",action="store_true",help="Also create independently verified review MP4 per act.")
     args=parser.parse_args(argv);require(1<=args.threads<=4,"Choose 1–4 encoder threads.")
     os.umask(0o077)
     for command in ("ffmpeg","ffprobe"):
         require(shutil.which(command),f"{command} required.")
     root=args.input_root.absolute();require(root.resolve()==root and root.is_dir(),"Choose a real private input root without symlinks.")
-    out=args.output.absolute()
-    require(not root.is_relative_to(out) and not out.is_relative_to(root),"Input and output must be separate non-overlapping directories.")
+    require(args.preflight or args.output is not None,"--output is required unless --preflight is selected.")
+    out=args.output.absolute() if args.output else None
+    if out is not None:
+        require(not root.is_relative_to(out) and not out.is_relative_to(root),"Input and output must be separate non-overlapping directories.")
     # Manifest is owner-local; never allow its content to name arbitrary absolute outputs.
     manifest=json_file(args.manifest.absolute());tool_id=digest({"script":sha(Path(__file__)),"ffmpeg":execute(["ffmpeg","-version"],capture=True).splitlines()[0]})
     profile,acts,total,planned_total=plan_manifest(manifest,root,tool_id)
     identity=digest({"profile":profile,"acts":acts,"act_masters":args.act_masters,"expected_total_frames":planned_total})
     print(f"PLAN {len(acts)} acts, {sum(len(a['clips']) for a in acts)} clips, {total/profile['fps']:.3f}s. Private review only; no upload.",flush=True)
+    if args.preflight:
+        # Cache deduplicates clips by content. This is a PCM-only lower bound, not a
+        # disk estimate for the encoded video or final deliverables.
+        unique={c["key"]:c for act in acts for c in act["clips"]}
+        pcm_bytes=sum(c["frames"]*(48000//profile["fps"])*4 for c in unique.values())
+        no_audio=sum(1 for a in acts for c in a["clips"] if c["audio_index"] is None)
+        print(f"PREFLIGHT: {len(unique)} unique inputs, {no_audio} shot references without source audio, minimum normalized PCM bytes {pcm_bytes}. Encoded video and final masters require extra disk; source decode and artistic quality are not verified by this probe.")
+        for act in acts:
+            print(f"READY INPUTS {act['id']}: {len(act['clips'])} clips / {act['frames']} frames")
+        print("No output created. Run without --preflight to normalize, decode and assemble.")
+        return 0
     out=private_directory(out);lock=out/".assembly.lock"
     fd=os.open(lock,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     try:
@@ -275,3 +297,4 @@ if __name__=="__main__":
         raise SystemExit(main())
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
         print("Assembly stopped safely: "+str(e),file=sys.stderr);raise SystemExit(2)
+
