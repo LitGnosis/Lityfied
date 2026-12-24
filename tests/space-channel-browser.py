@@ -44,9 +44,13 @@ try:
    video=page.locator('video');meta=video.evaluate('v=>({w:v.videoWidth,h:v.videoHeight,duration:v.duration,time:v.currentTime,cross:v.crossOrigin,tracks:v.textTracks.length})')
    assert meta['w']==1920 and meta['h']==1080 and abs(meta['duration']-639.572)<.1 and meta['cross']=='anonymous' and not meta['tracks'],meta
    assert any(u==SRC and not h.get('referer') and not h.get('cookie') for u,h in req),[(u.split('?')[0],sorted(h.keys()),bool(h.get('referer')),bool(h.get('cookie'))) for u,h in req if u.startswith(NASA)]
-   assert page.locator('audio').evaluate('a=>!a.hasAttribute("src")&&a.paused')
+   assert page.locator('#channel-audio').evaluate('a=>!a.hasAttribute("src")&&a.paused')
+   music=page.locator('.visual-soundtrack');expect(music).to_be_visible();expect(music).to_contain_text('Première Arabesque')
+   if music.get_by_role('button',name='Play music',exact=True).is_visible():music.get_by_role('button',name='Play music',exact=True).click()
+   page.wait_for_function("()=>{const a=document.querySelector('.visual-soundtrack audio');return !a.paused&&a.currentTime>0}",timeout=15000)
    page.locator('#channel-prime').click();assert video.evaluate('v=>v.paused&&!v.hasAttribute("src")&&!v.hasAttribute("crossorigin")')
    assert page.locator('#space-credit').is_hidden()
+   assert page.locator('audio').evaluate_all('players=>players.every(a=>!a.hasAttribute("src")&&a.paused)')
    assert not errors,errors
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    print('PASS', 'mobile emulated' if mobile else 'desktop',meta,flush=True);context.close()
