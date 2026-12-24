@@ -1,0 +1,11 @@
+# 2D Arcade controls: release verification
+Three existing original games, no new dependencies or network services. Canvas/DOM remain appropriate for these small games; a Phaser rewrite would add complexity and risk an existing working catalog.
+
+- Tower of Illusions: 20 existing levels verified with fixed 120Hz core stepping; bounded 100ms coyote and 130ms input-buffer windows; brief keyboard/touch events latch until simulation ticks; unchanged default stage geometry and collisions; four chapter lighting palettes, pulse meter, small reduced-motion-aware atmospheric detail. Desktop/mobile-emulated Chromium quick taps, movement, pause, resume, restart, pulse and sound toggle tested.
+- Boundary Blitz: three rival patterns, three real response windows (9/6/4.5 seconds initially, then progressively shorter), same-rival retry and next-rival restart. All retain 90s total; game advances wall time before input instead of accepting stale windows. No new music/voice or AI inference. Existing deterministic fictional opponent. Seven correct counters to victory in relaxed mode in desktop keyboard and mobile touch browser tests.
+- Lantern Valley Light-Weaver: all 25 unique solvable gardens verified; optional on-demand hint highlights a valid mirror/prism on canonical solution path and Undo reverses an actual turn, including the last move after completion. Memory-only progress. All 25 solved via actual keyboard/touch UI in both desktop and mobile-emulated Chromium with undo test per level. Only three same-origin files requested (HTML, CSS, JS). No external or adult links, trackers, account, storage, cookies, ads, payment or new dependencies.
+- Measured Tower canvas draws during 1.5s in this local headless Chromium environment: 60/s desktop viewport 1280x900 and 60/s mobile touchscreen-emulated 390x844. This is not physical-device or universal frame-rate proof. Mobile Safari and constrained hardware not tested.
+
+Tests:
+`node --test tests/tower.test.mjs tests/boundary-duel.test.mjs tests/arcade-2d-controls.test.mjs` (12 tests);
+`CHROMIUM=/path/to/chromium python tests/arcade-2d-browser.py` (Playwright required); existing tower browser smoke also run, with strict same-origin script/style and no connect. Browser smoke serves repository static assets locally and does not contact production. No spending or deployment.

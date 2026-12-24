@@ -14,20 +14,21 @@ export const CARDS=Object.freeze({
  redirect:{label:'Redirect',icon:'⇄',cost:2,match:'interrupt',line:'Let’s finish the agreed topic before changing direction.',desc:'Counters interruption. Return to the original topic.'},
  reset:{label:'Ground & reset',icon:'✦',cost:0,match:null,line:'I would like a moment to compose my thoughts.',desc:'Recover 4 energy; reduces incoming pressure. No shield damage.'}
 });
-const PATTERNS=[
+export const PATTERNS=[
  {name:'The Deadline Broker',title:'Urgency specialist',sequence:['rush','scope','guilt','rush','interrupt','scope','rush','guilt','interrupt']},
  {name:'The Favor Collector',title:'Obligation specialist',sequence:['guilt','interrupt','scope','guilt','rush','interrupt','guilt','scope','rush']},
  {name:'The Conversation Hijacker',title:'Attention specialist',sequence:['interrupt','scope','rush','guilt','interrupt','rush','scope','interrupt','guilt']}
 ];
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-export function createDuel(seed=0){
+export const MODES=Object.freeze({relaxed:9,standard:6,expert:4.5});
+export function createDuel(seed=0,mode='standard'){
   const opponent=PATTERNS[((Math.trunc(seed)%PATTERNS.length)+PATTERNS.length)%PATTERNS.length];
-  return {phase:'ready',stage:'none',elapsed:0,limit:DUEL_SECONDS,round:0,composure:100,shield:150,energy:9,score:0,streak:0,best:0,counters:0,misses:0,remaining:0,attack:null,lastCard:null,cooldowns:{},opponent,history:[],message:'Choose Begin duel. Match cards to the incoming tactic before its response window closes.',result:null};
+  return {mode:Object.hasOwn(MODES,mode)?mode:'standard',phase:'ready',stage:'none',elapsed:0,limit:DUEL_SECONDS,round:0,composure:100,shield:150,energy:9,score:0,streak:0,best:0,counters:0,misses:0,remaining:0,attack:null,lastCard:null,cooldowns:{},opponent,history:[],message:'Choose Begin duel. Match cards to the incoming tactic before its response window closes.',result:null};
 }
 function addHistory(s,text){s.message=text;s.history.unshift(text);s.history=s.history.slice(0,5);}
 function incoming(s){
   s.round++;s.stage='incoming';s.attack=s.opponent.sequence[(s.round-1)%s.opponent.sequence.length];
-  s.remaining=Math.max(3.6,6.0-(s.round-1)*.22);
+  s.remaining=Math.max(s.mode==='relaxed'?6:s.mode==='expert'?2.5:3.6,MODES[s.mode]-(s.round-1)*.22);
   s.energy=Math.min(10,s.energy+(s.round===1?0:2));
   // Last-used cards rest for one complete response window.
   for(const key of Object.keys(s.cooldowns))if(s.cooldowns[key]<s.round)delete s.cooldowns[key];
@@ -86,3 +87,4 @@ export function advanceDuel(s,seconds){
  }
  return true;
 }
+

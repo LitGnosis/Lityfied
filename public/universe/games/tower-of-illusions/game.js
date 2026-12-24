@@ -1,27 +1,28 @@
 import {WIDTH,HEIGHT,COUNT,DT,create,reset,next,reveal,step} from './game-core.js';
-const get=id=>document.getElementById(id),cv=get('game'),ctx=cv.getContext('2d'),s=create(),held={left:false,right:false,jump:false,pulse:false};let last=0,acc=0,muted=true,audio=null,lastStatus='',lastDeaths=0,lastPulse=0;
+const get=id=>document.getElementById(id),cv=get('game'),ctx=cv.getContext('2d'),s=create(),held={left:false,right:false,jump:false,pulse:false};const tapped={jump:false,pulse:false};let last=0,acc=0,muted=true,audio=null,lastStatus='',lastDeaths=0,lastPulse=0;
 function sound(freq,len=.12,type='sine'){if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len);}catch{}}
-function clear(){for(const k of Object.keys(held))held[k]=false;document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('active'));}
+function clear(){for(const k of Object.keys(held))held[k]=false;for(const k of Object.keys(tapped))tapped[k]=false;document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('active'));}
 function action(){if(s.status==='ready'){s.status='playing';sound(440)}else if(s.status==='paused')s.status='playing';else if(s.status==='won'){next(s);sound(660)}else if(s.status==='complete'){Object.assign(s,create());s.status='playing'}clear();hud()}
 function pause(){if(s.status==='playing'){s.status='paused';clear()}else if(s.status==='paused')s.status='playing';hud()}
 function restart(){reset(s);clear();sound(180);hud()}
 const keys={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'jump',w:'jump',' ':'jump',e:'pulse',Shift:'pulse'};
-window.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;const key=e.key.length===1?e.key.toLowerCase():e.key,control=keys[key];if(control){if(e.target instanceof HTMLButtonElement&&(key===' '||key==='Enter'))return;e.preventDefault();held[control]=true;}else if(key==='p'&&!e.repeat)pause();else if(key==='r'&&!e.repeat)restart()});
+window.addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;const key=e.key.length===1?e.key.toLowerCase():e.key,control=keys[key];if(control){if(e.target instanceof HTMLButtonElement&&(key===' '||key==='Enter'))return;e.preventDefault();held[control]=true;if(!e.repeat&&control in tapped)tapped[control]=true;}else if(key==='p'&&!e.repeat)pause();else if(key==='r'&&!e.repeat)restart()});
 window.addEventListener('keyup',e=>{const c=keys[e.key.length===1?e.key.toLowerCase():e.key];if(c)held[c]=false});
-document.querySelectorAll('[data-control]').forEach(b=>{const k=b.dataset.control;const end=()=>{held[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=true;b.classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,end)});
+document.querySelectorAll('[data-control]').forEach(b=>{const k=b.dataset.control;const end=()=>{held[k]=false;b.classList.remove('active')};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=true;if(k in tapped)tapped[k]=true;b.classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,end)});
 window.addEventListener('blur',()=>{clear();if(s.status==='playing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(s.status==='playing')pause()}});
 get('action').onclick=action;get('pause').onclick=pause;get('restart').onclick=restart;get('mute').onclick=()=>{muted=!muted;get('mute').textContent=muted?'Sound off':'Sound on';get('mute').setAttribute('aria-pressed',String(muted));if(!muted)sound(523)};
-function hud(){get('level').textContent='LEVEL '+String(s.level.n).padStart(2,'0')+' / '+COUNT;get('deaths').textContent='RETRIES '+s.deaths;get('pulseState').textContent=s.pulse>0?'PULSE '+s.pulse.toFixed(1)+'s':s.cooldown>0?'CHARGING':'PULSE READY';
+function set(id,v){const el=get(id);if(el.textContent!==v)el.textContent=v;}
+function hud(){set('level','LEVEL '+String(s.level.n).padStart(2,'0')+' / '+COUNT);set('deaths','RETRIES '+s.deaths);set('pulseState',s.pulse>0?'PULSE '+s.pulse.toFixed(1)+'s':s.cooldown>0?'CHARGING':'PULSE READY');
  if(lastStatus===s.status)return;lastStatus=s.status;const msg=get('message'),title=get('messageTitle'),text=get('messageText'),btn=get('action');msg.hidden=s.status==='playing';
  if(s.status==='ready'){title.textContent='The tower awaits';text.textContent='Twenty original levels. Hidden bridges are solid only while illuminated. False ledges never hold you.';btn.textContent='Begin climb'}
  if(s.status==='paused'){title.textContent='Paused';text.textContent='Take a breath. Your position is preserved.';btn.textContent='Resume'}
  if(s.status==='won'){title.textContent='Gate unlocked';text.textContent='Level '+s.level.n+' completed.';btn.textContent=s.level.n===COUNT?'See completion':'Next level'}
  if(s.status==='complete'){title.textContent='Tower illuminated';text.textContent='All twenty levels completed in this session. Retries: '+s.deaths+'.';btn.textContent='New climb'}
- get('status').textContent=title.textContent;get('pause').textContent=s.status==='paused'?'Resume':'Pause';}
+ get('status').textContent=s.status==='playing'?'Climb to the illuminated gate.':title.textContent;get('pause').textContent=s.status==='paused'?'Resume':'Pause';}
 const art=document.createElement('canvas');art.width=WIDTH;art.height=HEIGHT;const painter=art.getContext('2d');let artLevel=-1;
 function templeArt(n){
  if(artLevel===n)return;artLevel=n;
- const g=painter.createLinearGradient(0,0,WIDTH,HEIGHT);g.addColorStop(0,'#10072c');g.addColorStop(.45,'#1d1a42');g.addColorStop(1,'#200d31');painter.fillStyle=g;painter.fillRect(0,0,WIDTH,HEIGHT);
+ const colors=[['#10072c','#1d1a42','#200d31'],['#071e31','#214055','#102945'],['#1c102a','#462747','#38213c'],['#1b1530','#483a45','#241b3a']][Math.floor((n-1)/5)];const g=painter.createLinearGradient(0,0,WIDTH,HEIGHT);g.addColorStop(0,colors[0]);g.addColorStop(.45,colors[1]);g.addColorStop(1,colors[2]);painter.fillStyle=g;painter.fillRect(0,0,WIDTH,HEIGHT);
  const moon=painter.createRadialGradient(760,130,12,760,130,320);moon.addColorStop(0,'#c0a5d766');moon.addColorStop(.35,'#866bc43d');moon.addColorStop(1,'#00000000');painter.fillStyle=moon;painter.fillRect(0,0,WIDTH,HEIGHT);
  painter.fillStyle='#ded5f7';painter.beginPath();painter.arc(760,130,48,0,Math.PI*2);painter.fill();painter.fillStyle='#9686bb';painter.beginPath();painter.arc(748,119,42,0,Math.PI*2);painter.fill();
  for(let i=0;i<95;i++){painter.fillStyle=i%13===0?'#ffe0a4a0':'#c7c2ff50';painter.fillRect((i*131.3)%WIDTH,(i*41.2)%HEIGHT,i%13===0?2:1,1)}
@@ -31,7 +32,11 @@ function templeArt(n){
  for(let i=0;i<15;i++){const x=(i*159+n*13)%WIDTH,y=70+(i*47)%420;painter.fillStyle='#d7b27a50';painter.beginPath();painter.arc(x,y,1.6,0,Math.PI*2);painter.fill()}
 }
 function draw(){const n=s.level.n;templeArt(n);ctx.drawImage(art,0,0);
- ctx.fillStyle='#dbc6ff';ctx.font='bold 19px system-ui';ctx.fillText('CHAPTER '+s.level.chapter+' · '+s.level.name.toUpperCase(),24,34);ctx.fillStyle='#e7bd73';ctx.font='14px system-ui';ctx.fillText('✦ Reveal the hidden bridge before you jump',24,56);
+ // Moving luminous motes give the scene depth without per-frame asset fetches.
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(let i=0;i<18;i++){const x=(i*137+s.time*(8+i%4))%WIDTH,y=70+(i*73)%415+Math.sin(s.time*.55+i)*12;ctx.fillStyle=i%4===0?'#ffd99590':'#beafff60';ctx.fillRect(x,y,i%4===0?2:1,i%4===0?2:1);}
+ }
+ ctx.fillStyle='#dbc6ff';ctx.font='bold 19px system-ui';ctx.fillText('CHAPTER '+s.level.chapter+' · '+s.level.name.toUpperCase(),24,34);ctx.fillStyle='#e7bd73';ctx.font='14px system-ui';ctx.fillText('✦ Reveal the hidden bridge before you jump',24,56);ctx.fillStyle='#21172f';ctx.fillRect(24,65,144,5);ctx.fillStyle=s.pulse>0?'#77fbd7':'#e7bd73';ctx.fillRect(24,65,144*(s.pulse>0?s.pulse/s.level.pulseTime:Math.max(0,1-s.cooldown/.75)),5);
  for(const q of s.level.platforms){if(q.kind==='hidden'&&s.pulse<=0){ctx.strokeStyle='#74589345';ctx.setLineDash([7,7]);ctx.strokeRect(q.x,q.y,q.w,q.h);ctx.setLineDash([]);continue}if(q.kind==='false'){ctx.strokeStyle=s.pulse>0?'#ff737b':'#a894d3';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.strokeRect(q.x,q.y,q.w,q.h);ctx.setLineDash([]);if(s.pulse>0){ctx.fillStyle='#ff8a8a';ctx.font='bold 16px system-ui';ctx.fillText('×',q.x+q.w/2-4,q.y-5)}continue}
   const stone=ctx.createLinearGradient(0,q.y,0,q.y+q.h);stone.addColorStop(0,q.kind==='hidden'?'#5ddbc8':'#9a6f9a');stone.addColorStop(.3,q.kind==='hidden'?'#286b7a':'#5c416f');stone.addColorStop(1,q.kind==='hidden'?'#143b56':'#29243f');ctx.fillStyle=stone;ctx.fillRect(q.x,q.y,q.w,q.h);ctx.fillStyle=q.kind==='hidden'?'#b6fff1':'#f5c98d';ctx.fillRect(q.x,q.y,q.w,3);ctx.strokeStyle='#c8adf14a';ctx.strokeRect(q.x,q.y,q.w,q.h);for(let x=q.x+18;x<q.x+q.w;x+=24){ctx.strokeStyle='#261d3c90';ctx.beginPath();ctx.moveTo(x,q.y+4);ctx.lineTo(x,q.y+q.h);ctx.stroke()}}
  for(const q of s.level.spikes){ctx.fillStyle='#ff637f';ctx.beginPath();ctx.moveTo(q.x,q.y+q.h);ctx.lineTo(q.x+q.w/2,q.y);ctx.lineTo(q.x+q.w,q.y+q.h);ctx.fill()}
@@ -43,6 +48,7 @@ function draw(){const n=s.level.n;templeArt(n);ctx.drawImage(art,0,0);
  ctx.fillStyle='#0d102b';ctx.fillRect(-p.w*.26,p.h*.82,p.w*.20,p.h*.18);ctx.fillRect(p.w*.06,p.h*.82,p.w*.22,p.h*.18);
  ctx.fillStyle='#c69a71';ctx.beginPath();ctx.moveTo(-p.w*.46,p.h*.35);ctx.quadraticCurveTo(-p.w*.54,p.h*.02,0,0);ctx.quadraticCurveTo(p.w*.54,p.h*.02,p.w*.48,p.h*.35);ctx.closePath();ctx.fill();
  ctx.fillStyle='#231833';ctx.fillRect(-p.w*.18,p.h*.16,p.w*.5,p.h*.17);ctx.fillStyle='#ffdc95';ctx.fillRect(p.w*.08,p.h*.20,p.w*.16,2);ctx.fillStyle='#ffdc95';ctx.fillRect(-p.w*.38,p.h*.44,p.w*.76,2);ctx.fillStyle='#dec0ff';ctx.fillRect(-p.w*.11,p.h*.47,p.w*.22,p.h*.22);ctx.restore();}
-function loop(ts){const delta=last?Math.min(.1,(ts-last)/1000):0;last=ts;acc+=delta;while(acc>=DT){const ground=s.player.ground;step(s,held,DT);if(ground&&!s.player.ground&&s.player.vy<0)sound(280,.09,'triangle');if(s.deaths!==lastDeaths){lastDeaths=s.deaths;sound(95,.24,'triangle');get('status').textContent='Trap triggered. Restarted level '+s.level.n+'.'}if(s.pulse>lastPulse+.5)sound(710,.15);lastPulse=s.pulse;acc-=DT}draw();hud();requestAnimationFrame(loop)}requestAnimationFrame(loop);hud();
+function loop(ts){const delta=last?Math.min(.1,(ts-last)/1000):0;last=ts;acc+=delta;while(acc>=DT){const ground=s.player.ground;step(s,{...held,jump:held.jump||tapped.jump,pulse:held.pulse||tapped.pulse},DT);tapped.jump=tapped.pulse=false;if(ground&&!s.player.ground&&s.player.vy<0)sound(280,.09,'triangle');if(s.deaths!==lastDeaths){lastDeaths=s.deaths;sound(95,.24,'triangle');get('status').textContent='Trap triggered. Restarted level '+s.level.n+'.'}if(s.pulse>lastPulse+.5)sound(710,.15);lastPulse=s.pulse;acc-=DT}draw();hud();requestAnimationFrame(loop)}requestAnimationFrame(loop);hud();
+
 
 
