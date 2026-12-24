@@ -84,6 +84,12 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
+    // Isolated local creator studio: uploaded assets and exports remain on-device.
+    ...['/watch/studio/create','/universe/anime-studio.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ] })),
     ...['/watch/creators','/watch/studio','/universe/creator-channels.html'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
@@ -307,6 +313,7 @@ const nextConfig: NextConfig = {
     { source: '/watch/kids', destination: '/universe/glowville-lanterns.html' },
     { source: '/watch/live', destination: '/universe/live-guide.html' },
     { source: '/watch/tv', destination: '/universe/tv-mode.html' },
+    { source: '/watch/studio/create', destination: '/universe/anime-studio.html' },
     { source: '/watch/studio', destination: '/universe/creator-channels.html' },
     { source: '/watch/creators', destination: '/universe/creator-channels.html' },
     { source: '/ai-studio', destination: '/ai-studio/index.html' },

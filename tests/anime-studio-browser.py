@@ -51,6 +51,15 @@ with socketserver.ThreadingTCPServer(("127.0.0.1",0),Handler) as server:
             page.wait_for_function("() => document.querySelector('#status').textContent.includes('saved on this device')")
             page.reload();page.wait_for_function("() => document.querySelector('#status').textContent.startsWith('Ready.')")
             assert page.locator("#title").input_value()=="QA scene"
+            assert not page.locator("#autosave").is_checked()
+            page.locator("#autosave").check()
+            page.locator("#title").fill("Auto-saved QA scene")
+            page.locator("#title").blur()
+            page.wait_for_function("() => document.querySelector('#autosave-status').textContent==='Auto-saved on this device.'")
+            page.reload();page.wait_for_function("() => document.querySelector('#status').textContent.startsWith('Ready.')")
+            assert page.locator("#title").input_value()=="Auto-saved QA scene"
+            assert not page.locator("#autosave").is_checked()
+
             assert page.locator("#cast-list button").count()==3
             page.locator("#voices-load").click()
             page.locator("#voice-preview").click()
@@ -60,7 +69,7 @@ with socketserver.ThreadingTCPServer(("127.0.0.1",0),Handler) as server:
             page.get_by_text("Project files & privacy",exact=True).click()
             with page.expect_download() as d:page.locator("#project-download").click()
             draft=pathlib.Path(d.value.path()).read_text()
-            assert json.loads(draft)["title"]=="QA scene"
+            assert json.loads(draft)["title"]=="Auto-saved QA scene"
             page.locator("#play").click()
             page.wait_for_timeout(250)
             assert float(page.locator("#scrub").input_value())>0
