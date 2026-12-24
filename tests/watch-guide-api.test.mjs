@@ -99,7 +99,7 @@ test('space channel uses exact verified silent NASA assets, precise schedule, so
  assert.equal(data.silent,true);
  for(const p of [data.now_playing,...data.up_next]){
   assert.equal(p.source_type,'webm');assert.equal(p.silent,true);assert.equal(p.external_source,true);
-  assert.equal(p.is_kids_safe,false);assert.equal(p.poster_url,null);assert.deepEqual(p.subtitles,[]);
+  assert.equal(p.is_kids_safe,false);assert.match(p.poster_url, /^https:\/\/lityfied\.com\/universe\/open-catalog\/assets\/[a-z0-9-]+\.jpg$/);assert.deepEqual(p.subtitles,[]);
   assert.ok(p.credit.includes('NASA Goddard'));assert.ok(p.source_url.startsWith('https://science.nasa.gov/svs/'));
   assert.equal(p.usage_policy_url,'https://science.nasa.gov/svs/svs-faq/');
  }

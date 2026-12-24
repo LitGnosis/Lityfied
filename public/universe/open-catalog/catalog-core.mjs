@@ -3,7 +3,7 @@ export const SCHEMA='lityfied-open-catalog/v1';
 export const KINDS=Object.freeze({film:'Film',animation:'Animation',education:'Education',documentary:'Documentary',visualization:'Space & science visualization'});
 const hosts=new Set([
  'archive.org','www.archive.org','loc.gov','www.loc.gov','commons.wikimedia.org',
- 'blender.org','www.blender.org','studio.blender.org','cloud.blender.org',
+ 'blender.org','www.blender.org','studio.blender.org','cloud.blender.org','peach.blender.org','durian.blender.org','mango.blender.org','orange.blender.org',
  'nasa.gov','www.nasa.gov','science.nasa.gov','svs.gsfc.nasa.gov','images.nasa.gov',
  'ocw.mit.edu','openstax.org','www.openstax.org','gutenberg.org','www.gutenberg.org'
 ]);
@@ -16,7 +16,7 @@ const NASA_REVIEWED=Object.freeze([
  ['cosmic-cycles-3-earth-as-art','a014319/Cosmic_Cycles-Earth_as_Art_Concert_1080.webm',361.828],
  ['cosmic-cycles-4-the-moon','a014320/MoonCosmicCycles_NoAudioH264.webm',618.133],
  ['cosmic-cycles-7-echoes-of-the-big-bang','a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm',947.012]
-].map(([page,path,seconds])=>Object.freeze({page:'https://science.nasa.gov/svs/'+page+'/',url:nasaPrefix+path,seconds,resolution:'1080p'})));
+].map(([page,path,seconds])=>Object.freeze({page:'https://science.nasa.gov/svs/'+page+'/',url:nasaPrefix+path,seconds,resolution:'1080p'})).concat([Object.freeze({page:'https://svs.gsfc.nasa.gov/4616/',url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm',seconds:208.7,resolution:'1080p'})]));
 
 const rightsStatuses=new Set(['verified-public-domain','verified-licensed']);
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
