@@ -108,9 +108,10 @@ export function mountTheater(doc = globalThis.document, win = globalThis.window)
     return true;
   }
   doc.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const origin = event.target?.closest?.('[data-watch-app-play]');
-    if (!origin || !origin.dataset.watchAppPlay) return;
+    if (event.defaultPrevented || event.button > 0) return;
+    const origin = event.target?.closest?.('a[data-watch-app-play],button[data-watch-app-play]');
+    if (!origin || !origin.dataset.watchAppPlay || origin.disabled) return;
+    if (origin.matches('a') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
     if (open(origin.dataset.watchAppPlay, origin)) event.preventDefault();
   });
   close.addEventListener('click', requestClose);
