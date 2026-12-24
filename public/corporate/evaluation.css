@@ -1,0 +1,67 @@
+/* Investor/partner detail: scoped to the two evaluation pages. */
+.evaluation-page{--bg:#09070e;--panel:#15101f;--line:#3d304b;--gold:#f2cf87}
+.evaluation-page .hero{background:linear-gradient(135deg,#251737,#14101e 64%);padding:clamp(1rem,4vw,3rem)}
+.evaluation-page .evaluation-hero{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);align-items:center;gap:clamp(1rem,4vw,2.5rem)}
+.evaluation-page .evaluation-hero h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;max-width:20ch}
+.evaluation-page .evaluation-hero .actions{gap:.65rem;margin-top:1.25rem}
+.evaluation-page .evaluation-hero figure{margin:0;min-width:0}
+.evaluation-page .evaluation-hero img{width:100%;height:auto;aspect-ratio:16/9;display:block;object-fit:cover;border:1px solid var(--line);border-radius:.65rem}
+.evaluation-page .evaluation-hero figcaption{font-size:.78rem;margin:.45rem 0;color:var(--muted)}
+.evaluation-page .proof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.evaluation-page .proof-stat{background:#1a1326;border:1px solid var(--line);border-radius:.65rem;padding:1rem;min-width:0}
+.evaluation-page .proof-stat strong{font-size:clamp(1.8rem,4vw,2.65rem);display:block;line-height:1;color:var(--gold);font-weight:800}
+.evaluation-page .proof-stat span{display:block;font-weight:750;margin:.5rem 0 .2rem}
+.evaluation-page .proof-stat p{font-size:.86rem;color:var(--muted);margin:0}
+.evaluation-page .evidence-grid{margin-top:1rem}
+.evaluation-page .evidence-grid .tile{gap:.25rem}
+.evaluation-page .evidence-grid img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin-bottom:.55rem;border-radius:.45rem;background:#20182b}
+.evaluation-page .evidence-grid .type{display:block;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;font-weight:800}
+.evaluation-page .evidence-grid .tile>a.button{align-self:flex-start;margin-top:auto}
+.evaluation-page .status{display:inline-flex;align-items:center;gap:.35em;border:1px solid #73623e;color:#f9db9f;border-radius:999px;font-size:.78rem;font-weight:700;padding:.2rem .55rem;line-height:1.3;white-space:normal}
+.evaluation-page .status:before{content:"";width:.45rem;height:.45rem;flex:none;border-radius:50%;background:currentColor}
+.evaluation-page .status.review{border-color:#796785;color:#dacee4}
+.evaluation-page .evaluation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1.2rem;list-style:none;padding:0;margin:.85rem 0}
+.evaluation-page .evaluation-list li{border-bottom:1px solid var(--line);padding:.55rem 0;min-width:0}
+.evaluation-page .evaluation-list strong{display:block;color:var(--ink)}
+.evaluation-page .evidence-table{display:grid;grid-template-columns:1fr;gap:.65rem;margin:1rem 0}
+.evaluation-page .evidence-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1.8fr);gap:.8rem 1rem;padding:1rem;border:1px solid var(--line);background:#171120;border-radius:.7rem}
+.evaluation-page .evidence-row h3{color:var(--gold);font-size:1.07rem;margin:0 0 .45rem}
+.evaluation-page .evidence-row p{margin:.4rem 0;color:var(--muted)}
+.evaluation-page .evidence-row a{display:inline-flex;align-items:center;min-height:44px}
+.evaluation-page .evidence-row .cell-label{display:block;letter-spacing:.07em;font-size:.75rem;text-transform:uppercase;color:var(--gold);font-weight:750}
+.evaluation-page .review-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;list-style:none;margin:1rem 0;padding:0;counter-reset:review}
+.evaluation-page .review-steps li{background:#1a1326;border:1px solid var(--line);padding:1rem;border-radius:.65rem;counter-increment:review}
+.evaluation-page .review-steps li::before{content:"0" counter(review);display:block;color:var(--gold);font-size:.8rem;letter-spacing:.1em;font-weight:850;margin-bottom:.45rem}
+.evaluation-page .review-steps strong{display:block}
+.evaluation-page .review-steps span{font-size:.9rem;color:var(--muted)}
+.evaluation-page .button:focus-visible,.evaluation-page button:focus-visible,.evaluation-page summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.evaluation-page .print-trigger{background:none;cursor:pointer;font:inherit;font-weight:750;line-height:1.4}
+.evaluation-page .page-note{font-size:.86rem;color:var(--muted)}
+.evaluation-page .media-kicker{font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-size:.8rem}
+@media(max-width:62rem){.evaluation-page .evaluation-hero{grid-template-columns:minmax(0,1fr) minmax(0,.78fr)}}
+@media(max-width:44rem){.evaluation-page .evaluation-hero{display:grid;grid-template-columns:1fr}.evaluation-page .proof-grid,.evaluation-page .evaluation-list,.evaluation-page .review-steps{grid-template-columns:1fr}.evaluation-page .evidence-row{grid-template-columns:1fr;gap:.8rem}.evaluation-page .evaluation-hero .actions .button{width:100%}.evaluation-page .proof-stat strong{font-size:2rem}.evaluation-page .evidence-grid{grid-template-columns:1fr}.evaluation-page .topbar nav{max-width:100%;overflow-x:auto}.evaluation-page .actions a{overflow-wrap:anywhere}}
+@media print{
+ .evaluation-page{--ink:#131313;--muted:#333;--gold:#131313;--line:#aaa;background:#fff!important;color:#111!important;line-height:1.34}
+ .evaluation-page .evaluation-hero{grid-template-columns:1fr;padding:.5rem;background:#fff!important}
+ .evaluation-page .evaluation-hero figure,.evaluation-page .print-trigger,.evaluation-page .screen-only,.evaluation-page footer{display:none!important}
+ .evaluation-page .hero,.evaluation-page .tile,.evaluation-page .panel,.evaluation-page .proof-stat,.evaluation-page .evidence-row,.evaluation-page .review-steps li,.evaluation-page .notice{background:#fff!important;border-color:#aaa!important;color:#111!important}
+ .evaluation-page h1{font-size:24pt!important;margin:.2rem 0}.evaluation-page .proof-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .evaluation-page .proof-stat strong,.evaluation-page .proof-stat span,.evaluation-page .evidence-row h3,.evaluation-page .evidence-row .cell-label,.evaluation-page .status,.evaluation-page .label,.evaluation-page .media-kicker,.evaluation-page .review-steps li::before,.evaluation-page .page-note,.evaluation-page .evidence-grid .type{color:#111!important}
+ .evaluation-page .proof-stat p,.evaluation-page .evidence-row p,.evaluation-page .review-steps span{color:#333!important}
+ .evaluation-page .status{border:1px solid #888}.evaluation-page .status:before{display:none}
+ .evaluation-page .evidence-row{break-inside:avoid;grid-template-columns:1fr 2fr 1.8fr}
+ .evaluation-page a{color:#111!important;text-decoration:underline}.evaluation-page .section{margin:.6rem 0}.evaluation-page .panel{margin:.6rem 0}
+}
+.evaluation-page .evaluation-hero .notice{font-size:.9rem;line-height:1.4;margin:.8rem 0;padding:.75rem}
+.evaluation-page .evaluation-hero h1{max-width:23ch;font-size:clamp(2.25rem,4.8vw,3.7rem)}
+.evaluation-page .topbar nav a{font-size:.88rem;font-weight:700;text-decoration:none}
+.evaluation-page .topbar nav a[aria-current]{color:var(--ink);border-bottom:2px solid var(--gold)}
+@media(max-width:44rem){.evaluation-page .topbar nav{width:100%;display:flex;flex-wrap:nowrap;gap:0 .9rem;overflow-x:auto;scrollbar-width:thin}.evaluation-page .topbar nav a{flex:none;white-space:nowrap}}
+@media print{
+ @page{size:letter;margin:.4in}
+ .evaluation-page .evidence-row a{display:inline;min-height:0}
+ .evaluation-page .evidence-row{padding:.6rem;gap:.6rem}
+ .evaluation-page .evidence-row p{margin:.3rem 0}
+ .evaluation-page .proof-stat{padding:.55rem}
+ .evaluation-page .review-steps li,.evaluation-page .evaluation-list li{break-inside:avoid;padding:.55rem}
+}
