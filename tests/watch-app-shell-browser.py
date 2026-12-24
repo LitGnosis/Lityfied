@@ -2,7 +2,7 @@
 import http.server, pathlib, socketserver, threading, os
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent/'public'
-FIXTURE='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/universe/watch-app/shell.css"><script defer src="/universe/screening-filters.js"></script><script defer src="/universe/screening-watchlist.js"></script><script type="module" src="/universe/watch-app/shell.mjs"></script><title>Watch app shell test</title></head><body><header id="watch-app-shell"></header><main><section id="watch-app-hero"><h1>Featured</h1><p>Original animation</p></section><section id="watch-app-rails"><h2>Browse released titles</h2><div id="shelf-originals">Originals</div><div id="shelf-documentaries">Documentaries</div><div id="shelf-essays">Mindset essays</div></section><details id="watch-app-library-details"><summary>Complete library</summary><div id="library-filters" hidden><label for="library-search">Search titles</label><input type="search" id="library-search"><select id="library-category"><option value="">All</option></select><button id="library-clear" type="button">Clear filters</button><p id="library-count"></p></div><div id="screening-cards"><section class="stream-shelf"><article data-screening-id="programming" data-screening-format="motion-comic"><small>motion comic</small><h3><a href="/universe/watch-programming-episode-one.html">The Programming: Episode 01</a></h3></article><article data-screening-id="borrowed" data-screening-format="short"><small>animated short</small><h3><a href="/universe/watch-borrowed-door.html">The Borrowed Door</a></h3></article><article data-screening-id="normal" data-screening-format="documentary"><small>full documentary</small><h3><a href="/universe/who-taught-you-what-counts-as-normal.html">Who Taught You What Counts as Normal?</a></h3></article></section></div></details><section id="watchlist-app" hidden><h2>Watchlist</h2><select id="watchlist-format"><option value="all">All</option></select><ul id="watchlist-picks"></ul><input id="watchlist-remember" type="checkbox"><button id="watchlist-clear">Clear watchlist</button><ul id="watchlist-saved"></ul><p id="watchlist-status"></p></section><details id="watch-app-device"><summary>Device options</summary><section><h2 id="watch-options">Playback settings</h2><input type="checkbox" id="resume-watch"></section></details></main><footer>End</footer></body></html>'''
+FIXTURE='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/universe/watch-app/shell.css"><script defer src="/universe/screening-filters.js"></script><script defer src="/universe/screening-watchlist.js"></script><script type="module" src="/universe/watch-app/shell.mjs"></script><title>Watch app shell test</title></head><body><header id="watch-app-shell"></header><main><section id="watch-app-hero"><h1>Featured</h1><p>Original animation</p></section><section id="watch-app-rails"><h2>Browse released titles</h2><div id="shelf-originals">Originals</div><div id="shelf-documentaries">Documentaries</div><div id="shelf-essays">Mindset essays</div></section><details id="watch-app-library-details"><summary>Complete library</summary><div id="library-filters" hidden><label for="library-search">Search titles</label><input type="search" id="library-search"><select id="library-category"><option value="">All</option></select><button id="library-clear" type="button">Clear filters</button><p id="library-count"></p></div><div id="screening-cards"><section class="stream-shelf"><article data-screening-id="cosmic-cycles-sun" data-screening-format="motion-comic"><small>motion comic</small><h3><a href="/watch/open-catalog#catalog-cosmic-cycles-sun">Cosmic Cycles 1: The Sun</a></h3></article><article data-screening-id="cosmic-cycles-moon" data-screening-format="short"><small>animated short</small><h3><a href="/watch/open-catalog#catalog-cosmic-cycles-moon">Cosmic Cycles 4: The Moon</a></h3></article><article data-screening-id="cosmic-cycles-big-bang" data-screening-format="documentary"><small>full documentary</small><h3><a href="/watch/open-catalog#catalog-cosmic-cycles-big-bang">Cosmic Cycles 7: Echoes of the Big Bang</a></h3></article></section></div></details><section id="watchlist-app" hidden><h2>Watchlist</h2><select id="watchlist-format"><option value="all">All</option></select><ul id="watchlist-picks"></ul><input id="watchlist-remember" type="checkbox"><button id="watchlist-clear">Clear watchlist</button><ul id="watchlist-saved"></ul><p id="watchlist-status"></p></section><details id="watch-app-device"><summary>Device options</summary><section><h2 id="watch-options">Playback settings</h2><input type="checkbox" id="resume-watch"></section></details></main><footer>End</footer></body></html>'''
 class Handler(http.server.SimpleHTTPRequestHandler):
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
  def do_GET(self):
@@ -37,35 +37,35 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    assert page.evaluate("document.activeElement.id")=='watch-app-rails'
    page.get_by_role('button',name='Search',exact=True).click()
    query=page.get_by_role('searchbox',name='Search titles')
-   query.fill('Borrowed')
-   assert page.locator('.watch-app-matches').get_by_role('link',name='The Borrowed Door').is_visible()
+   query.fill('Moon')
+   assert page.locator('.watch-app-matches').get_by_role('link',name='Cosmic Cycles 4: The Moon').is_visible()
    page.get_by_role('button',name='Search library').click()
    page.wait_for_function("() => document.activeElement.id === 'library-search'")
    assert page.locator('#watch-app-library-details').evaluate('(n)=>n.open')
    assert page.locator('#library-count').inner_text()=='1 of 3 titles shown.'
-   assert not page.locator('[data-screening-id=borrowed]').is_hidden()
-   assert page.locator('[data-screening-id=programming]').is_hidden()
+   assert not page.locator('[data-screening-id=cosmic-cycles-moon]').is_hidden()
+   assert page.locator('[data-screening-id=cosmic-cycles-sun]').is_hidden()
    nav.get_by_role('link',name='Watchlist').click()
    assert page.evaluate('document.activeElement.id')=='watchlist-app'
-   page.get_by_role('button',name='Add The Borrowed Door to watchlist').click()
-   assert 'The Borrowed Door' in page.locator('#watchlist-saved').inner_text()
+   page.get_by_role('button',name='Add Cosmic Cycles 4: The Moon to watchlist').click()
+   assert 'Cosmic Cycles 4: The Moon' in page.locator('#watchlist-saved').inner_text()
    assert page.evaluate("localStorage.getItem('lityfied.watchlist.v1')") is None
    nav.get_by_role('button',name='Me',exact=True).click()
    drawer=page.get_by_role('dialog')
-   assert drawer.is_visible() and 'without an account' in drawer.inner_text()
-   drawer.get_by_role('link',name='Playback & privacy settings').click()
-   page.wait_for_function("() => document.activeElement.id==='watch-options'")
-   assert page.locator('#watch-app-device').evaluate('(n)=>n.open')
+   assert drawer.is_visible() and 'no account or cloud history' in drawer.inner_text()
+   drawer.get_by_role('link',name='Watchlist & privacy settings').click()
+   page.wait_for_function("() => document.activeElement.id==='watchlist-app'")
+   assert page.locator('#watchlist-app').is_visible()
    page.get_by_role('button',name='Ask Lit').click()
    assert 'not an AI assistant' in drawer.inner_text()
-   drawer.get_by_role('link',name='Something to think about').click()
-   page.wait_for_function("() => document.activeElement.id==='shelf-essays'")
+   drawer.get_by_role('link',name='Reflect on a topic').click()
+   page.wait_for_function("() => document.activeElement.id==='shelf-documentaries'")
    page.get_by_role('button',name='Ask Lit').click()
    page.keyboard.press('Escape')
    page.wait_for_function("() => !document.querySelector('#watch-app-drawer').open")
    assert page.evaluate("document.activeElement.getAttribute('aria-label')")=='Ask Lit'
    assert page.locator('.watch-app-pills .watch-app-family').get_attribute('href')=='/watch/kids'
-   assert page.locator('.watch-app-pills').get_by_role('link',name='Watch together').get_attribute('href')=='/watch/party'
+   assert page.locator('.watch-app-pills').get_by_role('link',name='Watch together').count()==0
    assert page.locator('.watch-app-pills').get_by_role('link',name='Creator Studio').get_attribute('href')=='/watch/studio/create'
    assert page.evaluate('localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ""')
    assert not errors,errors;assert not outside,outside;assert not mutations,mutations

@@ -50,13 +50,13 @@ test('discovery feed has no fake channels, family claims, or resale permission',
   assert.equal(feed.kids_catalog,false);
   assert.match(feed.distribution_status,/Not a certified Roku\/Fire TV channel/);
   assert.match(feed.rights_notice,/Separate title-specific licensing/);
-  assert.deepEqual(feed.channels.map(c=>c.slug),['lityfied-prime','lit-gnosis-mindset','lityfied-space-visuals']);
+  assert.deepEqual(feed.channels.map(c=>c.slug),['lityfied-space-visuals']);
   assert.ok(feed.channels.every(c=>!c.is_kids_safe && !c.now_playing.is_kids_safe));
   assert.ok(feed.channels.flatMap(c=>[c.now_playing,...c.up_next]).every(p=>/^https:\/\/(?:lityfied\.com|litgnosis\.com|assets\.science\.nasa\.gov)\//.test(p.media_url)));
 });
 test('planned channels never masquerade as active media or family programming', () => {
  const guide=buildGuide(EPOCH);
- assert.deepEqual(guide.planned_channels.map(c=>c.slug),['lityfied-cinema','classic-tv-vault','lil-lit-kids']);
+ assert.deepEqual(guide.planned_channels.map(c=>c.slug),['lit-gnosis-mindset','lityfied-prime','lityfied-cinema','classic-tv-vault','lil-lit-kids']);
  for(const lane of guide.planned_channels){
   assert.equal(lane.status,'not-broadcasting');
   assert.equal(guide.channels.some(c=>c.slug===lane.slug),false);
@@ -73,7 +73,7 @@ test('route handlers are anonymous, serve current UTC and disallow storage in sh
     assert.equal(response.headers.get('set-cookie'),null);
     const data = await response.json();
     assert.ok(Math.abs(data.server_epoch_ms-Date.now())<2000);
-    assert.equal(data.channels.length,3);
+    assert.equal(data.channels.length,1);
   }
 });
 test('family route preserves deny-by-default CSP; creator workspace is still private local', async () => {
@@ -100,10 +100,10 @@ test('preview read-only gate allows only exact read-only watch endpoints', async
 
 test('space channel uses exact verified silent NASA assets, precise schedule, source attribution and WebM metadata',()=>{
  const channel=channels.find(c=>c.id==='space');
- assert.deepEqual(channel.programs.map(p=>p.ms),[639572,361828,618133,947012,208700]);
- assert.equal(schedule('space',EPOCH).cycle,2775245);
- assert.equal(schedule('space',EPOCH+639572).program.title,'Cosmic Cycles: Earth as Art');
- assert.equal(schedule('space',EPOCH+2775245).index,0);
+ assert.deepEqual(channel.programs.map(p=>p.ms),[639572,618133,947012]);
+ assert.equal(schedule('space',EPOCH).cycle,2204717);
+ assert.equal(schedule('space',EPOCH+639572).program.title,'Cosmic Cycles: The Moon');
+ assert.equal(schedule('space',EPOCH+2204717).index,0);
  const data=buildTvFeed(EPOCH).channels.find(c=>c.id==='space');
  assert.equal(data.silent,true);
  for(const p of [data.now_playing,...data.up_next]){

@@ -1,0 +1,3 @@
+# Loopback-only retired Watch playback fixtures
+
+The HTML files in this directory preserve the actual previously deployed presentation from repository commit `c2b0968b4dc3ea534728439e8b4e94601b21073d` (before the ten-minute HD gate). They are not public pages, not copied into `public`, not production fallback routes, and are used only by the isolated Playwright fixture servers. The tests exercise retained actual first-party MP4/HLS assets and original player implementations (level switching, captions, countdown, swipe, resume, fallback, modal focus and recovery) without restoring public access. The built-Next integration test separately checks withdrawn public routes return HTTP 410 with no-store/noindex. No external audio or music is fetched.

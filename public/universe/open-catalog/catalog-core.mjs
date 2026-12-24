@@ -13,10 +13,9 @@ const nasaMediaHosts=new Set(['assets.science.nasa.gov','svs.gsfc.nasa.gov']);
 const nasaPrefix='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/';
 const NASA_REVIEWED=Object.freeze([
  ['cosmic-cycles-1-the-sun','a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm',639.572],
- ['cosmic-cycles-3-earth-as-art','a014319/Cosmic_Cycles-Earth_as_Art_Concert_1080.webm',361.828],
  ['cosmic-cycles-4-the-moon','a014320/MoonCosmicCycles_NoAudioH264.webm',618.133],
  ['cosmic-cycles-7-echoes-of-the-big-bang','a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm',947.012]
-].map(([page,path,seconds])=>Object.freeze({page:'https://science.nasa.gov/svs/'+page+'/',url:nasaPrefix+path,seconds,resolution:'1080p'})).concat([Object.freeze({page:'https://svs.gsfc.nasa.gov/4616/',url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm',seconds:208.7,resolution:'1080p'})]));
+].map(([page,path,seconds])=>Object.freeze({page:'https://science.nasa.gov/svs/'+page+'/',url:nasaPrefix+path,seconds,resolution:'1080p'})));
 
 const rightsStatuses=new Set(['verified-public-domain','verified-licensed']);
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -75,6 +74,7 @@ function normalizeEntry(entry){
   if(!Number.isFinite(entry.runtimeSeconds)||entry.runtimeSeconds<=0||entry.runtimeSeconds>86400||Math.abs(entry.runtimeSeconds*1000-Math.round(entry.runtimeSeconds*1000))>1e-6)throw Error('Invalid reviewed runtime');item.runtimeSeconds=entry.runtimeSeconds;
  }
  if(entry.playback!==undefined){
+  if(item.runtimeSeconds<600||entry.playback.type!=='reviewed-remote-silent-video'||entry.playback.resolution!=='1080p')throw Error('Playback requires an exact reviewed 10-minute HD source');
   const p=entry.playback;
   onlyKeys(p,['type','src','verifiedSilent','captions','resolution'],'playback');
   if(!record(p)||!['local-silent-video','reviewed-remote-silent-video'].includes(p.type)||p.verifiedSilent!==true||!item.runtimeSeconds)throw Error('Playable media must be verified silent and have a measured runtime');

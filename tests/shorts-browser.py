@@ -1,4 +1,4 @@
-"""Exercise the actual first-party shorts player on desktop/mobile with local media."""
+"""Exercise retained Shorts player in a loopback-only pre-retirement HTML fixture; production Shorts are withheld."""
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -8,6 +8,10 @@ import os, re
 root=Path(__file__).resolve().parents[1]/'public'
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args): pass
+ def do_GET(self):
+  if self.path.split("?")[0]=="/universe/shorts.html":
+   body=(Path(__file__).parent/"fixtures/watch-legacy/shorts.html").read_bytes();self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.end_headers();self.wfile.write(body);return
+  super().do_GET()
  def end_headers(self):
   self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
   super().end_headers()
@@ -136,5 +140,5 @@ try:
    assert not errors,errors
    context.close()
   browser.close()
- print('PASS: desktop and mobile real local MP4/HLS playback, deep link, captions, countdown and no storage.')
+ print('PASS: fixture-only desktop and mobile real local MP4/HLS playback, deep link, captions, countdown and no storage.')
 finally:srv.shutdown()

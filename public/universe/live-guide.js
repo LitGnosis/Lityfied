@@ -19,7 +19,7 @@ async function syncClock(urgent=false){
 const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channel-audio'),join=$('join-channel'),status=$('channel-status'),cc=$('channel-captions'),direct=$('channel-direct'),clock=$('utc-clock');
 if(![video,audio,join,status,cc,direct,clock].every(Boolean))return;
 const buttons=channels.map(c=>$('channel-'+c.id));
-let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'prime';
+let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'space';
 let active=false,index=-1,token=0,loading=false,ended=false,caption='off',lastSecond=-1,lastCorrection=-Infinity,lastProgressAt=0,lastPlaybackTime=0,buffering=false,hasAdvanced=false;
 const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const current=()=>channels.find(c=>c.id===selected);
@@ -55,8 +55,10 @@ function tune(at){
  if(!active)return;
  loading=true;ended=false;buffering=false;hasAdvanced=false;lastProgressAt=performance.now();lastPlaybackTime=0;lastCorrection=-Infinity;index=at.index;const version=++token,m=media();
  // The other player never remains loaded. Do not overlap audio/video.
- if(m===video){release(audio);if(at.program.poster)video.poster=at.program.poster;else video.removeAttribute('poster');setTracks(at.program);if(at.program.external)video.crossOrigin='anonymous';else video.removeAttribute('crossorigin');}else{release(video);cc.disabled=true;}
- m.src=at.program.src;seek(m,at);tell('Joining '+at.program.title+'…');
+ if(m===video){release(audio);if(at.program.poster)video.poster=at.program.poster;else video.removeAttribute('poster');setTracks(at.program);if(at.program.external){video.crossOrigin='anonymous';video.muted=true;}else video.removeAttribute('crossorigin');}else{release(video);cc.disabled=true;}
+ m.src=at.program.src;
+ if(m===video)m.addEventListener('loadedmetadata',()=>{if(active&&version===token&&(m.videoWidth<1280||m.videoHeight<720||m.duration<600||Math.abs(m.duration-at.program.ms/1000)>1))stop('The source did not meet the approved HD program metadata.');},{once:true});
+ seek(m,at);tell('Joining '+at.program.title+'…');
  Promise.resolve(m.play()).catch(err=>{if(active&&version===token&&err.name!=='AbortError')stop('Playback could not start. Join again, or open the original item.');});
 }
 function render(){

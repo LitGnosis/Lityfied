@@ -80,16 +80,12 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/universe/tv.html",
   "/watch/live",
   "/watch/tv",
-  "/watch/shorts",
   "/watch/open-catalog",
   "/watch/advertise",
   "/universe/listen.html",
   "/universe/screening-slate.html",
   "/universe/screening-technical.html",
-  "/universe/watch-borrowed-door.html",
   "/universe/watch-studio-ident.html",
-  "/universe/watch-programming-teaser.html",
-  "/universe/watch-vespera-seventh-window.html",
   "/commercial-studio.html",
   "/universe/branded-worlds/index.html",
   "/universe/arcade.html",
@@ -142,6 +138,17 @@ export function proxy(request: NextRequest) {
   const localPath = request.nextUrl.pathname;
   if (localPath === "/universe/watch-programming-episode-one.html" || localPath === "/universe/programming-episode-one" || localPath.startsWith("/universe/programming-episode-one/")) {
     return new NextResponse(request.method === "HEAD" ? null : "This viewing edition has been withdrawn. Browse current screenings at /watch.", { status: 410, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "Referrer-Policy": "no-referrer" } });
+  }
+  // Owner's full-length HD release policy: retain original bytes in the
+  // private repository but deny public short screening media and old HLS.
+  const withdrawnWatch = new Set([
+    "/universe/watch-borrowed-door.html", "/universe/watch-vespera-seventh-window.html",
+    "/universe/watch-programming-teaser.html", "/universe/the-borrowed-door.mp4",
+    "/universe/friday-lore/vespera-and-the-seventh-window/short.mp4",
+    "/universe/studio-front/programming-teaser-inline.mp4"
+  ]);
+  if (withdrawnWatch.has(localPath) || localPath.startsWith("/universe/hls/borrowed-door/")) {
+    return new NextResponse(request.method === "HEAD" ? null : "This short viewing edition is withheld under the full-length HD streaming policy. Browse current screenings at /watch.", { status: 410, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "Referrer-Policy": "no-referrer" } });
   }
   // Unreleased account and global-ranking pages are not customer-facing until
   // the existing verified production flags are explicitly enabled. The API

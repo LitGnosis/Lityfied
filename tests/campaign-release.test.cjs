@@ -10,7 +10,7 @@ test('campaign, carousel and recorder are exposed in adult Creator Lab only',()=
  const cfg=read('next.config.ts');const mic=cfg.split("source: '/record-offer/index.html'")[1].split('] }')[0];
  assert.match(mic,/microphone=\(self\)/);assert.match(mic,/connect-src 'none'/);assert.match(mic,/camera=\(\)/);
  assert.equal((cfg.match(/microphone=\(self\)/g)||[]).length,1);
- assert.match(read('public/ai-studio/studio.js'),/import\('\.\/jingle\.js'\)/);
+ assert.doesNotMatch(read('public/ai-studio/studio.js'),/import\('\.\/jingle\.js'\)/);assert.ok(!fs.existsSync(path.join(__dirname,'../public/ai-studio/jingle.js')));
 });
 test('new local shot renderer link resolves and remains local-only',()=>{
  assert.ok(read('public/creator-lab/screenplay.html').includes('/creator-lab/longform-tools/render-still-shot.py'));

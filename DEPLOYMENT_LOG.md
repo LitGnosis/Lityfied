@@ -42,3 +42,6 @@ Adult offer discovery: [Sponsor inquiry](https://lityfied.com/watch/advertise), 
 | PR / milestone | Merged runtime commit | Render receipt | Verified |
 |---|---|---|---|
 | #387–#393 | 0a0dd12b6c71b073fd0fc12ab6d251ce852f5a08 | dep-dcmiqubrjlhs73c1s93g | 14:35:34 UTC; Live desktop and mobile app, actual theater HLS, local consent, exact 14 deployed asset matches, three real EPG channels after proxy warm-up, and five direct title media metadata/CSP verified. One cold cloud proxy fetch took 3.25s and hit the conservative 2.5s timeout; fallback link worked and warm requests 141–192ms displayed the actual row. |
+
+## Owner-requested title withdrawal, December 24
+- PR #394 c2b0968b4dc3ea534728439e8b4e94601b21073d; Render dep-dcmj6r4s728c7393o10g: live 15:00:58 UTC. Former episode title/media/captions/poster return 410/noindex. Home, Watch, live guide, kids, MRSS, sitemaps, slate, hero/rails and revised captions verified; MP4 and poster exact new bytes.

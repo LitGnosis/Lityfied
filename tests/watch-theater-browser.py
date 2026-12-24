@@ -6,7 +6,8 @@ from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 import os, re
 root=Path(__file__).resolve().parents[1]/'public'
-markup=(root/'universe/tv.html').read_text();section=re.search(r'<section class="lityfied-tv" id="lityfied-tv"[\s\S]*?</section>',markup).group(0)
+# Retired short titles are fixture-only: preserve HLS and player behavior without reopening public routes.
+section=(Path(__file__).parent/'fixtures/watch-legacy/player-section.html').read_text()
 html=('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/watch-qa.css"><link rel="stylesheet" href="/universe/watch-app/theater.css"><a id="hero-play" href="/universe/watch-borrowed-door.html" data-watch-app-play="borrowed-door">Play The Borrowed Door</a><button id="rail-play" type="button" data-watch-app-play="vespera-seventh-window">Play Vespera</button><div id="original-parent"><p id="before">Before</p>'+section+'<p id="after">After</p></div><dialog id="watch-app-theater" aria-label="Lityfied theater"></dialog><script src="/universe/cinema-player.js"></script><script src="/universe/lityfied-tv.js"></script><script type="module" src="/universe/watch-app/theater.mjs"></script>').encode()
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args): pass

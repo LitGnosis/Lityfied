@@ -19,3 +19,6 @@ Live desktop/mobile all five game routes, WebGL2 and 2D switches, restart, isola
 
 ## Native Watch app
 Live desktop and mobile app, actual theater HLS, local consent, exact 14 deployed asset matches, three real EPG channels after proxy warm-up, and five direct title media metadata/CSP verified. One cold cloud proxy fetch took 3.25s and hit the conservative 2.5s timeout; fallback link worked and warm requests 141–192ms displayed the actual row. Native-feeling web app, not a native app-store build. Adult app visual layers do not claim upgraded animation in the film bytes. Existing streaming, arcade, licensing and creator workflows preserved. $0 additional.
+
+## December 24 owner quality threshold
+Full entertainment catalog admission is 10 minutes minimum and native HD 720p or higher, except official brand bumper remains promotional only. A file with those dimensions is not necessarily animation-quality; short graphic samples do not count as films. The private 60-minute Nice Gets Played, Lit Gets Respected review is narrated but low-motion and rejected from release. No verified zero-cost, no-watermark feature-grade motion engine is available. Do not sell hosted film generation, VAST paid delivery, global rankings or hosted creator accounts as operational. Actual local creator editing and private two-player game rooms are distinct verified capabilities.

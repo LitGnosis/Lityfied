@@ -1,23 +1,10 @@
 // Scheduled on-demand discovery only. No media playback, storage, telemetry or external calls.
 const ORIGIN='https://lityfied.com';
 const definitions=Object.freeze({
- prime:{slug:'lityfied-prime',name:'Lityfied Prime',type:'video',label:'Originals · video',titles:{
-  'The Borrowed Door':[34000,'/universe/studio-front/borrowed-door-poster.webp'],
-  'Vespera and the Seventh Window':[60000,'/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg'],
-  'Lityfied Studio Ident':[19008,'/universe/studio-front/ident.webp']
- }},
- mindset:{slug:'lit-gnosis-mindset',name:'Lit Gnosis Mindset',type:'audio',label:'Podcast · audio only',titles:{
-  'Emotional Hostages vs. Inner Anchors':[68127,null],
-  'Why Familiarity Feels Like Safety (Even When It Hurts)':[97672,null],
-  'Shadow Work for Beginners: What Did I Add to the Story?':[666384,null],
-  'A Boundary You Can Keep':[205322,null]
- }},
  space:{slug:'lityfied-space-visuals',name:'Lityfied Space Visuals',type:'video',label:'NASA SVS · silent visualizations',titles:{
   'Cosmic Cycles: The Sun':[639572,'/universe/open-catalog/assets/cosmic-cycles-sun.jpg'],
-  'Cosmic Cycles: Earth as Art':[361828,'/universe/open-catalog/assets/cosmic-cycles-earth-as-art.jpg'],
   'Cosmic Cycles: The Moon':[618133,'/universe/open-catalog/assets/cosmic-cycles-moon.jpg'],
-  'Cosmic Cycles: Echoes of the Big Bang':[947012,'/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg'],
-  'Disappearing Ice':[208700,'/universe/open-catalog/assets/disappearing-ice.jpg']
+  'Cosmic Cycles: Echoes of the Big Bang':[947012,'/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg']
  }}
 });
 const podcastPoster='/universe/studio-front/podcast-cover.webp';
@@ -30,13 +17,14 @@ function isoMs(value){
 function program(item,channel){
  if(!item||typeof item!=='object'||item.is_kids_safe!==false||typeof item.title!=='string'||!Object.hasOwn(channel.titles,item.title))throw Error('Unknown scheduled title');
  const [duration,poster]=channel.titles[item.title];
+ if(channel.type==='video'&&(item.duration_seconds<600||item.width<1280||item.height<720||!Number.isInteger(item.width)||!Number.isInteger(item.height)))throw Error('Ineligible video program');
  if(item.duration_seconds!==duration/1000||item.poster_url!==(poster===null?null:ORIGIN+poster))throw Error('Invalid scheduled metadata');
  const start=isoMs(item.start_utc),end=isoMs(item.end_utc);
  if(!Number.isSafeInteger(start)||end-start!==duration)throw Error('Invalid scheduled interval');
  return {title:item.title,start,end,poster:poster||podcastPoster};
 }
 export function validateGuide(data){
- if(!data||data.schema_version!==1||data.mode!=='scheduled_on_demand'||data.kids_catalog!==false||!Number.isSafeInteger(data.server_epoch_ms)||data.server_epoch_ms!==isoMs(data.server_utc)||data.server_epoch_ms<Date.UTC(2000,0,1)||data.server_epoch_ms>=Date.UTC(2100,0,1)||!Array.isArray(data.channels)||data.channels.length!==3)throw Error('Invalid guide response');
+ if(!data||data.schema_version!==1||data.mode!=='scheduled_on_demand'||data.kids_catalog!==false||!Number.isSafeInteger(data.server_epoch_ms)||data.server_epoch_ms!==isoMs(data.server_utc)||data.server_epoch_ms<Date.UTC(2000,0,1)||data.server_epoch_ms>=Date.UTC(2100,0,1)||!Array.isArray(data.channels)||data.channels.length!==ids.length)throw Error('Invalid guide response');
  const channels=ids.map(id=>{
   const matches=data.channels.filter(c=>c?.id===id),c=matches[0],d=definitions[id];
   if(matches.length!==1||c.slug!==d.slug||c.name!==d.name||c.media_type!==d.type||c.is_kids_safe!==false||c.watch_url!==ORIGIN+'/watch/live?channel='+id||!Array.isArray(c.up_next)||c.up_next.length!==4||(id==='space'&&c.silent!==true))throw Error('Unknown channel');
@@ -61,7 +49,7 @@ export function mountLiveRow(root){
  root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
  const head=el('div','watch-live-head'),heading=el('h2','', 'Now on the scheduled channels'),link=el('a','watch-live-guide-link','Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
- const explanation=el('p','watch-live-description','UTC-scheduled playback of released programs, not a live broadcast. Select a channel to tune in.');
+ const explanation=el('p','watch-live-description','Reviewed source schedule, not a live broadcast. Playback depends on your connection to NASA’s original media host. Select the Space Visuals channel to try the current program.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
  const rail=el('div','watch-live-rail');rail.hidden=true;
  const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';nav.append(fallback);
@@ -72,7 +60,7 @@ export function mountLiveRow(root){
  function makeCard(c){
   const card=el('article','watch-live-card'),a=el('a','watch-live-card-link');a.href=c.href;
   const art=el('div','watch-live-art'),poster=el('img','');poster.alt='';poster.loading='lazy';poster.decoding='async';
-  const badge=el('span','watch-live-badge','SCHEDULED LIVE');art.append(poster,badge);
+  const badge=el('span','watch-live-badge','UTC SCHEDULED');art.append(poster,badge);
   const name=el('p','watch-live-channel',c.name),mode=el('p','watch-live-mode',c.label);
   const title=el('h3','watch-live-program'),bar=el('progress','watch-live-progress');bar.max=100;bar.value=0;
   bar.setAttribute('aria-label','Scheduled program progress');

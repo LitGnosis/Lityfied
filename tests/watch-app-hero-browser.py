@@ -41,26 +41,26 @@ try:
             root=page.locator("#watch-app-hero"); track=root.locator(".wah-track")
             expect(root).to_have_attribute("data-hero-ready","true")
             expect(root.locator(".wah-slide")).to_have_count(3)
-            expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("The Borrowed Door")
+            expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 1: The Sun")
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             assert root.locator(".wah-slide").first.evaluate("e=>e.querySelector('img').naturalWidth")>0
             if os.environ.get("WATCH_HERO_SCREENSHOTS"):
                 root.screenshot(path="/tmp/lityfied-mobile-hero/"+("mobile" if mobile else "desktop")+".png")
             if mobile:
                 expect(root.locator(".wah-rotation")).to_have_attribute("aria-pressed","true")
-                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Vespera and the Seventh Window",timeout=8500)
+                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 4: The Moon",timeout=8500)
                 root.locator(".wah-thumb").first.click()
                 expect(root.locator(".wah-rotation")).to_have_attribute("aria-pressed","false")
-                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("The Borrowed Door")
+                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 1: The Sun")
             # Real scroller + synchronized thumbnail and keyboard navigation.
             track.focus();page.keyboard.press("ArrowRight")
-            expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Vespera and the Seventh Window")
+            expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 4: The Moon")
             page.wait_for_function("()=>{const s=document.querySelectorAll('.wah-slide');return Math.abs(s[1].offsetLeft-s[0].offsetLeft-s[0].parentElement.scrollLeft)<16}",timeout=4000)
             assert root.locator(".wah-slide").nth(0).evaluate("e=>e.inert")
             root.locator(".wah-thumb").nth(2).click()
             page.wait_for_function("()=>{const s=document.querySelectorAll('.wah-slide');return Math.abs(s[2].offsetLeft-s[0].offsetLeft-s[0].parentElement.scrollLeft)<16}",timeout=4000)
-            expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Lityfied Studio Ident")
-            assert root.locator(".wah-slide").nth(2).locator("a[data-watch-app-play]").get_attribute("data-watch-app-play")=="studio-ident"
+            expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 7: Echoes of the Big Bang")
+            assert root.locator(".wah-slide").nth(2).locator("a[data-watch-app-play]").get_attribute("data-watch-app-play")=="cosmic-cycles-big-bang"
             if mobile:
                 # Genuine touch swipe, not just a click.
                 root.locator(".wah-thumb").first.click();page.wait_for_timeout(600)
@@ -71,18 +71,19 @@ try:
                     cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x-i*box["width"]*.0875,"y":y}]})
                     page.wait_for_timeout(25)
                 cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
-                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Vespera and the Seventh Window",timeout=4000)
+                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 4: The Moon",timeout=4000)
                 cdp.detach()
             else:
                 root.locator(".wah-thumb").first.click()
                 root.locator(".wah-rotation").click()
                 expect(root.locator(".wah-rotation")).to_have_attribute("aria-pressed","true")
-                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Vespera and the Seventh Window",timeout=8000)
+                expect(root.locator(".wah-thumb[aria-pressed=true]")).to_have_text("Cosmic Cycles 4: The Moon",timeout=8000)
                 root.locator(".wah-rotation").click()
                 expect(root.locator(".wah-rotation")).to_have_attribute("aria-pressed","false")
             for item in root.locator(".wah-play").all():
                 href=item.get_attribute("href")
-                assert (PUBLIC/href.lstrip("/")).is_file()
+                assert href=="/watch/open-catalog#catalog-"+item.get_attribute("data-watch-app-play")
+                assert (PUBLIC/"universe/open-catalog.html").is_file()
                 assert item.get_attribute("data-watch-app-play") in (PUBLIC/"universe/tv.html").read_text()
             assert not errors and not external,(errors,external)
             print("PASS", "mobile touch" if mobile else "desktop keyboard / 6-second opt-in advance",flush=True)

@@ -1,71 +1,51 @@
 {
   "schemaVersion": "1.1",
-  "title": "Lit Gnosis Screening Network",
+  "title": "Lityfied Studio \u2014 reviewed HD screening discovery",
   "language": "en",
-  "type": "owned-site on-demand catalog",
-  "distributionStatus": "On-demand discovery on Lityfied only; not a live channel, program schedule, HLS playlist, XMLTV guide, or approved FAST feed. No commercial redistribution rights are granted.",
+  "type": "on-demand discovery",
+  "distributionStatus": "Reviewed silent NASA source references only. Not a broadcast delivery feed or license grant. Minimum 10 minutes and verified HD.",
   "items": [
     {
-      "id": "the-programming-teaser",
-      "title": "THE PROGRAMMING — Development Teaser",
-      "kind": "development teaser",
-      "page": "https://www.youtube.com/watch?v=hW6QqFws2i4",
-      "media": "https://assets.vidiq.com/compositions/b71f39bb-5b61-402f-bd1c-7ce56bd20f7f/zcdggyewylwpq900jlfvq06h.mp4",
-      "durationSeconds": 28,
-      "audience": "general",
-      "mediaAvailability": "external preview host; original listing is the fallback"
+      "id": "cosmic-cycles-sun",
+      "title": "Cosmic Cycles 1: The Sun",
+      "kind": "NASA silent visualization",
+      "page": "https://lityfied.com/watch/open-catalog#catalog-cosmic-cycles-sun",
+      "media": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm",
+      "durationSeconds": 639.572,
+      "width": 1920,
+      "height": 1080,
+      "silent": true,
+      "credit": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+      "rightsSource": "https://science.nasa.gov/svs/svs-faq/",
+      "audience": "general adult catalog; not a child experience"
     },
     {
-      "id": "lityfied-studio-ident",
-      "title": "Lityfied Studio Ident",
-      "kind": "studio ident",
-      "page": "https://lityfied.com/universe/tv.html#studio-ident-title",
-      "media": "https://lityfied.com/universe/lityfied-studio-ident.mp4",
-      "durationSeconds": 19,
-      "mediaAvailability": "first-party MP4; on-demand only",
-      "audience": "general"
+      "id": "cosmic-cycles-moon",
+      "title": "Cosmic Cycles 4: The Moon",
+      "kind": "NASA silent visualization",
+      "page": "https://lityfied.com/watch/open-catalog#catalog-cosmic-cycles-moon",
+      "media": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm",
+      "durationSeconds": 618.133,
+      "width": 1920,
+      "height": 1080,
+      "silent": true,
+      "credit": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+      "rightsSource": "https://science.nasa.gov/svs/svs-faq/",
+      "audience": "general adult catalog; not a child experience"
     },
     {
-      "id": "mirror",
-      "title": "The Mirror That Changed Nothing",
-      "kind": "independent visual essay",
-      "page": "https://share.descript.com/view/ND4ACnigmyO",
-      "audience": "general"
-    },
-    {
-      "id": "old-rule",
-      "title": "The Old Rule You Never Agreed To",
-      "kind": "independent visual essay",
-      "page": "https://share.descript.com/view/O76QEeoEeNu",
-      "audience": "general"
-    },
-    {
-      "id": "thoughts",
-      "title": "Stop Believing Every Thought",
-      "kind": "independent visual essay",
-      "page": "https://share.descript.com/view/NyIGFNDkh2g",
-      "audience": "general"
-    },
-    {
-      "id": "lore",
-      "title": "Lit Gnosis Lore Exhibition",
-      "kind": "lore exhibition",
-      "page": "https://share.descript.com/view/L08VsA4yhMk",
-      "audience": "general"
-    },
-    {
-      "id": "lantern-signal",
-      "title": "Lantern Signal: The Night the Beacons Went Dark",
-      "kind": "animated short",
-      "page": "https://www.youtube.com/watch?v=SfLYuW_xACI",
-      "audience": "general"
-    },
-    {
-      "id": "i-said-friday",
-      "title": "I Said Friday. Not Every Friday.",
-      "kind": "After Dark short",
-      "page": "https://www.dailymotion.com/video/xc50262",
-      "audience": "adult"
+      "id": "cosmic-cycles-big-bang",
+      "title": "Cosmic Cycles 7: Echoes of the Big Bang",
+      "kind": "NASA silent visualization",
+      "page": "https://lityfied.com/watch/open-catalog#catalog-cosmic-cycles-big-bang",
+      "media": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm",
+      "durationSeconds": 947.012,
+      "width": 1920,
+      "height": 1080,
+      "silent": true,
+      "credit": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
+      "rightsSource": "https://science.nasa.gov/svs/svs-faq/",
+      "audience": "general adult catalog; not a child experience"
     }
   ]
 }

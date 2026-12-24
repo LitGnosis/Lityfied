@@ -32,6 +32,7 @@ function card(item){
    if(item.poster)video.poster=item.poster;
    if(item.playback.captions){const track=el('track');track.kind='captions';track.src=item.playback.captions;track.srclang='en';track.label='English';video.append(track);}
    stage.append(video);active={video,button,stage,message,item};button.textContent='Close video';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Close video: '+item.title);message.textContent='Opening approved silent video…';video.src=item.playback.src;
+   video.addEventListener('loadedmetadata',()=>{if(active?.video===video&&(video.duration<600||video.videoWidth<1280||video.videoHeight<720||Math.abs(video.duration-item.runtimeSeconds)>1)){closePlayback();message.textContent='Source no longer meets the reviewed HD duration requirements.';}});
    video.addEventListener('playing',()=>{if(active?.video===video)message.textContent='Playing silent video. No soundtrack.';});
    video.addEventListener('error',()=>{if(active?.video===video){closePlayback();message.textContent='This video is unavailable. Open the official source page instead.';}});
    video.play()?.catch(()=>{if(active?.video===video)message.textContent='Use the video controls to start the silent video.';});

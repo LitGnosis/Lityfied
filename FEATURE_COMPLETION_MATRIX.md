@@ -46,3 +46,6 @@ Statuses mean verified production delivery only when the corresponding productio
 | Theater | Existing actual player reused, native full viewport, HLS and captions, accessible seek/lineup, back and late-play pause. Not OS native app. |
 | Watchlist and resume | Existing separately consented local storage; no hosted user account, sync or family profiles. |
 | Safety | Adult module guards, five title-specific CSP, verified no passive egress/media or child state. |
+
+| Rejected Programming public episode | Withdrawn and verified | PR #394; HTTP 410, public discovery removed, original archived privately; 28-second revised reel. |
+| Nice Gets Played 60-minute anime | Private review fails visual QA; not published | True-motion $0 hosted feature-film capacity not verified. |
