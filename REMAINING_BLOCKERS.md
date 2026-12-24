@@ -26,3 +26,6 @@
 
 ## Native app boundaries
 This is a responsive web app, not a certified Tubi/Pluto/Kronos or connected-device app. Original content remains its actual viewing edition, not automatically high-resolution anime; promotional key art is labeled. No hosted sync/account, parental PIN, Web Push, paid ad insertion, or three additional unreviewed channels. Original title quality requires separate owner-directed media acceptance.
+
+## Owner HD quality instruction, Dec 24
+The private 60-minute Nice Gets Played, Lit Gets Respected review file is 3600.000646s, H.264 1280x720 24fps, video bitrate ~133 kb/s and audible AAC stereo. Sampled visuals and measured low adjacent-frame motion fail the requested premium anime/cartoon bar. No verified $0 true-motion feature-length generation provider or GPU is available; never publish the private review edition or claim a finished anime replacement. Hosted creator render, cloud accounts and global rankings remain off until verified.

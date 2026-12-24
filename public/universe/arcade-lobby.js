@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  // Adult catalog routes only: never mount or inspect storage on a family page,
+  // even if adult markup or this script is accidentally included there.
+  if (!['/arcade', '/play', '/universe/arcade.html'].includes(window.location.pathname)) return;
   const bar = document.getElementById('arcade-filters');
   const grid = document.getElementById('continuum-games');
   const status = document.getElementById('arcade-count');

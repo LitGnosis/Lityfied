@@ -1,43 +1,17 @@
 // Reviewed first-party references only. Navigation does not preload films or external media.
 // Existing Watch library and reviewed open-catalog manifest are source-of-truth references.
-const base='/universe/studio-front/';
-const item=(id,title,category,href,art,detail='',play=null,theme='violet')=>Object.freeze({id,title,category,href,art:art?base+art:null,detail,play,theme});
-export const TITLES=Object.freeze([
- item('borrowed-door','The Borrowed Door','Animated short','/universe/watch-borrowed-door.html','stream-borrowed.webp','0:34 · EN / ES captions','borrowed-door','cyan'),
- item('vespera-seventh-window','Vespera and the Seventh Window','Animated short','/universe/watch-vespera-seventh-window.html','stream-vespera.webp','1:00 · EN / ES captions','vespera-seventh-window','violet'),
- item('cipher-9-pilot','The Gate With Two Clocks','Motion comic','https://www.youtube.com/watch?v=7vSjJN8Vozk','stream-cipher-9-pilot.webp','30:11 · Synthetic voices',null,'rust'),
- item('lantern-signal','Lantern Signal: The Night the Beacons Went Dark','Animated short','https://www.youtube.com/watch?v=SfLYuW_xACI','stream-lantern-signal.webp','',null,'gold'),
- item('normal','Who Taught You What Counts as Normal?','Full documentary','/universe/who-taught-you-what-counts-as-normal.html','stream-normal.webp','',null,'cyan'),
- item('cost-no-room-for-error','The Cost of Having No Room for Error','Full documentary','https://www.youtube.com/watch?v=UV26YrEGHKI','stream-cost-no-room-for-error.webp','14:55',null,'rust'),
- item('mirror','The Mirror That Changed Nothing','Visual essay','https://share.descript.com/view/ND4ACnigmyO','stream-mirror.webp','',null,'violet'),
- item('old-rule','The Old Rule You Never Agreed To','Visual essay','https://share.descript.com/view/O76QEeoEeNu','stream-old-rule.webp','',null,'gold'),
- item('thoughts','Stop Believing Every Thought','Visual essay','https://share.descript.com/view/NyIGFNDkh2g','stream-thoughts.webp','',null,'cyan'),
- item('after-dark-friday','I Said Friday. Not Every Friday.','After Dark short','https://www.dailymotion.com/video/xc50262','stream-after-dark-friday.webp','',null,'rust'),
- item('lore','Lit Gnosis Lore Exhibition','Lore exhibition','https://share.descript.com/view/L08VsA4yhMk','stream-lore.webp','',null,'violet')
-]);
-const nasa=(id,title,year,theme)=>Object.freeze({id,title,category:'NASA visualization',href:'/watch/open-catalog#catalog-'+id,art:'/universe/open-catalog/assets/'+id+'.jpg',detail:year+' · Silent video',play:null,theme,source:'NASA · Open catalog'});
-export const NASA=Object.freeze([
- nasa('cosmic-cycles-sun','Cosmic Cycles 1: The Sun','2023','gold'),
- nasa('cosmic-cycles-earth-as-art','Cosmic Cycles 3: Earth as Art','2023','cyan'),
- nasa('cosmic-cycles-moon','Cosmic Cycles 4: The Moon','2023','violet'),
- nasa('cosmic-cycles-big-bang','Cosmic Cycles 7: Echoes of the Big Bang','2023','rust'),
- nasa('disappearing-ice','Disappearing Ice','2018','cyan')
-]);
+import {VIDEO,durationLabel} from './longform-catalog.mjs';
+export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA visualization',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Silent video',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
+export const TITLES=NASA;
 export const MOODS=Object.freeze({
- stories:{label:'Escape into a story',ids:['borrowed-door','vespera-seventh-window','cipher-9-pilot','lantern-signal']},
- reflect:{label:'Something thought-provoking',ids:['normal','cost-no-room-for-error','mirror','old-rule','thoughts']},
- short:{label:'A quick watch',ids:['borrowed-door','vespera-seventh-window']},
- science:{label:'Explore the cosmos',ids:NASA.map(t=>t.id)}
+ science:{label:'Explore the cosmos',ids:NASA.map(t=>t.id)},
+ sun:{label:'Our nearest star',ids:['cosmic-cycles-sun']},
+ moon:{label:'The Moon',ids:['cosmic-cycles-moon']},
+ deep:{label:'Deep time',ids:['cosmic-cycles-big-bang']}
 });
-const byId=new Map([...TITLES,...NASA].map(t=>[t.id,t]));
-export const moodTitles=mood=>(MOODS[mood]?.ids||MOODS.stories.ids).map(id=>byId.get(id));
-const rows=[
- ['Original worlds','Released motion comics from our fictional worlds.',[byId.get('cipher-9-pilot')]],
- ['Short dramas','Released animated short stories.',[byId.get('borrowed-door'),byId.get('vespera-seventh-window'),byId.get('lantern-signal')]],
- ['Spirituality & psychology','Nonclinical visual essays and reflective entertainment; includes the adult After Dark short and fictional lore.',TITLES.slice(6)],
- ['Documentaries','Full documentary listings from Lit Gnosis.',TITLES.slice(4,6)],
- ['Science & space','Reviewed NASA video-only visualizations. Open the separate catalog to play; no soundtrack.',NASA]
-];
+const byId=new Map(NASA.map(t=>[t.id,t]));
+export const moodTitles=mood=>(MOODS[mood]?.ids||MOODS.science.ids).map(id=>byId.get(id));
+const rows=[['Science & space','Reviewed NASA video-only visualizations, minimum 10 minutes and 1080p source.',NASA]];
 const el=(doc,tag,className,text)=>{const n=doc.createElement(tag);if(className)n.className=className;if(text)n.textContent=text;return n;};
 function link(doc,href,label,cls){const a=el(doc,'a',cls,label);a.href=href;if(href.startsWith('https://')){a.referrerPolicy='no-referrer';}return a;}
 function cover(doc,t){
@@ -45,7 +19,7 @@ function cover(doc,t){
  art.append(el(doc,'span','wr-mast',t.source?'OPEN DISCOVERY':'LITYFIED WATCH'));
  const image=el(doc,'img','wr-art');image.src=t.art;image.alt='';image.loading='lazy';image.decoding='async';image.width=960;image.height=540;
  image.addEventListener('error',()=>{image.remove();art.classList.add('wr-fallback');},{once:true});art.append(image);
- art.append(el(doc,'span','wr-cover-title',t.title),el(doc,'span','wr-cover-type',t.source?'Reviewed catalog artwork':'Illustrated cover art'));return art;
+ art.append(el(doc,'span','wr-cover-title',t.title),el(doc,'span','wr-cover-type',t.source?'NASA · source artwork':'Illustrated cover art'));return art;
 }
 function card(doc,t){
  const li=el(doc,'li','wr-card');
@@ -55,7 +29,7 @@ function card(doc,t){
  a.setAttribute('aria-label',(t.source?'Open catalog: ':'Watch ')+t.title);
  a.append(cover(doc,t));li.append(a,el(doc,'h4','wr-title',t.title),el(doc,'p','wr-meta',t.category+(t.detail?' · '+t.detail:'')));
  if(t.play){
-  const p=el(doc,'button','wr-native','Play here');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','Play here: '+t.title);li.append(p);
+  const p=el(doc,'button','wr-native','Play silent video');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','Play silent video: '+t.title);li.append(p);
  }else{
   const external=t.href.startsWith('https://');
   li.append(link(doc,t.href,t.source?'Open NASA catalog':external?'Original listing ↗':'Open documentary','wr-native'));
@@ -82,12 +56,13 @@ export function mountWatchRails(root){
  const doc=root.ownerDocument;root.dataset.railsMounted='true';root.classList.add('wr-app');
  const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Choose your next story.'),el(doc,'p','wr-note','Explore released titles and reviewed open catalog entries. Portraits are illustrated promotional cover designs, not footage. Recommendations follow your mood choice only; no viewing history is read.'));
  const mood=el(doc,'div','wr-moods');mood.setAttribute('role','group');mood.setAttribute('aria-label','Choose a viewing mood');
- const selected=shelf(doc,'Recommended for this mood','Editorial suggestions, not personalized rankings.',moodTitles('stories'));
- Object.entries(MOODS).forEach(([id,m])=>{const b=el(doc,'button','wr-chip',m.label);b.type='button';b.setAttribute('aria-pressed',String(id==='stories'));b.addEventListener('click',()=>{for(const control of mood.children)control.setAttribute('aria-pressed',String(control===b));selected.populate(moodTitles(id));});mood.append(b);});
- const promo=el(doc,'aside','wr-promo');promo.append(el(doc,'div','wr-promo-kicker','MORE WAYS TO WATCH'),el(doc,'h3',null,'A little time. A whole world.'),el(doc,'p',null,'Discover short-form originals or curate a watchlist for this visit.'),link(doc,'/watch/shorts','Explore Shorts','wr-promo-action'),link(doc,'#watchlist-app','Open watchlist','wr-promo-action'));
+ const selected=shelf(doc,'Recommended for this mood','Editorial suggestions, not personalized rankings.',moodTitles('science'));
+ Object.entries(MOODS).forEach(([id,m])=>{const b=el(doc,'button','wr-chip',m.label);b.type='button';b.setAttribute('aria-pressed',String(id==='science'));b.addEventListener('click',()=>{for(const control of mood.children)control.setAttribute('aria-pressed',String(control===b));selected.populate(moodTitles(id));});mood.append(b);});
+ const promo=el(doc,'aside','wr-promo');promo.append(el(doc,'div','wr-promo-kicker','MORE WAYS TO WATCH'),el(doc,'h3',null,'Explore more from the studio.'),el(doc,'p',null,'Curate a watchlist or see separately labeled studio and podcast resources.'),link(doc,'/listen','Listen to podcasts','wr-promo-action'),link(doc,'#watchlist-app','Open watchlist','wr-promo-action'));
  const retro=el(doc,'section','wr-empty');retro.append(el(doc,'h3',null,'Retro cinema'),el(doc,'p',null,'No approved in-page retro film masters are listed for playback here. Reviewed historical film source listings are available in the separate open catalog.'),link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
  const family=el(doc,'section','wr-family');family.append(el(doc,'p','wr-eyebrow','SEPARATE FAMILY WORLD'),el(doc,'h3',null,'Lil Lit · Glowville'),el(doc,'p',null,'Open the separately protected family stories and games. This is a gateway, not a mixed-age streaming shelf.'),link(doc,'/watch/kids','Open family experience','wr-promo-action'));
  const live=el(doc,'div');live.id='watch-app-live-anchor';
- root.append(intro,mood,selected.section,promo,...rows.slice(0,2).map(r=>shelf(doc,...r).section),live,...rows.slice(2).map(r=>shelf(doc,...r).section),retro,family);
+ const unavailable=el(doc,'section','wr-empty');unavailable.append(el(doc,'h3',null,'Original films, short dramas & documentaries'),el(doc,'p',null,'No first-party full-length HD viewing masters are currently approved. Earlier clips are withheld from the streaming catalog.'));
+ root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

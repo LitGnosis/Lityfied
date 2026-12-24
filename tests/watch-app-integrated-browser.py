@@ -19,7 +19,7 @@ with sync_playwright() as p:
   expect(page.locator('#watch-app-shell')).to_be_visible()
   expect(page.locator('#watch-app-hero .wah-slide')).to_have_count(3)
   page.locator('#watch-app-live').scroll_into_view_if_needed()
-  expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(3,timeout=15000)
+  expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
   page.evaluate('window.scrollTo(0,0)')
   assert page.locator('#watch-app-live').evaluate("(e)=>e.parentElement.id")=='watch-app-live-anchor'
   expect(page.locator('header.top')).to_be_hidden()
@@ -37,51 +37,45 @@ with sync_playwright() as p:
   # The original working catalog remains intact and search uses it directly.
   page.locator('#watch-app-shell button').filter(has_text='Search').first.click()
   expect(page.locator('#watch-app-query')).to_be_visible()
-  page.locator('#watch-app-query').fill('Vespera')
+  page.locator('#watch-app-query').fill('Moon')
   page.get_by_role('button',name='Search library').click()
   expect(page.locator('#screening-cards article:visible')).to_have_count(1)
   page.locator('#library-clear').click()
-  expect(page.locator('#screening-cards article:visible')).to_have_count(12)
+  expect(page.locator('#screening-cards article:visible')).to_have_count(3)
   page.locator('#watch-app-library-details summary').click()
-  # Native poster button opens actual existing HLS player in top layer.
-  page.evaluate("window.qaVideo=document.querySelector('#lityfied-tv-player')")
-  trigger=page.locator('#watch-app-rails button[data-watch-app-play=borrowed-door]').first
-  trigger.click()
-  dialog=page.locator('#watch-app-theater')
-  expect(dialog).to_be_visible()
+  # Native player requests only a reviewed NASA URI. Block it deliberately to prove fail-closed locally.
+  # Exact real-source decoding is tested separately by watch-full-length-browser.py with reviewed bytes.
+  moon='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm'
+  page.route(moon,lambda r:r.abort());page.evaluate("window.qaVideo=document.querySelector('#lityfied-tv-player')")
+  trigger=page.locator('#watch-app-rails button[data-watch-app-play=cosmic-cycles-moon]').first
+  trigger.click();dialog=page.locator('#watch-app-theater');expect(dialog).to_be_visible()
   assert page.evaluate("window.qaVideo===document.querySelector('#lityfied-tv-player')")
-  page.wait_for_function("()=>{const v=document.querySelector('#lityfied-tv-player');return v.readyState>=2&&v.videoHeight>0&&v.currentTime>.1}",timeout=25000)
-  quality=page.locator('#lityfied-tv-quality');expect(quality).to_be_enabled(timeout=15000)
-  quality.select_option(label='240p · data saver')
-  page.wait_for_function("()=>document.querySelector('#lityfied-tv-player').videoHeight===240",timeout=20000)
-  if screens:page.screenshot(path=screens+('/mobile-theater.png' if mobile else '/desktop-theater.png'),full_page=False)
+  expect(page.locator('#lityfied-tv-status')).to_contain_text('temporarily unavailable',timeout=20000)
+  assert any(u==moon for _,u in requests),requests
+  assert page.locator('#lityfied-tv-player').get_attribute('src') is None
+  expect(page.locator('#lityfied-tv-retry')).to_be_visible()
   page.keyboard.press('Escape');expect(dialog).to_be_hidden()
   assert page.evaluate("window.qaVideo.paused && document.querySelector('#watch-app-device').contains(window.qaVideo)")
   expect(trigger).to_be_focused()
-  # Opt-in existing saved progress becomes a real card, no extra key.
-  panel=page.locator('#watch-app-continue');panel.evaluate('(e)=>e.open=true')
-  key='lityfied.screening-progress.v1'
-  page.locator('[data-remember]').check()
-  page.evaluate("(k)=>localStorage.setItem(k,JSON.stringify({enabled:true,positions:{'borrowed-door':{second:12,updatedAt:Date.now()}}}))",key)
-  page.reload();expect(page.locator('.watch-app-progress-bar')).to_be_visible()
-  assert page.locator('.watch-app-progress-bar').evaluate('e=>e.value')==35
-  assert page.locator('.watch-app-progress-art').evaluate('e=>e.naturalWidth')>0
-  page.locator('[data-remember]').uncheck()
+  # Watchlist is session-only by default; a user may explicitly enable its one existing local key.
+  key='lityfied.watchlist.v1';page.get_by_role('button',name='Add Cosmic Cycles 4: The Moon to watchlist').click()
+  assert page.evaluate("(k)=>localStorage.getItem(k)===null",key)
+  remember=page.locator('#watchlist-remember');remember.check();assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).ids.includes('cosmic-cycles-moon')",key)
+  page.reload();expect(page.locator('#watchlist-saved')).to_contain_text('Cosmic Cycles 4: The Moon');page.locator('#watchlist-remember').uncheck()
   assert page.evaluate("(k)=>localStorage.getItem(k)===null",key)
   assert not outside,outside
   assert not errs,errs
   assert not page.evaluate('window.qaViolations'),page.evaluate('window.qaViolations')
-  print('PASS integrated actual Watch', 'mobile' if mobile else 'desktop','app shell, 3 hero titles, real 3-channel EPG, 12-title search, native HLS theater and consented continue card, no tracking or CSP violation',flush=True)
+  print('PASS integrated actual Watch', 'mobile' if mobile else 'desktop','app shell, 3 HD titles, one real EPG channel, native source failure/recovery and consented local watchlist, no tracking/CSP violation',flush=True)
   c.close()
- # Direct title pages retain all first-party playback and consent with strict headers.
+ # Actual built route retirement, brand exception, and unavailable Shorts/party.
  c=b.new_context();page=c.new_page()
- for slug in ['borrowed-door','studio-ident','programming-teaser','vespera-seventh-window']:
-  response=page.goto(base+'/universe/watch-'+slug+'.html',wait_until='domcontentloaded')
-  assert response.status==200 and "connect-src 'none'" in response.headers.get('content-security-policy','')
-  assert "camera=()" in response.headers.get('permissions-policy','')
-  expect(page.locator('video').first).to_be_visible()
-  page.locator('video').first.evaluate("v=>{v.preload='metadata';v.load()}")
-  page.wait_for_function("()=>document.querySelector('video').readyState>=1",timeout=15000)
-  assert page.locator('video').first.evaluate("(v)=>v.duration>0")
- print('PASS four watch detail pages strict CSP with real first-party media metadata',flush=True)
+ for path in ['/universe/watch-borrowed-door.html','/universe/watch-programming-teaser.html','/universe/watch-vespera-seventh-window.html','/universe/watch-programming-episode-one.html','/universe/the-borrowed-door.mp4','/universe/hls/borrowed-door/master.m3u8','/universe/friday-lore/vespera-and-the-seventh-window/short.mp4','/universe/studio-front/programming-teaser-inline.mp4']:
+  resp=page.request.head(base+path);assert resp.status==410,(path,resp.status);assert resp.headers.get('cache-control')=='no-store' and 'noindex' in resp.headers.get('x-robots-tag',''),path
+ for path in ['/universe/watch-studio-ident.html','/universe/lityfied-studio-ident.mp4']:
+  resp=page.request.head(base+path);assert resp.status==200,(path,resp.status)
+ resp=page.goto(base+'/watch/shorts');assert resp.status==200;assert page.locator('video').count()==0;assert 'withheld' in page.locator('body').inner_text().lower() or 'not available' in page.locator('body').inner_text().lower()
+ resp=page.goto(base+'/watch/party');assert resp.status==200;assert page.locator('video').count()==0 or not page.locator('video[src]').count();assert 'unavailable' in page.locator('body').inner_text().lower() or 'not available' in page.locator('body').inner_text().lower()
+ expect(page.locator('#create')).to_be_disabled();expect(page.locator('#join')).to_be_disabled()
+ print('PASS actual built public withdrawal 410/no-store/noindex, brand ident exception and unavailable Shorts/party',flush=True)
  c.close();b.close()

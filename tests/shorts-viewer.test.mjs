@@ -14,20 +14,14 @@ test('only the two reviewed published shorts appear; no fictitious episodes',()=
 test('countdown ends after three seconds, with no infinite rollover',()=>{
  assert.equal(countdown(3000,0),3);assert.equal(countdown(3000,1001),2);assert.equal(countdown(3000,2999),1);assert.equal(countdown(3000,3000),0);assert.equal(countdown(3000,4500),0);
 });
-test('portrait page preserves landscape framing, starts on demand and has no tracking or adult content in family routes',async()=>{
+test('shorts are deliberately withheld from public streaming while private original logic is retained',async()=>{
  const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
- const [html,css,source,cfg,hub]=await Promise.all(['public/universe/shorts.html','public/universe/shorts.css','public/universe/shorts.js','next.config.ts','public/universe/tv.html'].map(read));
- assert.match(html,/preload="none" muted/);assert.doesNotMatch(html,/<video[^>]+(?:\bautoplay\b|\bsrc=)/);
- assert.match(html,/id="auto-next"[^>]*>/);assert.doesNotMatch(html,/id="auto-next"[^>]*checked/);
- assert.match(css,/aspect-ratio:9\/16/);assert.match(css,/object-fit:contain/);
- assert.doesNotMatch(source+html,/sessionStorage|document\.cookie|sendBeacon|XMLHttpRequest|<iframe|VAST/);assert.match(source,/window\.localStorage\.setItem\(PLACE_KEY/);assert.match(html,/id="remember-place"/);assert.doesNotMatch(html,/id="remember-place"[^>]*checked/);
- assert.match(source,/player\.load\(\{mp4:current\.mp4,manifest:current\.manifest,autoplay:true,preferJs:true,resumeAt:Number\.isFinite\(resumeAt\)\?resumeAt:0\}\)/);
- assert.match(source,/setTimeout\([\s\S]*?,8000\)/);
+ const [html,cfg,hub,proxy]=await Promise.all(['public/universe/shorts.html','next.config.ts','public/universe/tv.html','proxy.ts'].map(read));
+ assert.match(html,/Shorts are withheld from streaming/);assert.doesNotMatch(html,/<video|<iframe|<script|\.mp4|\.m3u8/);
  assert.match(cfg,/source: '\/watch\/shorts', destination: '\/universe\/shorts.html'/);
- assert.match(hub,/href="\/watch\/shorts">Shorts/);
- assert.match(hub,/href="\/watch\/kids">Open Lil Lit family stories/);
- const structured=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
- assert.deepEqual(structured.itemListElement.map(x=>x.item.name),titles.map(t=>t.title));
+ assert.doesNotMatch(hub,/href="\/watch\/shorts"/);
+ assert.match(proxy,/withdrawnWatch/);assert.match(proxy,/the-borrowed-door\.mp4/);assert.match(proxy,/status: 410/);
+ assert.match(hub,/href="\/watch\/kids"/);
 });
 
 test('device-only memory bounds & expiry; swipe direction and thresholds',()=>{

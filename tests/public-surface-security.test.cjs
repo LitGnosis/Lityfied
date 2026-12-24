@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),vm=require('node:vm');
 const next=require('../next.config.ts').default;
-const canonicalRoutes=['/watch/live','/watch/tv','/watch/shorts','/watch/open-catalog','/watch/advertise'];
+const canonicalRoutes=['/watch/live','/watch/tv','/watch/open-catalog','/watch/advertise'];
 const privateRoutes=['/watch/studio','/watch/creators','/corporate/sponsor-campaign.html','/universe/creator-review.html'];
 const read=path=>fs.readFileSync(path,'utf8');
 const hash=source=>"'sha256-"+crypto.createHash('sha256').update(source).digest('base64')+"'";
@@ -13,7 +13,7 @@ function gate(path,host='lityfied.com',search=''){return proxy({method:'GET',hea
 const exact=async route=>{const all=await next.headers();const item=all.find(h=>h.source===route);assert.ok(item,route);return Object.fromEntries(item.headers.map(x=>[x.key.toLowerCase(),x.value]));};
 test('public watch canonical pages are indexed and discovered; aliases and private planning are not',()=>{
  const xml=read('public/sitemap.xml'),llms=[read('public/llms.txt'),read('public/llms-full.txt')];
- for(const [route,file] of canonicalRoutes.map((r,i)=>[r,['live-guide','tv-mode','shorts','open-catalog','watch-advertise'][i]])){
+ for(const [route,file] of canonicalRoutes.map((r,i)=>[r,['live-guide','tv-mode','open-catalog','watch-advertise'][i]])){
   assert.ok(xml.includes('<loc>https://lityfied.com'+route+'</loc>'));
   assert.match(read('public/universe/'+file+'.html'),new RegExp('rel="canonical" href="https://lityfied.com'+route+'"'));
   for(const doc of llms)assert.ok(doc.includes('](https://lityfied.com'+route+')'));
@@ -22,7 +22,7 @@ test('public watch canonical pages are indexed and discovered; aliases and priva
   assert.equal(gate(route,'lityfied-web-render.onrender.com').headers.get('x-robots-tag'),'noindex, nofollow');
   assert.equal(gate('/universe/'+file+'.html').headers.get('x-robots-tag'),'noindex, nofollow');
  }
- assert.ok(!xml.includes('<loc>https://lityfied.com/watch/party</loc>'));assert.equal(gate('/watch/party').headers.get('x-robots-tag'),'noindex, nofollow');
+ assert.ok(!xml.includes('<loc>https://lityfied.com/watch/shorts</loc>'));assert.equal(gate('/watch/shorts').headers.get('x-robots-tag'),'noindex, nofollow');assert.ok(!xml.includes('<loc>https://lityfied.com/watch/party</loc>'));assert.equal(gate('/watch/party').headers.get('x-robots-tag'),'noindex, nofollow');
  for(const route of privateRoutes){
   assert.ok(!xml.includes('<loc>https://lityfied.com'+route+'</loc>'),route);
   assert.equal(gate(route).headers.get('x-robots-tag'),'noindex, nofollow');
@@ -44,7 +44,7 @@ test('public adult/general pages have route-specific CSP and executable inline s
   assert.doesNotMatch(markup,/<[^>]+\son\w+\s*=/i,route+' no inline executable event attributes');
  }
  const watch=await exact('/universe/tv.html');
- assert.match(watch['content-security-policy'],/media-src 'self' blob: https:\/\/litgnosis\.com; connect-src 'self'/);
+ assert.match(watch['content-security-policy'],/media-src 'self' blob: https:\/\/litgnosis\.com https:\/\/assets\.science\.nasa\.gov; connect-src 'self'/);
  const arc=await exact('/universe/arcade.html');assert.match(arc['content-security-policy'],/connect-src 'none'/);
  const rights=await exact('/rights');const style=read('public/universe/rights.html').match(/<style>([\s\S]*?)<\/style>/)[1];
  assert.ok(rights['content-security-policy'].includes(hash(style)));

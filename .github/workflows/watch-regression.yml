@@ -52,7 +52,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/shorts-browser.py
+      - name: Retired Shorts loopback playback fixture
+        run: python tests/shorts-browser.py
       - run: CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" python tests/watch-clock-browser.py
       - name: Install media inspection tools
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
@@ -81,6 +82,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-rails-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-live-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-theater-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-full-length-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'

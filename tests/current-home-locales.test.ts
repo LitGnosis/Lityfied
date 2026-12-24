@@ -23,8 +23,8 @@ test('all ten cinematic homepages render current original titles, each exact loc
   assert.match(html,/<h3 lang="en">Vespera and the Seventh Window<\/h3>/);
 
   assert.ok(!html.includes('href="/universe/watch-programming-episode-one.html"'));
-  assert.ok(html.includes('href="/universe/watch-borrowed-door.html"'));
-  assert.ok(html.includes('href="/universe/watch-vespera-seventh-window.html"'));
+  assert.ok(!html.includes('href="/universe/watch-borrowed-door.html"'));
+  assert.ok(!html.includes('href="/universe/watch-vespera-seventh-window.html"'));
   assert.doesNotMatch(html,/<div class="work-copy" lang="en">/);
   const path=locale==='en'?'/':'/'+locale;
   const lang=locale==='pt'?'pt-BR':locale;

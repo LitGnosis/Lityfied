@@ -5,7 +5,7 @@ from pathlib import Path
 import functools, http.server, threading, subprocess, json, os
 root=Path(__file__).resolve().parents[1]/'public'
 repo=root.parent
-guide=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {buildGuide} from './lib/lityfied-watch-guide.mjs'; console.log(JSON.stringify(buildGuide(Date.UTC(2026,11,24)+32167)))"],cwd=repo))
+guide=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {buildGuide} from './lib/lityfied-watch-guide.mjs'; console.log(JSON.stringify(buildGuide(Date.UTC(2026,11,24)+637739)))"],cwd=repo))
 HTML='''<!doctype html><html><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/universe/watch-app/live.css"><script type="module" src="/universe/watch-app/live.mjs"></script></head><body><main><section id="watch-app-live" aria-label="Now on the scheduled channels"></section><div style="height:1800px">Scroll space</div></main></body></html>'''
 class H(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -29,23 +29,23 @@ with sync_playwright() as pw:
    else:r.continue_()
   p.route('**/*',route);p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   p.goto(origin+'/watch')
-  p.locator('.watch-live-card').last.wait_for();assert p.locator('.watch-live-card').count()==3
-  assert p.locator('.watch-live-badge').all_inner_texts()==['SCHEDULED LIVE']*3
+  p.locator('.watch-live-card').last.wait_for();assert p.locator('.watch-live-card').count()==1
+  assert p.locator('.watch-live-badge').all_inner_texts()==['UTC SCHEDULED']
   assert p.locator('.watch-live-next').first.inner_text().startswith('Next:')
   assert all(s.startswith('/universe/') for s in p.locator('.watch-live-art img').evaluate_all('(imgs)=>imgs.map(i=>i.getAttribute("src"))'))
   before=p.locator('.watch-live-progress').first.evaluate('(e)=>e.value')
   p.wait_for_timeout(1100);after=p.locator('.watch-live-progress').first.evaluate('(e)=>e.value')
-  # Fixture begins 1.833 seconds before Prime's first clip ends.
-  assert after>before or p.locator('.watch-live-program').first.inner_text()=='Vespera and the Seventh Window'
-  p.wait_for_timeout(1400);assert p.locator('.watch-live-program').first.inner_text()=='Vespera and the Seventh Window'
+  # Fixture begins 1.833 seconds before Space's first full-length program ends.
+  assert after>before or p.locator('.watch-live-program').first.inner_text()=='Cosmic Cycles: The Moon'
+  p.wait_for_timeout(1400);assert p.locator('.watch-live-program').first.inner_text()=='Cosmic Cycles: The Moon'
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   cardwidth=p.locator('.watch-live-card').first.bounding_box()['width'];assert abs(cardwidth-(300 if width>600 else width*.68))<2
-  assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=prime','/watch/live?channel=mindset','/watch/live?channel=space']
+  assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space']
   p.evaluate('window.scrollTo(0,1500)');p.wait_for_timeout(300);p.evaluate('window.scrollTo(0,0)');p.wait_for_timeout(400)
   # Rapid viewport changes do not evade the minimum refresh interval.
   assert requests.count(origin+'/api/watch/live/guide')==1
   p.get_by_role('link',name='Full TV guide →').wait_for()
-  p.locator('.watch-live-card-link').first.click();assert p.url==origin+'/watch/live?channel=prime'
+  p.locator('.watch-live-card-link').first.click();assert p.url==origin+'/watch/live?channel=space'
   assert not unexpected,unexpected;assert not errors,errors
   # Fail closed on malicious/mismatched schedule. No forged external poster/media.
   x=c.new_page();bad=json.loads(json.dumps(guide));bad['channels'][0]['now_playing']['title']='<img src=x onerror=alert(1)>';bad['channels'][0]['now_playing']['poster_url']='https://bad.example/x.jpg'

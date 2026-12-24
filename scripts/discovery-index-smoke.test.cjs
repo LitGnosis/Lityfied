@@ -38,7 +38,7 @@ const allowed=new Set([
   "https://lityfied.com/universe/tv.html",
   "https://lityfied.com/watch/live",
   "https://lityfied.com/watch/tv",
-  "https://lityfied.com/watch/shorts",
+  "https://lityfied.com/watch",
   "https://lityfied.com/watch/open-catalog",
   "https://lityfied.com/watch/advertise",
   "https://lityfied.com/wholesale"

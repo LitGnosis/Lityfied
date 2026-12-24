@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {buildGuide} from '../lib/lityfied-watch-guide.mjs';
 import {validateGuide,channelAt,REFRESH_MS,MIN_REFRESH_MS,MAX_RTT_MS,MAX_AGE_MS} from '../public/universe/watch-app/live.mjs';
 const epoch=Date.UTC(2026,11,24);
-test('exact three scheduled channels and local poster paths, coherent UTC intervals',()=>{
- const data=validateGuide(buildGuide(epoch+21500));assert.equal(data.channels.length,3);
- assert.deepEqual(data.channels.map(c=>c.href),['/watch/live?channel=prime','/watch/live?channel=mindset','/watch/live?channel=space']);
+test('exact one scheduled channels and local poster paths, coherent UTC intervals',()=>{
+ const data=validateGuide(buildGuide(epoch+21500));assert.equal(data.channels.length,1);
+ assert.deepEqual(data.channels.map(c=>c.href),['/watch/live?channel=space']);
  assert.ok(data.channels.flatMap(c=>c.programs).every(p=>p.poster.startsWith('/universe/')&&!p.poster.includes('://')));
  for(const c of data.channels){
  const current=channelAt(c,data.epochMs);assert.ok(current.progress>=0&&current.progress<100);
@@ -14,11 +14,11 @@ test('exact three scheduled channels and local poster paths, coherent UTC interv
 });
 test('rejects fake channels, wrong titles/posters, invalid UTC and family claims',()=>{
  for(const mutate of [
-  d=>{d.channels.push({id:'kids'})},d=>{d.channels[0].id='space'},d=>{d.channels[0].is_kids_safe=true},d=>{d.kids_catalog=true},
+  d=>{d.channels.push({id:'kids'})},d=>{d.channels[0].id='mindset'},d=>{d.channels[0].is_kids_safe=true},d=>{d.kids_catalog=true},
   d=>{d.channels[0].now_playing.title='<img onerror=alert(1)>'},d=>{d.channels[0].now_playing.poster_url='https://tracker.example/a.jpg'},
   d=>{d.channels[0].now_playing.poster_url='https://lityfied.com/universe/evil.jpg'},d=>{d.channels[0].watch_url='javascript:alert(1)'},
   d=>{d.channels[0].now_playing.duration_seconds=7},d=>{d.channels[0].up_next[0].start_utc=d.server_utc},
-  d=>{d.server_utc='2026-12-24T00:00:00+00:00'},d=>{d.channels[2].silent=false}
+  d=>{d.server_utc='2026-12-24T00:00:00+00:00'},d=>{d.channels[0].silent=false},d=>{d.channels[0].now_playing.height=480}
  ]){const data=buildGuide(epoch+100);mutate(data);assert.throws(()=>validateGuide(data))}
 });
 test('bounded refresh, exact same-origin endpoint, no storage or dynamic HTML',async()=>{

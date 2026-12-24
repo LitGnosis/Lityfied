@@ -19,3 +19,6 @@ The updated actual gameplay samples, local static ZIP review manifest, and share
 
 ## Native adult Watch conversion
 Cleaner real title and live-channel discovery improves legitimate audience access and existing commercial inquiry path. No fake engagement, ads, revenue or sponsor network introduced. Local Ask Lit is navigation only. Account, marketplace and revenue attribution still gated as documented.
+
+## December 24: commercial accuracy
+Quality admission and honest availability are launch gates for business buyers. Continue offering existing verified commercial inquiry paths; do not promise hosted film generation or sponsor-network delivery without actual end-to-end capability. No new charges, paid API subscriptions, invented impressions, sponsorships or contracts.

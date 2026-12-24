@@ -83,15 +83,18 @@ test('curated title link-only row never needs streaming metadata; local playback
  delete reference.playback;delete reference.runtimeSeconds;
  assert.deepEqual(validateReviewedCatalog(manifest(reference)),manifest(reference));
  const local={...reference,poster:'/universe/open-catalog/assets/reference.webp',runtimeSeconds:61.5,playback:{type:'local-silent-video',src:'/universe/open-catalog/media/reference.mp4',verifiedSilent:true,captions:'/universe/open-catalog/media/reference.vtt'}};
- assert.deepEqual(validateReviewedCatalog(manifest(local)),manifest(local));
+ assert.throws(()=>validateReviewedCatalog(manifest(local)),/10-minute HD/);
+ assert.throws(()=>validateReviewedCatalog(manifest({...local,runtimeSeconds:700,playback:{...local.playback,resolution:'1080p'}})),/10-minute HD/);
+ const verified={...nasa,id:'fixture-review'};assert.deepEqual(validateReviewedCatalog(manifest(verified)),manifest(verified));
  assert.throws(()=>validateReviewedCatalog(manifest({...local,playback:{...local.playback,src:'/universe/open-catalog/media/../reference.mp4'}})),/rejected/);
- assert.throws(()=>validateReviewedCatalog({schema:'lityfied-open-catalog/v1',entries:[local,local]}),/duplicate/);
+ assert.throws(()=>validateReviewedCatalog({schema:'lityfied-open-catalog/v1',entries:[verified,verified]}),/duplicate/);
 });
 
 test('Disappearing Ice exact pair; Roman B-roll remains source-reference only',()=>{
  const ice={...nasa,id:'fixture-ice',officialPage:'https://svs.gsfc.nasa.gov/4616/',runtimeSeconds:208.7,playback:{...nasa.playback,src:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm',resolution:'1080p'}};
  const roman={...nasa,id:'fixture-roman',officialPage:'https://svs.gsfc.nasa.gov/14948/',runtimeSeconds:213.913,playback:{...nasa.playback,src:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014948/Footage_-_Roman_Integration_Mezzinine_View_-_no_audio.webm',resolution:'4K'}};
- assert.equal(validateReviewedCatalog(manifest(ice)).entries.length,1);
+ assert.throws(()=>validateReviewedCatalog(manifest(ice)),/10-minute HD/);
+ const iceReference={...ice};delete iceReference.playback;assert.equal(validateReviewedCatalog(manifest(iceReference)).entries.length,1);
  assert.throws(()=>validateReviewedCatalog(manifest(roman)),/rejected/);
  const romanReference={...roman};delete romanReference.playback;delete romanReference.runtimeSeconds;
  assert.equal(validateReviewedCatalog(manifest(romanReference)).entries.length,1);

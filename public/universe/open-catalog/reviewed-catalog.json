@@ -29,7 +29,7 @@
       "title": "Cosmic Cycles 3: Earth as Art",
       "year": 2023,
       "kind": "visualization",
-      "description": "Satellite imagery reveals patterns in the landscapes and waters of Earth.",
+      "description": "Satellite imagery reveals patterns in the landscapes and waters of Earth. This shorter visualization is listed as an official source reference only, not a Lityfied screening.",
       "officialPage": "https://science.nasa.gov/svs/cosmic-cycles-3-earth-as-art/",
       "poster": "/universe/open-catalog/assets/cosmic-cycles-earth-as-art.jpg",
       "runtimeSeconds": 361.828,
@@ -39,12 +39,6 @@
         "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio",
         "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
         "reviewedAt": "2026-12-24"
-      },
-      "playback": {
-        "type": "reviewed-remote-silent-video",
-        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014319/Cosmic_Cycles-Earth_as_Art_Concert_1080.webm",
-        "verifiedSilent": true,
-        "resolution": "1080p"
       }
     },
     {
@@ -98,7 +92,7 @@
       "title": "Disappearing Ice",
       "year": 2018,
       "kind": "visualization",
-      "description": "A data-driven view of changes in Arctic sea-ice age. This is the silent, unlabeled version.",
+      "description": "A data-driven view of changes in Arctic sea-ice age. This is the silent, unlabeled version. This shorter visualization is listed as an official source reference only, not a Lityfied screening.",
       "officialPage": "https://svs.gsfc.nasa.gov/4616/",
       "poster": "/universe/open-catalog/assets/disappearing-ice.jpg",
       "runtimeSeconds": 208.7,
@@ -108,12 +102,6 @@
         "attribution": "NASA Goddard Space Flight Center / Scientific Visualization Studio; visualization by Cindy Starr; AMSR2 data courtesy of JAXA.",
         "sourceUrl": "https://science.nasa.gov/svs/svs-faq/",
         "reviewedAt": "2026-12-24"
-      },
-      "playback": {
-        "type": "reviewed-remote-silent-video",
-        "src": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004600/a004616/SeaIceAgeComp_noArrows_4k_rev1_1080p30.webm",
-        "verifiedSilent": true,
-        "resolution": "1080p"
       }
     },
     {

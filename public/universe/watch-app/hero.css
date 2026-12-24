@@ -35,10 +35,10 @@
  #watch-app-hero .wah-heading{gap:.35rem;display:grid}
  #watch-app-hero .wah-track{display:flex;padding:0;gap:10px;border-radius:13px}
  #watch-app-hero .wah-track::after{content:"";flex:0 0 calc(11% - 10px)}
- #watch-app-hero .wah-slide{flex:0 0 89%;min-height:clamp(470px,72vh,580px);border-radius:13px}
- #watch-app-hero .wah-art{height:58%;object-position:62% center}
- #watch-app-hero .wah-slide::after{background:linear-gradient(0deg,#080910 20%,#080910f9 42%,#08091090 66%,transparent 89%)}
- #watch-app-hero .wah-copy{padding:1.1rem;width:100%;max-width:none}
+ #watch-app-hero .wah-slide{flex:0 0 89%;min-height:0;display:flex;flex-direction:column;align-items:stretch;background:#10101a;border-radius:16px}
+ #watch-app-hero .wah-art{position:relative;z-index:0;inset:auto;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#07090f;flex:none}
+ #watch-app-hero .wah-slide::after{display:none}
+ #watch-app-hero .wah-copy{padding:1.05rem;width:100%;max-width:none;display:flex;flex-direction:column;flex:1}
  #watch-app-hero .wah-copy h2{font-size:clamp(1.8rem,8.5vw,2.75rem)}
  #watch-app-hero .wah-description{font-size:.86rem;line-height:1.4}
  #watch-app-hero .wah-sub{font-size:.99rem}

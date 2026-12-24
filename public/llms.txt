@@ -5,9 +5,9 @@
 ## Start here
 - [Lityfied home](https://lityfied.com/): Main public entrance.
 - [Worldwide Studio](https://lityfied.com/universe/studio.html): Existing Lityfied studio resources and releases.
-- [Channel guide](https://lityfied.com/watch/live): Two synchronized schedules using published film and podcast material; scheduled on-demand playback, not continuous live broadcast.
+- [Channel guide](https://lityfied.com/watch/live): One synchronized Space Visuals schedule using reviewed silent HD NASA video; scheduled on-demand playback, not continuous live broadcast.
 - [TV mode](https://lityfied.com/watch/tv): Keyboard/remote-style channel navigation in a compatible web browser; not a certified native television app.
-- [Shorts theater](https://lityfied.com/watch/shorts): Released short films with captions and preserved original landscape framing.
+- [Watch](https://lityfied.com/watch): Reviewed ten-minute-plus HD silent scientific programming; short viewing editions are not listed.
 - [Universe Arcade](https://lityfied.com/universe/arcade.html): Public browser games; family and general fiction shown separately.
 - [Illumination Continuum](https://lityfied.com/universe/continuum.html): First-party fictional lore reference.
 - [Academy](https://lityfied.com/academy): Free self-paced exercises, not credentials.

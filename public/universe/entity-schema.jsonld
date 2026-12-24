@@ -347,22 +347,6 @@
       }
     },
     {
-      "@type": "VideoObject",
-      "@id": "https://lityfied.com/universe/programming-theater/index.html#development-teaser",
-      "name": "The Programming: Development Teaser",
-      "description": "28-second AI-assisted development preview, not a completed feature film.",
-      "url": "https://lityfied.com/universe/programming-theater/index.html",
-      "contentUrl": "https://lityfied.com/universe/studio-front/programming-teaser-inline.mp4",
-      "thumbnailUrl": [
-        "https://lityfied.com/universe/studio-front/hero-studio.webp"
-      ],
-      "duration": "PT28S",
-      "inLanguage": "en",
-      "publisher": {
-        "@id": "https://lityfied.com/#organization"
-      }
-    },
-    {
       "@type": "VideoGame",
       "@id": "https://lityfied.com/universe/illumination-core.html#game",
       "name": "Illumination Core",

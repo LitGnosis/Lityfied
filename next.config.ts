@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
     // The player loads only first-party HLS; published Lit Gnosis audio is the sole
     // additional media origin. Inline styles are needed by the existing catalog markup.
     ...['/watch','/universe/tv.html'].map(source => ({ source, headers: [
-      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'sha256-tfv0H4NzVpcQRVwPtyVYUtRBU1DrW3iz9iTfyvJfi9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: https://litgnosis.com; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self' 'sha256-tfv0H4NzVpcQRVwPtyVYUtRBU1DrW3iz9iTfyvJfi9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: https://litgnosis.com https://assets.science.nasa.gov; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
