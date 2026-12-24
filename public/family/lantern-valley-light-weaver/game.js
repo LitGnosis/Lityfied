@@ -55,7 +55,7 @@ export function rotateTile(tiles,index){
 }
 export function verifyLevels(){return levels.map(l=>({number:l.number,solvable:trace(l.solution).complete,unsolved:!trace(l.initial).complete,targets:trace(l.solution).targets}));}
 if(typeof document!=='undefined'){
- const $=i=>document.getElementById(i);let level=0,tiles=clone(levels[0].initial),moves=0,focused=0,sound=false,ctx=null,complete=false;
+ const $=i=>document.getElementById(i);let level=0,tiles=clone(levels[0].initial),moves=0,focused=0,sound=false,ctx=null,complete=false,history=[],hintCell=-1;
  const grid=$('grid'),beam=$('beam'),next=$('next');
  function soundNote(win=false){if(!sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume().catch(()=>{});const o=ctx.createOscillator(),g=ctx.createGain(),now=ctx.currentTime;o.type='sine';o.frequency.value=win?660:440;g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.18);o.connect(g);g.connect(ctx.destination);o.start();o.stop(now+.2);}catch{}}
  function label(tile,i,result){
@@ -67,19 +67,22 @@ if(typeof document!=='undefined'){
  function draw(keepFocus=false){
   const result=trace(tiles);complete=result.complete;const oldActive=document.activeElement;
   if(!grid.children.length){for(let i=0;i<tiles.length;i++){const button=document.createElement('button');button.type='button';button.className='tile';button.dataset.cell=String(i);button.addEventListener('click',()=>turn(i));button.addEventListener('keydown',e=>navigate(e,i));button.addEventListener('focus',()=>{focused=i;grid.querySelectorAll('button').forEach((b,j)=>b.tabIndex=j===i?0:-1);});grid.append(button);}}
-  tiles.forEach((t,i)=>{const cell=grid.children[i];cell.className='tile '+t.kind+(result.lit.has(i)?' lit':'')+(result.reached.has(i)?' glowing':'');cell.textContent=icon(t,i,result);cell.setAttribute('aria-label',label(t,i,result));cell.setAttribute('aria-disabled',String(!['mirror','prism'].includes(t.kind)));cell.tabIndex=i===focused?0:-1;});
+  tiles.forEach((t,i)=>{const cell=grid.children[i];cell.className='tile '+t.kind+(result.lit.has(i)?' lit':'')+(result.reached.has(i)?' glowing':'')+(i===hintCell?' hinted':'');cell.textContent=icon(t,i,result);cell.setAttribute('aria-label',label(t,i,result));cell.setAttribute('aria-disabled',String(!['mirror','prism'].includes(t.kind)));cell.tabIndex=i===focused?0:-1;});
   beam.replaceChildren(...result.segments.map(([a,b])=>{const line=document.createElementNS('http://www.w3.org/2000/svg','line'),[ax,ay]=coords(a),[bx,by]=coords(b);for(const [key,val] of Object.entries({x1:ax+.5,y1:ay+.5,x2:bx+.5,y2:by+.5}))line.setAttribute(key,String(val));line.setAttribute('class','ray');return line;}));
   $('level-title').textContent='Garden '+(level+1)+' of 25';$('moves').textContent=moves+' gentle turn'+(moves===1?'':'s');$('goal').textContent=result.reached.size+' / '+result.targets+' flower lanterns glow';
   $('message').textContent=complete?(level===24?'Wonderful! You lit the final garden. You can explore any garden again.':'Lovely work! Every flower lantern is glowing. Explore the next garden whenever you are ready.'):'Turn mirrors and prisms to guide light to every flower lantern. Take your time.';
-  next.hidden=!complete||level===24;next.disabled=!complete||level===24;$('level').value=String(level);
+  $('undo').disabled=history.length===0;$('hint').disabled=complete;next.hidden=!complete||level===24;next.disabled=!complete||level===24;$('level').value=String(level);
   if(keepFocus&&grid.contains(oldActive))grid.children[focused]?.focus();
  }
- function turn(i){if(!['mirror','prism'].includes(tiles[i].kind)||complete)return;focused=i;tiles=rotateTile(tiles,i);moves++;const won=trace(tiles).complete;soundNote(won);draw(true);}
+ function turn(i){if(!['mirror','prism'].includes(tiles[i].kind)||complete)return;focused=i;history.push(i);hintCell=-1;$('hint-text').hidden=true;tiles=rotateTile(tiles,i);moves++;const won=trace(tiles).complete;soundNote(won);draw(true);}
  function navigate(e,i){const [x,y]=coords(i);let nx=x,ny=y;if(e.key==='ArrowLeft')nx--;else if(e.key==='ArrowRight')nx++;else if(e.key==='ArrowUp')ny--;else if(e.key==='ArrowDown')ny++;else return;e.preventDefault();nx=Math.min(SIZE-1,Math.max(0,nx));ny=Math.min(SIZE-1,Math.max(0,ny));focused=id(nx,ny);grid.children[focused].focus();}
- function open(i){level=i;tiles=clone(levels[level].initial);moves=0;focused=0;draw();}
+ function open(i){level=i;tiles=clone(levels[level].initial);moves=0;focused=0;hintCell=-1;history=[];$('hint-text').hidden=true;draw();}
  $('level').replaceChildren(...levels.map((l,i)=>new Option('Garden '+l.number+(i<5?' · Mirrors':i<10?' · Winding paths':' · Prisms'),String(i))));
+ $('undo').addEventListener('click',()=>{if(!history.length)return;const i=history.pop();tiles=rotateTile(tiles,i);focused=i;moves--;hintCell=-1;$('hint-text').hidden=true;draw();});
+ $('hint').addEventListener('click',()=>{if(complete)return;const goal=levels[level].solution,path=trace(goal).lit;hintCell=tiles.findIndex((t,i)=>['mirror','prism'].includes(t.kind)&&path.has(i)&&t.state!==goal[i].state);if(hintCell<0)return;const [x,y]=coords(hintCell);$('hint-text').textContent='Try turning the highlighted '+tiles[hintCell].kind+' at row '+(y+1)+', column '+(x+1)+'.';$('hint-text').hidden=false;draw();});
  $('level').addEventListener('change',()=>open(Number($('level').value)));$('reset').addEventListener('click',()=>open(level));next.addEventListener('click',()=>{if(complete&&level<24)open(level+1);});
  $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(sound));if(sound)soundNote();else if(ctx?.state==='running')ctx.suspend().catch(()=>{});});
  window.addEventListener('pagehide',()=>{if(ctx)ctx.close().catch(()=>{});});
  draw();
 }
+

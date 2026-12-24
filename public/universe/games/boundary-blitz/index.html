@@ -24,8 +24,8 @@
 <div class="tactic-panel"><p class="eyebrow" id="round">Ready to duel</p><h3 id="tactic">Observe before reacting.</h3><p id="threat">Each opponent uses four different conversational pressure tactics. Select a matching response.</p><p class="hint" id="hint">A good counter weakens the shield; consecutive counters earn bonus damage.</p><div id="window-wrap" hidden><span id="window-label">Response window</span><progress id="window" max="6" value="6" aria-labelledby="window-label"></progress></div></div>
 <div class="arena-bottom"><span>Score <strong id="score">0</strong></span><span>Streak <strong id="streak">0</strong></span><span>Counters <strong id="counters">0</strong></span></div>
 </section>
-<div class="actionbar">
-<button id="start" class="primary" disabled>Begin duel</button><button id="pause" disabled>Pause</button><button id="restart" disabled>Restart</button><button id="mute" aria-pressed="true">Sound off</button>
+<div class="duel-setup" aria-label="Duel settings"><label for="rival">Rival</label><select id="rival"><option value="0">Deadline Broker</option><option value="1">Favor Collector</option><option value="2">Conversation Hijacker</option></select><label for="difficulty">Response pace</label><select id="difficulty"><option value="relaxed">Relaxed</option><option value="standard" selected>Standard</option><option value="expert">Expert</option></select></div><div class="actionbar">
+<button id="start" class="primary" disabled>Begin duel</button><button id="pause" disabled>Pause</button><button id="restart" disabled>Restart</button><button id="rematch" disabled>Same rival</button><button id="mute" aria-pressed="true">Sound off</button>
 </div>
 <section class="deck" aria-labelledby="deck-heading">
 <h2 id="deck-heading">Choose a response card</h2><p>Keys 1–5 play cards, P pauses, M toggles sound, R restarts. Touch or click also works.</p>
@@ -37,3 +37,4 @@
 </main>
 </body>
 </html>
+
