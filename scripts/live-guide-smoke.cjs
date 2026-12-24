@@ -8,7 +8,7 @@ for(const c of channels){
   const a=schedule(c.id,EPOCH+offset),b=schedule(c.id,EPOCH+offset+p.ms-1),n=schedule(c.id,EPOCH+offset+p.ms);
   assert.equal(a.index,i);assert.equal(a.elapsed,0);assert.equal(b.remaining,1);assert.equal(n.index,(i+1)%c.programs.length);
   assert.equal(b.nextAt,EPOCH+offset+p.ms);
-  if(p.external){assert.equal(c.id,'space');assert.equal(p.silent,true);assert.match(p.src,/^https:\/\/assets\.science\.nasa\.gov\/content\/dam\/science\/cds\/svs\/.+\.webm$/);assert.match(p.page,/^https:\/\/science\.nasa\.gov\/svs\//);assert.equal(p.poster,undefined);}
+  if(p.external){assert.equal(c.id,'space');assert.equal(p.silent,true);assert.match(p.src,/^https:\/\/assets\.science\.nasa\.gov\/content\/dam\/science\/cds\/svs\/.+\.webm$/);assert.match(p.page,/^https:\/\/science\.nasa\.gov\/svs\//);assert.match(p.poster,/^\/universe\/open-catalog\/assets\/[a-z0-9-]+\.jpg$/);assert.ok(fs.statSync(path.join(root,p.poster)).size>1000,p.poster);}
   else if(c.type==='video'){for(const asset of [p.src,p.poster,p.en,p.es,p.page].filter(Boolean))assert.ok(fs.existsSync(path.join(root,asset)),asset);}
   else assert.match(p.src,/^https:\/\/litgnosis\.com\/podcast\/audio\/[A-Za-z0-9_-]+\.mp3(?:\?v=[A-Za-z0-9_-]+)?$/);
   offset+=p.ms;
