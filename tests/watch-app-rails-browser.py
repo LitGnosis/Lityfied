@@ -44,7 +44,7 @@ with sync_playwright() as p:
   # Real interaction: scroll rail on mobile; all cards fit desktop with no useless controls.
   rail=page.locator('.wr-rail').first
   if rail.evaluate('e=>e.scrollWidth>e.clientWidth+2'):
-   press(page.get_by_role('button',name='Scroll Recommended for this mood right'));page.wait_for_timeout(650);assert rail.evaluate('e=>e.scrollLeft')>0
+   press(page.get_by_role('button',name='Scroll Space Visuals right'));page.wait_for_timeout(650);assert rail.evaluate('e=>e.scrollLeft')>0
   expect(page.get_by_role('link',name='Listen to podcasts')).to_have_attribute('href','/listen')
   expect(page.get_by_role('link',name='Open watchlist')).to_have_attribute('href','#watchlist-app')
   expect(page.get_by_role('link',name='Open family experience')).to_have_attribute('href','/watch/kids')

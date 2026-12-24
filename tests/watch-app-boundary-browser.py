@@ -43,7 +43,7 @@ with sync_playwright() as p:
   # Fresh anonymous Watch; no save permission, external requests or playback.
   h=visit('/watch');assert "connect-src 'self'" in h['content-security-policy'];assert "frame-ancestors 'none'" in h['content-security-policy']
   for mid in mounts:assert page.locator('#'+mid).count()==1,mid
-  expect(page.locator('#watch-app-hero')).to_contain_text('Cosmic Cycles 1: The Sun');expect(page.locator('#watch-app-rails')).to_contain_text('Science & space')
+  expect(page.locator('#watch-app-hero')).to_contain_text('Cosmic Cycles 1: The Sun');expect(page.locator('#watch-app-rails')).to_contain_text('Space Visuals')
   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('#watch-app-live .watch-live-status')).to_contain_text('synchronized',timeout=15000)
   assert proof()['writes']==[] and proof()['plays']==[],proof();assert ctx.cookies()==[]
   assert not [r for r in requests if r[1] in ('fetch','xhr') and urlsplit(r[2]).path!='/api/watch/live/guide'],requests

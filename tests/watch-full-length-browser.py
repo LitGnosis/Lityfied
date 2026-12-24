@@ -67,19 +67,26 @@ with sync_playwright() as p:
    page.wait_for_function("()=>{const v=document.querySelector('#lityfied-tv-player');return v.currentTime>0.5&&v.readyState>=2}",timeout=25000)
    info=page.locator('#lityfied-tv-player').evaluate('v=>({duration:v.duration,width:v.videoWidth,height:v.videoHeight,paused:v.paused,muted:v.muted,currentTime:v.currentTime})')
    assert abs(info['duration']-618.133)<1 and info['width']==1920 and info['height']==1080 and info['muted'] and not info['paused']
-   outcome='exact captured source bytes played '+str(info)
+   music=page.locator('#lityfied-tv .visual-soundtrack');expect(music).to_be_visible()
+   expect(music).to_contain_text('Clair de Lune')
+   if music.get_by_role('button',name='Play music',exact=True).is_visible():music.get_by_role('button',name='Play music',exact=True).click()
+   page.wait_for_function("()=>{const a=document.querySelector('#lityfied-tv .visual-soundtrack audio');return a&&a.currentTime>0.2&&!a.paused}",timeout=12000)
+   assert music.locator('audio').get_attribute('src')=='/universe/space-visuals/moon.mp3'
+   music.get_by_role('button',name='Turn off music').click();assert music.locator('audio').evaluate('a=>a.paused')
+   outcome='exact captured source bytes played with credited Clair de Lune and mute control '+str(info)
   else:
    expect(page.locator('#lityfied-tv-status')).to_contain_text('temporarily unavailable',timeout=20000)
    assert page.locator('#lityfied-tv-player').get_attribute('src') is None
    expect(page.locator('#lityfied-tv-retry')).to_be_visible()
    outcome='reviewed source request deliberately blocked; fail-closed (no media decoding claimed)'
   click(page.locator('.watch-theater-close'));expect(page.locator('#watch-app-theater')).not_to_have_attribute('open','');page.wait_for_timeout(200);assert page.locator('#lityfied-tv-player').get_attribute('src') is None
+  assert page.locator('#lityfied-tv .visual-soundtrack audio').get_attribute('src') is None
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   page.screenshot(path=f'/tmp/full-length-watch-{mobile}.png',full_page=True)
   assert not errors,errors
   assert all(r.startswith(origin) or r.startswith('https://assets.science.nasa.gov/') for r in requests),requests
   page.goto(origin+'/watch/live');expect(page.locator('#screen-title')).to_contain_text('Cosmic Cycles');assert page.locator('#channel-prime').count()==0;assert 'Not broadcasting' in page.locator('.guide-card').first.inner_text()
-  page.goto(origin+'/watch/open-catalog');expect(page.locator('.title-card')).to_have_count(24);expect(page.get_by_role('button',name='Play silent video:',exact=False)).to_have_count(3)
+  page.goto(origin+'/watch/open-catalog');expect(page.locator('.title-card')).to_have_count(24);expect(page.get_by_role('button',name='Play visuals:',exact=False)).to_have_count(3)
   print('PASS',mobile,outcome,flush=True);c.close()
  b.close()
 http.shutdown()

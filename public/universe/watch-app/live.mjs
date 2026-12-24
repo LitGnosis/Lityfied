@@ -1,7 +1,7 @@
 // Scheduled on-demand discovery only. No media playback, storage, telemetry or external calls.
 const ORIGIN='https://lityfied.com';
 const definitions=Object.freeze({
- space:{slug:'lityfied-space-visuals',name:'Lityfied Space Visuals',type:'video',label:'NASA SVS · silent visualizations',titles:{
+ space:{slug:'lityfied-space-visuals',name:'Lityfied Space Visuals',type:'video',label:'NASA SVS · optional public-domain music',titles:{
   'Cosmic Cycles: The Sun':[639572,'/universe/open-catalog/assets/cosmic-cycles-sun.jpg'],
   'Cosmic Cycles: The Moon':[618133,'/universe/open-catalog/assets/cosmic-cycles-moon.jpg'],
   'Cosmic Cycles: Echoes of the Big Bang':[947012,'/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg']
@@ -48,9 +48,9 @@ export function mountLiveRow(root){
  if(!root||!['/','/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
  root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
  const frontdoor=document.body.classList.contains('streaming-frontdoor');
- const head=el('div','watch-live-head'),heading=el('h2','',frontdoor?'Live TV · Scheduled':'Now on the scheduled channels'),link=el('a','watch-live-guide-link',frontdoor?'See guide →':'Full TV guide →');
+ const head=el('div','watch-live-head'),heading=el('h2','',frontdoor?'Scheduled Space Visuals':'Space Visuals · Scheduled'),link=el('a','watch-live-guide-link',frontdoor?'See guide →':'Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
- const explanation=el('p','watch-live-description','Reviewed source schedule, not a live broadcast. Playback depends on your connection to NASA’s original media host. Select the Space Visuals channel to try the current program.');
+ const explanation=el('p','watch-live-description','NASA Space Visuals, with optional public-domain piano music. Not a live television broadcast or narrated show. Select Space Visuals to view the current item in the UTC schedule.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
  const rail=el('div','watch-live-rail');rail.hidden=true;
  const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';nav.append(fallback);

@@ -39,7 +39,7 @@ try:
    assert page.locator('video').evaluate('v=>!v.hasAttribute("src")&&v.getAttribute("poster").startsWith("/universe/open-catalog/assets/")')
    assert not any(u.startswith(NASA) for u,_ in req)
    page.locator('#join-channel').click()
-   expect(page.locator('#channel-status')).to_contain_text('Playing scheduled silent visualization',timeout=45000)
+   expect(page.locator('#channel-status')).to_contain_text('Playing scheduled Space Visuals',timeout=45000)
    page.wait_for_function("()=>{const v=document.querySelector('video');return v.videoWidth===1920&&v.currentTime>=7&&!v.paused&&!v.seeking}",timeout=45000)
    video=page.locator('video');meta=video.evaluate('v=>({w:v.videoWidth,h:v.videoHeight,duration:v.duration,time:v.currentTime,cross:v.crossOrigin,tracks:v.textTracks.length})')
    assert meta['w']==1920 and meta['h']==1080 and abs(meta['duration']-639.572)<.1 and meta['cross']=='anonymous' and not meta['tracks'],meta

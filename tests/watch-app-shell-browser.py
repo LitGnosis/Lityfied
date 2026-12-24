@@ -58,7 +58,8 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    assert page.locator('#watchlist-app').is_visible()
    page.get_by_role('button',name='Ask Lit').click()
    assert 'not an AI assistant' in drawer.inner_text()
-   drawer.get_by_role('link',name='Reflect on a topic').click()
+   assert drawer.get_by_role('link',name='Reflect on a topic').get_attribute('href')=='/listen'
+   drawer.get_by_role('link',name='Learn something new').click()
    page.wait_for_function("() => document.activeElement.id==='shelf-documentaries'")
    page.get_by_role('button',name='Ask Lit').click()
    page.keyboard.press('Escape')

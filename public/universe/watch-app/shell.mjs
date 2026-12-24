@@ -8,7 +8,7 @@ function icon(name){const s=document.createElementNS(ns,'svg');s.setAttribute('v
 function link(title,href,ico){const a=el('a','watch-app-nav-item');a.href=href;a.append(icon(ico),el('span','watch-app-label',title));a.setAttribute('aria-label',title);return a;}
 function btn(title,ico){const b=el('button','watch-app-nav-item');b.type='button';b.append(icon(ico),el('span','watch-app-label',title));b.setAttribute('aria-label',title);return b;}
 const first=(ids)=>ids.find(id=>document.getElementById(id));
-const anchors={home:['watch-app-hero','screening-title','main'],browse:['watch-app-rails','screening-library-title'],watchlist:['watchlist-app'],originals:['shelf-originals','watch-app-rails','screening-library-title'],documentaries:['shelf-documentaries','watch-app-rails','screening-library-title'],essays:['shelf-essays','watch-app-rails','screening-library-title'],playback:['watchlist-app']};
+const anchors={home:['watch-app-hero','screening-title','main'],browse:['watch-app-rails','screening-library-title'],watchlist:['watchlist-app'],originals:['shelf-originals','watch-app-rails','screening-library-title'],documentaries:['shelf-documentaries','watch-app-rails','screening-library-title'],visuals:['space-visuals','shelf-documentaries','watch-app-rails'],essays:['shelf-essays','watch-app-rails','screening-library-title'],playback:['watchlist-app']};
 function hrefFor(key){const target=first(anchors[key]||[]);return target?'#'+target:'/watch';}
 function focusTarget(key){
  const id=first(anchors[key]||[]),node=id&&document.getElementById(id);if(!node)return false;
@@ -29,7 +29,7 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
  for(const target of [rail,bottom]){for(const [title,key,ico] of sectionButtons){const a=sectionLink(title,key,ico,activeTab);tabNodes.push({key,node:a});target.append(a);}const localMe=btn('Me','me');localMe.addEventListener('click',()=>openDrawer('me',localMe));target.append(localMe);tabNodes.push({key:'me',node:localMe});}
  rail.append(el('hr','watch-app-divider'),link('Live TV','/watch/live','tv'),link('Creator Studio','/creator-lab','studio'),link('Arcade','/arcade','game'),link('Podcasts','/listen','play'),link('Books','/books','list'),link('Shop','/shop','browse'),link('Business & partners','/partners','studio'),link('Investor review','/invest','studio'),link('Game licensing','/gaming','game'),link('Studio & enterprise','/studio-home','back'));
  const quick=el('nav','watch-app-pills');quick.setAttribute('aria-label','Browse Watch categories');
- for(const [name,key] of [['Featured','home'],['Science & space','documentaries']])quick.append(sectionLink(name,key,'play'));
+ for(const [name,key] of [['Featured','home'],['Space Visuals','visuals']])quick.append(sectionLink(name,key,'play'));
  for(const [name,path,ico] of [['Live TV','/watch/live','tv'],['Open catalog','/watch/open-catalog','browse'],['Podcasts','/listen','play'],['Creator Studio','/watch/studio/create','studio'],['Arcade','/arcade','game'],['TV mode','/watch/tv','tv']])quick.append(link(name,path,ico));
  const family=link('Family gateway','/watch/kids','back');family.classList.add('watch-app-family');quick.append(family);
  const drawer=el('dialog','watch-app-drawer');drawer.id='watch-app-drawer';drawer.setAttribute('aria-labelledby','watch-app-drawer-title');const drawerHead=el('div','watch-app-drawer-head'),drawerTitle=el('h2','','Watch');drawerTitle.id='watch-app-drawer-title';const drawerClose=btn('Close','close');drawerClose.classList.add('watch-app-close');drawerHead.append(drawerTitle,drawerClose);const content=el('div','watch-app-drawer-content');drawer.append(drawerHead,content);
@@ -54,8 +54,8 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
  }
  function openAsk(){
   drawerTitle.textContent='Ask Lit';content.append(el('p','','Choose a mood for a few curated directions. This is a simple local menu, not an AI assistant, personal advice, or a profile.'));
-  const choices=[['Explore the cosmos','documentaries','play','Browse reviewed HD scientific visualizations.'],['Reflect on a topic','documentaries','spark','Explore reviewed scientific stories.'],['Learn something new','documentaries','browse','Explore documentary titles.'],['Play a game',null,'game','Explore the adult Universe Arcade.']];
-  for(const [name,key,ico,note] of choices){const group=el('div','watch-app-mood');group.append(key?drawerLink(name,key,ico):link(name,ico==='party'?'/watch/party':'/arcade',ico),el('p','',note));content.append(group);}
+  const choices=[['Explore the cosmos','visuals','play','Browse reviewed HD Space Visuals without original audio.'],['Reflect on a topic',null,'spark','Explore narrated Lit Gnosis podcasts.'],['Learn something new','visuals','browse','Explore NASA scientific visualizations.'],['Play a game',null,'game','Explore the adult Universe Arcade.']];
+  for(const [name,key,ico,note] of choices){const group=el('div','watch-app-mood');group.append(key?drawerLink(name,key,ico):link(name,ico==='spark'?'/listen':ico==='party'?'/watch/party':'/arcade',ico),el('p','',note));content.append(group);}
  }
  function openDrawer(next,button){
   if(drawer.open)closeDrawer();trigger=button;mode=next;previous=tabNodes.find(item=>item.node.hasAttribute('aria-current'))?.key||'home';content.replaceChildren();if(next==='search')openSearch();else if(next==='me'){activeTab('me');openMe();}else openAsk();setDrawerOpen(true);

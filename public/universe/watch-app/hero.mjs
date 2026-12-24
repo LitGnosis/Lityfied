@@ -2,8 +2,8 @@
 // not a claim about a film's resolution. No movie loads until a viewer chooses it.
 import {VIDEO,durationLabel} from './longform-catalog.mjs';
 export const featured = Object.freeze(VIDEO.map(item=>Object.freeze({
- slug:item.id,title:item.title,sub:'Reviewed science visualization',kind:'NASA · Open cinema',
- detail:durationLabel(item.duration)+' · 1080p source · Silent video',description:item.description,
+ slug:item.id,title:item.title,sub:'Space Visuals · NASA',kind:'SPACE VISUALS · NASA SVS',
+ detail:durationLabel(item.duration)+' · 1080p visual · Optional classical music',description:item.description,
  art:item.poster,artLabel:'NASA SVS · Source artwork · No endorsement',href:item.href
 })));
 
@@ -17,10 +17,10 @@ export function mountHero(root) {
   if (!root || root.dataset.heroReady || !["/", "/watch", "/universe/tv.html"].includes(location.pathname)) return;
   const frontdoor=document.body.classList.contains('streaming-frontdoor');
   // Owned promotional artwork is clearly labeled as an invitation, never as a film.
-  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Discover full-length screenings, browser games and creator tools.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
-  const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Featured entertainment; use left and right arrows to browse"});
-  const title = el("h1", {class:"wah-title"}, frontdoor?"Discover Lityfied TV":"Featured on Lityfied");
-  const label = el("p", {class:"wah-kicker"}, "THE SCREENING NETWORK");
+  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Explore narrated podcasts, browser games, creator tools and curated space visuals.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
+  const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Explore studio destinations and Space Visuals; use left and right arrows to browse"});
+  const title = el("h1", {class:"wah-title"}, frontdoor?"Discover Lityfied TV":"Explore Space Visuals");
+  const label = el("p", {class:"wah-kicker"}, "LITYFIED ENTERTAINMENT & VISUALS");
   const heading = el("div",{class:"wah-heading"}); heading.append(label,title);
   const strip = el("div",{class:"wah-thumbs",role:"group","aria-label":"Select a featured title"});
   const slides = [], thumbs = [];
@@ -29,7 +29,7 @@ export function mountHero(root) {
     const img = el("img",{class:"wah-art",src:item.art,alt:"",decoding:"async",loading:index===0?"eager":"lazy"});
     if(index===0) img.setAttribute("fetchpriority","high");
     const content = el("div",{class:"wah-copy"});
-    const play = item.brand ? el("a",{class:"wah-play",href:item.href,"aria-label":"Start watching: browse the streaming library"},"Start watching") : el("a",{class:"wah-play",href:item.href,"data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  Watch silent video");
+    const play = item.brand ? el("a",{class:"wah-play",href:item.href,"aria-label":"Start watching: browse the streaming library"},"Start watching") : el("a",{class:"wah-play",href:item.href,"data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  View Space Visuals");
     const details = el("a",{class:"wah-details",href:item.brand?"/arcade":item.href},item.brand?"Play games":"Title details");
     const actions = el("div",{class:"wah-actions"}); actions.append(play,details);
     content.append(el("p",{class:"wah-kind"},item.kind),el("h2",{},item.title),el("p",{class:"wah-sub"},item.sub),el("p",{class:"wah-meta"},item.detail),el("p",{class:"wah-description"},item.description),actions,el("p",{class:"wah-credit"},item.artLabel));

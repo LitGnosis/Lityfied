@@ -21,6 +21,11 @@ with sync_playwright() as p:
   assert q.locator('.wah-brand-slide a[data-watch-app-play]').count()==0
   card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
   expect(q.locator('.wr-destination-card')).to_have_count(3)
+  expect(q.locator('#space-visuals .wr-row-title')).to_have_text('Space Visuals')
+  expect(q.locator('#space-visuals .wr-row-subtitle')).to_contain_text('Not films or narrated shows')
+  assert q.locator('.wah-brand-slide').count()==1
+  expect(q.locator('.wah-slide').nth(1).locator('.wah-kind')).to_have_text('SPACE VISUALS · NASA SVS')
+  assert q.locator('.wr-destinations').bounding_box()['y'] < q.locator('#space-visuals').bounding_box()['y']
   expect(q.locator('.wr-frontdoor-promo')).to_be_visible()
   expect(q.locator('#watch-app-rails .wr-poster-link').first).to_be_visible()
   assert q.locator('link[rel="canonical"]').get_attribute('href')=='https://lityfied.com/'
