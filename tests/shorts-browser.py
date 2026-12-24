@@ -36,10 +36,10 @@ try:
  with sync_playwright() as p:
   options={'args':['--no-sandbox','--mute-audio']}
   if os.environ.get('CHROMIUM'):options['executable_path']=os.environ['CHROMIUM']
-  browser=p.chromium.launch(**options)
+  engine=os.environ.get('BROWSER','chromium');browser=(p.webkit.launch() if engine=='webkit' else p.chromium.launch(**options))
   for mobile in [False,True]:
    context=browser.new_context(viewport={'width':390 if mobile else 1280,'height':844},is_mobile=mobile,has_touch=mobile)
-   page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page=context.new_page();errors=[];requested=[];page.on('request',lambda r:requested.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(origin+'/universe/shorts.html?film=vespera-seventh-window')
    expect(page.locator('#film-title')).to_have_text('Vespera and the Seventh Window')
    assert page.locator('video').evaluate('(v)=>v.paused&&!v.getAttribute("src")&&v.muted')
@@ -56,23 +56,46 @@ try:
    expect(page.locator('#status')).to_contain_text('Playing The Borrowed Door')
    quality=page.locator('#quality')
    print('Playback diagnostics:',page.locator('video').evaluate("(v)=>({source:v.currentSrc,native:v.canPlayType('application/vnd.apple.mpegurl'),version:window.Hls?.version||null})"),quality.inner_text())
-   # Native HLS or the JavaScript engine should expose the two real renditions.
-   # If the browser cannot decode HLS, the original MP4 fallback must stay usable
-   # and must not pretend quality options exist.
-   if page.locator('video').evaluate("(v)=>v.currentSrc.startsWith('blob:')||v.currentSrc.includes('.m3u8')"):
-    expect(page.locator('#quality option')).to_have_count(3,timeout=10000)
-    expect(quality).to_be_enabled()
-   else:expect(quality).to_be_disabled()
-
-   # Exercise the end-event countdown without forcing the browser to wait full film length.
+   # Change real stream levels, verify decoded dimensions and requested fragments.
+   adaptive=page.locator('video').evaluate("(v)=>v.currentSrc.startsWith('blob:')||v.currentSrc.includes('.m3u8')")
+   if adaptive:
+    expect(page.locator('#quality option')).to_have_count(3,timeout=10000);expect(quality).to_be_enabled()
+    for height in [240,360]:
+     quality.select_option(label=f'{height}p · data saver')
+     page.wait_for_function(f"()=>document.querySelector('video').videoHeight==={height}&&!document.querySelector('video').seeking",timeout=18000)
+     expect(page.locator('#quality-readout')).to_contain_text(f'{height}p')
+     assert any(f'/{height}p-' in url or f'/{height}p.m3u8' in url for url in requested),requested
+     print('Verified actual decoded rendition',height,'p')
+    quality.select_option('auto');expect(quality).to_have_value('auto');expect(page.locator('#quality-readout')).to_contain_text('Auto adaptive')
+    page.wait_for_function("()=>[240,360].includes(document.querySelector('video').videoHeight)&&!document.querySelector('video').paused")
+   else:
+    expect(quality).to_be_disabled()
+    if engine=='chromium':raise AssertionError('Chromium failed adaptive HLS playback')
+   page.locator('#captions').select_option('en')
+   assert page.locator('video').evaluate("(v)=>Array.from(v.textTracks).some(t=>t.language==='en'&&t.mode==='showing')")
+   page.locator('#sound').click();assert page.locator('video').evaluate('(v)=>!v.muted')
+   page.locator('#sound').click()
+   # Reach the actual end through a real seek, not a dispatched synthetic event.
    page.locator('#auto-next').check()
-   page.locator('video').evaluate("(v)=>{v.pause();v.dispatchEvent(new Event('ended'));}")
-   expect(page.locator('#next-card')).to_be_visible()
+   page.locator('video').evaluate("(v)=>{v.currentTime=v.duration-.35;}")
+   expect(page.locator('#next-card')).to_be_visible(timeout=15000)
+   assert page.locator('video').evaluate('(v)=>v.ended')
+   expect(page.locator('#next-copy')).to_contain_text('Up next: Vespera')
    expect(page.locator('#film-title')).to_have_text('Vespera and the Seventh Window',timeout=8000)
    page.wait_for_function("()=>document.querySelector('video').currentTime>0.1",timeout=15000)
+   expect(page.locator('#quality')).to_be_disabled()
    assert page.locator('video').evaluate('(v)=>v.muted')
    assert page.evaluate('localStorage.length===0&&sessionStorage.length===0')
    assert not errors,errors
+   # Explicit adaptive failure: block the reviewed HLS manifests and verify the
+   # real same-origin MP4, not a simulated status/placeholder or fake quality.
+   page.route('**/universe/hls/borrowed-door/**',lambda route:route.abort())
+   page.goto(origin+'/universe/shorts.html')
+   page.locator('#start').click()
+   page.wait_for_function("()=>document.querySelector('video').currentSrc.endsWith('/the-borrowed-door.mp4')&&document.querySelector('video').currentTime>.1",timeout=25000)
+   expect(page.locator('#quality')).to_be_disabled();expect(page.locator('#quality-readout')).to_contain_text('540p · original MP4')
+   assert not errors,errors
+   print('Verified deliberate HLS failure and real original MP4 fallback')
    context.close()
   browser.close()
  print('PASS: desktop and mobile real local MP4/HLS playback, deep link, captions, countdown and no storage.')
