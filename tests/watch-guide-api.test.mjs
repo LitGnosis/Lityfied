@@ -54,6 +54,15 @@ test('discovery feed has no fake channels, family claims, or resale permission',
   assert.ok(feed.channels.every(c=>!c.is_kids_safe && !c.now_playing.is_kids_safe));
   assert.ok(feed.channels.flatMap(c=>[c.now_playing,...c.up_next]).every(p=>/^https:\/\/(?:lityfied\.com|litgnosis\.com|assets\.science\.nasa\.gov)\//.test(p.media_url)));
 });
+test('planned channels never masquerade as active media or family programming', () => {
+ const guide=buildGuide(EPOCH);
+ assert.deepEqual(guide.planned_channels.map(c=>c.slug),['lityfied-cinema','classic-tv-vault','lil-lit-kids']);
+ for(const lane of guide.planned_channels){
+  assert.equal(lane.status,'not-broadcasting');
+  assert.equal(guide.channels.some(c=>c.slug===lane.slug),false);
+  assert.deepEqual(Object.keys(lane).sort(),['name','reason','slug','status']);
+ }
+});
 test('route handlers are anonymous, serve current UTC and disallow storage in shared caches', async () => {
   const routes = await Promise.all([import('../app/api/watch/live/guide/route.ts'),import('../app/api/watch/tv-feed.json/route.ts')]);
   for (const route of routes) {

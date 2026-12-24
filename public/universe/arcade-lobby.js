@@ -115,6 +115,17 @@
     preview.addEventListener('keydown',e=>{if(e.key==='Escape')stop();});
     previews.push({game,stop});
   }
+  // Avoid wasting GPU/decoder resources when the adult lobby is off-screen.
+  if(typeof IntersectionObserver==='function'){
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(!entry.isIntersecting)previews.find(p=>p.game===entry.target)?.stop();
+    },{threshold:.05});
+    for(const preview of previews)observer.observe(preview.game);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)for(const preview of previews)preview.stop();
+  });
+  window.addEventListener('pagehide',()=>{for(const preview of previews)preview.stop();});
   function render(){
     let shown = 0;
     const query=(search?.value||'').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);

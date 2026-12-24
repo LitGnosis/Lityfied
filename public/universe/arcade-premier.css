@@ -89,3 +89,25 @@ header nav a{display:inline-flex;align-items:center;min-height:44px;padding:.2re
 #arcade-recent-list a{width:100%;border-color:#8976ab;color:var(--arcade-text);background:#201b34;justify-content:flex-start;text-align:left;min-height:48px}
 #arcade-recent-list a.arcade-recent-latest{border-color:var(--arcade-gold);color:var(--arcade-gold)}
 @media(max-width:590px){.arcade-recent-controls{width:100%}.arcade-recent-controls button{flex:1 1 9rem}}
+
+
+/* Persistent discovery surface, only in the adult catalog. Keep the controls
+   compact and independently horizontally scrollable on smaller screens. */
+.arcade-discovery-toolbar{position:sticky;top:0;z-index:5;margin:1rem 0 1.2rem;padding:.55rem .7rem .4rem;border:1px solid #786791;border-radius:1rem;background:#10111eeF;box-shadow:0 .55rem 1.55rem #07090f80}
+.arcade-discovery-toolbar .arcade-search-box{margin:0 0 .35rem;gap:.5rem}
+.arcade-discovery-toolbar .arcade-filters{margin:.25rem 0;display:flex;flex-wrap:nowrap;overflow-x:auto;padding:.25rem .1rem .4rem;scrollbar-width:thin;scrollbar-color:#74628d #10111e}
+.arcade-discovery-toolbar .arcade-filters[hidden]{display:none}
+.arcade-discovery-toolbar .arcade-filters button,.arcade-safe-filter{flex:0 0 auto;white-space:nowrap;min-height:44px}
+.arcade-safe-filter{display:inline-flex;align-items:center;padding:.45rem 1rem;border:1px solid #6f9b8d;border-radius:999px;background:#16252b;color:#b4ffee;text-decoration:none;font-size:.9rem;font-weight:700}
+.arcade-safe-filter:focus-visible{outline:3px solid #9df4dd;outline-offset:2px}
+#arcade-count{margin:0;padding:.1rem .3rem}
+#continuum-games>article{scroll-margin-top:11rem}
+#continuum-games>article .btn{scroll-margin-top:11rem}
+@media(min-width:1050px){
+ #continuum-games{grid-auto-flow:row}
+ #continuum-games .arcade-feature-fog-drift{grid-column:span 8;grid-row:span 2;min-height:0}
+ #continuum-games .arcade-feature:not(.arcade-feature-fog-drift){grid-column:span 4;min-height:0}
+ #continuum-games .arcade-feature-fog-drift figure img{aspect-ratio:16/9;object-fit:cover}
+}
+@media(max-width:590px){.arcade-discovery-toolbar{padding:.45rem .5rem;border-radius:.65rem}.arcade-discovery-toolbar .arcade-search-box label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.arcade-discovery-toolbar .arcade-search-box input{min-width:0}.arcade-discovery-toolbar .arcade-filters button,.arcade-safe-filter{padding:.35rem .8rem;font-size:.85rem}}
+@media(max-height:420px){.arcade-discovery-toolbar{position:relative;top:auto}}
