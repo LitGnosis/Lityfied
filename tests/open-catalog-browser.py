@@ -44,7 +44,7 @@ try:
      r.fulfill(status=200,headers={'content-type':'video/webm','access-control-allow-origin':'*','content-length':str(len(bytes_)),'accept-ranges':'bytes'},body=bytes_)
     else:raise AssertionError('Unexpected external request '+u)
    page.route('**/*',route)
-   page.goto(origin+'/watch/open-catalog');expect(page.locator('#catalog-count')).to_have_text('16 reviewed titles')
+   page.goto(origin+'/watch/open-catalog');expect(page.locator('#catalog-count')).to_have_text('24 reviewed titles')
    expect(page.locator('.title-card img')).to_have_count(5)
    assert not external
    def empty_manifest(r):

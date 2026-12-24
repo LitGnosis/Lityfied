@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix='watch-promo-qa-') as td:
     data=markup.encode();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
    if path=='/universe/programming-episode-one/episode.mp4':
     data=media.read_bytes();self.send_response(200);self.send_header('Content-Type','video/mp4');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
-   if path=='/commercial-studio.html':
+   if path=='/watch/advertise':
     data=b'<h1>First-party studio destination fixture</h1>';self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(data);return
    try:return super().do_GET()
    except (BrokenPipeError,ConnectionResetError):pass
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix='watch-promo-qa-') as td:
    # Seed consented local state near the boundary to shorten browser QA.
    p.evaluate("(k)=>sessionStorage.setItem(k,JSON.stringify({version:1,consent:true,watch:89,next:90,offers:0,views:0,clicks:0}))",key)
    go();select_play()
-   p.locator('#watch-house-card').wait_for(timeout=10000);assert get()['offers']==1
+   p.locator('#watch-house-card').wait_for(timeout=10000);assert get()['offers']==1;assert p.locator('#watch-house-cta').get_attribute('href')=='/books'
    assert 'STATIC CARD' in p.locator('#watch-house-card').inner_text()
    assert not p.locator('#lityfied-tv-player').evaluate('e=>e.paused'),'house card never pauses the film'
    p.locator('#watch-house-card').evaluate("e=>e.scrollIntoView({block:'center'})")
@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix='watch-promo-qa-') as td:
    go();select_play();p.locator('#watch-house-card').wait_for(timeout=10000)
    p.locator('#watch-house-card').evaluate("e=>e.scrollIntoView({block:'center'})")
    p.locator('#watch-house-cta').click()
-   p.wait_for_url('**/commercial-studio.html');assert get()['offers']==2 and get()['clicks']==1
+   p.wait_for_url('**/watch/advertise');assert get()['offers']==2 and get()['clicks']==1
    p.goto(origin+'/universe/glowville-lanterns.html');assert p.locator('#watch-promo-preferences').count()==0, 'family path never activates'
    go();p.locator('#watch-promo-consent').click();assert get() is None
    assert not errors,errors

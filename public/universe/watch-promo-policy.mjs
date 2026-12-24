@@ -59,3 +59,7 @@ export function recordView(state){
 export function recordClick(state){
  return state?.consent&&state.clicks<state.offers?{...state,clicks:state.clicks+1}:state;
 }
+
+// Two explicit first-party house offers rotate without individualized targeting.
+const CREATIVE=Object.freeze([Object.freeze({title:'Nice Gets Played, Lit Gets Respected',copy:'Explore Joey Sosa’s book about boundaries, awareness and self-respect. See available editions in the official bookstore.',href:'/books',action:'Explore the book'}),Object.freeze({title:'Tell your story with Lityfied Studio',copy:'Discuss eligible creator and sponsor opportunities with the studio. Requests and rights are reviewed before any programming or placement is approved.',href:'/watch/advertise',action:'Explore sponsor and creator inquiries'})]);
+export function houseCreative(offers){return Number.isInteger(offers)&&offers>=0&&offers<181?CREATIVE[offers%CREATIVE.length]:null;}

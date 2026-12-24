@@ -39,3 +39,9 @@ test('storage remains opt-in and corrupted/tampered structure is not trusted',()
  assert.deepEqual(readState(JSON.stringify(startState())),startState());
  assert.deepEqual(Object.keys(readState(JSON.stringify({...startState(),accountId:'not accepted'}))),['version','consent','watch','next','offers','views','clicks']);
 });
+
+test('static first-party house creatives rotate between exact book and inquiry routes',async()=>{
+ const {houseCreative}=await import('../public/universe/watch-promo-policy.mjs');
+ assert.equal(houseCreative(0).title,'Nice Gets Played, Lit Gets Respected');assert.equal(houseCreative(0).href,'/books');
+ assert.equal(houseCreative(1).href,'/watch/advertise');assert.equal(houseCreative(2),houseCreative(0));for(const v of [-1,181,NaN,1.5,'0'])assert.equal(houseCreative(v),null);
+});
