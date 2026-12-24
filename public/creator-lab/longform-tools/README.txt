@@ -39,7 +39,7 @@ QA before release: confirm every shot/caption, exact duration, real audio, no bl
 ### Assembly handoff
 V2 screenplay manifests carry unique exact ordered shotIds for each act. The converter validates they equal the scene shot order with no duplication. When explicit acts are supplied it writes assembly-template.json in the companion stitch-feature.py schema and expected-assembly-clips.csv with **NOT RENDERED** and exact shot durations. The relative names are reserved planned paths, not existing files. Render approved clips into those paths under your own private clips directory; confirm clip duration against CSV and then run the separately supplied stitcher: `python3 stitch-feature.py assembly-template.json --input-root /private/clips --output /private/review`. Optional shot camera, character IDs, dialogue text, emotion, effects and style remain planning metadata, not generated assets, timed captions or translated audio.
 
-For exact whole-second slot timings the assembly template also includes expected_seconds and expected_total_seconds, which the companion stitcher checks against actual normalized frames. For a non-integral number of seconds, use the exact frame counts in expected-assembly-clips.csv and independently inspect the actual frame count before running the stitcher. These values are planned durations, not performance results or evidence of completed material.
+Every template now includes exact integer expected_frames and expected_total_frames at 24 fps, including fractional-second cuts. Exact whole-second timings also include expected_seconds and expected_total_seconds; the stitcher rejects inconsistent values. The converter exports planned-cut-001.edl (CMX-style cut-only editorial handoff; 24 fps non-drop, source timecode zero and record timecode 01:00:00:00). Match each path to the real rendered clip manually in your editor; the EDL is a planned video cut list, not an audio mix or a rendered production. Native editor import has not been tested. These values are planned durations, not performance results or evidence of completed material.
 
 
 ---
@@ -52,7 +52,7 @@ This is an owner-local **assembly and finishing tool**, not an automatic movie g
 Python 3.11+, FFmpeg/FFprobe with libx264 and AAC, ordinary local storage. No Python packages, new hosting, paid model, credit or external API. Run on your computer, not the production Render web service. Large projects can take substantial local compute and disk space; free software does not guarantee a particular render speed or film quality.
 
 1. Put your actual video shots inside one private input folder, with names matching the storyboard's assembly manifest.
-2. Save a JSON manifest like the following. Each listed item is a real clip, not an image, placeholder, URL or prompt. Order is literal and repeats must be listed explicitly. Optional expected_seconds on each clip and expected_total_seconds at top level must be positive finite JSON numbers aligned to full frames at the selected FPS. If the probed normalized frame count differs, the tool rejects the plan before output. No automatic stretching or trimming to a planned duration.
+2. Save a JSON manifest like the following. Each listed item is a real clip, not an image, placeholder, URL or prompt. Order is literal and repeats must be listed explicitly. Optional expected_frames on each clip and expected_total_frames at top level must be positive integers and are preferred for fractional-second cuts. Legacy expected_seconds and expected_total_seconds remain supported and must be positive finite JSON numbers aligned to full frames at the selected FPS. If both representations are supplied, they must agree. If the probed normalized frame count differs, the tool rejects the plan before output. No automatic stretching or trimming to a planned duration.
 
 ```json
 {
@@ -86,6 +86,8 @@ python3 stitch-feature.py film-manifest.json \
   --input-root "/private/rendered-shots" \
   --output "/private/film-review" --threads 2
 ```
+
+For a fast non-rendering inventory, run `python3 stitch-feature.py film-manifest.json --input-root /private/rendered-shots --preflight`. It probes and hashes each unique planned clip, validates exact timing, lists shots with no source audio, and reports a lower bound for normalized PCM storage. No output directory or files are created; this is not a decode, loudness or artistic review. A full assembly then validates every normalized source and output via FFmpeg.
 
 Add `--act-masters` from the start if you also want one verified H.264/AAC review MP4 per act. This uses additional local disk and processing. Do not toggle that option within an existing output folder because it is part of the manifest identity.
 
@@ -153,3 +155,4 @@ Once the actual shots exist, the existing `stitch-feature.py` accepts them throu
 ```
 
 Use the same owner-cleared source artwork, stock voice receipts and storyboard durations; do not label procedural motion as generated anime or use prior characters as a new character's verified likeness. Complete editorial, caption, audio and rights review before public release.
+
