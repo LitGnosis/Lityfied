@@ -9,22 +9,25 @@ class Control extends EventTarget {
   constructor() { super(); this.dataset={}; this.track={mode:'disabled'}; }
   setAttribute(name, value) { this[name] = value; }
   getAttribute(name) { return this[name]; }
-  cloneNode() { return new Control(); }
-  replaceWith(next) { controls.captions=next; }
+  cloneNode() { const c = new Control(); c.id=this.id; return c; }
+  replaceWith(next) { controls[this.id]=next; }
+  remove() { controls[this.id]=null; }
   focus() { this.focused=true; }
 }
-const ids = ['player','captions','status','now','direct','continuous','next','next-button','retry','controls'];
-const controls = Object.fromEntries(ids.map(k => [k,new Control()]));
+const ids = ['player','captions','captions-es','share','title-page','status','now','direct','continuous','next','next-button','retry','controls'];
+const controls = Object.fromEntries(ids.map(k => {const c=new Control();c.id=k;return [k,c];}));
 const { player, captions, status, now, direct, continuous, next } = controls;
 player.pause = () => {};
 player.load = () => {};
+player.appendChild = next => { controls[next.id]=next; };
 player.play = () => Promise.resolve();
 const staticSource = new Control();
 player.querySelector = selector => selector==='source' ? staticSource : null;
 player.hasAttribute = name => player[name]!==undefined;
 player.currentTime=0;
 captions.track = { mode: 'showing' };
-const buttons = [new Control(),new Control(),new Control()];
+const buttons = Array.from({length:4},()=>new Control());
+['borrowed-door','studio-ident','vespera-seventh-window','programming-episode-one'].forEach((slug,i)=>buttons[i].dataset.tvSlug=slug);
 const root = {
   querySelector: id => controls[id.replace('#lityfied-tv-','')],
   querySelectorAll: () => buttons
@@ -52,18 +55,35 @@ assert.match(direct.href,/short.mp4$/);
 assert.ok(fs.statSync(path.join(publicDir,direct.href)).size > 1000);
 assert.match(fs.readFileSync(path.join(publicDir,controls.captions.src),'utf8'),/^WEBVTT/);
 assert.equal(controls.captions.track.mode,'showing');
-assert.equal(controls['next-button'].disabled,true);
+assert.equal(controls['next-button'].disabled,false);
+controls['captions-es'].track.mode='showing';
 fire(player,'ended');
-assert.match(status.textContent,/Finished: Vespera/);
+assert.match(now.textContent,/The Programming/);
+assert.match(direct.href,/programming-episode-one\/episode.mp4$/);
+assert.match(controls.share.href,/title=programming-episode-one/);
+assert.equal(controls['title-page'].href,'/universe/watch-programming-episode-one.html');
+assert.equal(controls['captions-es'],null);
+assert.equal(controls['next-button'].disabled,true);
+assert.equal(controls.captions.track.mode,'showing');
+fire(player,'ended');
+assert.match(status.textContent,/Finished: The Programming/);
 player.error = {code:2};
 fire(player,'error');
-assert.match(status.textContent,/Vespera and the Seventh Window could not load/);
+assert.match(status.textContent,/The Programming.*could not load/);
 assert.equal(controls.retry.hidden,false);
 player.error=null;
 fire(controls.retry,'click');
-assert.match(status.textContent,/Retrying: Vespera/);
+assert.match(status.textContent,/Retrying: The Programming/);
 assert.equal(player.focused,true);
 fire(buttons[0],'click');
 assert.match(now.textContent,/The Borrowed Door/);
 assert.equal(controls['next-button'].disabled,false);
-console.log('Lityfied TV: opt-in, next, no loop, captions, direct media and recovery passed');
+assert.ok(controls['captions-es']);
+assert.equal(controls['captions-es'].track.mode,'disabled');
+let launches=0;player.play=()=>{launches++;return Promise.resolve();};
+vm.runInNewContext(code,{document,window:{location:{search:'?title=programming-episode-one'}},URLSearchParams});
+assert.equal(launches,0);
+assert.match(now.textContent,/The Programming/);
+assert.match(direct.href,/programming-episode-one\/episode.mp4$/);
+assert.equal(controls['captions-es'],null);
+console.log('Lityfied TV: opt-in, next, no loop, language-track availability, direct media, deep link, recovery passed');

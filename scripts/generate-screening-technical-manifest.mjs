@@ -26,7 +26,7 @@ const choices=[
   'AI-assisted development preview. Not a completed feature film. No verified timed-text tracks are linked on this public page.'),
  def('vespera-seventh-window','Vespera and the Seventh Window','Published Friday Lore episode 01 short',U+'watch-vespera-seventh-window.html',U+'friday-lore/vespera-and-the-seventh-window/short.mp4',U+'friday-lore/vespera-and-the-seventh-window/poster.jpg',[['en','English',U+'friday-lore/vespera-and-the-seventh-window/en.vtt'],['es','Spanish',U+'friday-lore/vespera-and-the-seventh-window/es.vtt']],
   'Illustrated lore short. Public web edition only.'),
- def('partner-showreel','Lityfied Studio Partner Showreel','Studio portfolio reel · public sample', '/#partner-showreel-title',U+'studio-front/partner-showreel.mp4',U+'studio-front/partner-showreel.webp',[['en','English',U+'studio-front/partner-showreel-en.vtt']],
+ def('partner-showreel','Lityfied Studio Partner Showreel','Studio portfolio reel · public sample', U+'watch-partner-showreel.html',U+'studio-front/partner-showreel.mp4',U+'studio-front/partner-showreel.webp',[['en','English',U+'studio-front/partner-showreel-en.vtt']],
   'Compilation of studio ident, development teaser, released shorts and actual browser gameplay excerpt. The reel is portfolio evidence, not a finished feature, deliverable package, or title available for licensing as one work. English track identifies reel segments, not a certified SDH transcript.')
 ];
 function asset(webPath,extensions){

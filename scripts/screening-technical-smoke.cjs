@@ -22,7 +22,7 @@ for(const t of manifest.titles){
  assert.ok(csv.includes(t.media.sha256));
  verify(t.media);verify(t.publicPoster);t.captions.forEach(verify);
  assert.equal(t.sourceDecode,'passed');
- if(t.id==='partner-showreel'){assert.equal(t.media.durationSeconds,35);assert.match(t.notes,/portfolio evidence/);continue;}
+ if(t.id==='partner-showreel'){assert.equal(t.media.durationSeconds,35);assert.match(t.notes,/portfolio evidence/);assert.equal(t.viewingPage,'https://lityfied.com/universe/watch-partner-showreel.html');const reel=get('universe/watch-partner-showreel.html');assert.ok(reel.includes('/universe/studio-front/partner-showreel.mp4')&&reel.includes('/universe/studio-front/partner-showreel-en.vtt'));continue;}
  const p=get('universe/watch-'+t.id+'.html');assert.ok(p.includes('href="/universe/screening-technical.html#'+t.id+'"'));
  assert.equal(t.captions.length,[1,2,2,0,2][manifest.titles.indexOf(t)]);
 }

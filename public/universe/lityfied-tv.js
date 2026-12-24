@@ -3,7 +3,8 @@
   const root = document.getElementById('lityfied-tv');
   if (!root) return;
   const player = root.querySelector('#lityfied-tv-player');
-  const tracks = [root.querySelector('#lityfied-tv-captions'), root.querySelector('#lityfied-tv-captions-es')].filter(Boolean);
+  const tracks = [root.querySelector('#lityfied-tv-captions'), root.querySelector('#lityfied-tv-captions-es')];
+  const trackTemplates = tracks.map(element => element?.cloneNode(false));
   const share = root.querySelector('#lityfied-tv-share');
   const titlePage = root.querySelector('#lityfied-tv-title-page');
   const status = root.querySelector('#lityfied-tv-status');
@@ -18,7 +19,8 @@
   const entries = [
     ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt', '/universe/the-borrowed-door-es.vtt'],
     ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt', '/universe/lityfied-studio-ident-es.vtt'],
-    ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt', '/universe/friday-lore/vespera-and-the-seventh-window/es.vtt']
+    ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt', '/universe/friday-lore/vespera-and-the-seventh-window/es.vtt'],
+    ['The Programming — The Signal Beneath the Signal', '3 min 44 sec', '/universe/programming-episode-one/episode.mp4', '/universe/programming-episode-one/en.vtt', null, 224]
   ];
   if (![player, tracks[0], status, playing, direct, continuous, next, nextButton, controls].every(Boolean) || buttons.length !== entries.length) return;
   const cinema = window.CinemaPlayer ? new window.CinemaPlayer(player) : null;
@@ -41,23 +43,33 @@
     if (retryButton) retryButton.hidden = true;
     const reload = changed || (manifest && !player.dataset.hlsSelected);
     if (reload) {
-      const captionModes = tracks.map((element) => element.track.mode);
+      const captionModes = tracks.map((element) => element?.track.mode || 'disabled');
       player.pause();
       active = index;
       tracks.forEach((element, i) => {
-        if (element.getAttribute('src') === entry[3 + i]) return;
-        const replacement = element.cloneNode(false);
-        replacement.src = entry[3 + i];
-        element.replaceWith(replacement);
+        const url = entry[3 + i];
+        if (!url) {
+          if (element) {
+            element.track.mode = 'disabled';
+            element.remove();
+            tracks[i] = null;
+          }
+          return;
+        }
+        if (element?.getAttribute('src') === url || !trackTemplates[i]) return;
+        const replacement = trackTemplates[i].cloneNode(false);
+        replacement.src = url;
+        if (element) element.replaceWith(replacement);
+        else player.appendChild(replacement);
         replacement.track.mode = captionModes[i];
         tracks[i] = replacement;
       });
       const restoreModes = () => {
-        if (request === playRequest) tracks.forEach((element, i) => { element.track.mode = captionModes[i]; });
+        if (request === playRequest) tracks.forEach((element, i) => { if(element) element.track.mode = captionModes[i]; });
       };
       restoreModes();
       player.addEventListener("loadeddata", restoreModes, { once: true });
-      player.poster = index === 0 ? firstPoster : index === 1 ? '/universe/studio-front/ident.webp' : '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg';
+      player.poster = [firstPoster, '/universe/studio-front/ident.webp', '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg', '/universe/programming-episode-one/poster.webp'][index];
       delete player.dataset.hlsSelected;
       if (cinema && manifest && shouldPlay) {
         player.dataset.hlsSelected = 'true';
@@ -145,7 +157,7 @@
     let enabled = false;
     let place = null;
     let previousSecond = null;
-    const lastPlayableSecond = (entry) => Number.parseInt(entry[1], 10) - 3;
+    const lastPlayableSecond = (entry) => (entry[5] ?? Number.parseInt(entry[1], 10)) - 3;
     function renderMemory() {
       remember.checked = enabled;
       resume.hidden = !enabled || !place;
