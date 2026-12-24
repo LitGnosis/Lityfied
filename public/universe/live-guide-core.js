@@ -3,7 +3,6 @@
 'use strict';
 const EPOCH=Date.UTC(2026,11,24);
 const prime=[
- {title:'The Programming — The Signal Beneath the Signal',ms:224833,src:'/universe/programming-episode-one/episode.mp4',poster:'/universe/programming-episode-one/poster.webp',en:'/universe/programming-episode-one/en.vtt',page:'/universe/watch-programming-episode-one.html',kind:'Motion-comic episode'},
  {title:'The Borrowed Door',ms:34000,src:'/universe/the-borrowed-door.mp4',poster:'/universe/studio-front/borrowed-door-poster.webp',en:'/universe/the-borrowed-door-en.vtt',es:'/universe/the-borrowed-door-es.vtt',page:'/universe/watch-borrowed-door.html',kind:'Micro-short'},
  {title:'Vespera and the Seventh Window',ms:60000,src:'/universe/friday-lore/vespera-and-the-seventh-window/short.mp4',poster:'/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg',en:'/universe/friday-lore/vespera-and-the-seventh-window/en.vtt',es:'/universe/friday-lore/vespera-and-the-seventh-window/es.vtt',page:'/universe/watch-vespera-seventh-window.html',kind:'Illustrated lore short'},
  {title:'Lityfied Studio Ident',ms:19008,src:'/universe/lityfied-studio-ident.mp4',poster:'/universe/studio-front/ident.webp',en:'/universe/lityfied-studio-ident-en.vtt',es:'/universe/lityfied-studio-ident-es.vtt',page:'/universe/watch-studio-ident.html',kind:'Studio signature (instrumental)'}

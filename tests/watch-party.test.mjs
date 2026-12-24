@@ -3,7 +3,7 @@ import {createWatchPartyStore,TITLES,PARTY_TTL_MS,PARTY_WAIT_MS,PARTY_IDLE_MS,PA
 import {createWatchPartyHandler} from '../lib/watch-party-http.mjs';
 function fixture(){let now=100000;const store=createWatchPartyStore({clock:()=>now});const create=title=>store.handle({action:'create',title});return{store,tick:n=>now+=n,create,join:room=>store.handle({action:'join',room}),poll:(r,t,seq)=>store.handle({action:'poll',room:r,seq},t),control:(r,t,seq,op,position)=>store.handle({action:'control',room:r,seq,op,...(op==='seek'?{position}:{})},t)}}
 test('only released titles with bounded high entropy invitation and independent private bearer seats',()=>{
- const f=fixture();assert.equal(Object.keys(TITLES).length,3);assert.equal(f.create('https://external.test/movie').status,400);assert.equal(f.create('family').status,400);
+ const f=fixture();assert.equal(f.create("programming-episode-one").status,400);assert.equal(Object.keys(TITLES).length,2);assert.equal(f.create('https://external.test/movie').status,400);assert.equal(f.create('family').status,400);
  const a=f.create('borrowed-door').body,b=f.join(a.room).body;
  assert.match(a.room,/^[A-Za-z0-9_-]{24}$/);assert.match(a.token,/^[A-Za-z0-9_-]{43}$/);assert.notEqual(a.token,b.token);
  assert.equal(a.state.role,'host');assert.equal(b.state.role,'guest');assert.equal(b.state.title,'borrowed-door');assert.equal(b.state.duration,34);

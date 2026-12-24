@@ -7,7 +7,6 @@ export const runtime = 'nodejs';
 const origin = 'https://lityfied.com';
 const notice = 'Public viewing and partner discovery only. This is not a broadcast delivery feed or permission to download, redistribute, sublicense, monetize or commercially use the material. Request separate title-specific rights and delivery approval at https://lityfied.com/rights.';
 const entries = {
-  'programming-episode-one': ['universe/watch-programming-episode-one.html', 'universe/programming-episode-one/episode.mp4', 'universe/programming-episode-one/poster.webp', 'full', ['universe/programming-episode-one/en.vtt']],
   'borrowed-door': ['universe/watch-borrowed-door.html', 'universe/the-borrowed-door.mp4', 'universe/studio-front/borrowed-door-poster.webp', 'full', ['universe/the-borrowed-door-en.vtt', 'universe/the-borrowed-door-es.vtt']],
   'studio-ident': ['universe/watch-studio-ident.html', 'universe/lityfied-studio-ident.mp4', 'universe/studio-front/ident.webp', 'sample', ['universe/lityfied-studio-ident-en.vtt', 'universe/lityfied-studio-ident-es.vtt']],
   'programming-teaser': ['universe/watch-programming-teaser.html', 'universe/studio-front/programming-teaser-inline.mp4', 'universe/studio-front/hero-studio.webp', 'sample', []],

@@ -2,7 +2,6 @@
 (()=>{
  const $=id=>document.getElementById(id),video=$('player');
  const titles=Object.freeze({
-  'programming-episode-one':{label:'The Programming — Episode 01',src:'/universe/programming-episode-one/episode.mp4',page:'/universe/watch-programming-episode-one.html',tracks:[['en','English','/universe/programming-episode-one/en.vtt']]},
   'borrowed-door':{label:'The Borrowed Door',src:'/universe/the-borrowed-door.mp4',page:'/universe/watch-borrowed-door.html',tracks:[['en','English','/universe/the-borrowed-door-en.vtt'],['es','Español','/universe/the-borrowed-door-es.vtt']]},
   'vespera-seventh-window':{label:'Vespera and the Seventh Window',src:'/universe/friday-lore/vespera-and-the-seventh-window/short.mp4',page:'/universe/watch-vespera-seventh-window.html',tracks:[['en','English','/universe/friday-lore/vespera-and-the-seventh-window/en.vtt'],['es','Español','/universe/friday-lore/vespera-and-the-seventh-window/es.vtt']]}
  });

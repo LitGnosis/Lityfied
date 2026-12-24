@@ -37,3 +37,8 @@ Adult offer discovery: [Sponsor inquiry](https://lityfied.com/watch/advertise), 
 | PR / milestone | Merged runtime commit | Render receipt | Verified |
 |---|---|---|---|
 | #379–#385 | a9c547fc0464f84aa9a877e6aee21fd74050f084 | dep-dcmihbe1egvs73eiv44g | 14:14:54 UTC; Live desktop/mobile all five game routes, WebGL2 and 2D switches, restart, isolated family hints, actual HLS resolution/fallback, guide/TV-feed three active lanes, 206 range, 16 exact deployed asset matches, and real production two-browser private duel including invite/unauthorized seat/disconnect rejection passed. |
+
+## Native Watch app / native theater
+| PR / milestone | Merged runtime commit | Render receipt | Verified |
+|---|---|---|---|
+| #387–#393 | 0a0dd12b6c71b073fd0fc12ab6d251ce852f5a08 | dep-dcmiqubrjlhs73c1s93g | 14:35:34 UTC; Live desktop and mobile app, actual theater HLS, local consent, exact 14 deployed asset matches, three real EPG channels after proxy warm-up, and five direct title media metadata/CSP verified. One cold cloud proxy fetch took 3.25s and hit the conservative 2.5s timeout; fallback link worked and warm requests 141–192ms displayed the actual row. |

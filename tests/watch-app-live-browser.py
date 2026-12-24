@@ -5,7 +5,7 @@ from pathlib import Path
 import functools, http.server, threading, subprocess, json, os
 root=Path(__file__).resolve().parents[1]/'public'
 repo=root.parent
-guide=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {buildGuide} from './lib/lityfied-watch-guide.mjs'; console.log(JSON.stringify(buildGuide(Date.UTC(2026,11,24)+223000)))"],cwd=repo))
+guide=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {buildGuide} from './lib/lityfied-watch-guide.mjs'; console.log(JSON.stringify(buildGuide(Date.UTC(2026,11,24)+32167)))"],cwd=repo))
 HTML='''<!doctype html><html><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/universe/watch-app/live.css"><script type="module" src="/universe/watch-app/live.mjs"></script></head><body><main><section id="watch-app-live" aria-label="Now on the scheduled channels"></section><div style="height:1800px">Scroll space</div></main></body></html>'''
 class H(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -36,8 +36,8 @@ with sync_playwright() as pw:
   before=p.locator('.watch-live-progress').first.evaluate('(e)=>e.value')
   p.wait_for_timeout(1100);after=p.locator('.watch-live-progress').first.evaluate('(e)=>e.value')
   # Fixture begins 1.833 seconds before Prime's first clip ends.
-  assert after>before or p.locator('.watch-live-program').first.inner_text()=='The Borrowed Door'
-  p.wait_for_timeout(1400);assert p.locator('.watch-live-program').first.inner_text()=='The Borrowed Door'
+  assert after>before or p.locator('.watch-live-program').first.inner_text()=='Vespera and the Seventh Window'
+  p.wait_for_timeout(1400);assert p.locator('.watch-live-program').first.inner_text()=='Vespera and the Seventh Window'
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   cardwidth=p.locator('.watch-live-card').first.bounding_box()['width'];assert abs(cardwidth-(300 if width>600 else width*.68))<2
   assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=prime','/watch/live?channel=mindset','/watch/live?channel=space']

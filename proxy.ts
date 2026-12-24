@@ -89,7 +89,6 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/universe/watch-borrowed-door.html",
   "/universe/watch-studio-ident.html",
   "/universe/watch-programming-teaser.html",
-  "/universe/watch-programming-episode-one.html",
   "/universe/watch-vespera-seventh-window.html",
   "/commercial-studio.html",
   "/universe/branded-worlds/index.html",
@@ -141,6 +140,9 @@ function publicIndexRequest(request: NextRequest) {
  */
 export function proxy(request: NextRequest) {
   const localPath = request.nextUrl.pathname;
+  if (localPath === "/universe/watch-programming-episode-one.html" || localPath === "/universe/programming-episode-one" || localPath.startsWith("/universe/programming-episode-one/")) {
+    return new NextResponse(request.method === "HEAD" ? null : "This viewing edition has been withdrawn. Browse current screenings at /watch.", { status: 410, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Content-Type": "text/plain; charset=utf-8", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "Referrer-Policy": "no-referrer" } });
+  }
   // Unreleased account and global-ranking pages are not customer-facing until
   // the existing verified production flags are explicitly enabled. The API
   // handlers remain separately fail-closed.

@@ -4,7 +4,7 @@ test('stream-first entrance, verified title shelves and original playback preser
  assert.ok(html.indexOf('class="stream-hero"')<html.indexOf('id="screening-cards"'));
  assert.ok(html.indexOf('id="screening-cards"')<html.indexOf('id="lityfied-tv"'));
  const shelf=html.slice(html.indexOf('id="screening-cards"'),html.indexOf('id="featured-player"'));
- assert.equal((shelf.match(/data-screening-id="/g)||[]).length,13);
+ assert.equal((shelf.match(/data-screening-id="/g)||[]).length,12);
  for(const id of ['shelf-originals','shelf-documentaries','shelf-essays','lityfied-tv','utc-channel','watchlist-app','featured-player'])assert.match(html,new RegExp('id="'+id+'"'));
  for(const target of shelf.matchAll(/(?:src|href)="(\/universe\/[^"#?]+)"/g))assert.ok(existsSync('public'+target[1]),target[1]);
  for(const path of ['stream-programming.webp','stream-borrowed.webp','stream-vespera.webp'])assert.ok(existsSync('public/universe/studio-front/'+path));
@@ -13,7 +13,7 @@ test('stream-first entrance, verified title shelves and original playback preser
  assert.match(html,/No account, tracking, or cross-device sync/);
 });
 test('entire search catalog is unique and schema matches title count',()=>{
- const ids=Array.from(html.matchAll(/data-screening-id="([^"]+)"/g),m=>m[1]);assert.equal(new Set(ids).size,13);
- const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);assert.equal(schema.mainEntity.numberOfItems,13);assert.equal(schema.mainEntity.itemListElement.length,13);
+ const ids=Array.from(html.matchAll(/data-screening-id="([^"]+)"/g),m=>m[1]);assert.equal(new Set(ids).size,12);
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);assert.equal(schema.mainEntity.numberOfItems,12);assert.equal(schema.mainEntity.itemListElement.length,12);
  assert.match(readFileSync('public/universe/screening-filters.js','utf8'),/shelf.hidden/);
 });

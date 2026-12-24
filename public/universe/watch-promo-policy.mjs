@@ -5,7 +5,6 @@ export const GRACE_SECONDS=90,FREQUENCY_SECONDS=480,MAX_WATCH_SECONDS=86400;
 export const RELEASED=Object.freeze({
  'borrowed-door':Object.freeze({mp4:'/universe/the-borrowed-door.mp4',manifest:'/universe/hls/borrowed-door/master.m3u8'}),
  'vespera-seventh-window':Object.freeze({mp4:'/universe/friday-lore/vespera-and-the-seventh-window/short.mp4'}),
- 'programming-episode-one':Object.freeze({mp4:'/universe/programming-episode-one/episode.mp4'})
 });
 const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const whole=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;

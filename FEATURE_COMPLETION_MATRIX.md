@@ -36,3 +36,13 @@ Statuses mean verified production delivery only when the corresponding productio
 | ZIP package preflight | Actual bounded validation and downloadable review manifest only; no uploaded code runtime or hosted upload. |
 | Ranked account | Authoritative PGlite replay and XP staged, no public leaderboard or production-enabled account. |
 | Streaming playback | Actual HLS 240p/360p/Auto, 540p fallback, captions, recovery and MediaSession; three active guide lanes; other three explicitly inactive. |
+
+## Native Watch presentation
+| Feature | Readiness boundary |
+|---|---|
+| Adult app bar, mobile 4 tabs, desktop rail, search/drawer/concierge | Live desktop and mobile app, actual theater HLS, local consent, exact 14 deployed asset matches, three real EPG channels after proxy warm-up, and five direct title media metadata/CSP verified. One cold cloud proxy fetch took 3.25s and hit the conservative 2.5s timeout; fallback link worked and warm requests 141–192ms displayed the actual row. |
+| Featured carousel and portrait rails | Existing released items and local composed covers only; exact external references distinguished. No fictitious series/ratings or algorithmic profile. |
+| Live cards | Actual three server-UTC schedules, bounded viewport refresh; three planned channels remain inactive. |
+| Theater | Existing actual player reused, native full viewport, HLS and captions, accessible seek/lineup, back and late-play pause. Not OS native app. |
+| Watchlist and resume | Existing separately consented local storage; no hosted user account, sync or family profiles. |
+| Safety | Adult module guards, five title-specific CSP, verified no passive egress/media or child state. |

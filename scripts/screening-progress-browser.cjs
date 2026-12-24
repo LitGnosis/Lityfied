@@ -23,7 +23,7 @@ const key='lityfied.screening-progress.v1';
  const base='http://127.0.0.1:'+server.address().port+'/universe/';
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,headless:true,args:['--no-sandbox']});
  const pageTitle=slug=>base+'watch-'+slug+'.html';
- const episode='programming-episode-one';
+ const episode='vespera-seventh-window';
  const current=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
  async function seek(page,s){await page.evaluate(s=>{const v=document.querySelector('video[data-screening-title]');v.currentTime=s},s);await page.waitForFunction(s=>{const v=document.querySelector('video[data-screening-title]');return v.readyState>=1&&!v.seeking&&Math.abs(v.currentTime-s)<1},s);}
  async function open(page,slug){await page.goto(pageTitle(slug));await page.locator('[data-screening-progress]').waitFor();await page.waitForFunction(()=>document.querySelector('video').readyState>=1);}
@@ -39,7 +39,7 @@ const key='lityfied.screening-progress.v1';
    await page.waitForFunction(()=>document.querySelector('video').textTracks[0].mode==='showing');
    await page.locator('[data-screening-captions]').selectOption('off');
    await page.locator('[data-remember]').check();
-   await seek(page,54);await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).positions['programming-episode-one']?.second===54,key);
+   await seek(page,54);await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).positions['vespera-seventh-window']?.second===54,key);
    await open(page,episode);
    assert.equal(await page.locator('video').evaluate(v=>v.currentTime),0,'no unrequested seek');
    await page.locator('[data-resume-title]').click();
@@ -74,24 +74,24 @@ const key='lityfied.screening-progress.v1';
    assert.equal(await page.locator('[data-resume-title]').isVisible(),false);
    assert.equal(await page.locator('video').evaluate(v=>v.currentTime),0);
    await page.locator('video').evaluate(v=>v.play());await seek(page,50);
-   await page.waitForFunction(k=>!!JSON.parse(localStorage.getItem(k)).positions['programming-episode-one'],key);
+   await page.waitForFunction(k=>!!JSON.parse(localStorage.getItem(k)).positions['vespera-seventh-window'],key);
    await page.locator('[data-clear-progress]').click();
    await new Promise(r=>setTimeout(r,1200));
    assert.equal(Object.keys((await current(page)).positions).length,0,'clear does not instantly recreate while playing');
    const tab=await context.newPage();await tab.goto(base+'screening-slate.html');
    await tab.locator('[data-remember]').uncheck();
    await page.waitForFunction(()=>!document.querySelector('[data-remember]').checked);
-   await page.locator('video').evaluate(v=>{v.pause();v.currentTime=65});
-   await seek(page,65);
+   await page.locator('video').evaluate(v=>{v.pause();v.currentTime=45});
+   await seek(page,45);
    assert.equal(await current(page),null,'cross-tab opt-out is authoritative');
    await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({enabled:true,positions:{
-    'programming-episode-one':{second:40,updatedAt:Date.now()},
+    'vespera-seventh-window':{second:40,updatedAt:Date.now()},
     'borrowed-door':{second:6,updatedAt:Date.now()-91*86400000},
     'https://evil.invalid':{second:5,updatedAt:Date.now()},
     'studio-ident':{second:200,updatedAt:Date.now()}
    }})),key);
    await page.goto(base+'screening-slate.html');assert.equal(await page.locator('[data-progress-list] li a').count(),1,'only valid current allowlisted titles survive');
-   assert.equal(await page.locator('[data-progress-list] li a').first().getAttribute('href'),'/universe/watch-programming-episode-one.html');
+   assert.equal(await page.locator('[data-progress-list] li a').first().getAttribute('href'),'/universe/watch-vespera-seventh-window.html');
    await page.goto(base+'glowville-lanterns.html');assert.equal(await page.locator('[data-screening-progress],script[src*="screening-progress"]').count(),0,'family unaffected');
    await context.close();console.log(viewport.width+'px: opt-in, durable resume, no autoplay, captions/speed, TV and slate, complete, restart, clear, cross-tab disable, invalid data and family isolation passed.');
   }

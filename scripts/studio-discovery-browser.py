@@ -31,7 +31,7 @@ with sync_playwright() as p:
   assert page.evaluate("localStorage.length===0 && sessionStorage.length===0")
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
   assert page.goto(base+"/newsroom",wait_until="domcontentloaded").status==200
-  assert page.locator("a[href='/universe/watch-programming-episode-one.html']").count()==1
+  assert page.locator("a[href='/universe/watch-programming-episode-one.html']").count()==0
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
   for path in ("/","/es","/ar","/ja"):
    assert page.goto(base+path,wait_until="domcontentloaded").status==200

@@ -16,3 +16,6 @@ The new short-scene workspace enables reusable brand cast, editable scene packag
 
 ## Arcade and Watch quality
 The updated actual gameplay samples, local static ZIP review manifest, and shareable private room invite links are legitimate evaluation paths for independent developers and prospective licensing partners. No advertising sellers, paid game fees, global rankings, paid cloud GPU, or distribution rights activated. Existing partner/licensing/sponsor inquiry paths and prices remain untouched.
+
+## Native adult Watch conversion
+Cleaner real title and live-channel discovery improves legitimate audience access and existing commercial inquiry path. No fake engagement, ads, revenue or sponsor network introduced. Local Ask Lit is navigation only. Account, marketplace and revenue attribution still gated as documented.

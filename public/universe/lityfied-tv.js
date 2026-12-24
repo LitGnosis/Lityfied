@@ -20,7 +20,6 @@
     ['The Borrowed Door', '34 seconds', '/universe/the-borrowed-door.mp4', '/universe/the-borrowed-door-en.vtt', '/universe/the-borrowed-door-es.vtt'],
     ['Lityfied Studio Ident', '19 seconds', '/universe/lityfied-studio-ident.mp4', '/universe/lityfied-studio-ident-en.vtt', '/universe/lityfied-studio-ident-es.vtt'],
     ['Vespera and the Seventh Window', '60 seconds', '/universe/friday-lore/vespera-and-the-seventh-window/short.mp4', '/universe/friday-lore/vespera-and-the-seventh-window/en.vtt', '/universe/friday-lore/vespera-and-the-seventh-window/es.vtt'],
-    ['The Programming — The Signal Beneath the Signal', '3 min 44 sec', '/universe/programming-episode-one/episode.mp4', '/universe/programming-episode-one/en.vtt', null, 224]
   ];
   if (![player, tracks[0], status, playing, direct, continuous, next, nextButton, controls].every(Boolean) || buttons.length !== entries.length) return;
   const cinema = window.CinemaPlayer ? new window.CinemaPlayer(player) : null;
@@ -125,7 +124,7 @@
       };
       restoreModes();
       player.addEventListener("loadeddata", restoreModes, { once: true });
-      player.poster = [firstPoster, '/universe/studio-front/ident.webp', '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg', '/universe/programming-episode-one/poster.webp'][index];
+      player.poster = [firstPoster, '/universe/studio-front/ident.webp', '/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg'][index];
       delete player.dataset.hlsSelected;
       if (cinema && manifest && shouldPlay) {
         player.dataset.hlsSelected = 'true';

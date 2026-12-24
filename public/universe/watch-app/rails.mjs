@@ -3,7 +3,6 @@
 const base='/universe/studio-front/';
 const item=(id,title,category,href,art,detail='',play=null,theme='violet')=>Object.freeze({id,title,category,href,art:art?base+art:null,detail,play,theme});
 export const TITLES=Object.freeze([
- item('programming-episode-one','The Programming: Episode 01','Motion comic','/universe/watch-programming-episode-one.html','stream-programming.webp','3:44 · English captions','programming-episode-one','gold'),
  item('borrowed-door','The Borrowed Door','Animated short','/universe/watch-borrowed-door.html','stream-borrowed.webp','0:34 · EN / ES captions','borrowed-door','cyan'),
  item('vespera-seventh-window','Vespera and the Seventh Window','Animated short','/universe/watch-vespera-seventh-window.html','stream-vespera.webp','1:00 · EN / ES captions','vespera-seventh-window','violet'),
  item('cipher-9-pilot','The Gate With Two Clocks','Motion comic','https://www.youtube.com/watch?v=7vSjJN8Vozk','stream-cipher-9-pilot.webp','30:11 · Synthetic voices',null,'rust'),
@@ -25,7 +24,7 @@ export const NASA=Object.freeze([
  nasa('disappearing-ice','Disappearing Ice','2018','cyan')
 ]);
 export const MOODS=Object.freeze({
- stories:{label:'Escape into a story',ids:['programming-episode-one','borrowed-door','vespera-seventh-window','cipher-9-pilot','lantern-signal']},
+ stories:{label:'Escape into a story',ids:['borrowed-door','vespera-seventh-window','cipher-9-pilot','lantern-signal']},
  reflect:{label:'Something thought-provoking',ids:['normal','cost-no-room-for-error','mirror','old-rule','thoughts']},
  short:{label:'A quick watch',ids:['borrowed-door','vespera-seventh-window']},
  science:{label:'Explore the cosmos',ids:NASA.map(t=>t.id)}
@@ -33,10 +32,10 @@ export const MOODS=Object.freeze({
 const byId=new Map([...TITLES,...NASA].map(t=>[t.id,t]));
 export const moodTitles=mood=>(MOODS[mood]?.ids||MOODS.stories.ids).map(id=>byId.get(id));
 const rows=[
- ['Original worlds','Released motion comics from our fictional worlds.',[TITLES[0],TITLES[3]]],
- ['Short dramas','Released animated short stories.',[TITLES[1],TITLES[2],TITLES[4]]],
- ['Spirituality & psychology','Nonclinical visual essays and reflective entertainment; includes the adult After Dark short and fictional lore.',TITLES.slice(7)],
- ['Documentaries','Full documentary listings from Lit Gnosis.',TITLES.slice(5,7)],
+ ['Original worlds','Released motion comics from our fictional worlds.',[byId.get('cipher-9-pilot')]],
+ ['Short dramas','Released animated short stories.',[byId.get('borrowed-door'),byId.get('vespera-seventh-window'),byId.get('lantern-signal')]],
+ ['Spirituality & psychology','Nonclinical visual essays and reflective entertainment; includes the adult After Dark short and fictional lore.',TITLES.slice(6)],
+ ['Documentaries','Full documentary listings from Lit Gnosis.',TITLES.slice(4,6)],
  ['Science & space','Reviewed NASA video-only visualizations. Open the separate catalog to play; no soundtrack.',NASA]
 ];
 const el=(doc,tag,className,text)=>{const n=doc.createElement(tag);if(className)n.className=className;if(text)n.textContent=text;return n;};
