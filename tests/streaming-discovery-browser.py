@@ -17,6 +17,8 @@ with sync_playwright() as pw:
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
   page.screenshot(path='/tmp/stream-home-'+('mobile' if mobile else 'desktop')+'.png',full_page=False)
   page.goto(origin+'/universe/tv.html');page.wait_for_timeout(350)
+  disclosure=page.locator('#watch-app-library-details')
+  if not disclosure.evaluate('(e)=>e.open'):disclosure.locator('summary').click()
   assert page.locator('#screening-cards article:visible').count()==13
   assert page.locator('.stream-shelf:visible').count()==3
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2')
@@ -38,7 +40,7 @@ with sync_playwright() as pw:
   page.locator('#watchlist-picks button').first.click()
   assert page.locator('#watchlist-saved button').count()==1
   assert not page.evaluate("localStorage.getItem('lityfied.watchlist.v1')")
-  page.locator('.stream-hero .hero-play').click()
+  page.locator('#screening-cards article[data-screening-id=programming-episode-one] .stream-art').click()
   page.wait_for_load_state()
   assert page.url.endswith('/universe/watch-programming-episode-one.html')
   video=page.locator('video').first

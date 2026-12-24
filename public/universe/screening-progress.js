@@ -73,7 +73,16 @@
       remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove saved position for '+CATALOG[name].title);
       remove.addEventListener('click',()=>{
         if(forget(name)){render();remember.focus();status.textContent='Removed saved position for '+CATALOG[name].title+'.';}
-      });item.append(link,detail,remove);results.append(item);
+      });
+      // Adult Watch app cards reuse the existing opted-in progress row, not a
+      // new tracking stream. Title pages keep their existing list layout.
+      if(!ownedId&&['/watch','/universe/tv.html'].includes(location.pathname)){
+        const posters={'programming-episode-one':'stream-programming.webp','borrowed-door':'stream-borrowed.webp','vespera-seventh-window':'stream-vespera.webp','studio-ident':'ident.webp','programming-teaser':'hero-studio.webp'};
+        const art=document.createElement('img');art.className='watch-app-progress-art';art.src='/universe/studio-front/'+posters[name];art.alt='';art.loading='lazy';art.decoding='async';art.width=320;art.height=180;
+        const bar=document.createElement('progress');bar.className='watch-app-progress-bar';bar.max=100;bar.value=Math.floor(state.positions[name].second/CATALOG[name].duration*100);bar.setAttribute('aria-label','Playback progress for '+CATALOG[name].title);
+        item.append(art,link,bar,detail,remove);
+      }else item.append(link,detail,remove);
+      results.append(item);
     }
     if(!rows.length){const li=document.createElement('li');li.textContent=state.enabled?'No unfinished titles saved yet.':'Turn on saving to build your list.';results.append(li);}
     if(recent&&clearRecent&&recentRemember){
