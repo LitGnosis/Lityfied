@@ -1,0 +1,4 @@
+# Lityfied Studio — no authorized programmatic advertising sellers.
+# The IAB Tech Lab ads.txt 1.1 reserved placeholder is an explicit no-seller declaration.
+# First-party house previews and sponsorship inquiries do not authorize an ad exchange.
+placeholder.example.com, placeholder, DIRECT, placeholder
