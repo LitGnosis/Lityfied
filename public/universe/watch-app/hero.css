@@ -1,0 +1,52 @@
+#watch-app-hero{--wah-gold:#f5d18d;--wah-bg:#080910;color:#fff;min-width:0;position:relative;margin:0 0 1.3rem}
+#watch-app-hero *{box-sizing:border-box}
+#watch-app-hero .wah-heading{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap;margin:0 0 .8rem}
+#watch-app-hero .wah-kicker{color:var(--wah-gold);font-size:.69rem;letter-spacing:.19em;font-weight:800;margin:0}
+#watch-app-hero .wah-title{font-size:clamp(1.35rem,2vw,1.85rem);font-weight:760;letter-spacing:-.04em;color:#fff;margin:0;line-height:1.15}
+#watch-app-hero .wah-track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-inline:contain;border-radius:18px;padding:0;margin:0}
+#watch-app-hero .wah-track::-webkit-scrollbar{display:none}
+#watch-app-hero .wah-slide{position:relative;isolation:isolate;display:grid;align-items:end;min-width:0;min-height:clamp(420px,65vh,660px);scroll-snap-align:start;overflow:hidden;background:#14101c;border:1px solid #493c55;border-radius:18px}
+#watch-app-hero .wah-art{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% center;pointer-events:none;user-select:none}
+#watch-app-hero .wah-slide::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#080910f7 0%,#080910e0 25%,#0809106b 61%,#08091011 100%),linear-gradient(0deg,#080910ec,transparent 60%);pointer-events:none}
+#watch-app-hero .wah-copy{padding:clamp(1.6rem,4.2vw,4rem);max-width:650px;width:min(66%,650px)}
+#watch-app-hero .wah-kind{font:750 .76rem/1.2 system-ui;letter-spacing:.13em;text-transform:uppercase;color:var(--wah-gold);margin:0 0 .65rem}
+#watch-app-hero .wah-copy h2{color:#fff;font:800 clamp(2.7rem,5.2vw,5rem)/.99 system-ui;letter-spacing:-.055em;text-wrap:balance;margin:0}
+#watch-app-hero .wah-sub{color:#fff0d5;font-size:clamp(1.05rem,1.7vw,1.52rem);font-weight:610;line-height:1.2;margin:.65rem 0}
+#watch-app-hero .wah-meta{font-size:.83rem;font-weight:720;color:var(--wah-gold);margin:.75rem 0}
+#watch-app-hero .wah-description{font:400 clamp(.94rem,1.2vw,1.1rem)/1.5 system-ui;color:#f1eef4;max-width:46ch;margin:.6rem 0 1rem}
+#watch-app-hero .wah-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+#watch-app-hero .wah-play,#watch-app-hero .wah-details{font:750 .94rem/1.2 system-ui;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.6rem 1.12rem;border:1px solid var(--wah-gold);border-radius:8px;text-decoration:none;white-space:nowrap}
+#watch-app-hero .wah-play{color:#100d18;background:var(--wah-gold)}
+#watch-app-hero .wah-details{color:#fff;background:#17141ecf;border-color:#aaa0b4}
+#watch-app-hero .wah-credit{font:.68rem/1.3 system-ui;color:#d4cadb;margin:.85rem 0 0}
+#watch-app-hero .wah-controls{display:flex;align-items:center;gap:.55rem;margin:.7rem 0}
+#watch-app-hero .wah-controls button,#watch-app-hero .wah-thumb{background:#19151f;color:#fff;border:1px solid #56495e;border-radius:8px;min-height:44px;font:650 .8rem/1.2 system-ui;letter-spacing:0;text-transform:none;padding:.45rem .75rem}
+#watch-app-hero .wah-controls .wah-nav{min-width:44px;font-size:1.75rem;line-height:1;padding:0}
+#watch-app-hero .wah-position{min-width:4ch;font-size:.8rem;color:#e7deea;text-align:center}
+#watch-app-hero .wah-rotation{margin-left:auto}
+#watch-app-hero .wah-controls button[disabled]{opacity:.68;cursor:not-allowed}
+#watch-app-hero .wah-thumbs{display:flex;position:relative;overflow-x:auto;gap:.5rem;scrollbar-width:thin;padding:3px}
+#watch-app-hero .wah-thumb{display:flex;flex:1 0 180px;align-items:center;min-width:0;gap:.6rem;text-align:left;padding:.32rem}
+#watch-app-hero .wah-thumb img{display:block;width:76px;height:43px;border-radius:4px;object-fit:cover}
+#watch-app-hero .wah-thumb span{padding-right:.3rem;font-size:.78rem}
+#watch-app-hero .wah-thumb[aria-pressed=true]{border-color:var(--wah-gold);background:#322638;color:var(--wah-gold);box-shadow:0 0 0 1px var(--wah-gold)}
+#watch-app-hero a:focus-visible,#watch-app-hero button:focus-visible,#watch-app-hero .wah-track:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:700px){
+ #watch-app-hero .wah-heading{gap:.35rem;display:grid}
+ #watch-app-hero .wah-track{display:flex;padding:0;gap:10px;border-radius:13px}
+ #watch-app-hero .wah-track::after{content:"";flex:0 0 calc(11% - 10px)}
+ #watch-app-hero .wah-slide{flex:0 0 89%;min-height:clamp(470px,72vh,580px);border-radius:13px}
+ #watch-app-hero .wah-art{height:58%;object-position:62% center}
+ #watch-app-hero .wah-slide::after{background:linear-gradient(0deg,#080910 20%,#080910f9 42%,#08091090 66%,transparent 89%)}
+ #watch-app-hero .wah-copy{padding:1.1rem;width:100%;max-width:none}
+ #watch-app-hero .wah-copy h2{font-size:clamp(1.8rem,8.5vw,2.75rem)}
+ #watch-app-hero .wah-description{font-size:.86rem;line-height:1.4}
+ #watch-app-hero .wah-sub{font-size:.99rem}
+ #watch-app-hero .wah-kind,#watch-app-hero .wah-meta{font-size:.69rem}
+ #watch-app-hero .wah-actions{gap:.4rem}
+ #watch-app-hero .wah-play,#watch-app-hero .wah-details{padding:.65rem .7rem;font-size:.78rem}
+ #watch-app-hero .wah-thumb{flex:0 0 176px}
+ #watch-app-hero .wah-thumb img{width:56px;height:38px;flex:none} 
+ #watch-app-hero .wah-thumb span{font-size:.72rem;min-width:0;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){#watch-app-hero .wah-track,#watch-app-hero .wah-thumbs{scroll-behavior:auto!important}}
