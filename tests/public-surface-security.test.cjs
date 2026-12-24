@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),vm=require('node:vm');
 const next=require('../next.config.ts').default;
-const canonicalRoutes=['/watch/live','/watch/tv','/watch/shorts','/watch/open-catalog'];
+const canonicalRoutes=['/watch/live','/watch/tv','/watch/shorts','/watch/open-catalog','/watch/advertise'];
 const privateRoutes=['/watch/studio','/watch/creators','/corporate/sponsor-campaign.html','/universe/creator-review.html'];
 const read=path=>fs.readFileSync(path,'utf8');
 const hash=source=>"'sha256-"+crypto.createHash('sha256').update(source).digest('base64')+"'";
@@ -13,7 +13,7 @@ function gate(path,host='lityfied.com',search=''){return proxy({method:'GET',hea
 const exact=async route=>{const all=await next.headers();const item=all.find(h=>h.source===route);assert.ok(item,route);return Object.fromEntries(item.headers.map(x=>[x.key.toLowerCase(),x.value]));};
 test('public watch canonical pages are indexed and discovered; aliases and private planning are not',()=>{
  const xml=read('public/sitemap.xml'),llms=[read('public/llms.txt'),read('public/llms-full.txt')];
- for(const [route,file] of canonicalRoutes.map((r,i)=>[r,['live-guide','tv-mode','shorts','open-catalog'][i]])){
+ for(const [route,file] of canonicalRoutes.map((r,i)=>[r,['live-guide','tv-mode','shorts','open-catalog','watch-advertise'][i]])){
   assert.ok(xml.includes('<loc>https://lityfied.com'+route+'</loc>'));
   assert.match(read('public/universe/'+file+'.html'),new RegExp('rel="canonical" href="https://lityfied.com'+route+'"'));
   for(const doc of llms)assert.ok(doc.includes('](https://lityfied.com'+route+')'));

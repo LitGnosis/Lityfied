@@ -1,4 +1,4 @@
-import {KEY,GRACE_SECONDS,FREQUENCY_SECONDS,startState,readState,eligibleTitle,watchDelta,addWatch,due,recordOffer,recordView,recordClick} from './watch-promo-policy.mjs';
+import {KEY,GRACE_SECONDS,FREQUENCY_SECONDS,startState,readState,eligibleTitle,watchDelta,addWatch,due,recordOffer,recordView,recordClick,houseCreative} from './watch-promo-policy.mjs';
 // This module is deliberately limited to the adult on-demand theater, never
 // pauses/edits the player, never starts media and never loads external ads.
 (()=>{
@@ -59,9 +59,10 @@ import {KEY,GRACE_SECONDS,FREQUENCY_SECONDS,startState,readState,eligibleTitle,w
   // or counted and no external service is invoked.
   card=element('aside',{class:'watch-house-card',id:'watch-house-card','aria-labelledby':'watch-house-title'});
   const label=element('p',{class:'watch-house-label'},'HOUSE PROMOTION · STATIC CARD');
-  const title=element('h3',{id:'watch-house-title'},'From original worlds to your next brand story');
-  const copy=element('p',{},'Explore Lityfied Studio’s commercial production capabilities and request a creative brief.');
-  const cta=element('a',{href:'/commercial-studio.html',id:'watch-house-cta',class:'watch-house-cta'},'Explore Commercial Studio');
+  const creative=houseCreative(state.offers);if(!creative){removeCard();return;}
+  const title=element('h3',{id:'watch-house-title'},creative.title);
+  const copy=element('p',{},creative.copy);
+  const cta=element('a',{href:creative.href,id:'watch-house-cta',class:'watch-house-cta'},creative.action);
   const dismiss=element('button',{id:'watch-house-dismiss',type:'button'},'Dismiss');
   const footer=element('p',{class:'watch-promo-note'},'Independent first-party studio promotion. No video ad or paid impression.');
   card.append(label,title,copy,cta,dismiss,footer);

@@ -280,6 +280,126 @@
         "sourceUrl": "https://orange.blender.org/download/",
         "reviewedAt": "2026-12-24"
       }
+    },
+    {
+      "id": "loc-00694421",
+      "title": "Hotel Vendome, San Jose, Cal.",
+      "year": 1897,
+      "kind": "documentary",
+      "description": "Early motion-picture view of a historic California hotel. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694421/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress describes the films in this San Francisco collection as public domain and free to use and reuse. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694422",
+      "title": "Mount Tamalpais R. R. No. 1",
+      "year": 1898,
+      "kind": "documentary",
+      "description": "An early railway view in Marin County, California. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694422/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress describes the films in this San Francisco collection as public domain and free to use and reuse. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, Motion Picture, Broadcasting and Recorded Sound Division; Before and After the Great Earthquake and Fire collection.",
+        "sourceUrl": "https://www.loc.gov/collections/san-francisco-earthquake-and-fire-1897-to-1916/about-this-collection/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694220",
+      "title": "The Great Train Robbery",
+      "year": 1903,
+      "kind": "film",
+      "description": "A pioneering early American narrative film set around a train robbery; historical action and violence. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694220/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress lists this title among its public-domain National Film Registry selections. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, National Film Registry collection; original filmmakers as credited in the official record.",
+        "sourceUrl": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-96522104",
+      "title": "Panorama of Machine Co. aisle, Westinghouse Co. works",
+      "year": 1904,
+      "kind": "documentary",
+      "description": "A historical moving-image record of industrial manufacturing and a factory floor. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/96522104/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress lists this title among its public-domain National Film Registry selections. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, National Film Registry collection; original filmmakers as credited in the official record.",
+        "sourceUrl": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-00694131",
+      "title": "May Irwin Kiss",
+      "year": 1896,
+      "kind": "film",
+      "description": "An early American moving-image performance featuring May Irwin and John C. Rice. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/00694131/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress lists this title among its public-domain National Film Registry selections. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, National Film Registry collection; original filmmakers as credited in the official record.",
+        "sourceUrl": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-mbrs00046435",
+      "title": "Within Our Gates",
+      "year": 1920,
+      "kind": "film",
+      "description": "Oscar Micheaux’s landmark American silent feature addresses racial injustice; adult historical viewing reference. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/mbrs00046435/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress lists this title among its public-domain National Film Registry selections. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, National Film Registry collection; original filmmakers as credited in the official record.",
+        "sourceUrl": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-mbrs00047382",
+      "title": "The Hitch-Hiker",
+      "year": 1953,
+      "kind": "film",
+      "description": "Ida Lupino’s tense classic American film noir; adult crime-thriller reference. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/mbrs00047382/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress lists this title among its public-domain National Film Registry selections. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, National Film Registry collection; original filmmakers as credited in the official record.",
+        "sourceUrl": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+        "reviewedAt": "2026-12-24"
+      }
+    },
+    {
+      "id": "loc-mbrs00068306",
+      "title": "Popeye the Sailor Meets Sindbad the Sailor",
+      "year": 1936,
+      "kind": "animation",
+      "description": "Vintage animated short listed in the National Film Registry public-domain collection; no child-suitability certification. Official archive reference only; no verified direct playback on Lityfied.",
+      "officialPage": "https://www.loc.gov/item/mbrs00068306/",
+      "rights": {
+        "status": "verified-public-domain",
+        "basis": "The Library of Congress lists this title among its public-domain National Film Registry selections. This is an official source reference only; no independently cleared restoration soundtrack, exact digital stream or worldwide redistribution claim.",
+        "attribution": "Library of Congress, National Film Registry collection; original filmmakers as credited in the official record.",
+        "sourceUrl": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+        "reviewedAt": "2026-12-24"
+      }
     }
   ]
 }
