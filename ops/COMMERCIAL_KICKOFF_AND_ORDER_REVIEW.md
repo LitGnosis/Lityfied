@@ -1,0 +1,21 @@
+# Commercial project kickoff and payment-linked workspace review — 2026-12-24
+
+## Public commercial workflow
+The existing Commercial Studio package estimates and manual quote route are unchanged: $297 Viral Skit / Ad, $797 Anime / 3D Commercial, $1,497 Brand Lore Suite; scope, usage, delivery, revisions, capacity, taxes and any payment still require separate written confirmation. The new optional **local project kickoff packet** in `/commercial-studio.html` copies an existing creative brief or explicitly opens a previously downloaded v1 brief / kickoff JSON. It prepares requested versions in EN, ES, PT, FR, HI, AR, six local milestone states/dates, deliverables, rights, consolidated revisions and handoff notes. Export an editable JSON or readable TXT; clear local state explicitly. Invalid / oversized files are rejected before replacing a current draft. Inputs are bounded and displayed as text. No server, browser storage, third-party fetch, credentials, private asset upload, billing, automatic email or confirmation is involved. Imported files are not proof of consent or agreement; customers share their draft manually only if they choose. No family-route change.
+
+## Staged payment-to-order-to-workspace fixture (never mount)
+`ops/lityfied-commercial-order-workspace-fixture.sql` is intentionally a fixture-only isolated schema for ephemeral PostgreSQL-compatible QA after the adult account candidate. No production migration, provider key, webhook, price, charge, provisioning, account, or hosted endpoint is modified. It accepts only explicitly synthetic IDs, requires a separately seeded approved quote associated with a valid owner/client, and is granted to a fixture role with no direct tables or account data. The existing staged commercial settlement handler verifies the real Stripe SDK-generated local webhook signature and canonical simulated payment, then calls one atomic SQL function. A locked approved quote, unique session/intent/quote and event constraints, and explicit cross-quote replay detection prevent multiple orders or workspaces. A verified fixture order and assigned adult workspace are created together, with a single initial audit record. Rollback on failed final event write leaves neither order, workspace nor audit history. Replay safely recreates once, no production starts automatically, and other adult clients cannot inspect or advance the assigned workspace via the actual local adult-account service. The account/role mapping is server-owned, never chosen by an incoming event body. No entitlement, payout, legal agreement or refund behavior is activated.
+
+Run locally (no third-party access, no real payments):
+```sh
+node --test tests/commercial-project-packet.test.mjs tests/commercial-order-workspace-fixture.test.mjs
+node staged-ai/commercial-review/lityfied-commercial-settlement-review.test.mjs
+node tests/deal-workflow-postgres-http-local.mjs
+node tests/adult-account-http.test.mjs
+node scripts/commercial-phase5-smoke.cjs
+# Against an isolated local site serving public/ and commercial-page CSP
+LITYFIED_SMOKE_URL=http://127.0.0.1:4953 CHROMIUM_PATH=/path/to/chromium python tests/commercial-project-packet-browser.py
+```
+
+## Remaining gates
+Production read-only / inquiry-disabled status was independently observed during this audit. The designated separate Lit Gnosis LLC Stripe sandbox exists, but prior provider catalog inspection found only unrelated Lit Gnosis prices and no sandbox webhooks; no dedicated Lityfied commercial prices, approved isolated durable provider DB integration, or real sandbox payment-to-workspace route has been verified. No sandbox objects were created simply to claim end-to-end proof. This release's settlement evidence is local fixture-only, **not a provider-confirmed test charge**. Existing operator release gates in `lityfied-hosted-identity-payment-review.md`, `lityfied-adult-accounts.md` and `lityfied-inquiries.md` remain in force. Confirm approved isolated DB/service/auth roles, sandbox commercial catalog and actual webhook receipt, client identity, retention/revocation, idempotent retry under provider delivery, refund handling and quote/capacity/tax/rights approvals before enabling any hosted client account or commercial payment.
