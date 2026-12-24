@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] })),
 
+    { source: '/universe/listen.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src https://litgnosis.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
     // Deny frames everywhere except Daily Ritual and these four standalone public adult games.
     { source: '/:path((?!embed/ritual(?:/index\\.html)?$|universe/games/(?:fog-drift|tower-of-illusions|boundary-blitz|sovereign-aura)/index\\.html$).*)', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
     ...['fog-drift','tower-of-illusions','boundary-blitz','sovereign-aura'].map(slug => ({ source: '/universe/games/'+slug+'/index.html', headers: [
@@ -341,7 +346,7 @@ const nextConfig: NextConfig = {
     { source: '/universe/creator-lab.html', destination: '/creator-lab/landing.html', permanent: true },
     { source: '/read', destination: '/universe/tales.html', permanent: false },
     { source: '/watch', destination: '/universe/tv.html', permanent: false },
-    { source: '/listen', destination: '/universe/tv.html#listen', permanent: false },
+    { source: '/listen', destination: '/universe/listen.html', permanent: false },
     { source: '/play', destination: '/universe/arcade.html', permanent: false },
     { source: '/arcade', destination: '/universe/arcade.html', permanent: false },
     { source: '/arcade/submit', destination: '/universe/arcade-submit/index.html', permanent: false },
