@@ -8,6 +8,10 @@
   const node=document.createElement(embedded?'p':'section');node.className='arcade-share';
   const link=document.createElement('a');link.textContent='More at Lityfied Arcade';link.href=base+'/arcade';link.target='_blank';link.rel='noopener noreferrer';
   const full=document.createElement('button');full.type='button';full.textContent='Fullscreen';if(!document.documentElement.requestFullscreen||!document.exitFullscreen)full.hidden=true;full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{full.textContent='Fullscreen unavailable';}});document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';});if(embedded){node.append(full,link);document.body.append(node);return;}
+  // Keep the existing single fullscreen control within reach of canvas players.
+  // The compact timed card duel retains its original lower share controls.
+  const toolbar=slug==='tower-of-illusions'?document.querySelector('.tools'):slug==='boundary-blitz'?null:document.querySelector('.toolbar');
+  if(toolbar&&!full.hidden){const hint=toolbar.querySelector('span');if(hint)toolbar.insertBefore(full,hint);else toolbar.append(full);}
   const h=document.createElement('h2');h.textContent='Play together, share the challenge';
   const hint=document.createElement('p');hint.textContent='Public adult game link and sandboxed embed for the existing browser title only. Scores are not verified or synchronized. Embedding does not grant redistribution, resale or commercial licensing rights.';
   const mk=(label,value)=>{const l=document.createElement('label');l.textContent=label;const field=document.createElement('textarea');field.setAttribute('aria-label',label);field.readOnly=true;field.rows=2;field.value=value;field.addEventListener('focus',()=>field.select());const button=document.createElement('button');button.type='button';button.textContent='Copy';button.setAttribute('aria-label','Copy '+label);button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(value);button.textContent='Copied';}catch{field.focus();field.select();button.textContent='Selected — copy manually';}});l.append(field,button);node.append(l);};
@@ -25,5 +29,6 @@
   scoreButton.addEventListener('click',async()=>{const rendered=document.getElementById(key)?.textContent?.replace(/,/g,'')||'';const match=rendered.match(/\d{1,9}/);if(!match){scoreButton.textContent='Play first';return;}const n=Number(match[0]);const url=view+'?challenge='+Math.min(n,isLevel?20:999999999);scoreLink.hidden=false;scoreLink.value=url;try{await navigator.clipboard.writeText(url);scoreButton.textContent='Challenge copied (unverified)';}catch{scoreLink.focus();scoreLink.select();scoreButton.textContent='Challenge selected — copy manually';}});
   node.append(scoreButton,scoreLink);
   mk('Embed code (adult/general audience sites only)','<iframe src="'+base+'/universe/games/'+slug+'/index.html" title="'+gameName+' — Lityfied Arcade" width="800" height="600" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="fullscreen" style="border:0;max-width:100%"></iframe>');
-  node.append(full,link);document.body.append(node);
+  if(!full.parentNode)node.append(full);node.append(link);document.body.append(node);
 })();
+

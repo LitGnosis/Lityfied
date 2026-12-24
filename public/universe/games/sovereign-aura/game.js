@@ -41,6 +41,8 @@ muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.textContent=muted?'So
 dashBtn.addEventListener('click',()=>{if(mode==='play'){requestedDodge=true;canvas.focus({preventScroll:true})}});
 const movementKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'];
 window.addEventListener('keydown',e=>{
+ if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ if(e.code==='KeyR'&&!e.repeat){e.preventDefault();begin();return}
  if(mode!=='play'&&mode!=='paused')return;
  if(e.code==='KeyP'&&!e.repeat){e.preventDefault();togglePause();return}
  if(mode!=='play')return;
@@ -120,4 +122,5 @@ function loop(t){
  render();requestAnimationFrame(loop)
 }
 updateHUD();requestAnimationFrame(loop)
+
 

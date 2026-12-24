@@ -16,3 +16,19 @@ test('new family Light-Weaver stays isolated and links only from family hub',()=
  for(const t of ["connect-src 'none'","worker-src 'none'","frame-ancestors 'none'","payment=()","no-store"])assert.ok(family.includes(t),t);
  assert.ok(!read('public/universe/arcade.html').includes('/family/lantern-valley-light-weaver/index.html'));
 });
+
+
+test('adult recent shortcuts opt-in, non-network, isolated and bounded',()=>{
+ const html=read('public/universe/arcade.html'),script=read('public/universe/arcade-lobby.js');
+ const family=read('public/family/lantern-valley-light-weaver/index.html')+read('public/family/lantern-valley-light-weaver/game.js');
+ assert.match(html,/id="arcade-recent-opt"[^>]+aria-pressed="false"/);
+ assert.match(script,/lityfied\.arcade\.recent\.v1/);
+ assert.match(script,/limit=8/);
+ assert.match(script,/localStorage\.removeItem\(key\)/);
+ assert.doesNotMatch(script,/fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|sessionStorage/);
+ assert.doesNotMatch(family,/arcade-lobby|arcade-recent|lityfied\.arcade\.recent/);
+ for(const slug of ['fog-drift','tower-of-illusions','sovereign-aura']){
+   const game=read('public/universe/games/'+slug+'/game.js');
+   assert.match(game,/input,textarea,select,\[contenteditable\]/);
+ }
+});
