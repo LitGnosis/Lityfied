@@ -33,7 +33,7 @@ try:
    page.add_init_script('Date.now=()=>'+str(START+600000))
    page.add_init_script("document.addEventListener('securitypolicyviolation',e=>window.testCSP=(window.testCSP||[]).concat(e.violatedDirective))")
    page.goto(origin+('/watch/live' if mobile else '/watch/tv'))
-   expect(page.locator('#clock-source')).to_have_text('Server UTC synchronized');expect(page.locator('#screen-title')).to_contain_text('The Programming')
+   expect(page.locator('#clock-source')).to_have_text('Server UTC synchronized');expect(page.locator('#screen-title')).to_contain_text('The Programming');expect(page.locator('.future-lanes')).to_contain_text('not currently broadcasting');assert page.locator('.future-lanes button').count()==0
    assert page.locator('#progress-prime').evaluate('(e)=>e.value>90 && e.value<100 && e.max===100')
    assert page.locator('#channel-video').evaluate('(e)=>!e.getAttribute("src")&&e.paused')
    r=page.locator('#up-next li').first.get_by_role('button',name='Remind me: The Borrowed Door',exact=False)

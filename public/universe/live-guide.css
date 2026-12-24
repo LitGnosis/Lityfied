@@ -29,3 +29,5 @@ nav [aria-current=page]{border-color:var(--gold);font-weight:800}
 @media(prefers-reduced-motion:reduce){#channel-surfer{animation:none;transition:none}}
 .guide-card button[id^="follow-"]{font-size:.86em;text-align:center}
 .surfer-channels article[aria-current=true]{border-color:var(--gold)}
+.future-lanes{margin-top:1rem;border-top:1px solid var(--line);padding-top:.7rem}
+.future-lanes h3{margin:.25rem 0;color:var(--gold);font-size:1em}
