@@ -53,3 +53,26 @@ export function step(s,input={},dt=1/60){
  if(s.time<=.00001){s.time=0;s.ended=true;s.events.push({type:'end'})}
  return s;
 }
+
+// Adult invitation duel: same movement, shield, pickup and contact mechanics;
+// host-local only. No bots, cloud ranking, persistence, or trusted rewards.
+export function createDuel(rng=Math.random){
+ const player=agent(220,HEIGHT/2,'HOST','#f6d780'),rival=agent(WIDTH-220,HEIGHT/2,'GUEST','#bda1ff');
+ return {time:MATCH,player,bots:[rival],orbs:Array.from({length:44},()=>orbAt(rng)),events:[],ended:false,rng};
+}
+export function stepDuel(s,inputs=[],dt=1/30){
+ if(s.ended||!Number.isFinite(dt)||dt<=0)return s;
+ dt=Math.min(dt,.05);s.events=[];s.time=Math.max(0,s.time-dt);
+ const all=[s.player,s.bots[0]];
+ for(let i=0;i<all.length;i++){
+  const a=all[i],input=inputs[i]||{},dir=normalized(Number.isFinite(input.x)?clamp(input.x,-1,1):0,Number.isFinite(input.y)?clamp(input.y,-1,1):0);
+  resetTimers(a,dt);if(input.dodge===true)dodge(a);movement(a,dir,dt);
+ }
+ for(const a of all)collect(a,s);
+ contact(all[0],all[1],s);
+ if(s.time<=.00001){s.time=0;s.ended=true}
+ return s;
+}
+export function duelSnapshot(s){
+ return {time:s.time,ended:s.ended,players:[s.player,s.bots[0]].map(({x,y,aura,score,dash,shield,cooldown})=>({x,y,aura,score,dash:dash>0,shield:shield>0,cooldown})),orbs:s.orbs.map(({x,y,value})=>({x,y,value}))};
+}
