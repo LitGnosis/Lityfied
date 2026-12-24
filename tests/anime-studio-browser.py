@@ -1,6 +1,5 @@
 """Real Chromium UI proof. Run integrated checkout with all four anime modules."""
-import http.server, json, os, pathlib, socketserver, subprocess, threading, io
-from PIL import Image
+import http.server, json, os, pathlib, socketserver, subprocess, threading, base64
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "public"
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -38,8 +37,8 @@ with socketserver.ThreadingTCPServer(("127.0.0.1",0),Handler) as server:
             page.locator("#layout").select_option("split2")
             assert page.locator("#cast-list button").count()==2
             page.get_by_text("Import your character artwork",exact=True).click()
-            png=io.BytesIO();Image.new("RGBA",(16,16),(0,255,0,255)).save(png,format="PNG")
-            page.locator("#asset-file").set_input_files({"name":"qa-character.png","mimeType":"image/png","buffer":png.getvalue()})
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHUlEQVR4nGNk+M/wn4ECwESJ5lEDRg0YNWAwGQAAV24CHscrQb0AAAAASUVORK5CYII=")
+            page.locator("#asset-file").set_input_files({"name":"qa-character.png","mimeType":"image/png","buffer":png})
             page.locator("#asset-name").fill("QA cutout")
             page.locator("#asset-key").select_option("chroma")
             page.locator("#asset-rights").check()
@@ -51,6 +50,15 @@ with socketserver.ThreadingTCPServer(("127.0.0.1",0),Handler) as server:
             page.wait_for_function("() => document.querySelector('#status').textContent.includes('saved on this device')")
             page.reload();page.wait_for_function("() => document.querySelector('#status').textContent.startsWith('Ready.')")
             assert page.locator("#title").input_value()=="QA scene"
+            assert not page.locator("#autosave").is_checked()
+            page.locator("#autosave").check()
+            page.locator("#title").fill("Auto-saved QA scene")
+            page.locator("#title").blur()
+            page.wait_for_function("() => document.querySelector('#autosave-status').textContent==='Auto-saved on this device.'")
+            page.reload();page.wait_for_function("() => document.querySelector('#status').textContent.startsWith('Ready.')")
+            assert page.locator("#title").input_value()=="Auto-saved QA scene"
+            assert not page.locator("#autosave").is_checked()
+
             assert page.locator("#cast-list button").count()==3
             page.locator("#voices-load").click()
             page.locator("#voice-preview").click()
@@ -60,7 +68,7 @@ with socketserver.ThreadingTCPServer(("127.0.0.1",0),Handler) as server:
             page.get_by_text("Project files & privacy",exact=True).click()
             with page.expect_download() as d:page.locator("#project-download").click()
             draft=pathlib.Path(d.value.path()).read_text()
-            assert json.loads(draft)["title"]=="QA scene"
+            assert json.loads(draft)["title"]=="Auto-saved QA scene"
             page.locator("#play").click()
             page.wait_for_timeout(250)
             assert float(page.locator("#scrub").input_value())>0
