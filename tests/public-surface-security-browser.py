@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 base=os.environ.get('LITYFIED_SECURITY_LOCAL','http://127.0.0.1:34821').rstrip('/')
 assert urlsplit(base).hostname in ('127.0.0.1','localhost'), 'Use isolated Next build only'
 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-for route in ('/watch/live','/watch/tv','/watch/shorts'):
+for route in ('/watch/live','/watch/tv','/watch/shorts','/watch/open-catalog'):
  req=urllib.request.Request(base+route,headers={'Host':'lityfied.com'})
  with opener.open(req,timeout=10) as reply:
   assert reply.status==200 and not reply.headers.get('x-robots-tag'),(route,reply.headers.get('x-robots-tag'))

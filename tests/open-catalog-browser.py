@@ -44,9 +44,16 @@ try:
      r.fulfill(status=200,headers={'content-type':'video/webm','access-control-allow-origin':'*','content-length':str(len(bytes_)),'accept-ranges':'bytes'},body=bytes_)
     else:raise AssertionError('Unexpected external request '+u)
    page.route('**/*',route)
-   page.goto(origin+'/watch/open-catalog');expect(page.locator('#catalog-count')).to_have_text('0 reviewed titles')
+   page.goto(origin+'/watch/open-catalog');expect(page.locator('#catalog-count')).to_have_text('16 reviewed titles')
+   expect(page.locator('.title-card img')).to_have_count(5)
+   assert not external
+   def empty_manifest(r):
+    r.fulfill(status=200,content_type='application/json',body=json.dumps({'schema':'lityfied-open-catalog/v1','entries':[]}))
+   page.route('**'+manifest_path,empty_manifest);page.reload()
+   expect(page.locator('#catalog-count')).to_have_text('0 reviewed titles')
    expect(page.locator('#catalog-empty')).to_contain_text('No reviewed titles')
    assert not external
+   page.unroute('**'+manifest_path,empty_manifest)
    def manifest(r):
     r.fulfill(status=200,content_type='application/json',body=json.dumps({'schema':'lityfied-open-catalog/v1','entries':[fixture1,fixture2]}))
    page.route('**'+manifest_path,manifest)
@@ -68,7 +75,7 @@ try:
    expect(page.locator('video')).to_have_count(1)
    page.wait_for_function("()=>{const v=document.querySelector('video');return v&&v.readyState>=2&&v.currentTime>0}",timeout=12000)
    assert page.locator('video').evaluate("v=>v.muted&&v.crossOrigin==='anonymous'&&v.preload==='none'&&!v.autoplay")
-   assert len(external)>=1 and all(r['referer'] is None and r['cookie'] is None for r in external),external
+   assert len(external)>=1 and all(not r['referer'] and not r['cookie'] for r in external),external
    page.get_by_role('button',name='Close video: Synthetic test visual').click();expect(page.locator('video')).to_have_count(0)
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    page.unroute('**'+manifest_path,manifest)
