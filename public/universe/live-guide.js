@@ -4,7 +4,7 @@ const {channels,schedule,upcoming,makeClock,MAX_RTT}=window.LityfiedLiveGuide||{
 if(!channels||!schedule||!makeClock)return;
 const synchronizedClock=makeClock(()=>performance.now(),()=>Date.now());
 const now=()=>synchronizedClock.read().epochMs;
-let syncPending=false,lastAttempt=-Infinity;
+let syncPending=false,lastAttempt=-Infinity,clockAttempted=false;
 async function syncClock(){
  if(syncPending||performance.now()-lastAttempt<15000)return;syncPending=true;lastAttempt=performance.now();const start=lastAttempt;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MAX_RTT);
@@ -12,7 +12,7 @@ async function syncClock(){
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))return;
   const body=await r.text();if(body.length>128)return;const sample=JSON.parse(body);if(synchronizedClock.accept(sample?.epochMs,start,performance.now())){lastSecond=-1;tick();}
  }catch{/* Keep the most recent usable sample, otherwise show the device fallback. */}
- finally{clearTimeout(timer);syncPending=false;}
+ finally{clearTimeout(timer);syncPending=false;if(!clockAttempted){clockAttempted=true;lastSecond=-1;tick();}}
 }
 const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channel-audio'),join=$('join-channel'),status=$('channel-status'),cc=$('channel-captions'),direct=$('channel-direct'),clock=$('utc-clock');
 if(![video,audio,join,status,cc,direct,clock].every(Boolean))return;
@@ -23,6 +23,7 @@ const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',m
 const current=()=>channels.find(c=>c.id===selected);
 const media=()=>current().type==='audio'?audio:video;
 const tell=s=>{status.textContent=s;};
+const retention=window.LityfiedLiveRetention?.create({channels,schedule,formatter,tune:id=>selectChannel(id,true)});
 function release(m){m.pause();m.removeAttribute('src');for(const t of m.querySelectorAll('track'))t.remove();m.load();}
 function stop(message='Channel stopped. Join again to catch the current moment.'){
  token++;active=false;loading=false;ended=false;index=-1;release(video);release(audio);
@@ -72,9 +73,10 @@ function render(){
   // Round the start for a stable key despite fractional monotonic clock samples.
   const key=selected+':'+Math.round(at.nextAt);
   if(nextFour.dataset.key!==key){nextFour.dataset.key=key;nextFour.replaceChildren(...upcoming(selected,ms).map(p=>{
-   const li=document.createElement('li');li.textContent=formatter.format(p.start)+' UTC · '+p.program.title;return li;
+   const li=document.createElement('li'),label=document.createElement('span');label.textContent=formatter.format(p.start)+' UTC · '+p.program.title;li.append(label);const remind=retention?.remind(selected,p);if(remind)li.append(remind);return li;
   }));}
  }
+ retention?.render(ms,selected,clockAttempted||reading.source==='server');
  const lineup=$('program-lineup');
  if(lineup.dataset.channel!==selected){lineup.dataset.channel=selected;lineup.replaceChildren(...current().programs.map(p=>{const li=document.createElement('li');li.textContent=p.title+' · '+Math.round(p.ms/1000)+'s';return li;}));}
 }
@@ -86,7 +88,12 @@ function tick(){
  const m=media();
  if(!loading&&!ended&&m.readyState>=2&&!m.seeking&&Math.abs(m.currentTime-at.elapsed/1000)>1.5)seek(m,at);
 }
-for(const [i,b] of buttons.entries())b.addEventListener('click',()=>{if(selected===channels[i].id)return;stop('Channel selected. Press Join to start.');selected=channels[i].id;caption='off';render();});
+function selectChannel(id,playNow=false){
+ if(!channels.some(c=>c.id===id))return;
+ if(selected!==id){stop('Channel selected. Press Join to start.');selected=id;caption='off';render();}
+ if(playNow&&!active)join.click();
+}
+for(const [i,b] of buttons.entries())b.addEventListener('click',()=>selectChannel(channels[i].id));
 join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,now()));});
 for(const m of [video,audio]){
  m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}seek(m,at);});
@@ -107,7 +114,8 @@ window.addEventListener('pagehide',()=>{active=false;release(video);release(audi
 document.addEventListener('keydown',ev=>{
  const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
  if(!keys.includes(ev.key)||!ev.target.matches('[data-remote]'))return;
- const all=Array.from(document.querySelectorAll('[data-remote]')).filter(e=>!e.disabled&&e.getClientRects().length);
+ const scope=document.querySelector('dialog[open]')||document;
+ const all=Array.from(scope.querySelectorAll('[data-remote]')).filter(e=>!e.disabled&&e.getClientRects().length);
  const here=ev.target.getBoundingClientRect(),x=here.left+here.width/2,y=here.top+here.height/2;
  const directional=all.filter(e=>e!==ev.target).map(e=>{const r=e.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;return {e,primary:ev.key==='ArrowRight'?dx:ev.key==='ArrowLeft'?-dx:ev.key==='ArrowDown'?dy:-dy,cross:ev.key==='ArrowLeft'||ev.key==='ArrowRight'?Math.abs(dy):Math.abs(dx)};}).filter(v=>v.primary>5).sort((a,b)=>(a.primary+a.cross*2.5)-(b.primary+b.cross*2.5));
  if(directional[0]){ev.preventDefault();directional[0].e.focus();}
