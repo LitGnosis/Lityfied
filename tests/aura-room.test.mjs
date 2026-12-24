@@ -10,3 +10,16 @@ test('leave explicitly ends match for the other player',()=>{const f=fixture(),a
 test('sixty second wall time match ends with both connected',()=>{const f=fixture(),a=f.create().body,b=f.join(a.room).body;let s;for(let i=0;i<=240;i++){f.poll(a.room,a.token,i);s=f.poll(a.room,b.token,i).body.state;f.tick(250)}assert.equal(s.phase,'finished');assert.equal(s.time,0)});
 test('room capacity and waiting expiry bounded',()=>{const f=fixture();for(let i=0;i<CAPACITY;i++){assert.equal(f.create().status,200);f.tick(10001/4+1)}assert.equal(f.create().status,503);f.tick(180001);assert.equal(f.create().status,200)});
 test('HTTP disabled default, strict allowed origin, size and malformed',async()=>{const host='https://lityfied.com/api/aura-room',req=(origin,body,headers={})=>new Request(host,{method:'POST',headers:{origin,'content-type':'application/json',...headers},body});assert.equal((await createAuraHandler()(req('https://lityfied.com','{}'))).status,503);const h=createAuraHandler({enabled:()=>true});assert.equal((await h(req('https://evil.test','{"action":"create"}'))).status,403);assert.equal((await h(req('https://lityfied.com','x'.repeat(1025)))).status,413);assert.equal((await h(req('https://lityfied.com','x'))).status,400);const res=await h(req('https://lityfied.com','{"action":"create"}'));assert.equal(res.status,200);assert.match(res.headers.get('cache-control'),/no-store/)});
+
+
+test('slow polls preserve fresh interval movement but stop at input expiry and resume safely',()=>{
+ const f=fixture(),a=f.create().body,b=f.join(a.room).body;
+ assert.equal(f.poll(a.room,a.token,0,1).status,200);
+ f.tick(1000);
+ // Previously the entire valid prior interval was discarded when observed late.
+ const slow=f.poll(a.room,b.token,0).body.state.players[0].x;
+ assert.ok(slow>220+50 && slow<=220+73);
+ f.tick(250);assert.equal(f.poll(a.room,b.token,1).body.state.players[0].x,slow,'expired movement stops');
+ f.tick(250);assert.equal(f.poll(a.room,a.token,1,1).body.state.players[0].x,slow,'old input not replayed on update');
+ f.tick(250);assert.ok(f.poll(a.room,b.token,2).body.state.players[0].x>slow+25);
+});

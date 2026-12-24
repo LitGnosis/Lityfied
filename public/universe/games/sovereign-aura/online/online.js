@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d',{alpha:false}),keys=new Set();
- const W=960,H=640;let room='',token='',seq=0,active=false,loopId=0,busy=false,errors=0,dodge=false,pointer=null,joy={x:0,y:0},state=null,previous=null,received=0;
+ const W=960,H=640;let room='',token='',seq=0,active=false,loopId=0,inflightToken='',errors=0,dodge=false,pointer=null,joy={x:0,y:0},state=null,previous=null,received=0,roundTrip=0;
  function status(text){$('status').textContent=text}
  function lobby(text){$('lobbyStatus').textContent=text}
  async function request(body,auth=''){
@@ -19,7 +19,7 @@
   buttons(true);lobby('Checking the invitation service…');
   try{
    const r=await request(action==='create'?{action}:{action,room:code});
-   room=r.room;token=r.token;state=r.state;seq=0;errors=0;active=true;previous=null;received=performance.now();
+   room=r.room;token=r.token;state=r.state;seq=0;errors=0;active=true;previous=null;received=performance.now();roundTrip=0;
    $('lobby').hidden=true;$('match').hidden=false;$('inviteBox').hidden=action!=='create';$('invite').value=action==='create'?room:'';
    canvas.focus({preventScroll:true});update();schedule()
   }catch(e){lobby(e.message||'Invitation service unavailable.')}
@@ -29,23 +29,27 @@
  $('joinForm').addEventListener('submit',e=>{e.preventDefault();const code=$('joinCode').value.trim();if(!/^[A-Za-z0-9_-]{24}$/.test(code)){lobby('Enter the full invitation code.');return}open('join',code)});
  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('invite').value);status('Invitation code copied.')}catch{$('invite').select();status('Select and copy the invitation code manually.')}});
  function movement(){const x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),y=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);let dx=x||joy.x,dy=y||joy.y,mag=Math.max(1,Math.hypot(dx,dy));return {x:dx/mag,y:dy/mag}}
- function schedule(){clearTimeout(loopId);if(active)loopId=setTimeout(poll,250)}
+ function schedule(delay=250){clearTimeout(loopId);if(active)loopId=setTimeout(poll,delay)}
  async function poll(){
-  if(!active||busy)return;busy=true;const currentToken=token;
+  if(!active||inflightToken===token)return;const currentToken=token;inflightToken=token;const started=performance.now();
   try{
    const d=dodge;dodge=false;const r=await request({action:'poll',room,seq:seq++, ...movement(),dodge:d},token);
    if(!active||token!==currentToken)return;
-   previous=state;state=r.state;received=performance.now();errors=0;update();
+   previous=state;state=r.state;received=performance.now();roundTrip=received-started;errors=0;update();
    if(state.phase==='finished'||state.phase==='disconnected'){active=false;token='';room='';clearInput()}
   }catch(e){if(!active||token!==currentToken)return;errors++;if(e.status===404||errors>=3){active=false;token='';room='';clearInput();$('dash').disabled=true;status('Connection ended. Start a new invitation room.')}else status('Connection interrupted; retrying…')}
-  finally{busy=false;schedule()}
+  finally{
+   // Never let an old room's in-flight response alter the new room's timer.
+   if(inflightToken===currentToken)inflightToken='';
+   if(active&&token===currentToken)schedule(Math.max(125,250-(performance.now()-started)))
+  }
  }
  function update(){
   if(!state)return;const p=state.players[state.me],r=state.players[1-state.me];
   $('timer').textContent=String(Math.ceil(state.time));$('score').textContent=String(p.score);$('aura').textContent=String(p.aura);$('rival').textContent=r?String(r.score):'—';
   $('dash').disabled=state.phase!=='playing'||p.cooldown>.05;$('dash').textContent=p.cooldown>.05?'DODGE · '+p.cooldown.toFixed(1)+'s':'DODGE · READY';
   if(state.phase==='waiting')status('Waiting for your friend to join. Share only this room code.');
-  else if(state.phase==='playing'){$('inviteBox').hidden=true;status('Live 2-player match. You are '+(state.me===0?'gold':'violet')+'.')}
+  else if(state.phase==='playing'){$('inviteBox').hidden=true;status('Live 2-player match. You are '+(state.me===0?'gold':'violet')+'.'+(roundTrip>700?' Slow connection: input may lag.':''))}
   else if(state.phase==='finished')status(p.score===(r?.score??-1)?'Match finished: tie.':p.score>(r?.score??-1)?'Match finished: you won.':'Match finished: rival won.');
   else status('Opponent disconnected or left. Start a new room.');
  }
@@ -63,19 +67,39 @@
  stick.addEventListener('pointerdown',e=>{if(!active||state?.phase!=='playing'||pointer!==null)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});
  stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)stickMove(e)});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(pointer===e.pointerId){pointer=null;joy={x:0,y:0};$('knob').style.transform='translate(0px,0px)'}});
+const arenaArt=document.createElement('canvas');arenaArt.width=W;arenaArt.height=H;const scenery=arenaArt.getContext('2d');
+function buildArena(){
+ const g=scenery.createRadialGradient(W*.52,H*.44,40,W*.52,H*.44,620);g.addColorStop(0,'#301f52');g.addColorStop(.6,'#111e3a');g.addColorStop(1,'#03091b');scenery.fillStyle=g;scenery.fillRect(0,0,W,H);
+ for(let i=0;i<180;i++){const x=(i*197.34)%W,y=(i*61.53)%H;scenery.fillStyle=i%13===0?'#f6e1bc90':'#abbbf038';scenery.fillRect(x,y,i%13===0?2:1,1)}
+ scenery.save();scenery.translate(W/2,H/2);for(let r=80;r<560;r+=80){scenery.strokeStyle='#a096d52f';scenery.lineWidth=1;scenery.beginPath();scenery.arc(0,0,r,0,Math.PI*2);scenery.stroke();for(let i=0;i<36;i++){const ang=i*Math.PI/18;scenery.strokeStyle=i%6===0?'#d1bb795c':'#838eca38';scenery.beginPath();scenery.moveTo(Math.cos(ang)*(r-5),Math.sin(ang)*(r-5));scenery.lineTo(Math.cos(ang)*(r+5),Math.sin(ang)*(r+5));scenery.stroke()}}
+ for(let i=0;i<12;i++){const ang=i*Math.PI/6;scenery.rotate(ang);scenery.strokeStyle='#9b71ce20';scenery.beginPath();scenery.moveTo(0,0);scenery.lineTo(550,0);scenery.stroke();scenery.rotate(-ang)}
+ scenery.strokeStyle='#b2bfe470';scenery.lineWidth=2;for(let i=0;i<12;i++){scenery.save();scenery.rotate(i*Math.PI/6);scenery.beginPath();scenery.moveTo(195,0);scenery.lineTo(225,-12);scenery.lineTo(255,0);scenery.lineTo(225,12);scenery.closePath();scenery.stroke();scenery.restore()}
+ scenery.fillStyle='#dbc2f019';scenery.font='700 44px system-ui';scenery.textAlign='center';scenery.fillText('THE ORBIT',0,15);scenery.restore();
+ scenery.strokeStyle='#a6c6ec90';scenery.lineWidth=2;scenery.strokeRect(9,9,W-18,H-18);
+ for(const [x,y,dx,dy] of [[15,15,1,1],[W-15,15,-1,1],[15,H-15,1,-1],[W-15,H-15,-1,-1]]){scenery.beginPath();scenery.moveTo(x+dx*56,y);scenery.lineTo(x+dx*9,y);scenery.lineTo(x,y+dy*9);scenery.lineTo(x,y+dy*56);scenery.strokeStyle='#f3d68c';scenery.lineWidth=3;scenery.stroke()}
+}
+buildArena();
+function background(){ctx.drawImage(arenaArt,0,0)}
+
+
  function paint(t){
   if(!$('match').hidden&&state){
-   const g=ctx.createRadialGradient(W/2,H/2,30,W/2,H/2,570);g.addColorStop(0,'#251738');g.addColorStop(1,'#080617');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-   ctx.strokeStyle='#694f882c';ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<W;x+=48){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=48){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();ctx.strokeStyle='#bda0df66';ctx.lineWidth=3;ctx.strokeRect(10,10,W-20,H-20);
+   background();
    for(const o of state.orbs){ctx.fillStyle=o.value===3?'#f7d58d':'#b2fae6';const r=o.value===3?8:5;ctx.beginPath();ctx.moveTo(o.x,o.y-r);ctx.lineTo(o.x+r*.6,o.y);ctx.lineTo(o.x,o.y+r);ctx.lineTo(o.x-r*.6,o.y);ctx.closePath();ctx.fill()}
    const alpha=Math.min(1,(t-received)/250);
    for(let i=0;i<state.players.length;i++){
     const p=state.players[i],old=previous?.players[i]||p,x=old.x+(p.x-old.x)*alpha,y=old.y+(p.y-old.y)*alpha,r=13+Math.min(52,Math.sqrt(p.aura)*3.5),c=i===0?'#f6d780':'#b9a0fa';
     const halo=ctx.createRadialGradient(x,y,r*.2,x,y,r*1.5);halo.addColorStop(0,c+'80');halo.addColorStop(1,c+'00');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*1.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();if(p.shield){ctx.strokeStyle='#fff';ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
-    ctx.fillStyle=c;ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText((i===state.me?'YOU':'RIVAL')+' · '+p.aura,x,y-r-13)
+    ctx.save();ctx.translate(x,y);
+    const dx=p.x-old.x,dy=p.y-old.y;ctx.rotate(Math.hypot(dx,dy)>.2?Math.atan2(dy,dx)+Math.PI/2:(i===0?Math.PI/2:-Math.PI/2));
+    const metal=ctx.createLinearGradient(-r*.6,-r*.6,r*.6,r*.6);metal.addColorStop(0,'#d7eaff');metal.addColorStop(.32,c);metal.addColorStop(.63,'#3c3a70');metal.addColorStop(1,'#13162d');
+    ctx.fillStyle=metal;ctx.strokeStyle=c;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(0,-r*.72);ctx.lineTo(r*.2,-r*.20);ctx.lineTo(r*.65,r*.36);ctx.lineTo(r*.33,r*.4);ctx.lineTo(0,r*.16);ctx.lineTo(-r*.33,r*.4);ctx.lineTo(-r*.65,r*.36);ctx.lineTo(-r*.2,-r*.20);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    const close=state.players.length===2&&Math.hypot(state.players[0].x-state.players[1].x,state.players[0].y-state.players[1].y)<110;
+    ctx.fillStyle=c;ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText((i===state.me?'YOU':'RIVAL')+' · '+p.aura,x,close&&i!==state.me?Math.min(H-12,y+r+24):Math.max(18,y-r-13))
    }
   }
   requestAnimationFrame(paint)
  }
  requestAnimationFrame(paint);
 })();
+
