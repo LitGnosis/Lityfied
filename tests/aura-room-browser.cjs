@@ -26,7 +26,7 @@ try{
   return;
  }
  await a.locator('#invite').waitFor({state:'visible'});const code=await a.locator('#invite').inputValue();assert.equal(code.length,24);assert.equal(creates,1);
- await b.goto('about:blank');await b.goto(url+'#invite='+code);await b.waitForFunction(()=>document.querySelector('#joinCode').value.length===24);assert.equal(await b.locator('#joinCode').inputValue(),code);assert.equal(new URL(b.url()).hash,'');assert.equal(joins,0,'invite link must not automatically join');await b.locator('#joinForm button').click();
+ await contexts[0].grantPermissions(['clipboard-read','clipboard-write']);await a.locator('#copyLink').click();const link=await a.evaluate(()=>navigator.clipboard.readText());assert.equal(link,url+'#invite='+code,'actual copied invite link');await b.goto('about:blank');await b.goto(link);await b.waitForFunction(()=>document.querySelector('#joinCode').value.length===24);assert.equal(await b.locator('#joinCode').inputValue(),code);assert.equal(new URL(b.url()).hash,'');assert.equal(joins,0,'invite link must not automatically join');await b.locator('#joinForm button').click();
  if(openDelay>3000){
   await b.waitForFunction(()=>document.querySelector('#lobbyStatus').textContent.startsWith('Still joining'));
   assert.equal(await b.locator('#create').isDisabled(),true);
@@ -51,7 +51,7 @@ try{
  const result=await a.evaluate(async room=>{const r=await fetch('/api/aura-room',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+'A'.repeat(43)},body:JSON.stringify({action:'poll',room,seq:999,x:0,y:0,dodge:false})});return r.status},code);assert.equal(result,404);
  const third=await a.evaluate(async room=>{const r=await fetch('/api/aura-room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'join',room})});return r.status},code);assert.equal(third,404);
  await a.screenshot({path:'/tmp/lity-aura-duel-desktop.png',fullPage:true});await b.screenshot({path:'/tmp/lity-aura-duel-mobile.png',fullPage:true});
- await b.locator('#leave').click();await a.waitForFunction(()=>document.querySelector('#status').textContent.includes('Opponent disconnected'));await a.waitForTimeout(settle);assert.equal(last[0].phase,'disconnected');
+ await b.locator('#leave').click();await a.waitForFunction(()=>document.querySelector('#status').textContent.includes('Opponent disconnected'));await a.waitForTimeout(settle);assert.equal(last[0].phase,'disconnected');assert.equal(await a.locator('#match').getByRole('link',{name:'Solo practice'}).getAttribute('href'),'../index.html');await a.locator('#leave').click();await a.locator('#create').waitFor({state:'visible'});assert.equal(await a.locator('#create').isEnabled(),true);
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  console.log('PASS real private two-browser match: join, remote keyboard and touch movement, synchronized cooldown, unauthorized poll and third seat rejected, leave propagated, no external requests or errors');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
