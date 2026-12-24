@@ -33,6 +33,17 @@
   }
   finally{clearTimeout(patience);opening=false;buttons(false)}
  }
+ // An invitation is a short-lived room code, not a bearer seat token.
+ // The fragment never reaches the server/referrer; strip it once prefilled.
+ const inviteCode=/^#invite=([A-Za-z0-9_-]{24})$/.exec(location.hash)?.[1];
+ if(inviteCode){$('joinCode').value=inviteCode;history.replaceState(null,'',location.pathname+location.search);lobby('Invitation loaded. Confirm Join room to connect.');}
+ $('copyLink').addEventListener('click',async()=>{
+  const code=$('invite').value;
+  if(!/^[A-Za-z0-9_-]{24}$/.test(code))return;
+  const link=location.origin+location.pathname+'#invite='+code;
+  try{await navigator.clipboard.writeText(link);status('Private invitation link copied. Share it directly with your opponent.');}
+  catch{$('invite').select();status('Clipboard unavailable. Copy and send the invitation code manually.');}
+ });
  $('create').addEventListener('click',()=>open('create'));
  $('joinForm').addEventListener('submit',e=>{e.preventDefault();const code=$('joinCode').value.trim();if(!/^[A-Za-z0-9_-]{24}$/.test(code)){lobby('Enter the full invitation code.');return}open('join',code)});
  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('invite').value);status('Invitation code copied.')}catch{$('invite').select();status('Select and copy the invitation code manually.')}});

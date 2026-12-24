@@ -26,7 +26,7 @@ try{
   return;
  }
  await a.locator('#invite').waitFor({state:'visible'});const code=await a.locator('#invite').inputValue();assert.equal(code.length,24);assert.equal(creates,1);
- await b.locator('#joinCode').fill(code);await b.locator('#joinForm button').click();
+ await b.goto('about:blank');await b.goto(url+'#invite='+code);await b.waitForFunction(()=>document.querySelector('#joinCode').value.length===24);assert.equal(await b.locator('#joinCode').inputValue(),code);assert.equal(new URL(b.url()).hash,'');assert.equal(joins,0,'invite link must not automatically join');await b.locator('#joinForm button').click();
  if(openDelay>3000){
   await b.waitForFunction(()=>document.querySelector('#lobbyStatus').textContent.startsWith('Still joining'));
   assert.equal(await b.locator('#create').isDisabled(),true);
