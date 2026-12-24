@@ -1,0 +1,62 @@
+body.streaming-home{--bg:#08070d;--surface:#111019;--surface-2:#21182b;--line:#33303e;--gold:#f3cc83;background:#08070d;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.streaming-home .top{background:#100c16;position:relative;border-color:#30263a}
+.streaming-home .top-inner,.streaming-home main,.streaming-home footer{max-width:1600px;padding-inline:clamp(1rem,3.5vw,4rem)}
+.streaming-home main{padding-top:1.2rem}
+.streaming-home .top nav a{font-weight:650}
+.streaming-home h1,.streaming-home h2,.streaming-home h3{font-family:inherit;font-weight:760;letter-spacing:-.04em}
+.streaming-home h2{font-size:clamp(1.65rem,3.1vw,2.5rem)}
+.streaming-home .stream-hero{min-height:clamp(350px,46vw,620px);display:flex;align-items:flex-end;position:relative;overflow:hidden;isolation:isolate;border-radius:16px;background:#1a1024;box-shadow:0 18px 50px #0007}
+.streaming-home .stream-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,7,13,.98) 0%,rgba(8,7,13,.87) 28%,rgba(8,7,13,.34) 60%,transparent 100%),linear-gradient(0deg,#08070de6 0%,transparent 48%),url('/universe/studio-front/stream-programming.webp') 68% center/cover no-repeat}
+.streaming-home .stream-hero-copy{max-width:min(650px,59%);padding:clamp(1.5rem,5vw,5rem)}
+.streaming-home .stream-hero h1{font-size:clamp(2.6rem,6.1vw,5.8rem);line-height:.97;text-wrap:balance;color:#fff;margin:.55rem 0}
+.streaming-home .stream-hero h1 span{display:block;font-size:clamp(1.05rem,2vw,1.65rem);letter-spacing:-.02em;line-height:1.3;color:#fff0d5;margin-top:1.1rem;font-weight:600}
+.streaming-home .hero-meta{color:#f5cb80;font-size:.9rem;font-weight:650}
+.streaming-home .hero-description{color:#f5f0f7;max-width:43ch;font-size:clamp(.96rem,1.25vw,1.12rem);line-height:1.5}
+.streaming-home .art-note{font-size:.68rem;color:#c8bbc9;margin-top:1rem;margin-bottom:0;letter-spacing:.02em}
+.streaming-home .hero-play{min-width:155px;border-radius:7px;padding:.78rem 1.2rem;font-size:1rem;background:#f5ce89;color:#110d18;text-transform:none}
+.streaming-home .stream-quick{display:flex;gap:.6rem;overflow-x:auto;scrollbar-width:thin;padding:.9rem 0 1.2rem}
+.streaming-home .stream-quick a{white-space:nowrap;text-decoration:none;border:1px solid #4d3a5e;display:inline-flex;align-items:center;min-height:44px;border-radius:999px;padding:.4rem 1rem;background:#1a1423;color:#fff;font-size:.88rem;font-weight:650}
+.streaming-home .stream-quick a:hover{border-color:#f3cc83;color:#f3cc83}
+.streaming-home .section[aria-labelledby="screening-library-title"]{margin-top:1rem}
+.streaming-home #library-filters{max-width:75rem;margin-top:1.4rem}
+.streaming-home .stream-catalog{display:block}
+.streaming-home .stream-shelf{margin:1.5rem 0 2.6rem;background:none;border:0;padding:0}
+.streaming-home .shelf-heading{display:flex;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.streaming-home .shelf-heading h3{font-size:clamp(1.35rem,2.4vw,1.9rem);letter-spacing:-.035em}
+.streaming-home .shelf-heading p{margin:.22rem 0 0;font-size:.88rem}
+.streaming-home .shelf-controls{display:flex;gap:.35rem}
+.streaming-home .shelf-controls button{min-width:44px;background:#1a1423;padding:0;font-size:1.6rem}
+.streaming-home .stream-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,24%);gap:.8rem;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;padding:6px 4px 16px}
+.streaming-home #screening-cards .stream-row article{display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;border-radius:10px;scroll-snap-align:start;background:#14111a;overflow:hidden;min-width:0;box-shadow:0 1px 0 #554265}
+.streaming-home #screening-cards .stream-row article:hover{box-shadow:0 0 0 2px #f3cc83}
+.streaming-home .stream-art{display:block;position:relative;aspect-ratio:16/9;background:#21142b;overflow:hidden;text-decoration:none;min-width:0}
+.streaming-home .stream-art img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .25s ease}
+.streaming-home .stream-art:hover img{transform:scale(1.045)}
+.streaming-home .stream-play{position:absolute;bottom:.5rem;right:.5rem;color:#1a1023;border-radius:50%;height:36px;width:36px;display:grid;place-items:center;background:#f3cc83;font-size:14px;box-shadow:0 4px 12px #0008}
+.streaming-home .title-art{width:100%;height:100%;display:flex;padding:clamp(.8rem,1.4vw,1.6rem);flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse at 100% 0,#9c7a453d,transparent 70%),linear-gradient(140deg,#40295e,#171121 68%);color:#fff;letter-spacing:-.04em}
+.streaming-home .title-art b{font-size:clamp(.95rem,1.55vw,1.4rem);font-weight:800;line-height:1.05;max-width:85%;text-wrap:balance}
+.streaming-home .title-art em{font:750 .55rem/1.3 system-ui;letter-spacing:.16em;margin-top:.55rem;color:#f3cc83}
+.streaming-home .title-art-normal,.streaming-home .title-art-cost-no-room-for-error{background:radial-gradient(ellipse at 85% 12%,#b87d3966,transparent 62%),linear-gradient(120deg,#413641,#121117 70%)}
+.streaming-home .title-art-cipher-9-pilot,.streaming-home .title-art-lore{background:radial-gradient(ellipse at 78% 12%,#427b96aa,transparent 66%),linear-gradient(125deg,#182948,#10101d 76%)}
+.streaming-home .title-art-after-dark-friday{background:radial-gradient(ellipse at 74% 0,#bc428355,transparent 60%),linear-gradient(140deg,#35192f,#0f0b17)}
+.streaming-home .title-art-old-rule{background:radial-gradient(ellipse at 100% 0,#ab784d77,transparent 70%),linear-gradient(140deg,#30233b,#171121 68%)}
+.streaming-home .title-art-thoughts{background:radial-gradient(ellipse at 100% 0,#4d9d8e55,transparent 70%),linear-gradient(140deg,#283c44,#171121 68%)}
+.streaming-home #screening-cards article small{display:block;padding:.7rem .8rem 0;line-height:1.4;font-size:.61rem}
+.streaming-home #screening-cards article h3{font-size:1.03rem;line-height:1.25;margin:.3rem .8rem .45rem;letter-spacing:-.01em;min-height:2.55em}
+.streaming-home #screening-cards article h3 a{color:#fff;text-decoration:none}
+.streaming-home #screening-cards article p{padding:0 .8rem;font-size:.76rem;margin:0 0 .5rem}
+.streaming-home #screening-cards article>.button{margin:auto .8rem .8rem;align-self:flex-start;font-size:.75rem;padding:.4rem .6rem;min-height:44px}
+.streaming-home #featured-player{margin:3rem 0 1.5rem}
+.streaming-home #watchlist-app{scroll-margin-top:1rem}
+.streaming-home [hidden]{display:none!important}
+@media(max-width:980px){.streaming-home .stream-row{grid-auto-columns:minmax(200px,32%)}} 
+@media(max-width:620px){.streaming-home main{padding-inline:12px;padding-top:10px}.streaming-home .top nav{gap:.75rem;justify-content:flex-start}.streaming-home .stream-hero{min-height:485px}.streaming-home .stream-hero::before{background:linear-gradient(0deg,#08070d 1%,#08070df2 34%,#08070d66 68%,transparent 100%),url('/universe/studio-front/stream-programming.webp') 67% top/auto 72% no-repeat}.streaming-home .stream-hero-copy{max-width:100%;padding:1.2rem}.streaming-home .stream-hero h1{font-size:clamp(2.35rem,10vw,3.6rem)}.streaming-home .stream-hero h1 span{margin-top:.65rem}.streaming-home .hero-description{font-size:.94rem}.streaming-home .stream-row{grid-auto-columns:minmax(170px,66%)}.streaming-home .stream-quick{padding-bottom:.8rem}.streaming-home .title-art b{font-size:1rem}.streaming-home .stream-shelf{margin-bottom:1.8rem}.streaming-home .actions{gap:.5rem}.streaming-home .hero-play{min-width:128px}.streaming-home .shelf-controls button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.streaming-home .stream-art img{transition:none}}
+.streaming-home .resume-discovery{margin:0 0 .9rem;border-bottom:1px solid #33273b}.streaming-home .resume-discovery summary{min-height:44px;display:flex;align-items:center;gap:.5rem;font-size:.86rem;font-weight:650;color:#e5d9e9;cursor:pointer}.streaming-home .resume-discovery summary::before{content:"▸";color:#f3cc83}.streaming-home .resume-discovery[open] summary::before{content:"▾"}.streaming-home .resume-discovery>[data-screening-progress]{margin:.3rem 0 1rem}
+@media(min-width:900px){.streaming-home .stream-hero{min-height:480px}.streaming-home .stream-hero-copy{padding:2.45rem 3.3rem}.streaming-home .stream-hero h1{font-size:clamp(3rem,5.1vw,4.5rem)}.streaming-home .stream-hero h1 span{font-size:clamp(1.08rem,1.7vw,1.4rem);margin-top:.8rem}.streaming-home .hero-description{max-width:48ch;font-size:1rem;margin:.45rem 0 .9rem}.streaming-home .art-note{margin-top:.65rem}.streaming-home .hero-meta{margin:.65rem 0}.streaming-home .section[aria-labelledby=screening-library-title]{margin-top:.6rem}.streaming-home .stream-quick{padding:.75rem 0 .5rem}.streaming-home .stream-shelf{margin-top:1rem}.streaming-home #library-filters{margin-top:.8rem}}
+/* Fixed shelf track widths preserve intentional scroll overflow rather than shrinking every title to fit. */
+.streaming-home .stream-row{grid-auto-columns:max(210px,24%)}
+@media(max-width:980px){.streaming-home .stream-row{grid-auto-columns:max(200px,32%)}}
+@media(max-width:620px){.streaming-home .stream-row{grid-auto-columns:max(170px,66%)}}
+@media(min-width:900px){.streaming-home .stream-hero{min-height:430px}.streaming-home .stream-hero::before{background-position:0 0,0 0,68% 13%}.streaming-home .stream-hero-copy{padding:1.8rem 3rem;max-width:min(660px,60%)}.streaming-home .stream-hero h1{font-size:clamp(2.9rem,4.3vw,4rem)}.streaming-home .stream-hero h1 span{margin-top:.58rem}.streaming-home .hero-description{max-width:52ch;line-height:1.4}.streaming-home .hero-meta{margin:.55rem 0}.streaming-home .hero-play{min-height:44px;padding:.55rem .95rem}.streaming-home .art-note{margin-top:.45rem}.streaming-home .stream-quick a{min-height:40px}.streaming-home .resume-discovery summary{min-height:35px}.streaming-home .lead{margin:.3rem 0 .5rem}.streaming-home .shelf-heading p{margin-top:.1rem}}
+@media(max-width:620px){.streaming-home .top nav{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;width:100%;gap:1rem}.streaming-home .top nav a{flex:none}.streaming-home .top-inner{padding-block:0 .2rem}.streaming-home .stream-hero{min-height:455px}.streaming-home .stream-hero-copy{padding:1.05rem}}
