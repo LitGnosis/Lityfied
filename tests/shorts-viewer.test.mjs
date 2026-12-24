@@ -21,7 +21,7 @@ test('portrait page preserves landscape framing, starts on demand and has no tra
  assert.match(html,/id="auto-next"[^>]*>/);assert.doesNotMatch(html,/id="auto-next"[^>]*checked/);
  assert.match(css,/aspect-ratio:9\/16/);assert.match(css,/object-fit:contain/);
  assert.doesNotMatch(source+html,/localStorage|sessionStorage|document\.cookie|sendBeacon|XMLHttpRequest|<iframe|VAST/);
- assert.match(source,/player\.load\(\{mp4:current\.mp4,manifest:current\.manifest,autoplay:true\}\)/);
+ assert.match(source,/player\.load\(\{mp4:current\.mp4,manifest:current\.manifest,autoplay:true,preferJs:true\}\)/);
  assert.match(source,/setTimeout\([\s\S]*?,8000\)/);
  assert.match(cfg,/source: '\/watch\/shorts', destination: '\/universe\/shorts.html'/);
  assert.match(hub,/href="\/watch\/shorts">Shorts/);

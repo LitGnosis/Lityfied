@@ -61,7 +61,7 @@
       this.setMp4();
       this.prepare(position, play);
     }
-    load({ mp4, manifest, autoplay = false, resumeAt = 0 }) {
+    load({ mp4, manifest, autoplay = false, resumeAt = 0, preferJs = false }) {
       const request = ++this.sequence;
       this.stopEngine();
       this.video.pause();
@@ -76,19 +76,25 @@
       } else {
         this.video.removeAttribute('src');
         this.video.load();
-        this.mode = this.video.canPlayType('application/vnd.apple.mpegurl') ? 'native-hls' : 'hls-js';
+        const native = !!this.video.canPlayType('application/vnd.apple.mpegurl');
+        this.mode = native && !preferJs ? 'native-hls' : 'hls-js';
         this.deadline = setTimeout(() => this.fallback(request), 12000);
         this.video.addEventListener('loadeddata', () => {
           if (request === this.sequence) clearTimeout(this.deadline);
         }, { once: true });
-        if (this.mode === 'native-hls') {
+        const loadNative = () => {
+          if (request !== this.sequence) return;
+          this.mode = 'native-hls';
           this.video.src = stream;
           this.video.load();
           this.prepare(resumeAt, autoplay);
+        };
+        if (this.mode === 'native-hls') {
+          loadNative();
         } else {
           loadHls().then((Hls) => {
             if (request !== this.sequence) return;
-            if (!Hls.isSupported()) return this.fallback(request);
+            if (!Hls.isSupported()) return native ? loadNative() : this.fallback(request);
             const engine = this.engine = new Hls({
               // No blob worker permission is needed. Restrict child manifest and segment URLs too.
               enableWorker: false,
@@ -104,7 +110,7 @@
             });
             engine.attachMedia(this.video);
             engine.loadSource(stream);
-          }).catch(() => this.fallback(request));
+          }).catch(() => native ? loadNative() : this.fallback(request));
         }
       }
     }
