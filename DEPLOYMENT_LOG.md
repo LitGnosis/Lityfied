@@ -51,3 +51,6 @@ Runtime b8d3e5177bb4f12fa3c92a8841597b959ea2337b; existing Render service deploy
 
 ### Streaming-first apex candidate, Dec 24
 PR #400 merged as 7b3b6ce5184a5d7dc956046131b83c2a34af0ea8; Render dep-dcmmah3l550s73968au0 live 2026-12-24 18:33:27Z. Verified apex HTTP 200 and release header, /studio-home HTTP 200, desktop/mobile real program guide and successful 1920×1080 Moon poster-initiated playback (618.133 seconds, silent by source). All 398 existing tests, production build, TypeScript, browser and secret scan checks green. $0 additional spend. Existing corporate homepage remains reachable via /studio-home; billing, dependencies and media inventory unchanged.
+
+### Reference-matched homepage visual polish: verified live
+PR #402 merged 87510b29fb889cf80aa3cfe39da2fbb2e0474456; Render dep-dcmntbcipgvc739qbfm0 live 2026-12-24 20:21:52Z. All CI checks passed. Live mobile and desktop verified: loaded owned brand art (1440×810), all three NASA source covers (960×540), start-watching navigation, one synchronized UTC channel (desktop successful on retry), mobile poster playback at 1920×1080 with exact 618.133-second silent-source duration. No new content, account/billing changes or costs.
