@@ -94,6 +94,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-theater-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-full-length-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/visual-soundtrack-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-premier-layout-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'

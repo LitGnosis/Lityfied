@@ -27,7 +27,7 @@ function card(doc,t){
  // The link is always available even if native theater integration is unavailable.
  const a=link(doc,t.href,'','wr-poster-link');
  a.setAttribute('aria-label',(t.source?'Open catalog: ':'Watch ')+t.title);
- if(t.play&&doc.body.classList.contains('streaming-frontdoor'))a.dataset.watchAppPlay=t.play;
+ if(t.play&&doc.getElementById('watch-app-shell'))a.dataset.watchAppPlay=t.play;
  a.append(cover(doc,t));li.append(a,el(doc,'h4','wr-title',t.title),el(doc,'p','wr-meta',t.category+(t.detail?' · '+t.detail:'')));
  if(t.play){
   const p=el(doc,'button','wr-native','View visuals');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','View visuals with optional music: '+t.title);li.append(p);
@@ -64,7 +64,7 @@ export function mountWatchRails(root){
  const family=el(doc,'section','wr-family');family.append(el(doc,'p','wr-eyebrow','SEPARATE FAMILY WORLD'),el(doc,'h3',null,'Lil Lit · Glowville'),el(doc,'p',null,'Open the separately protected family stories and games. This is a gateway, not a mixed-age streaming shelf.'),link(doc,'/watch/kids','Open family experience','wr-promo-action'));
  const live=el(doc,'div');live.id='watch-app-live-anchor';
  const unavailable=el(doc,'section','wr-empty');unavailable.append(el(doc,'h3',null,'Original films, short dramas & documentaries'),el(doc,'p',null,'No first-party full-length HD viewing masters are currently approved. Earlier clips are withheld from the streaming catalog.'));
- if(doc.body.classList.contains('streaming-frontdoor')){
+ if(doc.body.classList.contains('streaming-frontdoor')||doc.body.classList.contains('streaming-home')&&doc.getElementById('watch-app-shell')){
   // First screen is entertainment-first; editorial filters and disclosures remain available lower down.
   promo.classList.add('wr-frontdoor-promo');
   promo.querySelector('h3').textContent='Watch. Play. Create.';
@@ -85,7 +85,8 @@ export function mountWatchRails(root){
   selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
   selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional public-domain music. Not films or narrated shows.';
   const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,retro,unavailable);
-  root.append(discover,selected.section,live,promo,explore,family);
+  const partner=el(doc,'aside','wr-business');partner.append(el(doc,'div','wr-promo-kicker','WORK WITH LITYFIED'),el(doc,'h3',null,'Original worlds. Real creative services.'),el(doc,'p',null,'Meet the independent studio behind the platform. Explore commercial production, licensing and strategic partnership inquiries.'),link(doc,'/commercial-studio.html','Hire our studio','wr-promo-action'),link(doc,'/partners','Partner with us','wr-promo-action'),link(doc,'/studio-home','Studio overview','wr-promo-action'));
+  root.append(selected.section,live,discover,partner,promo,explore,family);
  }else root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));
