@@ -37,3 +37,10 @@ npx next typegen && npm run typecheck
 npm run build
 node scripts/redacted-secret-scan.cjs --head
 ```
+
+## Animation Creator Studio — 2026-12-24
+- Component PRs [#371–#376](https://github.com/LitGnosis/Lityfied/pulls?q=is%3Apr+anime) plus integrated [#377](https://github.com/LitGnosis/Lityfied/pull/377). Runtime `b445371e24be1042bb52d1d6ec341ff463b67109`, Render `dep-dcmi4nflk1mc738ofdi0` (13:47:56 UTC). Production route and all six module/CSS byte matches, three adult navigation links, family isolation, and desktop/mobile Chromium real local editing and both exports passed.
+- New adult-only [local Anime & Motion Workspace](https://lityfied.com/watch/studio/create): five original cast placeholders, four scene worlds, WebGL2 cel/painterly/clean shaders with Canvas fallback, real animation, split panels, dialogue bubbles and effects. Rights-gated transparent PNG/JPEG/WebP locker with chroma/luma key; consented IndexedDB save and autosave, JSON imports and downloads, authored VTT, local-only speech preview where installed.
+- Real MediaRecorder export up to 60 seconds per project with authorized supplied local audio or explicit silent mode; optional nonmusical effects. No automatic speech capture, model inference or AI music. MP4/WebM depends on browser; native WebM verified; not a feature-film cloud generator. No watermarks.
+- Private 45.553-second project demo using existing owner narration and custom owner cast cutouts rendered in local production build; output VP9+Opus 960×540, 45.57s decoded, peak -2.7dB, converted H.264/AAC MP4 24fps for mobile-sharing review. No private film assets published or transferred to website. Separate authored VTT file.
+- PGlite candidate verified two-account draft and template isolation, immutable pending review submissions, no production application/migration; hosted upload/range serving/publishing and authenticated account sync remain off. Original streaming, catalog, billing, and family guardrails unchanged. No new subscriptions, usage charges, or real test payments.
