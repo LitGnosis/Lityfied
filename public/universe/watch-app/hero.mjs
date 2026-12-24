@@ -15,19 +15,22 @@ function el(tag, attrs = {}, text = "") {
 }
 export function mountHero(root) {
   if (!root || root.dataset.heroReady || !["/", "/watch", "/universe/tv.html"].includes(location.pathname)) return;
-  const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Featured titles; use left and right arrows to browse"});
-  const title = el("h1", {class:"wah-title"}, "Featured on Lityfied");
+  const frontdoor=document.body.classList.contains('streaming-frontdoor');
+  // Owned promotional artwork is clearly labeled as an invitation, never as a film.
+  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Discover full-length screenings, browser games and creator tools.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
+  const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Featured entertainment; use left and right arrows to browse"});
+  const title = el("h1", {class:"wah-title"}, frontdoor?"Discover Lityfied TV":"Featured on Lityfied");
   const label = el("p", {class:"wah-kicker"}, "THE SCREENING NETWORK");
   const heading = el("div",{class:"wah-heading"}); heading.append(label,title);
   const strip = el("div",{class:"wah-thumbs",role:"group","aria-label":"Select a featured title"});
   const slides = [], thumbs = [];
-  for (const [index,item] of featured.entries()) {
-    const slide = el("article",{class:"wah-slide","aria-label":item.title+" "+item.sub});
+  for (const [index,item] of entries.entries()) {
+    const slide = el("article",{class:"wah-slide"+(item.brand?" wah-brand-slide":""),"aria-label":item.title+" "+item.sub});
     const img = el("img",{class:"wah-art",src:item.art,alt:"",decoding:"async",loading:index===0?"eager":"lazy"});
     if(index===0) img.setAttribute("fetchpriority","high");
     const content = el("div",{class:"wah-copy"});
-    const play = el("a",{class:"wah-play",href:item.href,"data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  Watch silent video");
-    const details = el("a",{class:"wah-details",href:item.href},"Title details");
+    const play = item.brand ? el("a",{class:"wah-play",href:item.href,"aria-label":"Start watching: browse the streaming library"},"Start watching") : el("a",{class:"wah-play",href:item.href,"data-watch-app-play":item.slug,"aria-label":"Watch "+item.title+" "+item.sub},"▸  Watch silent video");
+    const details = el("a",{class:"wah-details",href:item.brand?"/arcade":item.href},item.brand?"Play games":"Title details");
     const actions = el("div",{class:"wah-actions"}); actions.append(play,details);
     content.append(el("p",{class:"wah-kind"},item.kind),el("h2",{},item.title),el("p",{class:"wah-sub"},item.sub),el("p",{class:"wah-meta"},item.detail),el("p",{class:"wah-description"},item.description),actions,el("p",{class:"wah-credit"},item.artLabel));
     slide.append(img,content); track.append(slide); slides.push(slide);
@@ -39,8 +42,9 @@ export function mountHero(root) {
   const next = el("button",{type:"button",class:"wah-nav","aria-label":"Next featured title"},"›");
   const rotation = el("button",{type:"button",class:"wah-rotation","aria-pressed":"false"},"Auto-advance off");
   const status = el("span",{class:"wah-position",role:"status","aria-live":"polite"});
-  const controls = el("div",{class:"wah-controls"}); controls.append(previous,status,next,rotation);
-  root.append(heading,track,controls,strip);
+  const controls = el("div",{class:"wah-controls"});
+  if(frontdoor){const scrub=el("div",{class:"wah-scrub"});scrub.append(previous,strip,next);controls.append(status,rotation);root.append(heading,track,scrub,controls);}
+  else{controls.append(previous,status,next,rotation);root.append(heading,track,controls,strip);}
   root.dataset.heroReady = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let active=0, timer=null, auto=false, scrollTimer=null;
@@ -48,7 +52,7 @@ export function mountHero(root) {
     active=index;
     thumbs.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
     slides.forEach((slide,i)=>{slide.dataset.active=String(i===index); slide.inert=i!==index;});
-    status.textContent = (index+1)+" of "+featured.length;
+    status.textContent = (index+1)+" of "+entries.length;
   }
   function show(index,smooth=true) {
     const n=(index+slides.length)%slides.length;

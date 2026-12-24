@@ -13,9 +13,14 @@ with sync_playwright() as p:
   q.on('pageerror',lambda e:errors.append(str(e)))
   q.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') or r.request.url.startswith('blob:') else (outside.append(r.request.url),r.abort()))
   resp=q.goto(base+'/',wait_until='domcontentloaded'); assert resp.status==200 and q.url==base+'/'
-  assert resp.headers['x-lityfied-release']=='lityfied-streaming-frontdoor-20261224'
+  assert resp.headers['x-lityfied-release']=='lityfied-streaming-polish-20261224'
   expect(q.locator('body')).to_have_class(re.compile('streaming-frontdoor.*watch-app-ready'))
-  expect(q.locator('#watch-app-hero .wah-slide')).to_have_count(3)
+  expect(q.locator('#watch-app-hero .wah-slide')).to_have_count(4)
+  expect(q.locator('#watch-app-hero .wah-slide a[data-watch-app-play]')).to_have_count(3)
+  expect(q.locator('.wah-brand-slide a.wah-play')).to_have_attribute('href','#watch-app-rails')
+  assert q.locator('.wah-brand-slide a[data-watch-app-play]').count()==0
+  card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
+  expect(q.locator('.wr-destination-card')).to_have_count(3)
   expect(q.locator('.wr-frontdoor-promo')).to_be_visible()
   expect(q.locator('#watch-app-rails .wr-poster-link').first).to_be_visible()
   assert q.locator('link[rel="canonical"]').get_attribute('href')=='https://lityfied.com/'
@@ -37,6 +42,13 @@ with sync_playwright() as p:
    assert q.locator('#watch-app-rails .wr-row-title').first.bounding_box()['y']<height
   if os.getenv('WATCH_HOME_SCREENSHOTS'):
    q.screenshot(path=os.getenv('WATCH_HOME_SCREENSHOTS')+('/mobile.png' if width<500 else '/desktop.png'))
+  q.locator('.wah-brand-slide a.wah-play').click()
+  assert q.url.endswith('#watch-app-rails')
+  expect(q.locator('#watch-app-rails')).to_be_visible()
+  assert q.evaluate("[...document.querySelectorAll('video,audio')].every(v=>v.paused)")
+  q.locator('#watch-app-live').scroll_into_view_if_needed()
+  expect(q.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
+  expect(q.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC')
   q.locator('.watch-app-header-list').click()
   expect(q.locator('#watchlist-app')).to_be_visible()
   q.locator('#watch-app-shell .watch-app-search').click()

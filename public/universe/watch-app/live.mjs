@@ -47,7 +47,8 @@ const utc=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:
 export function mountLiveRow(root){
  if(!root||!['/','/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
  root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
- const head=el('div','watch-live-head'),heading=el('h2','', 'Now on the scheduled channels'),link=el('a','watch-live-guide-link','Full TV guide →');
+ const frontdoor=document.body.classList.contains('streaming-frontdoor');
+ const head=el('div','watch-live-head'),heading=el('h2','',frontdoor?'Live TV · Scheduled':'Now on the scheduled channels'),link=el('a','watch-live-guide-link',frontdoor?'See guide →':'Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
  const explanation=el('p','watch-live-description','Reviewed source schedule, not a live broadcast. Playback depends on your connection to NASA’s original media host. Select the Space Visuals channel to try the current program.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
@@ -60,11 +61,11 @@ export function mountLiveRow(root){
  function makeCard(c){
   const card=el('article','watch-live-card'),a=el('a','watch-live-card-link');a.href=c.href;
   const art=el('div','watch-live-art'),poster=el('img','');poster.alt='';poster.loading='lazy';poster.decoding='async';
-  const badge=el('span','watch-live-badge','UTC SCHEDULED');art.append(poster,badge);
+  const badge=el('span','watch-live-badge',frontdoor?'● ON NOW · UTC':'UTC SCHEDULED');art.append(poster,badge);
   const name=el('p','watch-live-channel',c.name),mode=el('p','watch-live-mode',c.label);
   const title=el('h3','watch-live-program'),bar=el('progress','watch-live-progress');bar.max=100;bar.value=0;
   bar.setAttribute('aria-label','Scheduled program progress');
-  const next=el('p','watch-live-next');a.append(art,name,mode,title,bar,next);card.append(a);rail.append(card);
+  const next=el('p','watch-live-next');if(frontdoor){art.append(bar);a.append(art,name,title,mode,next)}else a.append(art,name,mode,title,bar,next);card.append(a);rail.append(card);
   return {poster,title,bar,next};
  }
  function timeNow(){return anchor?.epochMs+(performance.now()-anchor?.mono)}

@@ -70,7 +70,22 @@ export function mountWatchRails(root){
   promo.querySelector('h3').textContent='Watch. Play. Create.';
   promo.querySelector('p').textContent='Explore real browser games, podcasts and our local creator tools.';
   promo.append(link(doc,'/arcade','Play games','wr-promo-action'),link(doc,'/creator-lab','Create in the lab','wr-promo-action'));
-  root.append(selected.section,live,promo,intro,mood,...rows.map(r=>shelf(doc,...r).section),retro,unavailable,family);
+  // Build real destination tiles; no additional titles or channels are implied.
+  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','More to explore'));
+  const tiles=el(doc,'ul','wr-destination-rail');
+  for(const [title,sub,href,art] of [
+    ['Universe Arcade','Playable browser games','/arcade','/universe/assets/arcade-key-art/boundary-blitz-original.webp'],
+    ['L.I.T. Tactical Dispatch','Podcast · audio','/listen','/universe/studio-front/podcast-cover.webp'],
+    ['Creator Lab','Local creation & editing','/creator-lab','/universe/studio-front/hero-studio.webp']
+  ]){const li=el(doc,'li','wr-destination-card'),a=link(doc,href,'','wr-destination-link'),image=el(doc,'img','wr-destination-image');
+   image.src=art;image.alt='';image.loading='lazy';image.decoding='async';
+   a.append(image,el(doc,'span','wr-destination-title',title),el(doc,'span','wr-destination-sub',sub));li.append(a);tiles.append(li);
+  }
+  discover.append(tiles);
+  selected.section.querySelector('.wr-row-title').textContent='Recommended';
+  selected.section.querySelector('.wr-row-subtitle').textContent='Full-length HD screenings · Science & space';
+  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,retro,unavailable);
+  root.append(selected.section,live,discover,promo,explore,family);
  }else root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

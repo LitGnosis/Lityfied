@@ -1,0 +1,88 @@
+/* The public adult front door. Film art is never stretched or substituted for playback. */
+.streaming-frontdoor.watch-app-shell-ready{background:#07090f radial-gradient(ellipse at 50% 0%,#372237 0%,#07090f 34rem)}
+.streaming-frontdoor #watch-app-hero .wah-heading{margin-bottom:.3rem}
+.streaming-frontdoor #watch-app-hero .wah-title{font-size:1.15rem;letter-spacing:-.02em}
+.streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-art{object-position:66% 34%}
+.streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-copy h2{max-width:11ch}
+.streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-play{background:#f59e0b;color:#07090f;border-color:#f59e0b}
+.streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-credit{color:#e1d5d1}
+.streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-kind{color:#ffdb91}
+.streaming-frontdoor #watch-app-rails .wr-shelf{margin:.4rem 0 1.3rem}
+.streaming-frontdoor #watch-app-rails .wr-heading{margin-bottom:.35rem}
+.streaming-frontdoor #watch-app-rails .wr-row-title{font-size:clamp(1.18rem,3vw,1.7rem);font-weight:800;letter-spacing:-.025em}
+.streaming-frontdoor #watch-app-rails .wr-row-subtitle{color:#bfc0cc;font-size:.75rem;margin:.18rem 0 0}
+.streaming-frontdoor .wr-cover{display:block;padding:0;isolation:isolate;aspect-ratio:2/3;background:#14101b;border-radius:8px;border:1px solid #ffffff24;box-shadow:none}
+.streaming-frontdoor .wr-cover::before{display:none}
+.streaming-frontdoor .wr-cover::after{z-index:1;border:0;border-radius:0;transform:none;width:100%;height:100%;aspect-ratio:auto;inset:0;background:linear-gradient(180deg,#080811b0 0%,transparent 30%,transparent 42%,#090711b8 73%,#07090f 100%)}
+.streaming-frontdoor .wr-cover .wr-art{position:absolute;inset:0;z-index:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center;aspect-ratio:auto;box-shadow:none;border-radius:0}
+.streaming-frontdoor .wr-cover .wr-mast{position:absolute;inset:8px 0 auto;z-index:2;font-size:.48rem;letter-spacing:.14em;text-shadow:0 1px 6px #000}
+.streaming-frontdoor .wr-cover-title{position:absolute;z-index:2;inset:auto .45rem 1.65rem;text-align:center;display:block;font-size:clamp(.92rem,3.8vw,1.26rem);font-weight:900;line-height:1.08;text-shadow:0 2px 8px #000;letter-spacing:-.045em}
+.streaming-frontdoor .wr-cover-type{position:absolute;z-index:2;inset:auto .3rem .5rem;color:#e6d9c8;text-shadow:0 1px 5px #000;font-size:.49rem;letter-spacing:.025em}
+.streaming-frontdoor .wr-card .wr-title{font-size:.87rem;font-weight:730;line-height:1.18;min-height:2.35em}
+.streaming-frontdoor .wr-card .wr-meta{font-size:.7rem;line-height:1.25}
+.streaming-frontdoor .wr-native{background:transparent;border-color:#5c534d;color:#f3cc83}
+.streaming-frontdoor .wr-destinations{margin:1.35rem 0}
+.streaming-frontdoor .wr-destination-rail{display:grid;grid-auto-columns:minmax(220px,31%);grid-auto-flow:column;gap:12px;list-style:none;padding:0 0 .75rem;margin:.7rem 0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+.streaming-frontdoor .wr-destination-card{min-width:0;scroll-snap-align:start}
+.streaming-frontdoor .wr-destination-link{display:grid;gap:.3rem;text-decoration:none;color:#fff}
+.streaming-frontdoor .wr-destination-image{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:10px;background:#14121d;border:1px solid #ffffff25}
+.streaming-frontdoor .wr-destination-title{font-size:.95rem;font-weight:760}
+.streaming-frontdoor .wr-destination-sub{font-size:.78rem;color:#bfc0cc}
+.streaming-frontdoor .wr-discovery-details{margin:1rem 0;border:1px solid #ffffff20;border-radius:12px;padding:.7rem .9rem;background:#10121a}
+.streaming-frontdoor .wr-discovery-details summary{color:#f7d28e;font-size:.9rem;cursor:pointer;font-weight:700;min-height:38px;display:flex;align-items:center}
+.streaming-frontdoor .wr-discovery-details[open] summary{border-bottom:1px solid #ffffff20;margin-bottom:1rem}
+.streaming-frontdoor .watch-live-head{align-items:center;flex-wrap:nowrap}
+.streaming-frontdoor .watch-live-head h2{font-size:clamp(1.25rem,3.8vw,1.75rem)}
+.streaming-frontdoor .watch-live-guide-link{text-decoration:none;font-size:.88rem;white-space:nowrap}
+.streaming-frontdoor .watch-live-description,.streaming-frontdoor .watch-live-status{font-size:.75rem;line-height:1.35}
+.streaming-frontdoor .watch-live-card{background:none;border:0;border-radius:0}
+.streaming-frontdoor .watch-live-card-link{padding:0}
+.streaming-frontdoor .watch-live-art{border-radius:11px;border:1px solid #ffffff24}
+.streaming-frontdoor .watch-live-badge{background:#f59e0b;color:#07090f;font-size:.64rem;border-radius:5px;letter-spacing:.035em}
+.streaming-frontdoor .watch-live-progress{position:absolute;inset:auto 0 0;width:100%;height:4px;margin:0;border-radius:0;accent-color:#f59e0b}
+.streaming-frontdoor .watch-live-progress::-webkit-progress-value{background:#f59e0b}
+.streaming-frontdoor .watch-live-progress::-moz-progress-bar{background:#f59e0b}
+.streaming-frontdoor .watch-live-channel{font-size:1rem;font-weight:780;margin:.6rem 0 .15rem;color:#fff}
+.streaming-frontdoor .watch-live-program{font-size:.88rem;font-weight:560;min-height:0;margin:.2rem 0;color:#e8d8ce}
+.streaming-frontdoor .watch-live-mode,.streaming-frontdoor .watch-live-next{margin:.15rem 0;font-size:.71rem;min-height:0}
+@media(max-width:700px){
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide{height:252px}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide::after{background:linear-gradient(90deg,#07090fc9 0%,transparent 90%),linear-gradient(0deg,#07090fef 3%,#07090f74 54%,#07090f0b 100%)}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-copy{padding:.88rem}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-copy h2{font-size:clamp(1.55rem,6.5vw,2.15rem);max-width:14ch;line-height:1.04}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-description{max-width:100%;margin:.35rem 0 .55rem}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-actions{position:static;display:flex}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-play{font-size:.88rem;height:42px;min-height:42px;width:auto;border-radius:8px;padding:.45rem .85rem}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-play::before{content:none}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-credit{max-width:none;margin:.3rem 0 0}
+ .streaming-frontdoor #watch-app-hero .wah-thumb{flex-basis:23%;max-width:33vw}
+ .streaming-frontdoor #watch-app-hero .wah-controls{margin:.2rem 0 .35rem}
+ .streaming-frontdoor #watch-app-hero .wah-rotation{font-size:.67rem;padding:.35rem .45rem}
+ .streaming-frontdoor .wr-destination-rail{grid-auto-columns:63vw}
+ .streaming-frontdoor .watch-live-rail{grid-auto-columns:68vw;padding-inline:0}
+ .streaming-frontdoor .wr-rail{grid-auto-columns:calc((100% - 18px)/2.65);padding-inline:0;gap:9px}
+}
+.streaming-frontdoor #watch-app-hero .wah-scrub{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:.55rem;margin:.55rem 0 .1rem}
+.streaming-frontdoor #watch-app-hero .wah-scrub .wah-nav{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:#181c27;color:#fff;border:1px solid #5c515e;border-radius:50%;font:700 1.65rem/1 system-ui}
+.streaming-frontdoor #watch-app-hero .wah-scrub .wah-thumbs{min-width:0}
+.streaming-frontdoor #watch-app-hero .wah-controls{margin:.15rem 0 .25rem}
+.streaming-frontdoor #watch-app-hero .wah-rotation{min-height:30px;font-size:.7rem}
+@media(max-width:700px){
+ .streaming-frontdoor #watch-app-hero .wah-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+ .streaming-frontdoor #watch-app-hero .wah-scrub{grid-template-columns:36px minmax(0,1fr) 36px;gap:.3rem;margin:.45rem 0 0}
+ .streaming-frontdoor #watch-app-hero .wah-scrub .wah-nav{width:36px;height:36px;min-height:36px}
+ .streaming-frontdoor #watch-app-hero .wah-scrub .wah-thumb{flex:1 0 29%;max-width:none}
+ .streaming-frontdoor #watch-app-hero .wah-scrub .wah-thumb img{height:43px}
+}
+/* Crop only the source artwork around the astronomical subject, not the film.
+   The title is typeset separately instead of displaying a clipped source logo. */
+.streaming-frontdoor .wr-cover .wr-art{height:148%!important;top:-24%;bottom:auto;object-position:center}
+.streaming-frontdoor .wr-cover::after{background:linear-gradient(180deg,#080811e0 0%,#08081136 19%,transparent 32%,transparent 43%,#090711b8 73%,#07090f 100%)}
+@media(max-width:700px){
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide{height:268px}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-copy h2{font-size:clamp(1.45rem,6.1vw,1.92rem);max-width:16ch}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-copy{padding:.8rem}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-meta{margin:.32rem 0 .18rem}
+ .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-description{margin:.22rem 0 .35rem}
+}
+.streaming-frontdoor .wr-cover::after{background:linear-gradient(180deg,#07090f 0%,#07090ff5 9%,#07090f70 19%,transparent 32%,transparent 43%,#090711b8 73%,#07090f 100%)}

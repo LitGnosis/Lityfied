@@ -20,9 +20,9 @@ export async function GET(request: Request) {
       .replace('https://lityfied.com/universe/tv.html', 'https://lityfied.com/')
       .replace('https://lityfied.com/universe/tv.html', 'https://lityfied.com/')
       .replace('content="Lit Gnosis Screening Network"', 'content="Lityfied Studio | Watch, Play &amp; Create"')
-      .replace('</head>', localeLinks + identity + '</head>')
+      .replace('</head>', localeLinks + identity + '<link rel="stylesheet" href="/universe/watch-app/frontdoor.css"></head>')
       .replace('<body class="metal-watch streaming-home">', '<body class="metal-watch streaming-home streaming-frontdoor">');
-    return new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Lityfied-Release':'lityfied-streaming-frontdoor-20261224','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-tfv0H4NzVpcQRVwPtyVYUtRBU1DrW3iz9iTfyvJfi9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: https://litgnosis.com https://assets.science.nasa.gov; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+    return new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Lityfied-Release':'lityfied-streaming-polish-20261224','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Content-Security-Policy':"default-src 'none'; script-src 'self' 'sha256-tfv0H4NzVpcQRVwPtyVYUtRBU1DrW3iz9iTfyvJfi9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: https://litgnosis.com https://assets.science.nasa.gov; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
   } catch {
     return new Response('Lityfied temporarily unavailable', {status:503, headers:{'Cache-Control':'no-store'}});
   }
