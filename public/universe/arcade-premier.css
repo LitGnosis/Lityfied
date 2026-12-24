@@ -1,4 +1,4 @@
-/* Arcade lobby visual enhancement. All artwork is decorative CSS, not gameplay footage. */
+/* Arcade lobby visual enhancement: art and real game screens are separately labeled. */
 :root{--arcade-bg:#080913;--arcade-panel:#15152b;--arcade-text:#f8f4ff;--arcade-muted:#c7bed5;--arcade-gold:#f2cc82;--arcade-violet:#a995ed}
 body{max-width:81rem;background:radial-gradient(ellipse at 9% 3%,#2b1d50 0,transparent 34rem),radial-gradient(ellipse at 92% 24%,#17363b 0,transparent 30rem),var(--arcade-bg);color:var(--arcade-text);padding:clamp(1rem,3.5vw,3rem)}
 [hidden]{display:none!important}
@@ -45,3 +45,18 @@ header nav a{display:inline-flex;align-items:center;min-height:44px;padding:.2re
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.arcade-illustration{display:none}.arcade-hero:after{display:none}}
 .arcade-creator-entry{margin:1.4rem 0;padding:1.1rem 1.3rem;border:1px solid rgba(245,158,11,.38);border-radius:1rem;background:linear-gradient(135deg,#131626,#0b1020);color:#e7edf5}.arcade-creator-entry h2{color:#f59e0b;margin:0 0 .35rem}.arcade-creator-entry p{color:#bac9da}.arcade-creator-entry a{color:#00f5d4;text-decoration:underline;text-underline-offset:.25em}
+
+/* Responsive artwork-first catalog without changing game availability or routing. */
+#continuum-games>article>.arcade-key-art{margin:0 0 .7rem!important}
+#continuum-games>article .arcade-key-art img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:.7rem;background:#0c101d;outline:1px solid #a995ed40}
+#continuum-games>article .arcade-key-art figcaption{font-size:.735rem;line-height:1.35;color:var(--arcade-muted);margin-top:.42rem}
+#continuum-games>article>.btn+.btn{margin-top:.5rem}
+#continuum-games>article>.arcade-key-art~h3{margin-top:.2rem}
+.arcade-gameplay{margin:.65rem 0 0;border-top:1px solid #64537e;padding-top:.25rem}
+.arcade-gameplay summary{cursor:pointer;color:var(--arcade-gold);font-size:.85rem;font-weight:700;min-height:44px;display:flex;align-items:center}
+.arcade-gameplay summary:before{content:"+";margin-inline-end:.5rem}
+.arcade-gameplay[open] summary:before{content:"−"}
+.arcade-gameplay summary:focus-visible{outline:3px solid #9df4dd;outline-offset:3px}
+.arcade-gameplay figure{margin:0}
+.arcade-gameplay .arcade-key-art img{object-fit:contain!important}
+@media(max-width:590px){#continuum-games .arcade-feature{min-height:0}}
