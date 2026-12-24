@@ -10,3 +10,6 @@ The third scheduled channel and open catalog are audience retention / discovery 
 
 ## Adult streaming revenue intake live — 12:26 UTC
 The new /watch/advertise page publishes existing starting proposals: network bumper spot $150/week, episode/audio drama integration $450/episode and founding partner $1,500/month, always subject to scope and availability. It prepares a real local brief/download and visitor-initiated email; there is no automatic hosted submission, confirmed buyer or payment. Curated contextual links and opted-in house cards route to books and sponsor/studio inquiries. Two QR codes use exact first-party URLs, no tracker or affiliate fee. Live programmatic ads are not authorized and the ads.txt/app-ads.txt files explicitly declare that. No revenue, impressions or payout is counted from test fixtures.
+
+## Animation workspace
+The new short-scene workspace enables reusable brand cast, editable scene packages and playable private drafts for actual commercial proposals. No paid subscription or automated booking was introduced; published commercial prices unchanged. Export limits clearly shown, no hosted film generation or automatic creator payouts marketed. Owner review is required before public film release.

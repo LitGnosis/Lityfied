@@ -27,3 +27,8 @@ Rollback baseline: prior runtime commit 03f4ca13b2cc9a820a4892fc7ce871343d52d68b
 Subsequent verified routes: [Open catalog](https://lityfied.com/watch/open-catalog), [Space guide](https://lityfied.com/watch/live?channel=space), [Private Watch Party](https://lityfied.com/watch/party). Existing Render instance retained; only scoped party enable flag added without replacing any existing configuration. Rollback target if party issue: disable the party flag, or revert narrowly to the prior verified runtime; do not weaken preview guard. No extra spending.
 
 Adult offer discovery: [Sponsor inquiry](https://lityfied.com/watch/advertise), [Watch](https://lityfied.com/watch), [TV mode](https://lityfied.com/watch/tv), [Open catalog](https://lityfied.com/watch/open-catalog), [Ads.txt](https://lityfied.com/ads.txt). The last is an explicit no-seller declaration. No new payment amounts or actual ad delivery activated. Rollback to prior verified runtime 721528980aa5ec4e26b40dfbe19300f772f8e1e0 if critical regression, narrowly preserve customer/account data.
+
+## Anime and Motion Workspace
+| PR / milestone | Merged runtime commit | Render receipt | Verified |
+|---|---|---|---|
+| #371–#377 | b445371e24be1042bb52d1d6ec341ff463b67109 | dep-dcmi4nflk1mc738ofdi0 | 13:47:56 UTC; Production route and all six module/CSS byte matches, three adult navigation links, family isolation, and desktop/mobile Chromium real local editing and both exports passed. |

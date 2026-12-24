@@ -16,3 +16,12 @@ Statuses mean verified production delivery only when the corresponding productio
 | 11/12 | Integrated regression suites, typecheck, build, direct route and browser checks; existing Render deployment only | See exact evidence and receipt. |
 | 13 | Commercial contracts, sponsors, licensing, localization proposals, game publishing/evaluation, creator review, existing branded physical-book links | Clear conversion/inquiry paths; no commercial receipts or $10k/week achievement asserted. |
 | 14 | Seven checkpoint/status documents and focused release docs | Keep current after each release. |
+
+## Local Animation Studio
+| Feature | Evidence and limit |
+|---|---|
+| Adult isolated creator route | Production route and all six module/CSS byte matches, three adult navigation links, family isolation, and desktop/mobile Chromium real local editing and both exports passed. |
+| Local cast, worlds, styles, scenes, cutouts | Actual WebGL2 pixel changes and Canvas fallback; PNG chroma key, consented local storage and clearing, split panels; original code-native illustrations not fully rigged character animation. |
+| Voice and captions | Device local voices only, preview not recorded; zero available voices in Linux CI. Authored VTT actual browser parsed, no ASR claim. Supplied narration exported and decoded. |
+| Export | Actual 60-second maximum real-time per clip; local WebM/MP4 browser-dependent. Not tested as 30–120-minute one-click or AI generation. |
+| Community remix / hosted collaboration | Four built-in editable local templates and downloadable review packets; staged account-isolated PGlite schema only, no public unreviewed uploads or publication. |
