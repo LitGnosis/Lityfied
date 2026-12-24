@@ -8,6 +8,7 @@
 | #354–#360 catalog, locales, private-room candidate | e05e3d3a94411c70f5d547b5c3c14806051320ea | dep-dcmgcf7lot8c739nfmmg | Live 11:48:00; desktop/mobile catalog and real live space channel decoded; 337 named tests; party initial read-only 403 caught |
 | #361 exact party middleware fix | 46d4f33b6eb261472df01af797a12746b7ef8b48 | dep-dcmgepeq1p3s73d7o98g | Live 11:52:58; exact tested tree 53e3b46a215d5d06baf4511b02762e3785101e7d; 339 tests, actual two-seat sync, unrelated mutations 403 |
 | #362 verified discovery + continuity reports | 721528980aa5ec4e26b40dfbe19300f772f8e1e0 | dep-dcmgi6rl550s738kt0vg | Live 12:00:17; exact tree 7836321f4825dbcb8e2f4ee1b37fb45d32c63de8, all three CI checks green and six live assets exact; party enabled; guide three channels |
+| #364–#369 verified adult monetization | 34e11e5641625f6086dbcb65b9af9ca6b5d3863b | dep-dcmguie8bjmc7388svug | Live 12:26:37; exact tree c9cff3af1ab9a74ac35172be76fb929b57c3fdb2; 355 tests, all CI; 12 exact live assets, real desktop/mobile sponsor draft, local opt-in and adult QR verified; actual 90.45s live card threshold |
 
 Combined merge sequence (all separate PRs, no production changes between except merges; runtime deployed once):
 - [#345](https://github.com/LitGnosis/Lityfied/pull/345): 94ca6b4a77c764d4a5d30b2203a26c60289ed9ce — local creator review.
@@ -24,3 +25,5 @@ Verified public production routes: [Watch](https://lityfied.com/watch), [Live gu
 Rollback baseline: prior runtime commit 03f4ca13b2cc9a820a4892fc7ce871343d52d68b with successful prior receipt; preserve pending customer and private DB data. If actual regression, revert only affected release changes or use existing Render rollback to a verified commit, not broad DB restore. Do not modify payment settings or live credentials.
 
 Subsequent verified routes: [Open catalog](https://lityfied.com/watch/open-catalog), [Space guide](https://lityfied.com/watch/live?channel=space), [Private Watch Party](https://lityfied.com/watch/party). Existing Render instance retained; only scoped party enable flag added without replacing any existing configuration. Rollback target if party issue: disable the party flag, or revert narrowly to the prior verified runtime; do not weaken preview guard. No extra spending.
+
+Adult offer discovery: [Sponsor inquiry](https://lityfied.com/watch/advertise), [Watch](https://lityfied.com/watch), [TV mode](https://lityfied.com/watch/tv), [Open catalog](https://lityfied.com/watch/open-catalog), [Ads.txt](https://lityfied.com/ads.txt). The last is an explicit no-seller declaration. No new payment amounts or actual ad delivery activated. Rollback to prior verified runtime 721528980aa5ec4e26b40dfbe19300f772f8e1e0 if critical regression, narrowly preserve customer/account data.
