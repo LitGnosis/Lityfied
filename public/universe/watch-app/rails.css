@@ -8,3 +8,26 @@
 @media(prefers-reduced-motion:reduce){.wr-rail{scroll-behavior:auto}}
 .wr-app,.wr-app *, .wr-app *::before,.wr-app *::after{box-sizing:border-box}
 .wr-rail{align-items:stretch}.wr-card .wr-native{margin-top:auto}
+.streaming-frontdoor .wr-frontdoor-promo{margin:.65rem 0 1.2rem;padding:clamp(.85rem,2vw,1.4rem);background:radial-gradient(ellipse at 100% 0%,#79542666,transparent 65%),linear-gradient(110deg,#171421,#25213b);border-color:#f59e0b55}
+.streaming-frontdoor .wr-frontdoor-promo .wr-promo-kicker{font-size:.59rem;color:#f3c16e;letter-spacing:.14em}
+.streaming-frontdoor .wr-frontdoor-promo h3{font-size:clamp(1.25rem,4.8vw,1.8rem);margin:.22rem 0}
+.streaming-frontdoor .wr-frontdoor-promo p{font-size:.86rem;line-height:1.35;margin:.15rem 0 .4rem}
+.streaming-frontdoor .wr-frontdoor-promo .wr-promo-action{font-size:.75rem;min-height:38px;padding:.3rem .55rem;margin:.2rem .2rem 0 0}
+.streaming-frontdoor .wr-frontdoor-promo a[href="#watchlist-app"]{display:none}
+.streaming-frontdoor .wr-frontdoor-promo a[href="/creator-lab"]{background:#f59e0b;color:#07090f;border-color:#f59e0b}
+.streaming-frontdoor .wr-shelf{margin-top:.8rem}
+.streaming-frontdoor .wr-cover{background:#10101a;padding:10px 7px}
+.streaming-frontdoor .wr-art{max-height:none;height:66%!important;object-fit:cover!important;aspect-ratio:auto;margin:0;border:0;border-radius:3px}
+.streaming-frontdoor .wr-cover-title{font-family:system-ui,sans-serif;font-size:clamp(.78rem,3.2vw,1.05rem);font-weight:850;line-height:1.1}
+.streaming-frontdoor .wr-mast{color:#f7c778}
+.streaming-frontdoor .wr-cover-type{font-size:.53rem}
+@media(max-width:560px){
+.streaming-frontdoor .wr-rail{grid-auto-columns:calc((100% - 24px)/2.85);gap:9px}
+.streaming-frontdoor .wr-app .wr-row-title{font-size:1.17rem}
+.streaming-frontdoor .wr-app .wr-row-subtitle{font-size:.72rem}
+.streaming-frontdoor .wr-title{font-size:.77rem}
+.streaming-frontdoor .wr-meta{font-size:.66rem}
+}
+.streaming-frontdoor #watch-app-rails{margin-top:.4rem}
+.streaming-frontdoor #watch-app-rails .wr-shelf:first-child .wr-heading{margin-bottom:.3rem}
+.streaming-frontdoor #watch-app-rails .wr-shelf:first-child .wr-row-subtitle{font-size:.73rem}

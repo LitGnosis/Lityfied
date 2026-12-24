@@ -22,3 +22,6 @@ Cleaner real title and live-channel discovery improves legitimate audience acces
 
 ## December 24: commercial accuracy
 Quality admission and honest availability are launch gates for business buyers. Continue offering existing verified commercial inquiry paths; do not promise hosted film generation or sponsor-network delivery without actual end-to-end capability. No new charges, paid API subscriptions, invented impressions, sponsorships or contracts.
+
+### Streaming-first apex
+The menu preserves verified books, shop, creator lab, arcade, podcasts and partner routes. This is a discovery and navigation improvement, not evidence of audience growth or new collected revenue.

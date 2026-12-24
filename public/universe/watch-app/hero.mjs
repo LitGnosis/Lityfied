@@ -14,7 +14,7 @@ function el(tag, attrs = {}, text = "") {
   return node;
 }
 export function mountHero(root) {
-  if (!root || root.dataset.heroReady || !["/watch", "/universe/tv.html"].includes(location.pathname)) return;
+  if (!root || root.dataset.heroReady || !["/", "/watch", "/universe/tv.html"].includes(location.pathname)) return;
   const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Featured titles; use left and right arrows to browse"});
   const title = el("h1", {class:"wah-title"}, "Featured on Lityfied");
   const label = el("p", {class:"wah-kicker"}, "THE SCREENING NETWORK");

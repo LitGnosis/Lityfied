@@ -25,6 +25,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/clippers",
   "/creator-services",
   "/",
+  "/studio-home",
   "/es",
   "/pt",
   "/fr",

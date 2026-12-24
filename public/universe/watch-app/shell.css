@@ -45,3 +45,22 @@
 .watch-app-mood{border-bottom:1px solid var(--wa-line);padding-bottom:.5rem}
 @media(max-width:850px){.watch-app-shell-active{--wa-top:64px;--wa-pills:52px;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}.watch-app-top{gap:.45rem;padding:0 .75rem}.watch-app-pills{padding-inline:.75rem}.watch-app-rail,.watch-app-menu,.watch-app-header-me{display:none}.watch-app-pills .watch-app-nav-item{font-size:12px}.watch-app-bottom{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;inset:auto 0 0;background:var(--wa-bg);border-top:1px solid var(--wa-line);gap:0;padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom,0px));z-index:41}.watch-app-bottom .watch-app-nav-item{flex-direction:column;gap:.2rem;font-size:11px;padding:.4rem;text-align:center;min-height:54px}.watch-app-bottom svg{width:21px;height:21px}.watch-app-header-actions{gap:.2rem}.watch-app-top .watch-app-back .watch-app-label{display:none}.watch-app-search .watch-app-label{display:none}#watch-app-shell .watch-app-ask{padding:.45rem;gap:.25rem}#watch-app-shell .watch-app-ask svg{width:17px;height:17px}}
 @media(max-width:380px){#watch-app-shell .watch-app-brand{font-size:16px;letter-spacing:.08em;gap:.2rem}#watch-app-shell .watch-app-brand small{font-size:10px}.watch-app-top{gap:.2rem}.watch-app-top .watch-app-back{padding:.2rem}.watch-app-search{padding:.35rem}}
+/* Streaming front door: compact app chrome, genuine drawer links, local watchlist. */
+.watch-app-logo{display:block;width:30px;height:30px;flex:0 0 30px;object-fit:contain;border-radius:6px}
+#watch-app-shell .watch-app-header-list{color:var(--wa-gold)}
+#watch-app-shell .watch-app-header-list .watch-app-label{display:none}
+.streaming-frontdoor #watch-app-shell .watch-app-back{display:none}
+@media(max-width:850px){
+.streaming-frontdoor.watch-app-shell-active{--wa-top:56px;--wa-pills:42px}
+.streaming-frontdoor .watch-app-top{gap:.3rem;padding-inline:.65rem;min-height:56px}
+.streaming-frontdoor #watch-app-shell .watch-app-brand{font-size:16px;letter-spacing:.09em;gap:.28rem}
+.streaming-frontdoor #watch-app-shell .watch-app-brand small{font-size:10px}
+.streaming-frontdoor .watch-app-menu{display:flex;min-width:44px}
+.streaming-frontdoor .watch-app-menu .watch-app-label{display:none}
+.streaming-frontdoor .watch-app-rail.watch-app-expanded{display:flex;top:56px;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(260px,85vw);z-index:50;box-shadow:18px 0 50px #000b}
+.streaming-frontdoor .watch-app-pills{padding:.1rem .65rem .45rem;scrollbar-width:none}
+.streaming-frontdoor #watch-app-shell .watch-app-pills .watch-app-nav-item{min-height:34px;padding:.35rem .75rem}
+.streaming-frontdoor #watch-app-shell .watch-app-ask{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:.55rem .85rem;background:#f59e0b;color:#07090f;border:0;border-radius:999px;box-shadow:0 4px 20px #0009}
+.streaming-frontdoor .watch-app-header-actions{gap:0}
+.streaming-frontdoor .watch-app-header-actions .watch-app-nav-item{min-width:44px;padding:.45rem}
+}

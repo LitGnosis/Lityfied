@@ -45,7 +45,7 @@ function el(tag,className,text){
 }
 const utc=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 export function mountLiveRow(root){
- if(!root||!['/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
+ if(!root||!['/','/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
  root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
  const head=el('div','watch-live-head'),heading=el('h2','', 'Now on the scheduled channels'),link=el('a','watch-live-guide-link','Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
