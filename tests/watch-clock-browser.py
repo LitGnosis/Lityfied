@@ -1,0 +1,49 @@
+"""Verify browser clock skew correction without downloading or playing media."""
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+import os, subprocess
+
+root=Path(__file__).resolve().parents[1]
+fixed=subprocess.check_output(['node','--input-type=module','-e',"import {buildGuide} from './lib/lityfied-watch-guide.mjs'; console.log(JSON.stringify(buildGuide(Date.UTC(2026,11,24)+7500)))"],cwd=root)
+requests=[]
+class Handler(SimpleHTTPRequestHandler):
+ def do_GET(self):
+  if self.path=='/api/watch/live/guide':
+   requests.append(self.headers.get('Cookie'))
+   self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(fixed)
+  else:super().do_GET()
+ def end_headers(self):
+  self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' https://litgnosis.com; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+  super().end_headers()
+ def log_message(self,*args):pass
+srv=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(root/'public')))
+Thread(target=srv.serve_forever,daemon=True).start()
+origin=f'http://127.0.0.1:{srv.server_address[1]}'
+try:
+ with sync_playwright() as p:
+  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+  for width,skew,entry in [(1280,-86400000,'tv-mode'),(390,86400000,'live-guide')]:
+   context=browser.new_context(viewport={'width':width,'height':844})
+   context.add_cookies([{'url':origin,'name':'test_account','value':'must_not_be_sent_to_public_guide'}])
+   page=context.new_page()
+   page.add_init_script(f'Date.now=()=>Date.UTC(2026,11,24)+{skew}')
+   errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+   page.goto(origin+'/universe/'+entry+'.html')
+   expect(page.locator('#clock-source')).to_have_text('Server UTC synced')
+   expect(page.locator('#screen-title')).to_contain_text('The Programming')
+   assert any(t in page.locator('#screen-time').inner_text() for t in ['0:07','0:08','0:09'])
+   expect(page.locator('#up-next li')).to_have_count(4)
+   expect(page.locator('#up-next li').first).to_contain_text('The Borrowed Door')
+   assert page.locator('video').evaluate('(v)=>v.paused&&!v.getAttribute("src")')
+   assert page.locator('audio').evaluate('(a)=>a.paused&&!a.getAttribute("src")')
+   assert page.evaluate('localStorage.length===0 && sessionStorage.length===0')
+   assert not errors,errors
+   context.close()
+  browser.close()
+ assert requests==[None,None],requests
+ print('PASS: two independent desktop/mobile clocks 48h apart, same program and guide; no cookies or media requests.')
+finally:
+ srv.shutdown()

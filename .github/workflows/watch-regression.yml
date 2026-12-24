@@ -1,0 +1,31 @@
+name: Watch guide and production regression
+on:
+  pull_request:
+    branches: [migration/railway-full-lityfied-readonly-20261121]
+    paths:
+      - 'app/api/watch/**'
+      - 'lib/lityfied-watch-guide.mjs'
+      - 'public/universe/live-guide*'
+      - 'public/universe/tv-mode.html'
+      - 'next.config.ts'
+      - 'proxy.ts'
+      - 'tests/watch-*'
+      - '.github/workflows/watch-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/watch-guide-api.test.mjs
+      - run: node scripts/live-guide-smoke.cjs
+      - run: npx tsx --test tests/*.test.cjs tests/*.test.mjs tests/*.test.ts
+      - run: npx next typegen && npm run typecheck

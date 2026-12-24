@@ -30,7 +30,25 @@ function schedule(id,epochMs){
  }
  throw new RangeError('Invalid channel position');
 }
-const api=Object.freeze({EPOCH,channels,schedule});
+// Estimate UTC at the response midpoint, then advance using a monotonic clock.
+function clockSample(serverMs,sent,received){
+ if(!Number.isSafeInteger(serverMs)||!Number.isFinite(sent)||!Number.isFinite(received)||received<sent||received-sent>4000)return null;
+ return Object.freeze({utcAtReceipt:serverMs+(received-sent)/2,received});
+}
+function utcNow(sample,monotonic,deviceTime){
+ return sample&&Number.isFinite(monotonic)&&monotonic>=sample.received
+  ? Math.round(sample.utcAtReceipt+monotonic-sample.received):deviceTime;
+}
+function upcoming(id,epochMs,count=4){
+ const c=channels.find(x=>x.id===id),current=schedule(id,epochMs);
+ let time=current.nextAt;
+ return Array.from({length:Math.max(0,Math.min(4,Number.isInteger(count)?count:0))},(_,i)=>{
+  const program=c.programs[(current.index+i+1)%c.programs.length],start=time;
+  time+=program.ms;
+  return {program,start,end:time};
+ });
+}
+const api=Object.freeze({EPOCH,channels,schedule,upcoming,clockSample,utcNow});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else window.LityfiedLiveGuide=api;
 })();

@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {channels,schedule}=window.LityfiedLiveGuide||{};
+const {channels,schedule,upcoming,clockSample,utcNow}=window.LityfiedLiveGuide||{};
 if(!channels||!schedule)return;
 const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channel-audio'),join=$('join-channel'),status=$('channel-status'),cc=$('channel-captions'),direct=$('channel-direct'),clock=$('utc-clock');
 if(![video,audio,join,status,cc,direct,clock].every(Boolean))return;
@@ -8,6 +8,25 @@ const buttons=channels.map(c=>$('channel-'+c.id));
 let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'prime';
 let active=false,index=-1,token=0,loading=false,ended=false,caption='off',lastSecond=-1;
 const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+let clockPoint=null,clockBusy=false,clockRequest=null;
+const now=()=>utcNow(clockPoint,performance.now(),Date.now());
+const clockSource=$('clock-source');
+async function syncClock(){
+ if(clockBusy||document.hidden)return;
+ clockBusy=true;const sent=performance.now(),controller=new AbortController();clockRequest=controller;
+ const timeout=setTimeout(()=>controller.abort(),4000);
+ try{
+  const response=await fetch('/api/watch/live/guide',{cache:'no-store',credentials:'omit',signal:controller.signal});
+  if(!response.ok)throw Error('Guide unavailable');
+  const data=await response.json(),sample=clockSample(data.server_epoch_ms,sent,performance.now());
+  if(data.schema_version!==1||data.mode!=='scheduled_on_demand'||!sample)throw Error('Invalid guide clock');
+  clockPoint=sample;
+  if(clockSource)clockSource.textContent='Server UTC synced';
+  lastSecond=-1;tick();
+ }catch{
+  if(clockSource)clockSource.textContent=clockPoint?'Server clock · last sync retained':'Device clock fallback';
+ }finally{clearTimeout(timeout);clockBusy=false;clockRequest=null;}
+}
 const current=()=>channels.find(c=>c.id===selected);
 const media=()=>current().type==='audio'?audio:video;
 const tell=s=>{status.textContent=s;};
@@ -37,7 +56,7 @@ function tune(at){
  Promise.resolve(m.play()).catch(err=>{if(active&&version===token&&err.name!=='AbortError')stop('Playback could not start. Join again, or open the original item.');});
 }
 function render(){
- const ms=Date.now(),at=schedule(selected,ms);
+ const ms=now(),at=schedule(selected,ms);
  clock.textContent=formatter.format(ms)+' UTC';
  for(const c of channels){
   const p=schedule(c.id,ms);$('now-'+c.id).textContent=p.program.title;$('next-'+c.id).textContent='Next: '+p.next.title+' · '+formatter.format(p.nextAt)+' UTC';
@@ -55,11 +74,18 @@ function render(){
  $('channel-fullscreen').hidden=isAudio||!(typeof video.requestFullscreen==='function'||typeof video.webkitEnterFullscreen==='function');
  if(!active&&!isAudio)video.poster=at.program.poster;
  if(!active){cc.disabled=true;}
+ const nextFour=$('up-next');
+ if(nextFour){
+  const key=selected+':'+at.nextAt;
+  if(nextFour.dataset.key!==key){nextFour.dataset.key=key;nextFour.replaceChildren(...upcoming(selected,ms).map(p=>{
+   const li=document.createElement('li');li.textContent=formatter.format(p.start)+' UTC · '+p.program.title;return li;
+  }));}
+ }
  const lineup=$('program-lineup');
  if(lineup.dataset.channel!==selected){lineup.dataset.channel=selected;lineup.replaceChildren(...current().programs.map(p=>{const li=document.createElement('li');li.textContent=p.title+' · '+Math.round(p.ms/1000)+'s';return li;}));}
 }
 function tick(){
- const ts=Date.now(),at=schedule(selected,ts);
+ const ts=now(),at=schedule(selected,ts);
  if(Math.floor(ts/1000)!==lastSecond){lastSecond=Math.floor(ts/1000);render();}
  if(!active||document.hidden)return;
  if(index!==at.index){tune(at);return;}
@@ -67,9 +93,9 @@ function tick(){
  if(!loading&&!ended&&m.readyState>=2&&!m.seeking&&Math.abs(m.currentTime-at.elapsed/1000)>1.5)seek(m,at);
 }
 for(const [i,b] of buttons.entries())b.addEventListener('click',()=>{if(selected===channels[i].id)return;stop('Channel selected. Press Join to start.');selected=channels[i].id;caption='off';render();});
-join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,Date.now()));});
+join.addEventListener('click',()=>{if(active){stop();return;}active=true;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,now()));});
 for(const m of [video,audio]){
- m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,Date.now());if(at.index!==index){tune(at);return;}seek(m,at);});
+ m.addEventListener('loadedmetadata',()=>{if(!active||m!==media())return;const at=schedule(selected,now());if(at.index!==index){tune(at);return;}seek(m,at);});
  m.addEventListener('playing',()=>{if(active&&m===media()){loading=false;tell('Playing scheduled '+(m===audio?'audio':'video')+'.');}});
  m.addEventListener('waiting',()=>{if(active&&m===media())tell('Buffering the scheduled program…');});
  m.addEventListener('pause',()=>{if(active&&m===media()&&!loading&&!ended&&!m.ended&&m.paused)stop('Paused. Join again to catch the current moment.');});
@@ -81,8 +107,8 @@ video.textTracks.addEventListener('change',()=>{const track=Array.from(video.tex
 $('channel-pip').addEventListener('click',async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await video.requestPictureInPicture();}catch{tell('Picture-in-picture is not available for this playback.');}});
 $('channel-airplay').addEventListener('click',()=>{try{media().webkitShowPlaybackTargetPicker();}catch{tell('AirPlay is not available on this device.');}});
 $('channel-fullscreen').addEventListener('click',async()=>{try{if(video.requestFullscreen)await video.requestFullscreen();else video.webkitEnterFullscreen();}catch{tell('Fullscreen is not available on this device.');}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
-window.addEventListener('pagehide',()=>{active=false;release(video);release(audio);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();syncClock();}});
+window.addEventListener('pagehide',()=>{if(clockRequest)clockRequest.abort();active=false;release(video);release(audio);});
 // D-pad / keyboard navigation only among visible explicit controls; preserve native media and form keys.
 document.addEventListener('keydown',ev=>{
  const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
@@ -92,5 +118,5 @@ document.addEventListener('keydown',ev=>{
  const directional=all.filter(e=>e!==ev.target).map(e=>{const r=e.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;return {e,primary:ev.key==='ArrowRight'?dx:ev.key==='ArrowLeft'?-dx:ev.key==='ArrowDown'?dy:-dy,cross:ev.key==='ArrowLeft'||ev.key==='ArrowRight'?Math.abs(dy):Math.abs(dx)};}).filter(v=>v.primary>5).sort((a,b)=>(a.primary+a.cross*2.5)-(b.primary+b.cross*2.5));
  if(directional[0]){ev.preventDefault();directional[0].e.focus();}
 });
-window.setInterval(tick,500);render();
+window.setInterval(tick,500);window.setInterval(syncClock,60000);render();syncClock();
 })();
