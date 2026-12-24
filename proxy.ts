@@ -78,6 +78,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/community",
   "/universe/studio.html",
   "/universe/tv.html",
+  "/watch/shorts",
   "/universe/listen.html",
   "/universe/screening-slate.html",
   "/universe/screening-technical.html",
