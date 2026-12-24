@@ -61,3 +61,17 @@ PR #402 merged 87510b29fb889cf80aa3cfe39da2fbb2e0474456; Render dep-dcmntbcipgvc
 - Render: dep-dcmo8hkipgvc739rsc3g (live).
 - Live: https://lityfied.com/gaming and https://lityfied.com/invest; demo and title-specific licensing links checked.
 - Regression: 398 passed; all three checks green; live desktop/mobile gameplay passed. $0 additional spend, no Stripe changes.
+
+### Space Visuals public-domain accompaniments — verified live Dec 24
+- PR: https://github.com/LitGnosis/Lityfied/pull/406
+- Commit: 8a1077437c6ec6d035a5c24ecd736ba7c63e047d
+- Render: dep-dcmqhl8ae00c739jlljg live 2026-12-24 23:21:42 UTC.
+- Live: https://lityfied.com/watch, /watch/live, /watch/tv and /watch/open-catalog; three distinct credited piano tracks.
+- 398 tests and all CI passed; all 3 served audio SHA-256 matched; actual 1080p stream and soundtrack playback passed on desktop/mobile Chromium. $0 additional spend.
+
+### Premier entertainment home and Watch — verified live Dec 24
+- PR: https://github.com/LitGnosis/Lityfied/pull/407
+- Commit: 22c4c7c9564ef7c760385a92d6a1c1cdf24f5c66
+- Render: dep-dcmqpi7b9u1s73ea4r5g live 2026-12-24 23:38:32 UTC.
+- Live: https://lityfied.com and https://lityfied.com/watch; four actual desktop/mobile layout checks and three video/soundtrack checks passed, with honest UTC fallback during occasional slow response.
+- Final CI checks 51686869931, 51686869903, 51686869870 all succeeded. 398/398 tests. $0 new spend, no Stripe or family changes.
