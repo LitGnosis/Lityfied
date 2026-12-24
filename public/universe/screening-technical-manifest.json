@@ -2,70 +2,13 @@
   "schemaVersion": 1,
   "scope": "First-party public viewing editions only. Public files are not commercial delivery masters or proof of rights availability.",
   "validation": {
-    "source": "Fixed allowlist of the five public title pages and public partner showreel; local repository source assets only.",
+    "source": "Fixed allowlist of the four public title pages and public partner showreel; local repository source assets only.",
     "mediaChecks": "FFprobe stream and container metadata; full FFmpeg picture/audio decode with error exit; SHA-256 of exact local public file bytes.",
     "captionChecks": "UTF-8 WebVTT structure, ordered cue starts, positive duration, cue text and ending bounds; SHA-256 of exact public track bytes. Timing and syntax only, not editorial, translation or certified SDH verification.",
     "posterChecks": "FFprobe image dimensions and SHA-256 of public promotional image bytes. No artwork-delivery approval implied.",
     "status": "No broadcast, commercial rights, channel placement, E&O, exclusivity or contract approval is asserted."
   },
   "titles": [
-    {
-      "id": "programming-episode-one",
-      "title": "The Programming — The Signal Beneath the Signal",
-      "programType": "Published complete motion-comic episode",
-      "viewingPage": "https://lityfied.com/universe/watch-programming-episode-one.html",
-      "notes": "Episode 01. Public low-bandwidth 480p viewing edition. AI-assisted limited animation and synthetic English narration; no human performer or voice clone implied. Any higher-resolution or commercial delivery must be evaluated separately.",
-      "media": {
-        "url": "https://lityfied.com/universe/programming-episode-one/episode.mp4",
-        "bytes": 4432947,
-        "sha256": "9540b47949b086ab4e129aa911c96f8cf58fbb95070eb00867cfc8a094d200cc",
-        "container": "MP4",
-        "durationSeconds": 224.833333,
-        "totalBitrateBps": 157732,
-        "video": {
-          "codec": "h264",
-          "profile": "High",
-          "width": 854,
-          "height": 480,
-          "averageFrameRate": "24/1",
-          "pixelFormat": "yuv420p",
-          "fieldOrder": "progressive",
-          "bitrateBps": 95255
-        },
-        "audio": {
-          "codec": "aac",
-          "profile": "LC",
-          "sampleRateHz": 48000,
-          "channels": 2,
-          "channelLayout": "stereo",
-          "bitrateBps": 56875
-        }
-      },
-      "publicPoster": {
-        "url": "https://lityfied.com/universe/programming-episode-one/poster.webp",
-        "bytes": 16370,
-        "sha256": "3bc87e9ced1497ac8d887a9f1b417f0dbe9c50a947d72b46185fa20d3a9621db",
-        "width": 854,
-        "height": 480
-      },
-      "captions": [
-        {
-          "language": "en",
-          "label": "English",
-          "url": "https://lityfied.com/universe/programming-episode-one/en.vtt",
-          "bytes": 5616,
-          "sha256": "5decc9076d588da59c192564f50da053d6624b40bb932116518bc3286b39c33c",
-          "format": "WebVTT",
-          "cues": 89,
-          "firstCueSeconds": 4,
-          "lastCueEndSeconds": 220.082,
-          "overlapCount": 0,
-          "timingCheck": "passed"
-        }
-      ],
-      "sourceDecode": "passed",
-      "availability": "Public screening/portfolio viewing only; commercial rights and delivery by separate written agreement."
-    },
     {
       "id": "borrowed-door",
       "title": "The Borrowed Door",

@@ -17,12 +17,12 @@ test('all ten cinematic homepages render current original titles, each exact loc
    assert.ok(marked.length+aria.length>0,locale+'/'+key);
    for(const m of [...marked,...aria])assert.equal(m[1],enc(copy[key]),locale+'/'+key);
   }
-  assert.match(html,/<h3 lang="en">The Programming<\/h3>/);
-  assert.match(html,/<p lang="en">Episode 01 — The Signal Beneath the Signal\.<\/p>/);
+  assert.match(html,/<h3 lang="en">Lityfied Studio Ident<\/h3>/);
+
   assert.match(html,/<h3 lang="en">The Borrowed Door<\/h3>/);
   assert.match(html,/<h3 lang="en">Vespera and the Seventh Window<\/h3>/);
-  assert.ok(html.includes('<p data-story-copy="programming">'+enc(storyCopy[locale].programming)+'</p>'));
-  assert.ok(html.includes('href="/universe/watch-programming-episode-one.html"'));
+
+  assert.ok(!html.includes('href="/universe/watch-programming-episode-one.html"'));
   assert.ok(html.includes('href="/universe/watch-borrowed-door.html"'));
   assert.ok(html.includes('href="/universe/watch-vespera-seventh-window.html"'));
   assert.doesNotMatch(html,/<div class="work-copy" lang="en">/);

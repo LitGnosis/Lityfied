@@ -25,7 +25,7 @@ with sync_playwright() as p:
   c=b.new_context(viewport={'width':390 if mobile else 1440,'height':844 if mobile else 900},is_mobile=mobile,has_touch=mobile)
   page=c.new_page();req=[];errors=[];page.on('request',lambda r:req.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)))
   def press(l):l.tap() if mobile else l.click()
-  page.goto(origin+('/watch' if mobile else '/universe/tv.html'));expect(page.locator('.wr-shelf')).to_have_count(6);expect(page.locator('.wr-card')).to_have_count(22)
+  page.goto(origin+('/watch' if mobile else '/universe/tv.html'));expect(page.locator('.wr-shelf')).to_have_count(6);expect(page.locator('.wr-card')).to_have_count(20)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   cover=page.locator('.wr-cover').first
   box=cover.bounding_box();assert abs(box['width']/box['height']-2/3)<.025
@@ -34,8 +34,8 @@ with sync_playwright() as p:
   expect(page.locator('.wr-rail').first).to_be_visible()
   # Original-art aspect ratio never stretched; classify real links, not fabricated playback.
   assert page.locator('.wr-art').first.evaluate('e=>getComputedStyle(e).objectFit')=='contain'
-  expect(page.locator('[data-watch-app-play]').first).to_have_attribute('data-watch-app-play','programming-episode-one')
-  assert set(page.locator('[data-watch-app-play]').evaluate_all('xs=>xs.map(x=>x.dataset.watchAppPlay)'))=={'programming-episode-one','borrowed-door','vespera-seventh-window'}
+  expect(page.locator('[data-watch-app-play]').first).to_have_attribute('data-watch-app-play','borrowed-door')
+  assert set(page.locator('[data-watch-app-play]').evaluate_all('xs=>xs.map(x=>x.dataset.watchAppPlay)'))=={'borrowed-door','vespera-seventh-window'}
   press(page.get_by_role('button',name='A quick watch'));expect(page.locator('.wr-shelf').first.locator('.wr-card')).to_have_count(2)
   press(page.get_by_role('button',name='Explore the cosmos'));expect(page.locator('.wr-shelf').first.locator('.wr-card')).to_have_count(5)
   assert page.locator('.wr-shelf').first.locator('[data-watch-app-play]').count()==0
@@ -49,8 +49,8 @@ with sync_playwright() as p:
   expect(page.get_by_role('link',name='Open watchlist')).to_have_attribute('href','#watchlist-app')
   expect(page.get_by_role('link',name='Open family experience')).to_have_attribute('href','/watch/kids')
   # Force a real image failure and verify composed fallback title remains.
-  page.route('**/universe/studio-front/stream-programming.webp',lambda r:r.abort());page.reload();expect(page.locator('.wr-fallback').first).to_be_visible();expect(page.locator('.wr-fallback').first.locator('.wr-cover-title')).to_have_text('The Programming: Episode 01')
-  page.unroute('**/universe/studio-front/stream-programming.webp');page.reload();page.wait_for_timeout(300);page.screenshot(path=f'/tmp/watch-rails-{mobile}.png',full_page=True)
+  page.route('**/universe/studio-front/stream-borrowed.webp',lambda r:r.abort());page.reload();expect(page.locator('.wr-fallback').first).to_be_visible();expect(page.locator('.wr-fallback').first.locator('.wr-cover-title')).to_have_text('The Borrowed Door')
+  page.unroute('**/universe/studio-front/stream-borrowed.webp');page.reload();page.wait_for_timeout(300);page.screenshot(path=f'/tmp/watch-rails-{mobile}.png',full_page=True)
   assert page.evaluate('Object.keys(localStorage).length===0&&Object.keys(sessionStorage).length===0&&document.cookie===""')
   assert not errors,errors
   assert all(u.startswith(origin) for u in req),req

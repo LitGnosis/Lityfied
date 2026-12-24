@@ -17,7 +17,7 @@ with sync_playwright() as p:
   resp=page.goto(base+'/watch',wait_until='domcontentloaded');assert resp.status==200
   expect(page.locator('body')).to_have_class(__import__('re').compile('watch-app-ready'))
   expect(page.locator('#watch-app-shell')).to_be_visible()
-  expect(page.locator('#watch-app-hero .wah-slide')).to_have_count(4)
+  expect(page.locator('#watch-app-hero .wah-slide')).to_have_count(3)
   page.locator('#watch-app-live').scroll_into_view_if_needed()
   expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(3,timeout=15000)
   page.evaluate('window.scrollTo(0,0)')
@@ -41,7 +41,7 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Search library').click()
   expect(page.locator('#screening-cards article:visible')).to_have_count(1)
   page.locator('#library-clear').click()
-  expect(page.locator('#screening-cards article:visible')).to_have_count(13)
+  expect(page.locator('#screening-cards article:visible')).to_have_count(12)
   page.locator('#watch-app-library-details summary').click()
   # Native poster button opens actual existing HLS player in top layer.
   page.evaluate("window.qaVideo=document.querySelector('#lityfied-tv-player')")
@@ -71,11 +71,11 @@ with sync_playwright() as p:
   assert not outside,outside
   assert not errs,errs
   assert not page.evaluate('window.qaViolations'),page.evaluate('window.qaViolations')
-  print('PASS integrated actual Watch', 'mobile' if mobile else 'desktop','app shell, 4 hero titles, real 3-channel EPG, 13-title search, native HLS theater and consented continue card, no tracking or CSP violation',flush=True)
+  print('PASS integrated actual Watch', 'mobile' if mobile else 'desktop','app shell, 3 hero titles, real 3-channel EPG, 12-title search, native HLS theater and consented continue card, no tracking or CSP violation',flush=True)
   c.close()
  # Direct title pages retain all first-party playback and consent with strict headers.
  c=b.new_context();page=c.new_page()
- for slug in ['borrowed-door','studio-ident','programming-teaser','programming-episode-one','vespera-seventh-window']:
+ for slug in ['borrowed-door','studio-ident','programming-teaser','vespera-seventh-window']:
   response=page.goto(base+'/universe/watch-'+slug+'.html',wait_until='domcontentloaded')
   assert response.status==200 and "connect-src 'none'" in response.headers.get('content-security-policy','')
   assert "camera=()" in response.headers.get('permissions-policy','')
@@ -83,5 +83,5 @@ with sync_playwright() as p:
   page.locator('video').first.evaluate("v=>{v.preload='metadata';v.load()}")
   page.wait_for_function("()=>document.querySelector('video').readyState>=1",timeout=15000)
   assert page.locator('video').first.evaluate("(v)=>v.duration>0")
- print('PASS five watch detail pages strict CSP with real first-party media metadata',flush=True)
+ print('PASS four watch detail pages strict CSP with real first-party media metadata',flush=True)
  c.close();b.close()

@@ -2,7 +2,6 @@
 const ORIGIN='https://lityfied.com';
 const definitions=Object.freeze({
  prime:{slug:'lityfied-prime',name:'Lityfied Prime',type:'video',label:'Originals · video',titles:{
-  'The Programming — The Signal Beneath the Signal':[224833,'/universe/programming-episode-one/poster.webp'],
   'The Borrowed Door':[34000,'/universe/studio-front/borrowed-door-poster.webp'],
   'Vespera and the Seventh Window':[60000,'/universe/friday-lore/vespera-and-the-seventh-window/poster.jpg'],
   'Lityfied Studio Ident':[19008,'/universe/studio-front/ident.webp']

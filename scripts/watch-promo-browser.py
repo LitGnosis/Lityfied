@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix='watch-promo-qa-') as td:
     # Family route is intentionally fed the adult test markup to prove the path guard
     # cannot activate this module there even if accidentally included.
     data=markup.encode();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
-   if path=='/universe/programming-episode-one/episode.mp4':
+   if path=='/universe/friday-lore/vespera-and-the-seventh-window/short.mp4':
     data=media.read_bytes();self.send_response(200);self.send_header('Content-Type','video/mp4');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
    if path=='/watch/advertise':
     data=b'<h1>First-party studio destination fixture</h1>';self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(data);return
@@ -39,10 +39,10 @@ with tempfile.TemporaryDirectory(prefix='watch-promo-qa-') as td:
    context=browser.new_context(viewport={'width':width,'height':900},is_mobile=width==390,has_touch=width==390)
    context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
    p=context.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-   def go():p.goto(origin+'/watch?title=programming-episode-one');p.locator('#watch-promo-consent').wait_for()
+   def go():p.goto(origin+'/watch?title=vespera-seventh-window');p.locator('#watch-promo-consent').wait_for()
    def get():return p.evaluate("(k)=>JSON.parse(sessionStorage.getItem(k))",key)
    def select_play():
-    button=p.locator('#lityfied-tv button[data-tv-slug="programming-episode-one"]')
+    button=p.locator('#lityfied-tv button[data-tv-slug="vespera-seventh-window"]')
     button.tap() if width==390 else button.click()
     p.locator('#lityfied-tv-player').evaluate("e=>e.scrollIntoView({block:'center'})")
     p.wait_for_function("()=>!document.querySelector('#lityfied-tv-player').paused&&document.querySelector('#lityfied-tv-player').readyState>=2")

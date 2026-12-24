@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 origin=os.environ.get('LITYFIED_SMOKE_URL','http://127.0.0.1:4879').rstrip('/')
 assert urllib.parse.urlparse(origin).scheme in ('http','https') and urllib.parse.urlparse(origin).path == ''
 host=urllib.parse.urlparse(origin).netloc
-adult=['/','/es','/pt','/fr','/hi','/ja','/ar','/de','/ko','/id','/watch','/universe/screening-slate.html','/universe/watch-borrowed-door.html','/universe/watch-studio-ident.html','/universe/watch-programming-teaser.html','/universe/watch-programming-episode-one.html','/universe/watch-vespera-seventh-window.html','/play','/universe/arcade-partners.html','/commercial-studio.html','/rights','/invest','/licensing','/press','/creator-lab/landing.html']
+adult=['/','/es','/pt','/fr','/hi','/ja','/ar','/de','/ko','/id','/watch','/universe/screening-slate.html','/universe/watch-borrowed-door.html','/universe/watch-studio-ident.html','/universe/watch-programming-teaser.html','/universe/watch-vespera-seventh-window.html','/play','/universe/arcade-partners.html','/commercial-studio.html','/rights','/invest','/licensing','/press','/creator-lab/landing.html']
 family=['/lil-lit','/universe/glowville-lanterns.html','/universe/glowville-game.html']
 results=[]
 with sync_playwright() as p:
