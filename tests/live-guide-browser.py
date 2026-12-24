@@ -7,7 +7,7 @@ import os,re,hashlib,json
 root=Path(__file__).resolve().parents[1]/'public'
 class Handler(SimpleHTTPRequestHandler):
  def end_headers(self):
-  self.send_header('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self';media-src 'self' https://litgnosis.com;connect-src 'self';worker-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'")
+  self.send_header('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self';media-src 'self' https://litgnosis.com https://assets.science.nasa.gov;connect-src 'self';worker-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'")
   super().end_headers()
  def log_message(self,*args):pass
  def do_GET(self):
