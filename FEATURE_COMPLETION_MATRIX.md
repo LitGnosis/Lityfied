@@ -25,3 +25,14 @@ Statuses mean verified production delivery only when the corresponding productio
 | Voice and captions | Device local voices only, preview not recorded; zero available voices in Linux CI. Authored VTT actual browser parsed, no ASR claim. Supplied narration exported and decoded. |
 | Export | Actual 60-second maximum real-time per clip; local WebM/MP4 browser-dependent. Not tested as 30–120-minute one-click or AI generation. |
 | Community remix / hosted collaboration | Four built-in editable local templates and downloadable review packets; staged account-isolated PGlite schema only, no public unreviewed uploads or publication. |
+
+## Arcade and Watch quality upgrade
+| Actual feature | Readiness boundary |
+|---|---|
+| Mosaic discovery, 32 titles, five upgraded originals, actual 3D previews | Live desktop/mobile all five game routes, WebGL2 and 2D switches, restart, isolated family hints, actual HLS resolution/fallback, guide/TV-feed three active lanes, 206 range, 16 exact deployed asset matches, and real production two-browser private duel including invite/unauthorized seat/disconnect rejection passed. |
+| Fog Drift / Sovereign Aura WebGL views | real geometry using MIT Three 170 with same existing gameplay; no Rapier or WebASM rigid-body claim; compatible 2D fallback. |
+| Tower, Boundary Blitz, Lil Lit Light-Weaver | 20 levels, 3 rivals/3 paces, 25 puzzles plus help/undo; family content isolated. |
+| Private duel room invite | Two-browser existing server-authoritative room; no third seat/replay secret exposed; staged direct P2P not public. |
+| ZIP package preflight | Actual bounded validation and downloadable review manifest only; no uploaded code runtime or hosted upload. |
+| Ranked account | Authoritative PGlite replay and XP staged, no public leaderboard or production-enabled account. |
+| Streaming playback | Actual HLS 240p/360p/Auto, 540p fallback, captions, recovery and MediaSession; three active guide lanes; other three explicitly inactive. |

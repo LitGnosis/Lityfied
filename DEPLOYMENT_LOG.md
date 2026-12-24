@@ -32,3 +32,8 @@ Adult offer discovery: [Sponsor inquiry](https://lityfied.com/watch/advertise), 
 | PR / milestone | Merged runtime commit | Render receipt | Verified |
 |---|---|---|---|
 | #371–#377 | b445371e24be1042bb52d1d6ec341ff463b67109 | dep-dcmi4nflk1mc738ofdi0 | 13:47:56 UTC; Production route and all six module/CSS byte matches, three adult navigation links, family isolation, and desktop/mobile Chromium real local editing and both exports passed. |
+
+## Arcade/Watch unified production quality
+| PR / milestone | Merged runtime commit | Render receipt | Verified |
+|---|---|---|---|
+| #379–#385 | a9c547fc0464f84aa9a877e6aee21fd74050f084 | dep-dcmihbe1egvs73eiv44g | 14:14:54 UTC; Live desktop/mobile all five game routes, WebGL2 and 2D switches, restart, isolated family hints, actual HLS resolution/fallback, guide/TV-feed three active lanes, 206 range, 16 exact deployed asset matches, and real production two-browser private duel including invite/unauthorized seat/disconnect rejection passed. |
