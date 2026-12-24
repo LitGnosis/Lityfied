@@ -12,8 +12,9 @@ function sound(kind){
  for(let j=0;j<notes.length;j++){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+j*.075;o.type='sine';o.frequency.setValueAtTime(notes[j],t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.032,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.20);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.21);}
 }
 function play(id){if(chooseCard(state,id)){sound(state.phase==='won'?'won':state.result?.kind);render();}}
-function begin(){if(state.phase==='ready'){startDuel(state);previous=performance.now();sound('start');render();}}
-function restart(){state=createDuel(++seed);startDuel(state);previous=performance.now();lastMessage='';lastPhase='';render();}
+function focusDuel(){if(matchMedia('(max-width: 740px)').matches){const arena=document.querySelector('.arena');arena.tabIndex=-1;arena.focus({preventScroll:true});requestAnimationFrame(()=>window.scrollTo(0,0));}}
+function begin(){if(state.phase==='ready'){startDuel(state);previous=performance.now();sound('start');render();focusDuel();}}
+function restart(){state=createDuel(++seed);startDuel(state);previous=performance.now();lastMessage='';lastPhase='';render();focusDuel();}
 function pause(){if(togglePause(state)){previous=performance.now();render();}}
 async function toggleSound(){
  if(muted){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();muted=false;sound('start');}catch{muted=true;}}
@@ -48,3 +49,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.phas
 const timer=setInterval(()=>{const now=performance.now(),dt=Math.max(0,(now-previous)/1000);previous=now;if(state.phase==='playing'){const before=state.result;advanceDuel(state,dt);if(state.result&&state.result!==before)sound(state.phase==='won'?'won':state.result.kind);render();}},100);
 window.addEventListener('pagehide',()=>{clearInterval(timer);if(ctx)ctx.close().catch(()=>{});},{once:true});
 render();
+
