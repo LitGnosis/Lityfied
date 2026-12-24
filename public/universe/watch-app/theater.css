@@ -1,0 +1,21 @@
+/* Native fullscreen-view theater; keeps the original Watch player in the same
+   document, with its existing HLS, captions and quality controls intact. */
+#watch-app-theater:not([open]){display:none}
+#watch-app-theater[open]{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:#080910;color:#fff7ed;box-sizing:border-box}
+#watch-app-theater::backdrop{background:#050508ed}
+body:has(#watch-app-theater[open]){overflow:hidden}
+#watch-app-theater .watch-theater-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;background:#11121deF;padding:clamp(.65rem,2vw,1.25rem);border-bottom:1px solid #66577c}
+#watch-app-theater .watch-theater-brand{margin:0;color:#f0cb83;font-weight:800;font-size:.9rem;letter-spacing:.12em}
+#watch-app-theater .watch-theater-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+#watch-app-theater button.watch-theater-close,#watch-app-theater button.watch-theater-seek,#watch-app-theater button.watch-theater-lineup{min-height:44px;padding:.5rem .85rem;background:#211d31;color:#fff;border:1px solid #66577c;border-radius:.5rem;font:inherit;cursor:pointer}
+#watch-app-theater button.watch-theater-close{background:#e8c37c;color:#160f19;font-weight:800}
+#watch-app-theater button:disabled{opacity:.5;cursor:not-allowed}
+#watch-app-theater button:focus-visible,#watch-app-theater a:focus-visible,#watch-app-theater select:focus-visible{outline:3px solid #42e5c5;outline-offset:3px}
+#watch-app-theater .watch-theater-stage{max-width:1500px;margin-inline:auto;padding:clamp(.75rem,2vw,2rem);min-width:0;box-sizing:border-box}
+#watch-app-theater .watch-theater-status{padding:0 clamp(.75rem,2vw,2rem);margin:.25rem 0;color:#d3c9df;font-size:.9rem}
+#watch-app-theater .lityfied-tv{margin:0;max-width:100%;box-sizing:border-box}
+#watch-app-theater .tv-layout{grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr)}
+#watch-app-theater .tv-monitor{min-width:0;margin:0}
+#watch-app-theater .tv-monitor video{display:block;width:100%;max-height:65vh;object-fit:contain;touch-action:manipulation;background:#050508}
+@media(max-width:850px){#watch-app-theater .tv-layout{grid-template-columns:minmax(0,1fr)}#watch-app-theater .watch-theater-controls{width:100%;gap:.35rem}#watch-app-theater .watch-theater-controls button{flex-grow:1;font-size:.85rem;padding:.45rem}#watch-app-theater .tv-monitor video{max-height:58vh}}
+@media(prefers-reduced-motion:reduce){#watch-app-theater *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
