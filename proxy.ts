@@ -81,6 +81,7 @@ const PUBLIC_INDEX_PATHS = new Set([
   "/watch/live",
   "/watch/tv",
   "/watch/shorts",
+  "/watch/open-catalog",
   "/universe/listen.html",
   "/universe/screening-slate.html",
   "/universe/screening-technical.html",
