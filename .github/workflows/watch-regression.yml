@@ -4,6 +4,8 @@ on:
     branches: [migration/railway-full-lityfied-readonly-20261121]
     paths:
       - 'app/api/watch/**'
+      - 'app/route.ts'
+      - 'app/studio-home/**'
       - 'lib/lityfied-watch-guide.mjs'
       - 'public/universe/live-guide*'
       - 'public/universe/tv-mode.html'
@@ -95,4 +97,5 @@ jobs:
           for n in $(seq 1 30); do curl -fsS http://127.0.0.1:4261/watch >/dev/null && break; sleep 1; done
           CHROMIUM_BIN="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-integrated-browser.py
+          LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-frontdoor-browser.py
           LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-boundary-browser.py

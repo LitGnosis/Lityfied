@@ -1,6 +1,6 @@
 import {titleFor,VIDEO,metadataMatches,durationLabel} from './longform-catalog.mjs';
 export function mountPlayer(root){
- if(!root||!['/watch','/universe/tv.html'].includes(location.pathname))return;
+ if(!root||!['/','/watch','/universe/tv.html'].includes(location.pathname))return;
  const video=root.querySelector('video'),status=root.querySelector('#lityfied-tv-status'),title=root.querySelector('#lityfied-tv-now'),retry=root.querySelector('#lityfied-tv-retry'),next=root.querySelector('#lityfied-tv-next-button'),quality=root.querySelector('#lityfied-tv-quality-readout'),direct=root.querySelector('#lityfied-tv-direct'),buttons=[...root.querySelectorAll('[data-tv-slug]')];
  if(![video,status,title,retry,next,quality,direct].every(Boolean))return;
  let selected=null,epoch=0,approved=false;

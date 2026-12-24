@@ -27,6 +27,7 @@ function card(doc,t){
  // The link is always available even if native theater integration is unavailable.
  const a=link(doc,t.href,'','wr-poster-link');
  a.setAttribute('aria-label',(t.source?'Open catalog: ':'Watch ')+t.title);
+ if(t.play&&doc.body.classList.contains('streaming-frontdoor'))a.dataset.watchAppPlay=t.play;
  a.append(cover(doc,t));li.append(a,el(doc,'h4','wr-title',t.title),el(doc,'p','wr-meta',t.category+(t.detail?' · '+t.detail:'')));
  if(t.play){
   const p=el(doc,'button','wr-native','Play silent video');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','Play silent video: '+t.title);li.append(p);
@@ -52,7 +53,7 @@ function shelf(doc,title,subtitle,titles){
  return {section,populate};
 }
 export function mountWatchRails(root){
- if(!root||!['/watch','/universe/tv.html'].includes(root.ownerDocument.location?.pathname)||root.dataset.railsMounted==='true')return;
+ if(!root||!['/','/watch','/universe/tv.html'].includes(root.ownerDocument.location?.pathname)||root.dataset.railsMounted==='true')return;
  const doc=root.ownerDocument;root.dataset.railsMounted='true';root.classList.add('wr-app');
  const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Choose your next story.'),el(doc,'p','wr-note','Explore released titles and reviewed open catalog entries. Portraits are illustrated promotional cover designs, not footage. Recommendations follow your mood choice only; no viewing history is read.'));
  const mood=el(doc,'div','wr-moods');mood.setAttribute('role','group');mood.setAttribute('aria-label','Choose a viewing mood');
@@ -63,6 +64,13 @@ export function mountWatchRails(root){
  const family=el(doc,'section','wr-family');family.append(el(doc,'p','wr-eyebrow','SEPARATE FAMILY WORLD'),el(doc,'h3',null,'Lil Lit · Glowville'),el(doc,'p',null,'Open the separately protected family stories and games. This is a gateway, not a mixed-age streaming shelf.'),link(doc,'/watch/kids','Open family experience','wr-promo-action'));
  const live=el(doc,'div');live.id='watch-app-live-anchor';
  const unavailable=el(doc,'section','wr-empty');unavailable.append(el(doc,'h3',null,'Original films, short dramas & documentaries'),el(doc,'p',null,'No first-party full-length HD viewing masters are currently approved. Earlier clips are withheld from the streaming catalog.'));
- root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
+ if(doc.body.classList.contains('streaming-frontdoor')){
+  // First screen is entertainment-first; editorial filters and disclosures remain available lower down.
+  promo.classList.add('wr-frontdoor-promo');
+  promo.querySelector('h3').textContent='Watch. Play. Create.';
+  promo.querySelector('p').textContent='Explore real browser games, podcasts and our local creator tools.';
+  promo.append(link(doc,'/arcade','Play games','wr-promo-action'),link(doc,'/creator-lab','Create in the lab','wr-promo-action'));
+  root.append(selected.section,live,promo,intro,mood,...rows.map(r=>shelf(doc,...r).section),retro,unavailable,family);
+ }else root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

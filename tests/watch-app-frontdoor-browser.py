@@ -1,0 +1,65 @@
+"""Verify the exact new public apex entry and preservation of the studio landing."""
+import os,re
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright,expect
+base=os.environ.get('LITYFIED_WATCH_APP_LOCAL','http://127.0.0.1:4261').rstrip('/')
+assert urlsplit(base).hostname in ('127.0.0.1','localhost')
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--mute-audio'])
+ for width,height in [(390,844),(1440,900)]:
+  c=b.new_context(viewport={'width':width,'height':height},is_mobile=width<500,has_touch=width<500,reduced_motion='reduce')
+  q=c.new_page(); errors=[];outside=[]
+  q.add_init_script("window.qaViolations=[];document.addEventListener('securitypolicyviolation',e=>window.qaViolations.push(e.violatedDirective+': '+e.blockedURI))")
+  q.on('pageerror',lambda e:errors.append(str(e)))
+  q.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') or r.request.url.startswith('blob:') else (outside.append(r.request.url),r.abort()))
+  resp=q.goto(base+'/',wait_until='domcontentloaded'); assert resp.status==200 and q.url==base+'/'
+  assert resp.headers['x-lityfied-release']=='lityfied-streaming-frontdoor-20261224'
+  expect(q.locator('body')).to_have_class(re.compile('streaming-frontdoor.*watch-app-ready'))
+  expect(q.locator('#watch-app-hero .wah-slide')).to_have_count(3)
+  expect(q.locator('.wr-frontdoor-promo')).to_be_visible()
+  expect(q.locator('#watch-app-rails .wr-poster-link').first).to_be_visible()
+  assert q.locator('link[rel="canonical"]').get_attribute('href')=='https://lityfied.com/'
+  assert q.locator('script#studio-identity').count()==1
+  assert q.locator('link[rel="alternate"][hreflang]').count()==11
+  assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  assert q.evaluate("[...document.querySelectorAll('video,audio')].every(v=>v.paused)")
+  assert q.evaluate('!localStorage.length && !sessionStorage.length && !document.cookie')
+  if width<500:
+   menu=q.get_by_role('button',name='Expand navigation')
+   expect(q.locator('.watch-app-bottom')).to_be_visible()
+   menu.click()
+   rail=q.get_by_role('navigation',name='Watch navigation',exact=True)
+   expect(rail).to_be_visible()
+   assert rail.get_by_role('link',name='Studio & enterprise').get_attribute('href')=='/studio-home'
+   assert rail.get_by_role('link',name='Business & partners').get_attribute('href')=='/partners'
+   q.keyboard.press('Escape')
+   assert not rail.is_visible()
+   assert q.locator('#watch-app-rails .wr-row-title').first.bounding_box()['y']<height
+  if os.getenv('WATCH_HOME_SCREENSHOTS'):
+   q.screenshot(path=os.getenv('WATCH_HOME_SCREENSHOTS')+('/mobile.png' if width<500 else '/desktop.png'))
+  q.locator('.watch-app-header-list').click()
+  expect(q.locator('#watchlist-app')).to_be_visible()
+  q.locator('#watch-app-shell .watch-app-search').click()
+  q.locator('#watch-app-query').fill('Moon')
+  q.get_by_role('button',name='Search library').click()
+  expect(q.locator('#screening-cards article:visible')).to_have_count(1)
+  q.locator('#library-clear').click()
+  assert not outside,outside
+  # A real poster opens the existing shared theater and requests only its reviewed source.
+  moon=q.locator('.wr-poster-link[data-watch-app-play="cosmic-cycles-moon"]').first
+  moon.click();dialog=q.locator('#watch-app-theater');expect(dialog).to_be_visible()
+  expect(q.locator('#lityfied-tv-status')).to_contain_text('temporarily unavailable',timeout=20000)
+  assert len(outside)==1 and outside[0].startswith('https://assets.science.nasa.gov/') and 'MoonCosmicCycles' in outside[0],outside
+  q.keyboard.press('Escape');expect(dialog).to_be_hidden()
+  assert not errors,errors
+  assert not q.evaluate('window.qaViolations'),q.evaluate('window.qaViolations')
+  print('PASS actual apex native app',width,'featured cards, menu, studio link, watchlist, search, metadata, no passive external calls')
+  c.close()
+ c=b.new_context();q=c.new_page()
+ for path in ['/studio-home','/es','/pt','/fr','/hi','/ar','/ja','/de','/ko','/id']:
+  r=q.request.get(base+path)
+  assert r.status==200,(path,r.status)
+  assert 'Lityfied Studio' in r.text(),path
+ r=q.request.get(base+'/?reader=gnosis',max_redirects=0);assert r.status==302 and r.headers['location']=='/books?reader=gnosis#reader-bonus'
+ print('PASS original corporate entry and nine locale routes preserved; reader deep link unchanged')
+ b.close()

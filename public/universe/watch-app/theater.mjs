@@ -12,7 +12,7 @@ export function seekBy(video, delta) {
 }
 
 export function mountTheater(doc = globalThis.document, win = globalThis.window) {
-  if (!['/watch', '/universe/tv.html'].includes(win?.location?.pathname)) return null;
+  if (!['/', '/watch', '/universe/tv.html'].includes(win?.location?.pathname)) return null;
   const dialog = doc?.getElementById('watch-app-theater');
   const section = doc?.getElementById('lityfied-tv');
   const player = section?.querySelector('#lityfied-tv-player');
