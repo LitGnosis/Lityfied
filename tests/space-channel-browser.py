@@ -36,7 +36,7 @@ try:
    expect(page.locator('#screen-title')).to_have_text('Cosmic Cycles: The Sun')
    expect(page.locator('#space-credit')).to_be_visible()
    assert page.locator('#channel-captions').is_hidden()
-   assert page.locator('video').evaluate('v=>!v.hasAttribute("src")&&!v.hasAttribute("poster")')
+   assert page.locator('video').evaluate('v=>!v.hasAttribute("src")&&v.getAttribute("poster").startsWith("/universe/open-catalog/assets/")')
    assert not any(u.startswith(NASA) for u,_ in req)
    page.locator('#join-channel').click()
    expect(page.locator('#channel-status')).to_contain_text('Playing scheduled silent visualization',timeout=45000)
