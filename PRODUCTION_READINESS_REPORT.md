@@ -1,0 +1,10 @@
+# Production readiness — Lityfied Studio
+
+**Verified runtime release:** commit `08ce0db2c81a15f1fca565b57e3e5a7ae13e02dc` on existing Render, receipt `dep-dcmg0ivlot8c739mct6g`, live 2026-12-24 11:22:34 UTC. See [deployment log](DEPLOYMENT_LOG.md) for later updates and exact links. $0 additional spending; no new hosting, paid APIs, Stripe changes, real charges or public user account creation.
+
+- **Streaming:** two active schedules use existing cleared media only. Watch, guide, TV, Shorts, HLS actual quality control, captions, recovery and opt-in browser-local watching features are available. New lane concepts are transparently not active. This is a functioning original-media web platform, not measured Tubi-scale delivery, a certified native Roku app, or a real broadcast encoder.
+- **Arcade:** 32 adult tiles and family gateways preserved, five tested original experiences (four adult game launch routes plus family puzzle). Real private duo supported via existing infrastructure, no P2P/PeerJS claim. Browser-local recent shortcuts are opt-in; actual controlled performance measured instead of guaranteed.
+- **Creator / commercial / licensing:** local review, provenance, sponsor and project kickoff packets export actual files. Public pricing and business inquiry paths remain. Staged atomic commercial settlement implementation tested but hosted checkout / intake / creator accounts are not live. Existing physical book/store routing preserved.
+- **Security and discoverability:** exact route-specific policies, private local tool noindex/no-store, first-party media only on protected Watch pages, family restrictions unchanged. No unrelated data access. Six requested locale routes preserved. No universal privacy compliance or SEO ranking guarantee.
+
+No fictional sponsors, payments, visitors, ROI, commercial inventory, licensed rights or engagement metrics. Private original documentary review remains unapproved for publication. See [completion matrix](FEATURE_COMPLETION_MATRIX.md), [blockers](REMAINING_BLOCKERS.md), [test results](TEST_RESULTS.md) and [revenue readiness](REVENUE_READINESS.md).

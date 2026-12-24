@@ -1,0 +1,7 @@
+# Revenue readiness
+
+Commercial pathways exist now: [Commercial Studio](https://lityfied.com/commercial-studio.html), [Sponsor rates](https://lityfied.com/sponsors), [Rights catalog](https://lityfied.com/rights), [Game licensing](https://lityfied.com/gaming), [Corporate development](https://lityfied.com/invest), [Partner inquiries](https://lityfied.com/partners), and [distribution](https://lityfied.com/distribution). Existing starting production offers remain $297 Viral Skit, $797 Anime/3D Commercial, $1,497 Franchise Builder/brand lore package, subject to reviewed scope. Sponsor rates are inquiries starting at published amounts, not guaranteed bookings. Existing checkout paths and prices not modified.
+
+New local tools convert interest into precise review packages: downloadable production kickoff briefs (six requested language choices), private creator rights/provenance, ad campaign proposal and actual house-promo placement preview. Each visitor may inspect, export, and choose to contact the studio. No form submits when a database is disabled. No draft is a paid order.
+
+Use verified media and game evaluation, licensing title/territory/term review, and enterprise scopes to pursue real signed contracts. Collect only via verified authorized payment pathways and reconcile actual cleared gross, refunds, fees and supplier cost. $10,000/week is an objective, not current or projected verified sales. No commercial revenue demonstrated in this engineering session and $0 additional spending. The engineering tests create no real charges or orders.
