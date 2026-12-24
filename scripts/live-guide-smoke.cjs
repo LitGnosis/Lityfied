@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'../public'),{EPOCH,channels,schedule}=require('../public/universe/live-guide-core.js');
+const root=path.resolve(__dirname,'../public'),{EPOCH,channels,schedule,makeClock,MAX_AGE}=require('../public/universe/live-guide-core.js');
 assert.deepEqual(channels.map(c=>c.id),['prime','mindset']);
 for(const c of channels){
  let offset=0;
@@ -20,6 +20,25 @@ assert.throws(()=>schedule('kids',EPOCH));assert.throws(()=>schedule('prime',NaN
 for(const n of ['live-guide.html','tv-mode.html']){const s=fs.readFileSync(path.join(root,'universe',n),'utf8');assert.match(s,/not a live broadcast/);assert.match(s,/preload="none"/);assert.doesNotMatch(s,/\bautoplay\b|https:\/\/(?!lityfied\.com)/);assert.match(s,/\/universe\/live-guide-core.js/);assert.match(s,/\/universe\/live-guide.js/);}
 const config=fs.readFileSync(path.join(root,'../next.config.ts'),'utf8');
 for(const [slug,file] of [['live','live-guide'],['tv','tv-mode'],['creators','creator-channels']])assert.ok(config.includes("source: '/watch/"+slug+"', destination: '/universe/"+file+".html'"));
-assert.match(config,/media-src 'self' https:\/\/litgnosis\.com; connect-src 'none'/);
+assert.match(config,/media-src 'self' https:\/\/litgnosis\.com; connect-src 'self'/);
 assert.match(config,/\['\/watch\/creators','\/universe\/creator-channels\.html'\]/);
+// Two independent devices with different wall-clock skew and monotonic origins
+// agree on the same server-based program/time, including after wall-clock edits.
+let ma=1000,mb=90000,da=EPOCH+5*60000,db=EPOCH-8*60000;
+const ca=makeClock(()=>ma,()=>da),cb=makeClock(()=>mb,()=>db);
+assert.equal(ca.read().source,'device');assert.equal(cb.read().source,'device');
+assert.equal(ca.accept(EPOCH+7500,1000,1100),true);
+assert.equal(cb.accept(EPOCH+7500,90000,90100),true);
+ma=1100;mb=90100;
+assert.equal(ca.read().epochMs,cb.read().epochMs);
+assert.equal(schedule('prime',ca.read().epochMs).elapsed,7550);
+da+=3600000;db-=3600000;ma+=3000;mb+=3000;
+assert.equal(ca.read().epochMs,cb.read().epochMs);
+assert.equal(schedule('prime',ca.read().epochMs).elapsed,10550);
+assert.equal(ca.accept(EPOCH,2000,5001),false);
+assert.equal(ca.accept(NaN,0,10),false);
+ma=1100+MAX_AGE+1;assert.equal(ca.read().source,'device');assert.equal(ca.read().epochMs,da);
+const endpoint=fs.readFileSync(path.join(root,'../app/feed/utc-clock/route.ts'),'utf8');
+assert.match(endpoint,/force-dynamic/);assert.match(endpoint,/Response.json\(\{epochMs:Date.now\(\)\}/);assert.match(endpoint,/Cache-Control':'no-store/);assert.doesNotMatch(endpoint,/fetch\(|process.env|request\./);
+console.log('PASS server UTC midpoint, skewed clients, monotonic elapsed, stale fallback, no cache.');
 console.log('PASS UTC boundaries, shared offsets, exact public media paths, no autoplay, route and CSP checks.');

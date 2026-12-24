@@ -3,13 +3,20 @@ from functools import partial
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
-import os,re,hashlib
+import os,re,hashlib,json
 root=Path(__file__).resolve().parents[1]/'public'
 class Handler(SimpleHTTPRequestHandler):
  def end_headers(self):
-  self.send_header('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self';media-src 'self' https://litgnosis.com;connect-src 'none';worker-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'")
+  self.send_header('Content-Security-Policy',"default-src 'none';script-src 'self';style-src 'self';img-src 'self';media-src 'self' https://litgnosis.com;connect-src 'self';worker-src 'none';object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'")
   super().end_headers()
  def log_message(self,*args):pass
+ def do_GET(self):
+  if self.path=='/feed/utc-clock':
+   body=json.dumps({'epochMs':1798070407500}).encode()
+   # 2026-12-24 00:00:07.500 UTC; fixed fixture, independent browser wall clocks.
+   self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
+  super().do_GET()
+
  def send_head(self):
   self.remaining=None
   r=self.headers.get('Range','');match=re.fullmatch(r'bytes=(\d+)-(\d*)',r);file=Path(self.translate_path(self.path))
@@ -46,9 +53,9 @@ try:
       start=int(match[1]);end=min(len(data)-1,int(match[2]) if match[2] else len(data)-1);headers['Content-Range']=f'bytes {start}-{end}/{len(data)}';headers['Content-Length']=str(end-start+1);route.fulfill(status=206,headers=headers,body=data[start:end+1])
      else:route.fulfill(status=200,headers=headers,body=data)
     page.route('https://litgnosis.com/podcast/audio/lit-words-week2-ep09.mp3?v=7bf2f7f0cda7abf9',route_audio)
-   page.add_init_script("Date.now=()=>Date.UTC(2026,11,24)+7500")
+   page.add_init_script("Date.now=()=>Date.UTC(2026,11,24)+7500+"+str(-480000 if mobile else 300000))
    page.goto(origin+('/universe/live-guide.html' if mobile else '/universe/tv-mode.html'))
-   expect(page.locator('#now-prime')).to_contain_text('The Programming')
+   expect(page.locator('#clock-source')).to_have_text('Server UTC synchronized');expect(page.locator('#now-prime')).to_contain_text('The Programming')
    assert page.locator('video').evaluate('(v)=>v.paused&&!v.getAttribute("src")')
    expect(page.locator('#screen-time')).to_contain_text('0:07')
    if not mobile:
@@ -56,7 +63,7 @@ try:
     page.locator('#join-channel').focus();page.keyboard.press('Enter')
    else:page.locator('#join-channel').click()
    expect(page.locator('#channel-status')).to_contain_text('Playing scheduled video',timeout=15000)
-   v=page.locator('video');page.wait_for_function("()=>document.querySelector('video').currentTime>=7 && !document.querySelector('video').seeking",timeout=15000);assert v.evaluate('(v)=>v.currentTime>=7 && v.currentTime<10 && v.textTracks.length===1 && v.textTracks[0].language==="en"')
+   v=page.locator('video');page.wait_for_function("()=>document.querySelector('video').currentTime>=7 && !document.querySelector('video').seeking",timeout=15000);assert v.evaluate('(v)=>v.currentTime>=7 && v.currentTime<15 && v.textTracks.length===1 && v.textTracks[0].language==="en"')
    assert page.locator('audio').evaluate('(a)=>a.paused&&!a.getAttribute("src")')
    page.locator('#channel-captions').select_option('en');assert v.evaluate('(v)=>v.textTracks[0].mode==="showing"')
    page.locator('#channel-mindset').click();assert v.evaluate('(v)=>v.paused&&!v.getAttribute("src")')
@@ -68,7 +75,7 @@ try:
    # to reach the external domain, so don't conflate metadata probe with playback.
    try:
     expect(page.locator('#channel-status')).to_contain_text('Playing scheduled audio',timeout=25000)
-    assert page.locator('audio').evaluate('(a)=>a.currentTime>=7 && a.currentTime<10')
+    assert page.locator('audio').evaluate('(a)=>a.currentTime>=7 && a.currentTime<15')
     audioResult='exact public audio bytes played via test route' if supplied else 'actual public HTTP audio playback'
    except AssertionError:
     if supplied:raise
@@ -77,7 +84,11 @@ try:
    page.locator('#channel-prime').click();assert page.locator('audio').evaluate('(a)=>a.paused&&!a.getAttribute("src")')
    assert page.locator('body').evaluate('(e)=>e.scrollWidth<=document.documentElement.clientWidth')
    assert not errors,errors
-   print('PASS',('mobile' if mobile else 'desktop'),'same UTC offset, real video playback, captions, no duplicate audio, stop on channel change, '+audioResult)
+   print('PASS',('mobile' if mobile else 'desktop'),'different device skew, shared server UTC offset, real video playback, captions, no duplicate audio, stop on channel change, '+audioResult)
    page.close()
+  failed=b.new_page();failed.add_init_script("Date.now=()=>Date.UTC(2026,11,24)+7500");failed.route('**/feed/utc-clock',lambda route:route.abort())
+  failed.goto(origin+'/universe/live-guide.html')
+  expect(failed.locator('#clock-source')).to_contain_text('Device-clock fallback');expect(failed.locator('#screen-time')).to_contain_text('0:07')
+  print('PASS unavailable server endpoint explicitly labeled device-clock fallback');failed.close()
   b.close()
 finally:srv.shutdown()

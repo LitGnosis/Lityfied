@@ -30,7 +30,24 @@ function schedule(id,epochMs){
  }
  throw new RangeError('Invalid channel position');
 }
-const api=Object.freeze({EPOCH,channels,schedule});
+// Server timestamp is treated as the midpoint of a bounded request. Keep the
+// estimate on the monotonic browser clock so changing the device wall clock
+// cannot change the selected program while synchronization is valid.
+const MAX_RTT=2500, MAX_AGE=180000;
+function makeClock(monotonicNow,deviceNow){
+ let anchor=null;
+ function accept(epochMs,start,end){
+  if(!Number.isSafeInteger(epochMs)||epochMs<Date.UTC(2000,0,1)||epochMs>=Date.UTC(2100,0,1)||![start,end].every(Number.isFinite)||end<start||end-start>MAX_RTT)return false;
+  anchor={epochMs,mid:(start+end)/2,received:end};return true;
+ }
+ function read(){
+  const now=monotonicNow();
+  if(anchor&&Number.isFinite(now)&&now>=anchor.received&&now-anchor.received<=MAX_AGE)return {epochMs:anchor.epochMs+(now-anchor.mid),source:'server'};
+  return {epochMs:deviceNow(),source:'device'};
+ }
+ return Object.freeze({accept,read});
+}
+const api=Object.freeze({EPOCH,channels,schedule,makeClock,MAX_RTT,MAX_AGE});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else window.LityfiedLiveGuide=api;
 })();
