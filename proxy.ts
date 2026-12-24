@@ -179,6 +179,8 @@ export function proxy(request: NextRequest) {
   const optionalAdultAllowed = (
     path === "/api/aura-room" && request.method === "POST"
   ) || (
+    path === "/api/watch-party" && request.method === "POST" && process.env.LITYFIED_WATCH_PARTY === "enabled"
+  ) || (
     path === "/adult/api/leaderboard" && (request.method === "GET" || request.method === "POST")
   ) || (
     /^\/adult\/api\/account\/(?:status|me|deals|deal|clients)$/.test(path) && request.method === "GET"
