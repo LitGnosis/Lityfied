@@ -50,4 +50,4 @@ Statuses mean verified production delivery only when the corresponding productio
 | Rejected Programming public episode | Withdrawn and verified | PR #394; HTTP 410, public discovery removed, original archived privately; 28-second revised reel. |
 | Nice Gets Played 60-minute anime | Private review fails visual QA; not published | True-motion $0 hosted feature-film capacity not verified. |
 
-| Streaming-first public apex | Implemented, deployment pending | Same verified Watch catalog and player; mobile navigation, direct theater posters, existing studio and locale links |
+| Streaming-first public apex | Live verified (PR #400) | Same verified Watch catalog and player; mobile navigation, direct theater posters, existing studio and locale links |
