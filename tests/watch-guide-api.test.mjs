@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import core from '../public/universe/live-guide-core.js';
+import { buildGuide, buildTvFeed } from '../lib/lityfied-watch-guide.mjs';
+const { EPOCH, channels, schedule, upcoming, makeClock, MAX_AGE } = core;
+
+test('server UTC uses the same item, offset, and exact boundaries as browser core', () => {
+  for (const channel of channels) {
+    let offset = 0;
+    for (const p of channel.programs) {
+      for (const ms of [EPOCH+offset, EPOCH+offset+p.ms-1, EPOCH+offset+p.ms, EPOCH+offset+p.ms+1, EPOCH-1]) {
+        const local = schedule(channel.id, ms);
+        const remote = buildGuide(ms).channels.find(c => c.id === channel.id);
+        assert.equal(remote.now_playing.title, local.program.title);
+        assert.equal(remote.now_playing.seek_offset_seconds, local.elapsed/1000);
+        assert.equal(remote.now_playing.seconds_remaining, local.remaining/1000);
+        assert.equal(remote.now_playing.end_utc, new Date(local.nextAt).toISOString());
+        assert.ok(remote.now_playing.progress_percent >= 0 && remote.now_playing.progress_percent < 100);
+        const localNext = upcoming(channel.id, ms);
+        assert.equal(remote.up_next.length, 4);
+        for (let i=0;i<4;i++) {
+          assert.equal(remote.up_next[i].title, localNext[i].program.title);
+          assert.equal(remote.up_next[i].start_utc,new Date(localNext[i].start).toISOString());
+          assert.equal(remote.up_next[i].end_utc,new Date(localNext[i].end).toISOString());
+          if(i>0) assert.equal(remote.up_next[i].start_utc,remote.up_next[i-1].end_utc);
+        }
+      }
+      offset += p.ms;
+    }
+  }
+});
+test('existing monotonic server clock eliminates wall clock skew and rejects stale samples', () => {
+  let mono=300,wall=EPOCH-99999999;
+  const clock=makeClock(()=>mono,()=>wall);
+  assert.equal(clock.accept(EPOCH+1000,100,300),true);
+  assert.equal(clock.read().epochMs,EPOCH+1100);
+  mono=900;wall=EPOCH+99999999;
+  assert.equal(clock.read().epochMs,EPOCH+1700);
+  assert.equal(clock.accept(EPOCH,0,4001),false);
+  assert.equal(clock.accept(EPOCH,400,300),false);
+  assert.equal(clock.accept('123',0,1),false);
+  mono=MAX_AGE+301;
+  assert.equal(clock.read().epochMs,wall);
+  assert.equal(clock.read().source,'device');
+});
+test('discovery feed has no fake channels, family claims, or resale permission', () => {
+  const feed = buildTvFeed(EPOCH);
+  assert.equal(feed.mode,'scheduled_on_demand');
+  assert.equal(feed.kids_catalog,false);
+  assert.match(feed.distribution_status,/Not a certified Roku\/Fire TV channel/);
+  assert.match(feed.rights_notice,/Separate title-specific licensing/);
+  assert.deepEqual(feed.channels.map(c=>c.slug),['lityfied-prime','lit-gnosis-mindset']);
+  assert.ok(feed.channels.every(c=>!c.is_kids_safe && !c.now_playing.is_kids_safe));
+  assert.ok(feed.channels.flatMap(c=>[c.now_playing,...c.up_next]).every(p=>/^https:\/\/(lityfied|litgnosis)\.com\//.test(p.media_url)));
+});
+test('route handlers are anonymous, serve current UTC and disallow storage in shared caches', async () => {
+  const routes = await Promise.all([import('../app/api/watch/live/guide/route.ts'),import('../app/api/watch/tv-feed.json/route.ts')]);
+  for (const route of routes) {
+    const response = route.GET();
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow');
+    assert.equal(response.headers.get('set-cookie'),null);
+    const data = await response.json();
+    assert.ok(Math.abs(data.server_epoch_ms-Date.now())<2000);
+    assert.equal(data.channels.length,2);
+  }
+});
+test('family route preserves deny-by-default CSP; creator workspace is still private local', async () => {
+  const config = await readFile(new URL('../next.config.ts',import.meta.url),'utf8');
+  assert.match(config,/source: '\/watch\/kids', destination: '\/universe\/glowville-lanterns.html'/);
+  const kid = config.match(/source: '\/watch\/kids', headers: \[([\s\S]*?)\n    \] \}/)?.[1];
+  assert.ok(kid);
+  for(const directive of ["connect-src 'none'","worker-src 'none'","frame-ancestors 'none'","payment=()","no-store"]) assert.ok(kid.includes(directive));
+  assert.match(config,/source: '\/watch\/studio', destination: '\/universe\/creator-channels.html'/);
+});
+
+test('preview read-only gate allows only exact read-only watch endpoints', async () => {
+ const source=await readFile(new URL('../proxy.ts',import.meta.url),'utf8');
+ const rule=source.match(/const watchGuideAllowed = ([\s\S]*?);/)?.[1];
+ assert.ok(rule);
+ const allowed=new Function('path','request','return '+rule);
+ for(const path of ['/api/watch/live/guide','/api/watch/tv-feed.json']) {
+   assert.ok(allowed(path,{method:'GET'}));
+   assert.ok(allowed(path,{method:'HEAD'}));
+   for(const method of ['POST','PUT','DELETE','PATCH']) assert.equal(allowed(path,{method}),false);
+ }
+ for(const path of ['/api/watch/sync-feeds','/api/checkout','/api/watch/live/guide/other']) assert.equal(allowed(path,{method:'GET'}),false);
+});

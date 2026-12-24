@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {channels,schedule,makeClock,MAX_RTT}=window.LityfiedLiveGuide||{};
+const {channels,schedule,upcoming,makeClock,MAX_RTT}=window.LityfiedLiveGuide||{};
 if(!channels||!schedule||!makeClock)return;
 const synchronizedClock=makeClock(()=>performance.now(),()=>Date.now());
 const now=()=>synchronizedClock.read().epochMs;
@@ -67,6 +67,14 @@ function render(){
  $('channel-fullscreen').hidden=isAudio||!(typeof video.requestFullscreen==='function'||typeof video.webkitEnterFullscreen==='function');
  if(!active&&!isAudio)video.poster=at.program.poster;
  if(!active){cc.disabled=true;}
+ const nextFour=$('up-next');
+ if(nextFour){
+  // Round the start for a stable key despite fractional monotonic clock samples.
+  const key=selected+':'+Math.round(at.nextAt);
+  if(nextFour.dataset.key!==key){nextFour.dataset.key=key;nextFour.replaceChildren(...upcoming(selected,ms).map(p=>{
+   const li=document.createElement('li');li.textContent=formatter.format(p.start)+' UTC · '+p.program.title;return li;
+  }));}
+ }
  const lineup=$('program-lineup');
  if(lineup.dataset.channel!==selected){lineup.dataset.channel=selected;lineup.replaceChildren(...current().programs.map(p=>{const li=document.createElement('li');li.textContent=p.title+' · '+Math.round(p.ms/1000)+'s';return li;}));}
 }

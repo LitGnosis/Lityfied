@@ -21,7 +21,7 @@ for(const n of ['live-guide.html','tv-mode.html']){const s=fs.readFileSync(path.
 const config=fs.readFileSync(path.join(root,'../next.config.ts'),'utf8');
 for(const [slug,file] of [['live','live-guide'],['tv','tv-mode'],['creators','creator-channels']])assert.ok(config.includes("source: '/watch/"+slug+"', destination: '/universe/"+file+".html'"));
 assert.match(config,/media-src 'self' https:\/\/litgnosis\.com; connect-src 'self'/);
-assert.match(config,/\['\/watch\/creators','\/universe\/creator-channels\.html'\]/);
+assert.match(config,/\['\/watch\/creators','\/watch\/studio','\/universe\/creator-channels\.html'\]/);
 // Two independent devices with different wall-clock skew and monotonic origins
 // agree on the same server-based program/time, including after wall-clock edits.
 let ma=1000,mb=90000,da=EPOCH+5*60000,db=EPOCH-8*60000;
