@@ -182,7 +182,10 @@ export function proxy(request: NextRequest) {
   ) || (
     /^\/adult\/api\/account\/(?:activate|login|logout|open-deal|advance)$/.test(path) && request.method === "POST"
   );
-  if (intakeAllowed || optionalAdultAllowed) {
+  // Public, deterministic schedule data never reads account state or mutates storage.
+  const watchGuideAllowed = (path === "/api/watch/live/guide" || path === "/api/watch/tv-feed.json") &&
+    (request.method === "GET" || request.method === "HEAD");
+  if (intakeAllowed || optionalAdultAllowed || watchGuideAllowed) {
     const response = NextResponse.next();
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

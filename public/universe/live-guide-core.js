@@ -47,7 +47,16 @@ function makeClock(monotonicNow,deviceNow){
  }
  return Object.freeze({accept,read});
 }
-const api=Object.freeze({EPOCH,channels,schedule,makeClock,MAX_RTT,MAX_AGE});
+function upcoming(id,epochMs,count=4){
+ const c=channels.find(x=>x.id===id),current=schedule(id,epochMs);
+ let time=current.nextAt;
+ return Array.from({length:Math.max(0,Math.min(4,Number.isInteger(count)?count:0))},(_,i)=>{
+  const program=c.programs[(current.index+i+1)%c.programs.length],start=time;
+  time+=program.ms;
+  return {program,start,end:time};
+ });
+}
+const api=Object.freeze({EPOCH,channels,schedule,upcoming,makeClock,MAX_RTT,MAX_AGE});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else window.LityfiedLiveGuide=api;
 })();

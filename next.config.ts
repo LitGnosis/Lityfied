@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
-    ...['/watch/creators','/universe/creator-channels.html'].map(source => ({ source, headers: [
+    ...['/watch/creators','/watch/studio','/universe/creator-channels.html'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex,nofollow' },
     ] })),
@@ -75,6 +75,13 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] },
+    { source: '/watch/kids', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
       { key: 'Cache-Control', value: 'no-store' },
     ] },
     { source: '/universe/glowville-game.html', headers: [
@@ -235,8 +242,10 @@ const nextConfig: NextConfig = {
     { source: '/media/fingerprinted/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
   rewrites: async () => [
+    { source: '/watch/kids', destination: '/universe/glowville-lanterns.html' },
     { source: '/watch/live', destination: '/universe/live-guide.html' },
     { source: '/watch/tv', destination: '/universe/tv-mode.html' },
+    { source: '/watch/studio', destination: '/universe/creator-channels.html' },
     { source: '/watch/creators', destination: '/universe/creator-channels.html' },
     { source: '/ai-studio', destination: '/ai-studio/index.html' },
     { source: '/es/partners', destination: '/universe/partners-es.html' },
