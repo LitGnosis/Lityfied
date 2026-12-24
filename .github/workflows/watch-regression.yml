@@ -11,6 +11,10 @@ on:
       - 'public/universe/tv.html'
       - 'public/universe/anime-studio.html'
       - 'public/universe/anime-studio/**'
+      - 'public/universe/arcade*'
+      - 'public/universe/games/**'
+      - 'public/family/lantern-valley-light-weaver/**'
+      - 'tests/arcade-*'
       - 'tests/anime-*'
       - 'tests/creator-studio-*'
       - 'ops/lityfied-studio-staged.*'
@@ -53,3 +57,12 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/anime-dialogue-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/anime-renderer-browser.py
           CHROMIUM_EXECUTABLE="$CHROMIUM_BIN" python tests/anime-studio-browser.py
+      - name: Arcade desktop and mobile regressions
+        run: |
+          CHROMIUM_BIN="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          CHROMIUM="$CHROMIUM_BIN" python tests/arcade-mosaic-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/arcade-discovery-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/arcade-2d-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/arcade-3d-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/arcade-submission-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-player-browser.py

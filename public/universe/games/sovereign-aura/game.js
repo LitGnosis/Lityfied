@@ -102,14 +102,36 @@ function drawAgent(a){
  ctx.textAlign='center';ctx.fillStyle=isPlayer?'#fff1be':'#e8dff4';ctx.font=isPlayer?'700 15px system-ui':'600 13px system-ui';ctx.fillText(a.name+' · '+a.aura,0,-r-12);
  ctx.restore()
 }
-function render(){
+function render2D(){
  background();for(const o of state.orbs)drawOrb(o);
  for(const a of state.bots)drawAgent(a);drawAgent(state.player);
  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/.44);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.6,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
- if(mode==='paused'){ctx.fillStyle='#090616b0';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#f6d780';ctx.font='700 47px system-ui';ctx.textAlign='center';ctx.fillText('PAUSED',WIDTH/2,HEIGHT/2)}
+ drawPause();
 }
+function drawPause(){if(mode==='paused'){ctx.fillStyle='#090616b0';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#f6d780';ctx.font='700 47px system-ui';ctx.textAlign='center';ctx.fillText('PAUSED',WIDTH/2,HEIGHT/2)}}
+const viewButton=$('view-mode'),viewStatus=$('view-status');
+let threeRenderer=null,wants3D=true,viewEpoch=0,frameId=0,alive=true,lastDrawMode='';
+function modeUI(view,message){canvas.dataset.renderMode=view;viewButton.setAttribute('aria-pressed',String(view==='webgl2'));viewButton.textContent=view==='webgl2'?'Use 2D view':'Enable 3D view';viewStatus.textContent=message;viewButton.disabled=false;}
+function release3D(){viewEpoch++;if(threeRenderer){try{threeRenderer.dispose()}catch{}threeRenderer=null;}}
+async function enhance(){
+ const token=++viewEpoch;viewButton.disabled=true;viewStatus.textContent='Checking local WebGL2…';
+ try{
+  const mod=await import('../shared/three-game-renderer.mjs');if(token!==viewEpoch||!alive||!wants3D)return;
+  threeRenderer=mod.createSovereignAura3D(canvas);if(!threeRenderer)throw Error('WebGL2 unavailable');
+  modeUI('webgl2','3D arena view · same scoring and bounds');render();
+ }catch{if(token===viewEpoch){release3D();wants3D=false;modeUI('canvas2d','2D compatibility view · 3D unavailable');render();}}
+}
+function render(){
+ if(threeRenderer){
+  if(threeRenderer.draw({state,mode,radius,particles,time:MATCH-state.time})){drawPause();return;}
+  release3D();wants3D=false;modeUI('canvas2d','2D compatibility view · 3D renderer stopped');
+ }
+ render2D();
+}
+viewButton.addEventListener('click',()=>{if(threeRenderer){wants3D=false;release3D();modeUI('canvas2d','2D compatibility view');render();}else{wants3D=true;enhance();}});
+
 function loop(t){
- const dt=lastTime?Math.min(.05,(t-lastTime)/1000):1/60;lastTime=t;
+ if(!alive)return;const dt=lastTime?Math.min(.05,(t-lastTime)/1000):1/60;lastTime=t;
  if(mode==='play'){
   step(state,input(),dt);particleStep(dt);
   for(const ev of state.events){
@@ -119,8 +141,10 @@ function loop(t){
   }
   if(state.ended)finish();else updateHUD();
  }
- render();requestAnimationFrame(loop)
+ if(!document.hidden&&(mode==='play'||mode!==lastDrawMode)){render();lastDrawMode=mode;}frameId=requestAnimationFrame(loop)
 }
-updateHUD();requestAnimationFrame(loop)
+window.addEventListener('pagehide',()=>{alive=false;cancelAnimationFrame(frameId);release3D();if(audio){audio.close().catch(()=>{});audio=null;}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!alive){alive=true;lastTime=0;lastDrawMode='';if(wants3D)enhance();frameId=requestAnimationFrame(loop);}});
+modeUI('canvas2d','2D compatibility view');updateHUD();frameId=requestAnimationFrame(loop);enhance()
 
 
