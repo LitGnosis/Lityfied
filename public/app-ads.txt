@@ -1,0 +1,3 @@
+# Lityfied Studio — no authorized programmatic advertising sellers for apps.
+# IAB Tech Lab no-seller declaration; this does not establish an app-store listing.
+placeholder.example.com, placeholder, DIRECT, placeholder
