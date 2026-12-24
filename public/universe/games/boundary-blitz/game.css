@@ -40,3 +40,24 @@ a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}butto
  body:is([data-phase="playing"],[data-phase="paused"]) .play-card .shortcut,
  body:is([data-phase="playing"],[data-phase="paused"]) .play-card .card-desc{display:none}
 }
+
+/* Premium duel presentation: each actual response is a distinct, readable engraved card.
+   All decoration is local CSS and leaves the existing compact phone play layout intact. */
+.arena{background:radial-gradient(ellipse at 85% 15%,#8a598044,transparent 42%),repeating-linear-gradient(120deg,transparent 0 55px,#9788de0c 56px 57px),linear-gradient(125deg,#171228,#14243b 72%,#10333b);border-color:#a68a634f;box-shadow:0 20px 52px #0008,inset 0 1px #f7dcaa45}
+.sigil{background:radial-gradient(circle at 35% 25%,#fff0ba80,#d0a55e44 24%,#342246 52%,#130c21 80%);border:2px solid #f4d28e;box-shadow:0 0 28px #e9c17944,inset 0 0 0 5px #150e2a,inset 0 0 0 6px #e0c48466}
+.sigil:before,.sigil:after{content:"";position:absolute;inset:13%;border:1px solid #f7ce8e80;transform:rotate(22.5deg);border-radius:10%;pointer-events:none}
+.sigil:after{transform:rotate(67.5deg);border-color:#a8fff070}
+.play-card{--element:#f0bf78;border:1px solid color-mix(in srgb,var(--element) 55%,#27223a);background:radial-gradient(ellipse at 50% 4%,color-mix(in srgb,var(--element) 22%,transparent),transparent 52%),linear-gradient(155deg,#292139 0%,#171b32 60%,#101727 100%);box-shadow:0 7px 18px #0005,inset 0 0 0 3px #100d2466;overflow:hidden;isolation:isolate;transition:transform .14s,border-color .14s,box-shadow .14s}
+.play-card:nth-child(2){--element:#a8c5ff}.play-card:nth-child(3){--element:#9de8d5}.play-card:nth-child(4){--element:#e6a7e5}.play-card:nth-child(5){--element:#ffc9a4}
+.play-card:before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--element) 28%,transparent);border-radius:.65rem;pointer-events:none;z-index:-1}
+.play-card:after{content:"";position:absolute;left:50%;top:-26px;width:94px;height:94px;border:1px solid color-mix(in srgb,var(--element) 19%,transparent);transform:translateX(-50%) rotate(45deg);pointer-events:none;z-index:-1}
+.play-card .icon{display:grid;place-items:center;width:3.4rem;height:3.4rem;flex:none;border:1px solid color-mix(in srgb,var(--element) 67%,transparent);border-radius:.7rem;color:var(--element);background:radial-gradient(circle,#c3b0f228,#0b1025);box-shadow:inset 0 0 0 3px #100e2066,0 0 18px color-mix(in srgb,var(--element) 18%,transparent);margin-bottom:.3rem}
+.play-card .card-name{color:var(--element)}
+.play-card:not(:disabled):hover{transform:translateY(-3px);border-color:var(--element);box-shadow:0 9px 24px #0008,0 0 15px color-mix(in srgb,var(--element) 22%,transparent)}
+.play-card.chosen{border-color:#fff1b2;box-shadow:0 0 19px #f6d68c60}
+@media(max-width:740px){body:is([data-phase="playing"],[data-phase="paused"]) .play-card .icon{width:1.3rem;height:1.65rem;border:0;background:none;box-shadow:none;margin-bottom:0}body:is([data-phase="playing"],[data-phase="paused"]) .play-card:before{inset:3px}}
+@media(prefers-reduced-motion:reduce){.play-card:not(:disabled):hover{transform:none}}
+
+/* Keep the prompt and deck together after the start button collapses. */
+@media(max-width:740px){body:is([data-phase="playing"],[data-phase="paused"]){overflow-anchor:none}.arena:focus{outline:none}}
+
