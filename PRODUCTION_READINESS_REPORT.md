@@ -28,3 +28,5 @@ Runtime b8d3e5177bb4f12fa3c92a8841597b959ea2337b; existing Render service deploy
 
 ### Streaming-first apex (verified live)
 Apex is the existing safe Watch experience, not a corporate sales landing. The former landing is preserved at /studio-home. It offers three existing reviewed silent HD space visualizations and one real deterministic channel, not the extensive catalog of larger platforms. No unapproved original, paid ad network, or hosted generation is claimed.
+
+Dec 24 gaming partnership release #404 is live and independently browser-tested on desktop and mobile layouts. Two WebGL2 games and two other playable games demonstrated. Concept art is clearly labeled; captures are real. No console-quality or investment guarantee.

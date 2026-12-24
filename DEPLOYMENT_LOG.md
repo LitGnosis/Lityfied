@@ -54,3 +54,10 @@ PR #400 merged as 7b3b6ce5184a5d7dc956046131b83c2a34af0ea8; Render dep-dcmmah3l5
 
 ### Reference-matched homepage visual polish: verified live
 PR #402 merged 87510b29fb889cf80aa3cfe39da2fbb2e0474456; Render dep-dcmntbcipgvc739qbfm0 live 2026-12-24 20:21:52Z. All CI checks passed. Live mobile and desktop verified: loaded owned brand art (1440×810), all three NASA source covers (960×540), start-watching navigation, one synchronized UTC channel (desktop successful on retry), mobile poster playback at 1920×1080 with exact 618.133-second silent-source duration. No new content, account/billing changes or costs.
+
+### 2026-12-24 20:45:52 UTC — Gaming portfolio
+- PR: https://github.com/LitGnosis/Lityfied/pull/404
+- Commit: 96cdbec37b6006f0a0ed2c1a9990a6b3237a7e3f
+- Render: dep-dcmo8hkipgvc739rsc3g (live).
+- Live: https://lityfied.com/gaming and https://lityfied.com/invest; demo and title-specific licensing links checked.
+- Regression: 398 passed; all three checks green; live desktop/mobile gameplay passed. $0 additional spend, no Stripe changes.

@@ -32,3 +32,5 @@ The private 60-minute Nice Gets Played, Lit Gets Respected review file is 3600.0
 
 ### Streaming-first apex
 The current review-approved catalog remains small: three silent NASA scientific visualizations. More licensed, verified ten-minute-plus HD programming and owner approval of original film quality are required before a broader catalog can be advertised. No unverified films or sample clips were added.
+
+Gaming collaboration: awaiting partner response and written agreement on scope, rights, secured funding and revenue terms. No speculative development or external promises.

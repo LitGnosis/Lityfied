@@ -25,3 +25,5 @@ Quality admission and honest availability are launch gates for business buyers. 
 
 ### Streaming-first apex
 The menu preserves verified books, shop, creator lab, arcade, podcasts and partner routes. This is a discovery and navigation improvement, not evidence of audience growth or new collected revenue.
+
+Gaming portfolio now supports existing-title licensing inquiries through title-specific local brief preparation and a clear funded-development evaluation pathway. No agreement or revenue booked by this release.
