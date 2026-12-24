@@ -59,8 +59,12 @@ with sync_playwright() as p:
   click(page.get_by_role('button',name='Search',exact=True));page.fill('#watch-app-query','Moon');expect(page.locator('.watch-app-matches li')).to_have_count(1)
   assert 'Moon' in page.locator('.watch-app-matches').inner_text();click(page.get_by_role('button',name='Close',exact=True))
   click(page.locator('.wr-discovery-details summary'));click(page.get_by_role('button',name='The Moon',exact=True));expect(page.locator('.wr-shelf').first.locator('.wr-card')).to_have_count(1)
-  play=page.locator('#space-visuals button[data-watch-app-play]');play.evaluate('e=>e.scrollIntoView({block:"center"})');click(play);expect(page.locator('#watch-app-theater')).to_have_attribute('open','')
   moon='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm'
+  play=page.locator('#space-visuals button[data-watch-app-play]');play.evaluate('e=>e.scrollIntoView({block:"center"})')
+  with page.expect_request(moon,timeout=12000) as requested:
+   click(play)
+  assert requested.value.url==moon
+  expect(page.locator('#watch-app-theater')).to_have_attribute('open','')
   page.wait_for_function("()=>document.querySelector('#lityfied-tv-player').getAttribute('src')!==null || document.querySelector('#lityfied-tv-status').textContent.includes('unavailable')")
   assert moon in requests,requests
   if media:
