@@ -13,6 +13,9 @@ class Control extends EventTarget {
   replaceWith(next) { controls[this.id]=next; }
   remove() { controls[this.id]=null; }
   focus() { this.focused=true; }
+  append(...children) { this.children=children; }
+  after(...children) { this.afterNodes=children; }
+  replaceChildren(...children) { this.children=children; }
 }
 const ids = ['player','captions','captions-es','share','title-page','status','now','direct','continuous','next','next-button','retry','controls'];
 const controls = Object.fromEntries(ids.map(k => {const c=new Control();c.id=k;return [k,c];}));
@@ -34,7 +37,11 @@ const root = {
 };
 const document = new EventTarget();
 document.getElementById = () => root;
-vm.runInNewContext(code,{document,window:{location:{search:''}},URLSearchParams});
+document.createElement = () => new Control();
+const Option = function(textContent,value){return {textContent,value};};
+const timerAPI = {setTimeout:()=>1,clearTimeout:()=>{}};
+const mockWindow = search => ({location:{search},addEventListener:()=>{}});
+vm.runInNewContext(code,{document,window:mockWindow(''),URLSearchParams,Option,...timerAPI});
 const fire = (control,type) => control.dispatchEvent(new Event(type));
 assert.match(html, /<input id="lityfied-tv-continuous" type="checkbox">/);
 assert.match(next.textContent,/Lityfied Studio Ident/);
@@ -81,7 +88,7 @@ assert.equal(controls['next-button'].disabled,false);
 assert.ok(controls['captions-es']);
 assert.equal(controls['captions-es'].track.mode,'disabled');
 let launches=0;player.play=()=>{launches++;return Promise.resolve();};
-vm.runInNewContext(code,{document,window:{location:{search:'?title=programming-episode-one'}},URLSearchParams});
+vm.runInNewContext(code,{document,window:mockWindow('?title=programming-episode-one'),URLSearchParams,Option,...timerAPI});
 assert.equal(launches,0);
 assert.match(now.textContent,/The Programming/);
 assert.match(direct.href,/programming-episode-one\/episode.mp4$/);

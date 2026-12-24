@@ -115,5 +115,48 @@
       }
     }
   }
+  // Browser/OS media keys are optional. Claim only while the viewer has
+  // started a real title; no artwork request or background audio service.
+  function createCinemaSession(video, { play, pause, previous, next } = {}) {
+    const session = navigator.mediaSession;
+    let claimed = false;
+    const actions = ['play', 'pause', 'seekbackward', 'seekforward', 'seekto', 'previoustrack', 'nexttrack'];
+    const bind = (name, handler) => {
+      try { session?.setActionHandler(name, handler || null); } catch { /* Unsupported OS action. */ }
+    };
+    const seek = target => {
+      if (!claimed || !Number.isFinite(target) || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      try { video.currentTime = Math.max(0, Math.min(video.duration, target)); } catch { /* Native controls remain available. */ }
+    };
+    function state() {
+      if (!claimed) return;
+      try { session.playbackState = video.paused ? 'paused' : 'playing'; } catch { /* Browser not exposing state. */ }
+      if (Number.isFinite(video.duration) && video.duration > 0 && Number.isFinite(video.currentTime) && video.playbackRate > 0) {
+        try { session.setPositionState({ duration: video.duration, position: Math.min(video.duration, Math.max(0, video.currentTime)), playbackRate: video.playbackRate }); } catch { /* Optional API. */ }
+      }
+    }
+    function claim(title, canPrevious = false, canNext = false) {
+      if (!session || typeof window.MediaMetadata !== 'function') return false;
+      try { session.metadata = new window.MediaMetadata({ title, artist: 'Lityfied Studio' }); } catch { return false; }
+      claimed = true;
+      bind('play', () => { if (claimed) play?.(); });
+      bind('pause', () => { if (claimed) pause?.(); });
+      bind('seekbackward', event => seek(video.currentTime - (Number.isFinite(event?.seekOffset) ? event.seekOffset : 10)));
+      bind('seekforward', event => seek(video.currentTime + (Number.isFinite(event?.seekOffset) ? event.seekOffset : 10)));
+      bind('seekto', event => seek(event?.seekTime));
+      bind('previoustrack', canPrevious ? () => { if (claimed) previous?.(); } : null);
+      bind('nexttrack', canNext ? () => { if (claimed) next?.(); } : null);
+      state();
+      return true;
+    }
+    function clear() {
+      if (!claimed) return;
+      claimed = false;
+      for (const action of actions) bind(action, null);
+      try { session.metadata = null; session.playbackState = 'none'; session.setPositionState(); } catch { /* Browser optional. */ }
+    }
+    return Object.freeze({ claim, state, clear });
+  }
   window.CinemaPlayer = CinemaPlayer;
+  window.createCinemaSession = createCinemaSession;
 })();
