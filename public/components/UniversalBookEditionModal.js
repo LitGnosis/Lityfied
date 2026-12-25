@@ -14,9 +14,9 @@ export function setupEditionModal(){
   if(i===0){
    if(book.id==='workbook'){panel.append(el('p','Free digital resource • $0'),link('Open free workbook',resources.workbook));}
    else {
-    panel.append(el('h3','Direct Sovereign Bundle'),el('p','Planned bundle: eBook + audiobook + 30-day tracker. Buy direct to support the creator.'));
+    panel.append(el('h3','Lit Gnosis Sovereign Foundations – Digital Edition'),el('p','A separate offer with two published e-books and the printable 30-Day Mastery Tracker PDF. No audiobook or flagship edition is included.'));
     const url=editionUrl('bundle',config.bundle);
-    panel.append(url?link('Buy the Sovereign Bundle',url):el('p','Bundle checkout will open when both digital files and delivery are verified.','unavailable'));
+    panel.append(url?link('Buy the verified edition',url):link('View the current digital offer','/books#sovereign-digital-bundle'));
    }
    panel.append(el('p','The +75 Architect Passport XP reader welcome and tracker are free, once per browser, independent of purchase.'),link('Claim reader bonus','/books?reader=gnosis#reader-bonus'));
   }else{

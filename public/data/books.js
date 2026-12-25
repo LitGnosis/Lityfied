@@ -7,11 +7,11 @@ export const books = Object.freeze([
 export const labels={direct:'Buy direct • digital',amazon:'Amazon Global',ingram:'Bookstores • Barnes & Noble / Bookshop.org',digital:'Apple Books, Kobo & libraries',audio:'Audiobook retailers'};
 
 export const editionTabs = [
-  {id:'direct',label:'Direct Sovereign Bundle',channels:['bundle']},
+  {id:'direct',label:'Direct digital offer',channels:['bundle']},
   {id:'ebooks',label:'eBooks & Libraries',channels:['books2read','kindle','appleEbook','kobo','nook','bookshop','library']},
   {id:'audio',label:'Audiobooks',channels:['spotify','audible','appleAudio','libro','chirp','audioLibrary']},
 ];
-export const editionLabels = {bundle:'Buy direct • Sovereign Bundle',books2read:'Books2Read universal link',kindle:'Amazon Kindle Global',appleEbook:'Apple Books',kobo:'Kobo',nook:'Barnes & Noble Nook',bookshop:'Bookshop.org eBooks',library:'Libby / OverDrive • eBook',spotify:'Spotify Audiobooks',audible:'Audible',appleAudio:'Apple Books Audio',libro:'Libro.fm',chirp:'Chirp',audioLibrary:'Libby / OverDrive • Audiobook'};
+export const editionLabels = {bundle:'Buy direct • digital edition',books2read:'Books2Read universal link',kindle:'Amazon Kindle Global',appleEbook:'Apple Books',kobo:'Kobo',nook:'Barnes & Noble Nook',bookshop:'Bookshop.org eBooks',library:'Libby / OverDrive • eBook',spotify:'Spotify Audiobooks',audible:'Audible',appleAudio:'Apple Books Audio',libro:'Libro.fm',chirp:'Chirp',audioLibrary:'Libby / OverDrive • Audiobook'};
 // These previously published Spotify show-format audio editions are separate titles,
 // not evidence of a released paid audiobook for the new flagship listing.
 export const existingAudio = [
