@@ -64,3 +64,8 @@
 .streaming-frontdoor .watch-app-header-actions{gap:0}
 .streaming-frontdoor .watch-app-header-actions .watch-app-nav-item{min-width:44px;padding:.45rem}
 }
+/* Keep actual touch targets above the fixed bar's own paint layer. */
+@media(max-width:850px){
+ .watch-app-bottom{isolation:isolate}
+ #watch-app-shell .watch-app-bottom .watch-app-nav-item{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
+}

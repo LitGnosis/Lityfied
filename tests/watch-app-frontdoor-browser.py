@@ -20,15 +20,16 @@ with sync_playwright() as p:
   expect(q.locator('.wah-brand-slide a.wah-play')).to_have_attribute('href','#watch-app-rails')
   assert q.locator('.wah-brand-slide a[data-watch-app-play]').count()==0
   card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
-  expect(q.locator('.wr-destination-card')).to_have_count(3)
+  expect(q.locator('.wr-destination-card')).to_have_count(1)
+  expect(q.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
   expect(q.locator('#space-visuals .wr-row-title')).to_have_text('Space Visuals')
-  expect(q.locator('#space-visuals .wr-row-subtitle')).to_contain_text('Not films or narrated shows')
+  expect(q.locator('#space-visuals .wr-row-subtitle')).to_contain_text('NASA · 1080p')
   assert q.locator('.wah-brand-slide').count()==1
   expect(q.locator('.wah-slide').nth(1).locator('.wah-kind')).to_have_text('SPACE VISUALS · NASA SVS')
   assert q.locator('#space-visuals').bounding_box()['y'] < q.locator('.wr-destinations').bounding_box()['y']
-  expect(q.get_by_role('link',name='Hire our studio')).to_have_attribute('href','/commercial-studio.html')
-  expect(q.get_by_role('link',name='Partner with us')).to_have_attribute('href','/partners')
-  expect(q.locator('.wr-frontdoor-promo')).to_be_visible()
+  expect(q.locator('#watch-app-rail a[href="/commercial-studio.html"]')).to_have_attribute('href','/commercial-studio.html')
+  expect(q.locator('#watch-app-rail a[href="/partners"]')).to_have_attribute('href','/partners')
+  expect(q.locator('.wr-arcade-promo')).to_be_visible();assert q.locator('.wr-frontdoor-promo,.wr-business').count()==0
   expect(q.locator('#watch-app-rails .wr-poster-link').first).to_be_visible()
   assert q.locator('link[rel="canonical"]').get_attribute('href')=='https://lityfied.com/'
   assert q.locator('script#studio-identity').count()==1
@@ -56,7 +57,7 @@ with sync_playwright() as p:
   q.locator('#watch-app-live').scroll_into_view_if_needed()
   expect(q.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
   expect(q.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC')
-  q.locator('.watch-app-header-list').click()
+  (q.locator('.watch-app-bottom').get_by_role('link',name='My List') if width<500 else q.locator('.watch-app-header-list')).click()
   expect(q.locator('#watchlist-app')).to_be_visible()
   q.locator('#watch-app-shell .watch-app-search').click()
   q.locator('#watch-app-query').fill('Moon')

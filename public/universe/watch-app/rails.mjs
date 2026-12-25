@@ -69,22 +69,57 @@ export function mountWatchRails(root){
   promo.querySelector('p').textContent='Explore real browser games, podcasts and our local creator tools.';
   promo.append(link(doc,'/arcade','Play games','wr-promo-action'),link(doc,'/creator-lab','Create in the lab','wr-promo-action'));
   // Build real destination tiles; no additional titles or channels are implied.
-  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','More to explore'));
+  const arcade=el(doc,'section','wr-arcade-promo');arcade.setAttribute('aria-label','Universe Arcade');
+  const gameCopy=el(doc,'div','wr-arcade-copy');
+  gameCopy.append(el(doc,'h3','', 'Introducing Lityfied Arcade'),el(doc,'p','','Instant-play racers, arenas and brain games.'),link(doc,'/arcade','Explore Games','wr-arcade-play'));
+  const collage=link(doc,'/arcade','','wr-arcade-art');collage.setAttribute('aria-label','Explore Universe Arcade');
+  for(const [name,src] of [
+    ['Tower of Illusions','tower-of-illusions-capture.webp'],
+    ['Fog Drift','fog-drift-capture.webp'],
+    ['Sovereign Aura','sovereign-aura-capture.webp']
+  ]){const art=el(doc,'img','wr-arcade-tile');art.src='/universe/assets/arcade-key-art/'+src;art.alt='';art.loading='lazy';art.decoding='async';art.setAttribute('title',name);collage.append(art);}
+  arcade.append(gameCopy,collage);
+  const games=el(doc,'section','wr-games');games.setAttribute('aria-labelledby','watch-games-title');
+  const gamesHead=el(doc,'div','wr-games-heading'),gamesTitle=el(doc,'h3','wr-row-title','Play Games');gamesTitle.id='watch-games-title';gamesHead.append(gamesTitle,link(doc,'/arcade','Browse all ›','wr-games-all'));
+  const gameRail=el(doc,'ul','wr-games-rail');gameRail.setAttribute('aria-label','Instant-play games');
+  for(const [title,slug,art] of [
+   ['Fog Drift: Sector 9','/arcade/play/fog-drift','fog-drift-capture.webp'],
+   ['Sovereign Aura','/arcade/play/sovereign-aura','sovereign-aura-capture.webp'],
+   ['Tower of Illusions','/arcade/play/tower-of-illusions','tower-of-illusions-capture.webp'],
+   ['Boundary Blitz: Tactical Duel','/arcade/play/boundary-blitz','boundary-blitz-capture.webp'],
+   ['Signal Runner','/universe/signal-runner.html','signal-runner-capture.webp']
+  ]){const li=el(doc,'li','wr-game-card'),a=link(doc,slug,'','wr-game-link'),image=el(doc,'img','wr-game-image');a.setAttribute('aria-label','Play '+title);image.src='/universe/assets/arcade-key-art/'+art;image.alt='';image.loading='lazy';image.decoding='async';a.append(image,el(doc,'span','wr-game-title',title));li.append(a);gameRail.append(li);}
+  games.append(gamesHead,gameRail);
+  // Original-source licensed educational interviews; not movies or studio originals.
+  const mindset=el(doc,'section','wr-mindset');mindset.id='mindset-soul';mindset.setAttribute('aria-labelledby','watch-mindset-title');
+  const mindsetHead=el(doc,'div','wr-games-heading'),mindsetTitle=el(doc,'h3','wr-row-title','Mindset & Soul');mindsetTitle.id='watch-mindset-title';mindsetHead.append(mindsetTitle,link(doc,'/watch/mindset','Browse ›','wr-games-all'));
+  const mindsetRail=el(doc,'ul','wr-mindset-rail');mindsetRail.setAttribute('aria-label','Licensed educational interviews');
+  for(const [title,id] of [['Donald Hoffman on what reality is','donald-hoffman'],['John List on changing the rules of economy','john-list'],['Pascale Fung on building robots with empathy','pascale-fung']]){
+   const li=el(doc,'li','wr-mindset-card'),a=link(doc,'/watch/mindset#'+id,'','wr-mindset-link'),art=el(doc,'img','wr-mindset-art');a.setAttribute('aria-label','Watch '+title+' · VPRO educational interview');art.src='/universe/mindset/assets/'+id+'.svg';art.alt='';art.loading='lazy';art.decoding='async';a.append(art);li.append(a);mindsetRail.append(li);
+  }
+  mindset.append(mindsetHead,mindsetRail);
+  const bodySection=el(doc,'section','wr-mindset');bodySection.id='physiology-body';bodySection.setAttribute('aria-labelledby','watch-physiology-title');
+  const bodyHead=el(doc,'div','wr-games-heading'),bodyTitle=el(doc,'h3','wr-row-title','Physiology & Body');bodyTitle.id='watch-physiology-title';bodyHead.append(bodyTitle,link(doc,'/watch/mindset#physiology-body','Browse ›','wr-games-all'));
+  const bodyRail=el(doc,'ul','wr-mindset-rail');bodyRail.setAttribute('aria-label','Licensed physiology interviews');
+  const bodyCard=el(doc,'li','wr-physiology-card'),bodyLink=link(doc,'/watch/mindset#hans-clevers','','wr-mindset-link'),bodyArt=el(doc,'img','wr-mindset-art');bodyLink.setAttribute('aria-label','Watch Hans Clevers on organoids · Dutch audio and English subtitles · VPRO educational interview');bodyArt.src='/universe/mindset/assets/hans-clevers.svg';bodyArt.alt='';bodyArt.loading='lazy';bodyArt.decoding='async';bodyLink.append(bodyArt);bodyCard.append(bodyLink);bodyRail.append(bodyCard);bodySection.append(bodyHead,bodyRail);
+  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Listen'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
-    ['Universe Arcade','Playable browser games','/arcade','/universe/assets/arcade-key-art/boundary-blitz-original.webp'],
-    ['L.I.T. Tactical Dispatch','Podcast · audio','/listen','/universe/studio-front/podcast-cover.webp'],
-    ['Creator Lab','Local creation & editing','/creator-lab','/universe/studio-front/hero-studio.webp']
+    ['L.I.T. Tactical Dispatch','Podcast · audio','/listen','/universe/studio-front/podcast-cover.webp']
   ]){const li=el(doc,'li','wr-destination-card'),a=link(doc,href,'','wr-destination-link'),image=el(doc,'img','wr-destination-image');
    image.src=art;image.alt='';image.loading='lazy';image.decoding='async';
    a.append(image,el(doc,'span','wr-destination-title',title),el(doc,'span','wr-destination-sub',sub));li.append(a);tiles.append(li);
   }
   discover.append(tiles);
   selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
-  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional public-domain music. Not films or narrated shows.';
-  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
-  const partner=el(doc,'aside','wr-business');partner.append(el(doc,'div','wr-promo-kicker','WORK WITH LITYFIED'),el(doc,'h3',null,'Original worlds. Real creative services.'),el(doc,'p',null,'Meet the independent studio behind the platform. Explore commercial production, licensing and strategic partnership inquiries.'),link(doc,'/commercial-studio.html','Hire our studio','wr-promo-action'),link(doc,'/partners','Partner with us','wr-promo-action'),link(doc,'/studio-home','Studio overview','wr-promo-action'));
-  root.append(selected.section,live,discover,partner,promo,explore,family);
+  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional music';
+  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
+  const footer=el(doc,'footer','wr-home-footer');
+  for(const [title,items] of [['Company',[['Studio','/studio-home'],['Partners','/partners'],['Support','/support']]],['Legal',[['Privacy','/policies#privacy'],['Terms','/policies#terms']]]]){
+   const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
+   for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
+  }
+  root.append(arcade,selected.section,live,mindset,bodySection,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

@@ -2,7 +2,6 @@
 (function(){'use strict';
 const MAX_VAST_BYTES=256*1024;
 const MEDIA=Object.freeze({
-  program:Object.freeze({title:'The Borrowed Door',src:'/universe/the-borrowed-door.mp4',captions:'/universe/the-borrowed-door-en.vtt',seconds:34}),
   promo:Object.freeze({title:'Lityfied Studio Ident',src:'/universe/lityfied-studio-ident.mp4',captions:'/universe/lityfied-studio-ident-en.vtt',seconds:19.008})
 });
 function clean(value,max=180){return typeof value==='string'?value.trim().replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,max):'';}
@@ -11,12 +10,12 @@ function publicHttps(value){
  try{const u=new URL(value.trim()),h=u.hostname.toLowerCase();if(u.protocol!=='https:'||u.username||u.password||u.port||!h.includes('.')||h.endsWith('.')||/^[\d.]+$/.test(h)||h.includes(':')||/\.(?:local|internal|localhost|test|invalid|example|onion|home|lan|arpa)$/.test(h)||/(^|\.)(?:localhost|localtest|nip|sslip)\./.test(h))return null;for(const k of u.searchParams.keys())if(/(?:token|secret|password|signature|api.?key|authorization|credential)/i.test(k))return null;if(u.hash)return null;return u.href;}catch{return null;}
 }
 function validatePlan(raw){
- const title=clean(raw.title,100),org=clean(raw.organization,100),placement=raw.placement,channel=raw.channel,cap=Number(raw.cap);
- if(!title||!org||!['pre-roll','mid-roll'].includes(placement)||!['prime','mindset'].includes(channel)||!Number.isInteger(cap)||cap<1||cap>3)throw new TypeError('Enter a campaign, organization, placement and a cap of 1–3.');
+ const title=clean(raw.title,100),org=clean(raw.organization,100),placement=raw.placement,channel=raw.channel,cap=raw.cap==null?null:Number(raw.cap);
+ if(!title||!org||!['pre-roll','mid-roll'].includes(placement)||!['prime','mindset'].includes(channel)||(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>3)))throw new TypeError('Enter a campaign, organization and placement. If supplied, a preview cap must be 1–3.');
  if(!raw.ownerConsent)throw new TypeError('Confirm ownership and permission to propose these assets.');
  const cta=raw.cta?publicHttps(raw.cta):null,tag=raw.tag?publicHttps(raw.tag):null;
  if((raw.cta&&!cta)||(raw.tag&&!tag))throw new TypeError('Only public HTTPS references without credentials or local addresses are accepted.');
- return Object.freeze({schema:'lityfied-sponsor-proposal/v1',status:'draft-review-required',title,organization:org,channel,placement,frequencyCapPerPreviewSession:cap,cta,proposedVastTag:tag,rightsDeclaration:true,adultOnly:true,inventoryReserved:false,publicDelivery:false,reporting:'local preview only; no paid impressions or completion reporting'});
+ return Object.freeze({schema:'lityfied-sponsor-proposal/v1',status:'draft-review-required',title,organization:org,channel,placement,frequencyCapPerPreviewSession:cap,cta,proposedVastTag:tag,rightsDeclaration:true,adultOnly:true,inventoryReserved:false,publicDelivery:false,reporting:'metadata review only; no playback preview, impressions or completion reporting'});
 }
 function duration(s){const m=/^(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/.exec(s.trim());if(!m||+m[2]>59||+m[3]>59)return null;const n=+m[1]*3600+ +m[2]*60+ +m[3]+Number('0.'+(m[4]||'0'));return n>0&&n<=120?n:null;}
 // Review-only subset, deliberately not an IAB schema validator or ad server. Never resolve a URL.
@@ -85,7 +84,7 @@ function inspectVast(xml,Parser){
    }
   }
   if(length===null||!media.length)throw new TypeError('A playable-format inline linear progressive MP4 reference is required; media itself is not fetched or verified.');
-  return {title,sequence,durationSeconds:length,media,trackingEvents:tracking,impressionReferences:children(inline,'Impression').length,clickReferences:clicks,interactiveReferences:0,macroNames:[...macros].sort(),localPreviewEligible:media.some(x=>x.knownFirstPartyPreview),deliveryAuthorized:false,review:'Unverified proposal. Tracking and interactive assets are never executed.'};
+  return {title,sequence,durationSeconds:length,media,trackingEvents:tracking,impressionReferences:children(inline,'Impression').length,clickReferences:clicks,interactiveReferences:0,macroNames:[...macros].sort(),knownFirstPartyMetadataMatch:media.some(x=>x.knownFirstPartyPreview),localPreviewEligible:false,deliveryAuthorized:false,review:'Unverified proposal. Tracking and interactive assets are never executed.'};
  });
  return Object.freeze({format:'VAST '+root.getAttribute('version'),status:'metadata-review-only',ads:rows,networkRequests:0,publicImpressions:0,deliveryAuthorized:false});
 }

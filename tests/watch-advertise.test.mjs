@@ -5,7 +5,7 @@ import {SPONSOR_TIERS,buildSponsorBrief} from '../public/universe/watch-advertis
 import {houseOffersFor} from '../public/universe/watch-house-offers.mjs';
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const form={tier:'episode',organization:'Example Studio & Team',placement:'Lit Gnosis Mindset',audience:'Adults interested in original audio drama',dates:'Feb 2027 UTC',budget:'To discuss',creative:'Permission to propose owned logo.',acknowledged:true};
+const form={tier:'episode',organization:'Example Studio & Team',placement:'Adult audio proposal (review only)',audience:'Adults interested in original audio drama',dates:'Feb 2027 UTC',budget:'To discuss',creative:'Permission to propose owned logo.',acknowledged:true};
 test('existing sponsor rates and names exactly retained; email draft has fixed recipient and no paid reservation',()=>{
  const rateCard=read('src/components/SponsorRateCard.tsx'),html=read('public/universe/watch-advertise.html');
  assert.deepEqual(SPONSOR_TIERS.map(x=>[x.rate,x.unit]),[['$150','week'],['$450','episode'],['$1,500','month']]);
@@ -16,7 +16,7 @@ test('existing sponsor rates and names exactly retained; email draft has fixed r
  assert.equal(link.searchParams.get('cc'),'litgnosisllc@gmail.com');assert.equal(link.searchParams.get('bcc'),null);
  assert.equal(link.searchParams.get('subject'),draft.subject);
  assert.equal(link.searchParams.get('body'),draft.body);
- assert.match(draft.body,/\$450 USD \/ episode starting rate/);assert.match(draft.body,/Lit Gnosis Mindset/);
+ assert.match(draft.body,/\$450 USD \/ episode starting rate/);assert.match(draft.body,/Adult audio proposal \(review only\)/);
  assert.match(draft.body,/No inventory is reserved, campaign active, payment made, impressions or results guaranteed/);
  assert.equal(draft.status,'draft-only');assert.equal(draft.advertiserConfirmed,false);assert.equal(draft.inventoryReserved,false);assert.equal(draft.paymentMade,false);
 });

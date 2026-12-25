@@ -27,6 +27,11 @@ if (['/','/watch','/universe/tv.html'].includes(location.pathname)) {
    if(!enhanced&&shell?.childElementCount&&hero?.childElementCount&&rails?.childElementCount) {
      enhanced=true;
      document.body.classList.add('watch-app-ready');
+     // End the enhanced viewer with its actual company/legal footer, after
+     // the legacy search and settings panels. The static fallback stays intact.
+     const footer=rails.querySelector('.wr-home-footer');
+     const main=document.querySelector('body > main');
+     if(footer&&main){footer.setAttribute('role','contentinfo');footer.setAttribute('aria-label','Lityfied information');main.append(footer);}
      // Preserve title deep links and legacy search anchors. Without successful
      // enhancement all server-rendered legacy content remains accessible.
      const params=new URLSearchParams(location.search);

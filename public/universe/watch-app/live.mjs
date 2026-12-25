@@ -48,9 +48,9 @@ export function mountLiveRow(root){
  if(!root||!['/','/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
  root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
  const frontdoor=document.body.classList.contains('streaming-frontdoor');
- const head=el('div','watch-live-head'),heading=el('h2','',frontdoor?'Scheduled Space Visuals':'Space Visuals · Scheduled'),link=el('a','watch-live-guide-link',frontdoor?'See guide →':'Full TV guide →');
+ const head=el('div','watch-live-head'),heading=el('h2','','On now · UTC'),link=el('a','watch-live-guide-link',document.body.classList.contains('streaming-home')?'Guide →':'Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
- const explanation=el('p','watch-live-description','NASA Space Visuals, with optional public-domain piano music. Not a live television broadcast or narrated show. Select Space Visuals to view the current item in the UTC schedule.');
+ const explanation=el('p','watch-live-description','NASA Space Visuals · scheduled playback, not live broadcast.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
  const rail=el('div','watch-live-rail');rail.hidden=true;
  const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';nav.append(fallback);
