@@ -28,9 +28,9 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    nav=page.get_by_role('navigation',name='Watch navigation' if width>850 else 'Watch mobile navigation',exact=True)
    def press_fixed(locator):
     if width>=500:locator.click();return
-    hit=locator.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}")
-    assert hit['hit'],hit
-    page.touchscreen.tap(hit['x'],hit['y'])
+    # Real touchscreen action with Playwright's actionability/viewport conversion.
+    # Raw layout-space coordinates are incorrect after a mobile input scroll.
+    locator.tap(timeout=5000)
 
    assert nav.is_visible()
    if width>850:
@@ -51,8 +51,14 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    assert page.locator('#library-count').inner_text()=='1 of 3 titles shown.'
    assert not page.locator('[data-screening-id=cosmic-cycles-moon]').is_hidden()
    assert page.locator('[data-screening-id=cosmic-cycles-sun]').is_hidden()
-   press_fixed(nav.get_by_role('link',name='My List'))
-   expect(page.locator('#watchlist-app')).to_be_focused(timeout=5000);expect(page.locator('#watchlist-app')).to_be_visible()
+   my_list=nav.get_by_role('link',name='My List');press_fixed(my_list)
+   expect(my_list).to_have_attribute('aria-current','location',timeout=5000)
+   expect(page).to_have_url(root+path+'#watchlist-app',timeout=5000)
+   expect(page.locator('#watchlist-app')).to_be_visible();expect(page.locator('#watchlist-app')).to_be_in_viewport()
+   if width<500:
+    # Touch must navigate; keyboard activation on that same phone layout must transfer focus.
+    my_list.focus();page.keyboard.press('Enter')
+   expect(page.locator('#watchlist-app')).to_be_focused(timeout=5000)
    page.get_by_role('button',name='Add Cosmic Cycles 4: The Moon to watchlist').click()
    assert 'Cosmic Cycles 4: The Moon' in page.locator('#watchlist-saved').inner_text()
    assert page.evaluate("localStorage.getItem('lityfied.watchlist.v1')") is None

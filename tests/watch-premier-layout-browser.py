@@ -41,7 +41,7 @@ with sync_playwright() as p:
     assert scrub['y']>=art['y']+art['height'] and copy['y']>=scrub['y']+scrub['height']-2,(art,scrub,copy)
     assert shelf['y']<height
     expect(page.locator('.watch-app-bottom')).to_be_visible()
-    poster=page.locator('.wr-cover').first.bounding_box(); assert 2.3<=page.locator('.wr-rail').first.bounding_box()['width']/poster['width']<=2.8
+    poster=page.locator('.wr-cover').first.bounding_box(); assert 3.0<=page.locator('.wr-rail').first.bounding_box()['width']/poster['width']<=3.4
    # actual browser initial image, thumbnail and title ordering
    if os.getenv('WATCH_PREMIER_SHOTS'):
     page.screenshot(path=f"{os.getenv('WATCH_PREMIER_SHOTS')}/{'root' if route=='/' else 'watch'}-{width}.png")

@@ -90,6 +90,14 @@ export function mountWatchRails(root){
    ['Signal Runner','/universe/signal-runner.html','signal-runner-capture.webp']
   ]){const li=el(doc,'li','wr-game-card'),a=link(doc,slug,'','wr-game-link'),image=el(doc,'img','wr-game-image');a.setAttribute('aria-label','Play '+title);image.src='/universe/assets/arcade-key-art/'+art;image.alt='';image.loading='lazy';image.decoding='async';a.append(image,el(doc,'span','wr-game-title',title));li.append(a);gameRail.append(li);}
   games.append(gamesHead,gameRail);
+  // Original-source licensed educational interviews; not movies or studio originals.
+  const mindset=el(doc,'section','wr-mindset');mindset.id='mindset-soul';mindset.setAttribute('aria-labelledby','watch-mindset-title');
+  const mindsetHead=el(doc,'div','wr-games-heading'),mindsetTitle=el(doc,'h3','wr-row-title','Mindset & Soul');mindsetTitle.id='watch-mindset-title';mindsetHead.append(mindsetTitle,link(doc,'/watch/mindset','Browse ›','wr-games-all'));
+  const mindsetRail=el(doc,'ul','wr-mindset-rail');mindsetRail.setAttribute('aria-label','Licensed educational interviews');
+  for(const [title,id] of [['Donald Hoffman on what reality is','donald-hoffman'],['John List on changing the rules of economy','john-list']]){
+   const li=el(doc,'li','wr-mindset-card'),a=link(doc,'/watch/mindset#'+id,'','wr-mindset-link'),art=el(doc,'img','wr-mindset-art');a.setAttribute('aria-label','Watch '+title+' · VPRO educational interview');art.src='/universe/mindset/assets/'+id+'.svg';art.alt='';art.loading='lazy';art.decoding='async';a.append(art);li.append(a);mindsetRail.append(li);
+  }
+  mindset.append(mindsetHead,mindsetRail);
   const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Listen'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
@@ -107,7 +115,7 @@ export function mountWatchRails(root){
    const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
    for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
   }
-  root.append(arcade,selected.section,live,games,discover,explore,family,footer);
+  root.append(arcade,selected.section,live,mindset,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

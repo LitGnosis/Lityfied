@@ -31,7 +31,7 @@ with sync_playwright() as p:
   page.locator('#sponsor-review').click()
   assert 'Nothing sent' in page.locator('#sponsor-feedback').inner_text()
   page.locator('#sponsor-organization').fill('Example Studio & Team')
-  page.locator('#sponsor-placement').select_option('Lit Gnosis Mindset')
+  page.locator('#sponsor-placement').select_option('Adult audio proposal (review only)')
   page.locator('#sponsor-audience').fill('Adults interested in independent animation')
   page.locator('#sponsor-dates').fill('Feb 2027 UTC')
   page.locator('#sponsor-acknowledge').check()

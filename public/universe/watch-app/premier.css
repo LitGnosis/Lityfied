@@ -77,7 +77,7 @@
  .streaming-home.watch-app-shell-ready #watch-app-hero .wah-controls{margin:.45rem 0 0}
  .streaming-home.watch-app-shell-ready #watch-app-hero .wah-rotation{min-height:36px;padding:.4rem .55rem}
  .streaming-home.watch-app-shell-ready #watch-app-rails{margin-top:.9rem}
- .streaming-home.watch-app-shell-ready #watch-app-rails .wr-rail{grid-auto-columns:calc((100% - 20px)/2.5);gap:10px;padding-inline:0}
+ .streaming-home.watch-app-shell-ready #watch-app-rails .wr-rail{grid-auto-columns:calc((100% - 28px)/3);gap:10px;padding-inline:0}
  .streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover-title{font-size:clamp(.86rem,3.4vw,1.06rem)}
  .streaming-home.watch-app-shell-ready #watch-app-rails .wr-title{font-size:.84rem}
  .streaming-home.watch-app-shell-ready #watch-app-rails .wr-meta{font-size:.73rem}
@@ -245,3 +245,12 @@ body.streaming-home.watch-app-shell-ready .wr-game-image{display:block;aspect-ra
 body.streaming-home.watch-app-shell-ready .wr-game-title{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#07090fee);padding:1.1rem .6rem .42rem;font-size:.8rem;font-weight:750;line-height:1.2}
 body.streaming-home.watch-app-shell-ready .wr-game-link:focus-visible,body.streaming-home.watch-app-shell-ready .wr-arcade-art:focus-visible{outline:3px solid #00f5d4;outline-offset:-3px}
 @media(max-width:700px){body.streaming-home.watch-app-shell-ready .wr-games-rail{grid-auto-columns:minmax(140px,46vw)}}
+
+/* Clearly credited educational VOD destinations, no passive video requests. */
+body.streaming-home.watch-app-shell-ready .wr-mindset{margin:1.2rem 0}
+body.streaming-home.watch-app-shell-ready .wr-mindset-rail{display:grid;grid-auto-flow:column;grid-auto-columns:190px;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;list-style:none;padding:.25rem 0 .65rem;margin:.35rem 0}
+body.streaming-home.watch-app-shell-ready .wr-mindset-card{min-width:0;scroll-snap-align:start}
+body.streaming-home.watch-app-shell-ready .wr-mindset-link{display:block;border-radius:10px;overflow:hidden;border:1px solid #ffffff30}
+body.streaming-home.watch-app-shell-ready .wr-mindset-art{display:block;aspect-ratio:2/3;width:100%;object-fit:cover}
+body.streaming-home.watch-app-shell-ready .wr-mindset-link:focus-visible{outline:3px solid #00f5d4;outline-offset:-3px}
+@media(max-width:700px){body.streaming-home.watch-app-shell-ready .wr-mindset-rail{grid-auto-columns:calc((100% - 28px)/3)}}

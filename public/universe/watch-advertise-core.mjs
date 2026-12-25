@@ -3,7 +3,7 @@ export const SPONSOR_TIERS=Object.freeze([
  Object.freeze({id:'episode',name:'Episode & Audio Drama Integration',rate:'$450',unit:'episode'}),
  Object.freeze({id:'partner',name:'Season Founding Partner',rate:'$1,500',unit:'month'})
 ]);
-const placements=Object.freeze(['Lityfied Prime','Lit Gnosis Mindset','Discuss another eligible adult placement']);
+const placements=Object.freeze(['Original video proposal (review only)','Adult audio proposal (review only)','Discuss another eligible adult placement']);
 const clean=(s,max,label,required=false)=>{
  if(typeof s!=='string'||s.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s)||/\r(?!\n)/.test(s))throw Error('Check '+label+'.');
  const v=s.trim();if(required&&!v)throw Error('Enter '+label+'.');return v;

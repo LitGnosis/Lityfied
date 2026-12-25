@@ -62,6 +62,9 @@ with sync_playwright() as p:
    assert page.locator('.wr-arcade-art img').count()==3
    expect(page.get_by_role('link',name='Explore Universe Arcade')).to_have_attribute('href','/arcade')
    expect(page.locator('.wr-game-card')).to_have_count(5)
+   expect(page.locator('.wr-mindset-card')).to_have_count(2)
+   expect(page.get_by_role('link',name='Watch Donald Hoffman on what reality is · VPRO educational interview')).to_have_attribute('href','/watch/mindset#donald-hoffman')
+   expect(page.get_by_role('link',name='Watch John List on changing the rules of economy · VPRO educational interview')).to_have_attribute('href','/watch/mindset#john-list')
    expect(page.get_by_role('link',name='Play Fog Drift: Sector 9')).to_have_attribute('href','/arcade/play/fog-drift')
    expect(page.get_by_role('link',name='Play Signal Runner')).to_have_attribute('href','/universe/signal-runner.html')
    assert page.locator('.wr-arcade-promo').bounding_box()['y']<page.locator('#space-visuals').bounding_box()['y']

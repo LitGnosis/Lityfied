@@ -40,6 +40,7 @@ const allowed=new Set([
   "https://lityfied.com/watch/tv",
   "https://lityfied.com/watch",
   "https://lityfied.com/watch/open-catalog",
+  "https://lityfied.com/watch/mindset",
   "https://lityfied.com/watch/advertise",
   "https://lityfied.com/wholesale"
 ]);
