@@ -154,6 +154,8 @@ jobs:
           CHROMIUM_BIN="$CHROMIUM_BIN" python tests/cloud-sync-browser.py
           CHROMIUM_BIN="$CHROMIUM_BIN" python tests/cloud-sync-ui-browser.py
           CHROMIUM_BIN="$CHROMIUM_BIN" python tests/adult-account-browser.py
+          CHROMIUM_BIN="$CHROMIUM_BIN" python tests/creator-studio-draft-browser.py --default-off
+          CHROMIUM_BIN="$CHROMIUM_BIN" python tests/creator-studio-draft-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'

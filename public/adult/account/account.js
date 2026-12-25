@@ -1,4 +1,5 @@
 import {offerCloudSync,clearCloudSync} from './cloud-sync-ui.mjs';
+import {offerStudioMetadata,clearStudioMetadata} from './studio-metadata-ui.mjs';
 const $=id=>document.getElementById(id),api='/adult/api/account/';
 const labels={inquiry_received:'Inquiry received',proposal_ready:'Proposal ready',proposal_approved:'Proposal approved',in_production:'In production',delivery_ready:'Delivery ready',delivery_accepted:'Delivery accepted'};
 const ownerMoves={inquiry_received:'proposal_ready',proposal_approved:'in_production',in_production:'delivery_ready'},clientMoves={proposal_ready:'proposal_approved',delivery_ready:'delivery_accepted'};
@@ -8,11 +9,11 @@ async function request(action,body){
  const r=await fetch(api+action,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
  return {ok:r.ok,code:r.status,data:await r.json()};
 }
-function clear(){clearCloudSync();current=null;$('workspace').hidden=true;$('owner').hidden=true;$('deals').hidden=true;$('deal-list').replaceChildren();$('clients').replaceChildren();}
+function clear(){clearCloudSync();clearStudioMetadata();current=null;$('workspace').hidden=true;$('owner').hidden=true;$('deals').hidden=true;$('deal-list').replaceChildren();$('clients').replaceChildren();}
 async function update(){
  const check=await request('me');
  if(!check.ok){clear();$('access').hidden=false;return false;}
- current=check.data;void offerCloudSync();$('access').hidden=true;$('workspace').hidden=false;$('role').textContent=current.role==='owner'?'Owner workspace':current.role==='client'?'Client workspace':'Adult player account';
+ current=check.data;void offerCloudSync();offerStudioMetadata(current.studioDraftsAvailable===true);$('access').hidden=true;$('workspace').hidden=false;$('role').textContent=current.role==='owner'?'Owner workspace':current.role==='client'?'Client workspace':'Adult player account';
  $('role-description').textContent=current.role==='player'?'Your adult player account has no client projects assigned. Available private account tools are shown below.':'View only projects granted to your account. Updates are operational; no legal or payment effect.';
  $('owner').hidden=current.role!=='owner';$('deals').hidden=current.role==='player';
  if(current.role==='owner'){
@@ -36,7 +37,7 @@ function bind(id,action,transform,onSuccess){$(id).addEventListener('submit',asy
 bind('login','login',f=>({email:f.get('email'),password:f.get('password'),otp:f.get('otp')}),async()=>{if(await update())status('Signed in.');else status('Session could not be verified. Check browser cookies or try again.');});
 bind('activate','activate',f=>({email:f.get('email'),invite:f.get('invite'),password:f.get('password'),adult:f.get('adult')==='on'}),async()=>{status('Account activated. Sign in using your new password.');});
 bind('assign','open-deal',f=>({client:f.get('client'),title:f.get('title')}),async()=>{status('Private project opened.');await update();});
-$('logout').onclick=async()=>{clearCloudSync();try{const r=await request('logout',{});if(r.ok){clear();$('access').hidden=false;status('Signed out.');}else status('Sign-out failed. Retry; do not leave this device unattended.');}catch{status('Sign-out unavailable. Retry when connected.');}};
+$('logout').onclick=async()=>{clearCloudSync();clearStudioMetadata();try{const r=await request('logout',{});if(r.ok){clear();$('access').hidden=false;status('Signed out.');}else status('Sign-out failed. Retry; do not leave this device unattended.');}catch{status('Sign-out unavailable. Retry when connected.');}};
 (async()=>{try{const r=await request('status');if(!r.ok||r.data.enabled!==true){$('availability').textContent='Hosted adult accounts are not enabled. No credentials can be submitted.';return;}$('availability').textContent='Private invited adults only. Sessions expire and can be revoked.';await update();}catch{$('availability').textContent='Hosted account service unavailable.';}})();
 
 window.addEventListener('pagehide',()=>{clear();});window.addEventListener('pageshow',event=>{if(event.persisted)void update().catch(()=>clear());});
