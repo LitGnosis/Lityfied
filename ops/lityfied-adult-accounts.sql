@@ -44,6 +44,14 @@ CREATE TABLE lityfied_adult.events(
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,deal_id uuid NOT NULL REFERENCES lityfied_adult.deals ON DELETE CASCADE,
  actor uuid NOT NULL REFERENCES lityfied_adult.accounts ON DELETE CASCADE, prior_state text, next_state text NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now()
 );
+-- Defense in depth: private tables deny all non-owner rows even if privileges drift.
+ALTER TABLE lityfied_adult.accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_adult.invites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_adult.sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_adult.buckets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_adult.challenges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_adult.deals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_adult.events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON ALL TABLES IN SCHEMA lityfied_adult FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA lityfied_adult FROM PUBLIC;
 CREATE FUNCTION lityfied_adult.ready() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT true $$;

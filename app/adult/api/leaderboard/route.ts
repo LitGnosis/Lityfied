@@ -1,11 +1,11 @@
-import {createScopedPgQuery} from '@/lib/lityfied-pg';
+import {createScopedPgQuery,sameDatabaseDistinctRoles} from '@/lib/lityfied-pg';
 import {randomInt} from 'node:crypto';
 import {authorizeAdult} from '@/lib/lityfied-adult-auth';
 import {requestShape,replay} from '@/lib/lityfied-leaderboard-replay.mjs';
 export const runtime='nodejs';
 const ORIGIN='https://lityfied.com',MAX=16384;
 function reply(status:number,data:Record<string,unknown>){return Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
-function cfg(){const url=process.env.LITYFIED_LEADERBOARD_DATABASE_URL;return process.env.ENABLE_LITYFIED_LEADERBOARDS==='true'&&url?url:null;}
+function cfg(){const url=process.env.LITYFIED_LEADERBOARD_DATABASE_URL;const adult=process.env.LITYFIED_ADULT_DATABASE_URL;return process.env.ENABLE_LITYFIED_LEADERBOARDS==='true'&&url&&adult&&sameDatabaseDistinctRoles(adult,url)?url:null;}
 const same=(req:Request)=>req.headers.get('sec-fetch-site')==='same-origin';
 async function body(req:Request){if(!req.body)return null;const reader=req.body.getReader(),parts=[];let n=0;try{for(;;){const r=await reader.read();if(r.done)break;n+=r.value.length;if(n>MAX){await reader.cancel();return null;}parts.push(r.value);}const all=new Uint8Array(n);let off=0;for(const p of parts){all.set(p,off);off+=p.length;}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(all));}catch{return null;}finally{reader.releaseLock();}}
 export async function GET(req:Request){
