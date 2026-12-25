@@ -1,0 +1,3 @@
+.demo-panel{max-width:860px}.demo-video{background:#0d0915;border-radius:.65rem;overflow:hidden;aspect-ratio:16/9}.demo-video video{display:block;width:100%;height:100%;object-fit:contain}.demo-panel #house-demo-status{min-height:1.6em;color:#c9dedb}.demo-panel .actions{margin-top:.7rem}
+
+.demo-transcript{margin-top:1rem}.demo-transcript summary{cursor:pointer;min-height:44px;padding:.55rem 0;color:var(--gold);font-weight:700}
