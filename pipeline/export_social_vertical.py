@@ -72,6 +72,8 @@ def export(source, out, start, seconds, framing, allow_silent):
             "durationSeconds": duration(receipt), "width": W, "height": H, "framing": framing,
             "videoCodec": vid["codec_name"], "audioCodec": aud["codec_name"] if aud else None,
             "captionsIncluded": False, "published": False,
+            "socialPublishEligible": False, "prepublishGateRequired": True,
+            "prepublishGate": "pipeline/social_release_gate.py (audit + authorize)",
         }, indent=2) + "\n", encoding="utf-8")
         if out.exists() or out.is_symlink():
             raise ValueError("Output appeared during export; nothing overwritten")
