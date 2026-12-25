@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "forge-your-brand",
+      "title": "Forge Your Brand — Live Intentionally Today",
+      "scope": "An original 3D product-identity concept translating the Lit Gnosis pillars into physical design, dynamic camera work and narrated visual storytelling. Fictional packaging, not a product offer.",
+      "rights": {
+        "originalStudio": true,
+        "clientCommission": false,
+        "reviewed": true,
+        "note": "Original Lityfied-authored 3D geometry and motion/lighting; original script and stock synthetic Piper Norman narration (trainer identifies model as public domain); original nonmusical transitions; no music or client commission"
+      },
+      "media": {
+        "durationMs": 26936,
+        "width": 1280,
+        "height": 720,
+        "video": {
+          "bytes": 4365784,
+          "sha256": "6455c88918aa468f7681fc571914d5e54ff4dec0ae7602060ae9e9eda8c3591b"
+        },
+        "poster": {
+          "bytes": 235697,
+          "sha256": "7ad6bc4ce62618116faedaa945f0ba21d91346fb6eb28092bbf47e26514d7e3b"
+        },
+        "captions": {
+          "bytes": 674,
+          "sha256": "b943ef8581ff22baca4908c1ec4823b5182b018f71f88b52e548760deaa68c89"
+        }
+      }
+    },
+    {
+      "id": "gameplay-showcase",
+      "title": "Intentional Choices — Lityfied Arcade",
+      "scope": "Real recorded play of Fog Drift, Illusion Breaker: Ascension and Signal Runner illustrates Awaken, Protect and Evolve. Actual keyboard and touch gameplay, original editing and narrated commentary.",
+      "rights": {
+        "originalStudio": true,
+        "clientCommission": false,
+        "reviewed": true,
+        "note": "Original Lityfied gameplay recorded with actual controls; original script and Piper Norman synthetic narration (public-domain voice model); local nonmusical effects; no game soundtrack or third-party footage"
+      },
+      "media": {
+        "durationMs": 31960,
+        "width": 1280,
+        "height": 720,
+        "video": {
+          "bytes": 3059818,
+          "sha256": "70e1dd13249f51f77788a436d52e179266f205f23abdd6f66b2ce5fd9cbbe474"
+        },
+        "poster": {
+          "bytes": 85902,
+          "sha256": "ae01b95ab859cc76a80b9c7f3b55521aa8e371f46faedd5b4d3e497e66b6a307"
+        },
+        "captions": {
+          "bytes": 688,
+          "sha256": "dc4d4e2d866b93b97ad330b695f015a376c2678e7ed6456931fdf9632f71c909"
+        }
+      }
+    },
+    {
+      "id": "from-brief-to-deliverable",
+      "title": "Pressure Is Not Permission — From Brief to Deliverable",
+      "scope": "A Lit Gnosis ethical-boundary lesson follows a real local creative workflow: identify pressure, choose a calm response, develop the storyboard, animate, review and export. Original narrated educational motion design.",
+      "rights": {
+        "originalStudio": true,
+        "clientCommission": false,
+        "reviewed": true,
+        "note": "Original layered vector and 3D-style motion artwork, script and captions; public-domain Piper Norman synthetic narration; no music, third-party art, or client work; actual landscape render only"
+      },
+      "media": {
+        "durationMs": 36667,
+        "width": 1280,
+        "height": 720,
+        "video": {
+          "bytes": 1827645,
+          "sha256": "2b382480b3133a2359e90724fa12736da99f87a99e292f71ac3fdace450a30dd"
+        },
+        "poster": {
+          "bytes": 134448,
+          "sha256": "e6ec79f99955fdd5a4e697cf647edc49962f5680edfa4c16eb8b7139664dd137"
+        },
+        "captions": {
+          "bytes": 717,
+          "sha256": "40c0401a403f0cc2eba1f3cfdee30c34237151b22bcb41ebca0ee0c698287f62"
+        }
+      }
+    }
+  ]
+}

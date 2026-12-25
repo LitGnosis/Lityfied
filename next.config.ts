@@ -245,6 +245,13 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] },
+    // Adult-only standalone creative showcase; native first-party playback, no scripts or connections.
+    ...['/studio-licensing/creative-reel', '/studio-licensing/creative-reel.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Cache-Control', value: 'no-store' },
+    ] })),
     { source: '/universe/hls/borrowed-door/:fragment([0-9]+p-[0-9]+\\.m4s)', headers: [{ key: 'Content-Type', value: 'video/mp4' }] },
     { source: '/schema.json', headers: [{ key: 'Content-Type', value: 'application/ld+json; charset=utf-8' }, { key: 'Link', value: '<https://lityfied.com/universe/entity-schema.jsonld>; rel="canonical"' }] },
     { source: '/', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
@@ -399,6 +406,7 @@ const nextConfig: NextConfig = {
     { source: '/schema.json', destination: '/universe/entity-schema.jsonld' },
     { source: '/licensing', destination: '/universe/licensing.html' },
     { source: '/studio-licensing', destination: '/studio-licensing/index.html' },
+    { source: '/studio-licensing/creative-reel', destination: '/studio-licensing/creative-reel.html' },
     { source: '/academy', destination: '/universe/academy.html' },
     { source: '/events', destination: '/universe/events.html' },
     { source: '/wholesale', destination: '/universe/wholesale.html' },
