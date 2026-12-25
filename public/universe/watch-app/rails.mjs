@@ -60,10 +60,8 @@ export function mountWatchRails(root){
  const selected=shelf(doc,'Space Visuals','NASA scientific visualizations · Optional classical music.',moodTitles('science'));selected.section.id='space-visuals';
  Object.entries(MOODS).forEach(([id,m])=>{const b=el(doc,'button','wr-chip',m.label);b.type='button';b.setAttribute('aria-pressed',String(id==='science'));b.addEventListener('click',()=>{for(const control of mood.children)control.setAttribute('aria-pressed',String(control===b));selected.populate(moodTitles(id));});mood.append(b);});
  const promo=el(doc,'aside','wr-promo');promo.append(el(doc,'div','wr-promo-kicker','MORE WAYS TO WATCH'),el(doc,'h3',null,'Explore more from the studio.'),el(doc,'p',null,'Curate a watchlist or see separately labeled studio and podcast resources.'),link(doc,'/listen','Listen to podcasts','wr-promo-action'),link(doc,'#watchlist-app','Open watchlist','wr-promo-action'));
- const retro=el(doc,'section','wr-empty');retro.append(el(doc,'h3',null,'Retro cinema'),el(doc,'p',null,'No approved in-page retro film masters are listed for playback here. Reviewed historical film source listings are available in the separate open catalog.'),link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
  const family=el(doc,'section','wr-family');family.append(el(doc,'p','wr-eyebrow','SEPARATE FAMILY WORLD'),el(doc,'h3',null,'Lil Lit · Glowville'),el(doc,'p',null,'Open the separately protected family stories and games. This is a gateway, not a mixed-age streaming shelf.'),link(doc,'/watch/kids','Open family experience','wr-promo-action'));
  const live=el(doc,'div');live.id='watch-app-live-anchor';
- const unavailable=el(doc,'section','wr-empty');unavailable.append(el(doc,'h3',null,'Original films, short dramas & documentaries'),el(doc,'p',null,'No first-party full-length HD viewing masters are currently approved. Earlier clips are withheld from the streaming catalog.'));
  if(doc.body.classList.contains('streaming-frontdoor')||doc.body.classList.contains('streaming-home')&&doc.getElementById('watch-app-shell')){
   // First screen is entertainment-first; editorial filters and disclosures remain available lower down.
   promo.classList.add('wr-frontdoor-promo');
@@ -84,9 +82,9 @@ export function mountWatchRails(root){
   discover.append(tiles);
   selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
   selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional public-domain music. Not films or narrated shows.';
-  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,retro,unavailable);
+  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
   const partner=el(doc,'aside','wr-business');partner.append(el(doc,'div','wr-promo-kicker','WORK WITH LITYFIED'),el(doc,'h3',null,'Original worlds. Real creative services.'),el(doc,'p',null,'Meet the independent studio behind the platform. Explore commercial production, licensing and strategic partnership inquiries.'),link(doc,'/commercial-studio.html','Hire our studio','wr-promo-action'),link(doc,'/partners','Partner with us','wr-promo-action'),link(doc,'/studio-home','Studio overview','wr-promo-action'));
   root.append(selected.section,live,discover,partner,promo,explore,family);
- }else root.append(intro,mood,selected.section,unavailable,live,...rows.map(r=>shelf(doc,...r).section),retro,promo,family);
+ }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

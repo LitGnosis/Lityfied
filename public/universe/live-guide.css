@@ -33,3 +33,7 @@ nav [aria-current=page]{border-color:var(--gold);font-weight:800}
 .future-lanes h3{margin:.25rem 0;color:var(--gold);font-size:1em}
 
 .future-lane-list{list-style:none;padding:0;margin:.7rem 0;display:grid;gap:.45rem}.future-lane-list li{padding:.75rem;border:1px dashed #514666;border-radius:.6rem;background:#120f1c}.future-lane-list strong{color:var(--gold)}
+/* An actual user-gesture overlay, never a native play control with no source. */
+.channel-video-stage{position:relative;isolation:isolate}
+.channel-video-stage .channel-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:inline-flex;align-items:center;gap:.6rem;min-height:48px;white-space:nowrap;box-shadow:0 3px 24px #000b}
+.channel-video-stage .channel-play span{font-size:1.1em}
