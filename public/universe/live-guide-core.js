@@ -8,7 +8,7 @@ const space=[
  ['Cosmic Cycles: The Sun',639572,'a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm','cosmic-cycles-1-the-sun/','cosmic-cycles-sun'],
  ['Cosmic Cycles: The Moon',618133,'a014320/MoonCosmicCycles_NoAudioH264.webm','cosmic-cycles-4-the-moon/','cosmic-cycles-moon'],
  ['Cosmic Cycles: Echoes of the Big Bang',947012,'a014323/Cosmic_Cycles-Echoes_of_the_Big_Bang_Concert_1080.webm','cosmic-cycles-7-echoes-of-the-big-bang/','cosmic-cycles-big-bang']
-].map(([title,ms,file,slug,poster])=>({title,ms,src:nasaMedia+file,page:nasaSource+slug,poster:"/universe/open-catalog/assets/"+poster+".jpg",kind:'Silent scientific visualization · no narration or soundtrack',credit:'NASA Goddard Scientific Visualization Studio',license:'https://science.nasa.gov/svs/svs-faq/',silent:true,external:true,width:1920,height:1080}));
+].map(([title,ms,file,slug,poster])=>({title,ms,src:nasaMedia+file,mp4:nasaMedia+file.replace(/\.webm$/,'.mp4'),page:nasaSource+slug,poster:"/universe/open-catalog/assets/"+poster+".jpg",kind:'Silent scientific visualization · no narration or soundtrack',credit:'NASA Goddard Scientific Visualization Studio',license:'https://science.nasa.gov/svs/svs-faq/',silent:true,external:true,width:1920,height:1080}));
 const channels=Object.freeze([
  Object.freeze({id:'space',name:'Lityfied Space Visuals',type:'video',silent:true,programs:Object.freeze(space.filter(p=>p.ms>=600000&&p.width>=1280&&p.height>=720).map(Object.freeze))})
 ]);
@@ -50,7 +50,18 @@ function upcoming(id,epochMs,count=4){
   return {program,start,end:time};
  });
 }
-const api=Object.freeze({EPOCH,channels,schedule,upcoming,makeClock,MAX_RTT,MAX_AGE});
+// Exact official, separately verified silent H.264 counterpart of each WebM.
+// iOS/WebKit often cannot decode VP8 WebM reliably. Prefer smaller WebM where
+// supported; at most one alternate rendition is tried. No UA claims of speed.
+function sourceOrder(program,media,{userAgent='',platform='',maxTouchPoints=0}={}){
+ if(!program?.mp4)return [program.src];
+ const appleMobile=/iPad|iPhone|iPod/i.test(userAgent)||(platform==='MacIntel'&&maxTouchPoints>1);
+ const safari=/Safari/i.test(userAgent)&&!/Chrome|Chromium|Edg|OPR|Android/i.test(userAgent);
+ const webm=Boolean(media?.canPlayType?.('video/webm; codecs="vp8"'));
+ const mp4=Boolean(media?.canPlayType?.('video/mp4; codecs="avc1.640028"'));
+ return [...new Set((appleMobile||safari||!webm?[mp4&&program.mp4,webm&&program.src]:[program.src,mp4&&program.mp4]).filter(Boolean))];
+}
+const api=Object.freeze({EPOCH,channels,schedule,upcoming,makeClock,sourceOrder,MAX_RTT,MAX_AGE});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else window.LityfiedLiveGuide=api;
 })();

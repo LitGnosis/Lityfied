@@ -68,7 +68,7 @@ with sync_playwright() as p:
   moon=q.locator('.wr-poster-link[data-watch-app-play="cosmic-cycles-moon"]').first
   moon.click();dialog=q.locator('#watch-app-theater');expect(dialog).to_be_visible()
   expect(q.locator('#lityfied-tv-status')).to_contain_text('temporarily unavailable',timeout=20000)
-  assert len(outside)==1 and outside[0].startswith('https://assets.science.nasa.gov/') and 'MoonCosmicCycles' in outside[0],outside
+  moon='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm';assert set(outside)=={moon,moon.replace('.webm','.mp4')},outside
   q.keyboard.press('Escape');expect(dialog).to_be_hidden()
   assert not errors,errors
   assert not q.evaluate('window.qaViolations'),q.evaluate('window.qaViolations')

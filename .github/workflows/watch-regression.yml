@@ -9,6 +9,7 @@ on:
       - 'lib/lityfied-watch-guide.mjs'
       - 'public/universe/live-guide*'
       - 'public/universe/tv-mode.html'
+      - 'tests/live-ios-*'
       - 'public/universe/shorts*'
       - 'public/universe/tv.html'
       - 'public/universe/watch-app/**'
@@ -106,6 +107,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/visual-soundtrack-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-premier-layout-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-christmas-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/live-ios-playback-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'
