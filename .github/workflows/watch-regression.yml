@@ -54,6 +54,10 @@ on:
       - 'tests/watch-*'
       - 'tests/house-delivery*'
       - 'tests/cloud-sync-browser*'
+      - 'tests/cloud-sync-ui-browser*'
+      - 'tests/adult-account-browser*'
+      - 'public/adult/account/**'
+      - 'lib/lityfied-cloud-sync-client.mjs'
       - 'public/universe/house-delivery/**'
       - 'ops/lityfied-cloud-sync-gate2.md'
       - '.github/workflows/watch-regression.yml'
@@ -129,6 +133,8 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/sponsor-campaign-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/house-delivery-browser.py
           CHROMIUM_BIN="$CHROMIUM_BIN" python tests/cloud-sync-browser.py
+          CHROMIUM_BIN="$CHROMIUM_BIN" python tests/cloud-sync-ui-browser.py
+          CHROMIUM_BIN="$CHROMIUM_BIN" python tests/adult-account-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'

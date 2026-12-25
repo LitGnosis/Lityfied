@@ -38,7 +38,7 @@ media='/universe/house-delivery/house-bumper.mp4'
 content='/universe/lityfied-studio-ident.mp4'
 xml=(root/tag.lstrip('/')).read_text()
 def wait_video(page, suffix=None, seconds=1, require_playing=True):
- deadline=time.monotonic()+7
+ deadline=time.monotonic()+18
  while time.monotonic()<deadline:
   result=page.locator('video').evaluate('(v)=>({src:v.currentSrc,time:v.currentTime,paused:v.paused})')
   if result['time']>seconds and (not require_playing or not result['paused']) and (suffix is None or result['src'].endswith(suffix)):return
@@ -74,11 +74,13 @@ with sync_playwright() as p:
   assert page.evaluate('localStorage.length===0&&sessionStorage.length===0&&document.cookie===""')
   print(('MOBILE' if mobile else 'DESKTOP')+' actual narrated bumper '+json.dumps(state)+' -> owned ident advanced; no external requests or storage',flush=True)
   ctx.close()
- for case in ['skip','tag404','badxml','media404','family','licensed']:
+ for case in ['skip','tag404','badxml','media404','slow-first-party','family','licensed']:
   ctx=browser.new_context(viewport={'width':390,'height':844});page=ctx.new_page();requests=[];outside=[]
   page.on('request',lambda r:requests.append(r.url))
   def fail(r):
    if not r.request.url.startswith(base+'/'):outside.append(r.request.url);r.abort();return
+   if case=='slow-first-party' and r.request.url.endswith(tag):time.sleep(5.0)
+   if case=='slow-first-party' and r.request.url.endswith(media) and requests.count(r.request.url)==1:time.sleep(6.0)
    if case=='tag404' and r.request.url.endswith(tag):r.fulfill(status=404,body='Not found');return
    if case=='badxml' and r.request.url.endswith(tag):r.fulfill(status=200,content_type='application/xml',body=xml.replace(media,'https://ads.example.com/evil.mp4'));return
    if case=='media404' and r.request.url.endswith(media):r.fulfill(status=404,body='Not found');return
@@ -91,7 +93,12 @@ with sync_playwright() as p:
   else:
    page.locator('#house-demo-start').click()
    if case=='skip':page.locator('#house-demo-skip').click()
-   expect(page.locator('#house-demo')).to_have_attribute('data-phase','content',timeout=7000)
+   if case=='slow-first-party':
+    expect(page.locator('#house-demo')).to_have_attribute('data-phase','bumper',timeout=14000)
+    wait_video(page,media,seconds=.1)
+    expect(page.locator('#house-demo')).to_have_attribute('data-phase','content',timeout=24000)
+    expect(page.locator('#house-demo-status')).to_contain_text('House bumper completed.')
+   else:expect(page.locator('#house-demo')).to_have_attribute('data-phase','content',timeout=7000)
    wait_video(page,content,require_playing=False)
    assert not outside,outside
    print(case+' passed: '+page.locator('#house-demo-status').inner_text(),flush=True)

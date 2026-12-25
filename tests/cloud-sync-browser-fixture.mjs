@@ -17,7 +17,7 @@ for(const f of fixtures)await db.query("INSERT INTO lityfied_adult.invites(diges
 let queue=Promise.resolve(),adult,sync;
 function query(role){return (sql,args=[])=>{const p=queue.then(async()=>{await db.exec('SET SESSION AUTHORIZATION '+role);try{return (await db.query(sql,args)).rows;}finally{await db.exec('RESET SESSION AUTHORIZATION; SET SESSION AUTHORIZATION postgres;')}});queue=p.catch(()=>{});return p;};}
 const familyBase='/family/bubbles-pop/';
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
 const headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"};
 const server=https.createServer({key:await fs.readFile(process.env.QA_TLS_KEY),cert:await fs.readFile(process.env.QA_TLS_CERT)},async(req,res)=>{
  try{
@@ -28,7 +28,7 @@ const server=https.createServer({key:await fs.readFile(process.env.QA_TLS_KEY),c
   }
   if(path.startsWith('/adult/account/')||path.startsWith(familyBase)){
    const file=path.endsWith('/')?path+'index.html':path;
-   if(!/^(?:\/adult\/account\/|\/family\/bubbles-pop\/)[a-z.]+$/.test(file)){res.writeHead(404);res.end();return;}
+   if(!/^(?:\/adult\/account\/|\/family\/bubbles-pop\/)[a-z.-]+$/.test(file)){res.writeHead(404);res.end();return;}
    if(path.startsWith(familyBase)&&(req.headers.cookie||'').includes('__Secure-lityfied_adult')){res.writeHead(500);res.end('adult cookie leaked');return;}
    const ext=file.slice(file.lastIndexOf('.'));if(!mime[ext]){res.writeHead(404);res.end();return;}
    res.writeHead(200,{...headers,'Content-Type':mime[ext],...(path.startsWith(familyBase)?{'Content-Security-Policy':headers['Content-Security-Policy'].replace("connect-src 'self'","connect-src 'none'")}:{})});res.end(await fs.readFile(new URL('../public'+file,import.meta.url)));return;

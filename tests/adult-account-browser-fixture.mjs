@@ -10,7 +10,7 @@ const server=https.createServer({key:await fs.readFile(process.env.QA_TLS_KEY),c
  try{
   if(req.url==='/family/qa-fixture'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({adultCookieReceived:(req.headers.cookie||'').includes('__Secure-lityfied_adult')}));return;}
   if(req.url.startsWith('/adult/account/')){
-   const file=req.url.split('/').at(-1)||'index.html',type={'index.html':'text/html','account.js':'text/javascript','account.css':'text/css'}[file];
+   const file=req.url.split('/').at(-1)||'index.html',type={'index.html':'text/html','account.js':'text/javascript','account.css':'text/css','cloud-sync-ui.mjs':'text/javascript','cloud-sync-client.mjs':'text/javascript'}[file];
    if(!type){res.writeHead(404);res.end();return;}
    res.writeHead(200,{'content-type':type,'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});res.end(await fs.readFile(new URL('../public/adult/account/'+file,import.meta.url)));return;
   }
