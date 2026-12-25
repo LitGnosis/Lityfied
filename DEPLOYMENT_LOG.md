@@ -81,3 +81,5 @@ PR #402 merged 87510b29fb889cf80aa3cfe39da2fbb2e0474456; Render dep-dcmntbcipgvc
 - Render dep-dcmrjv4s728c73c7hg5g live 2026-12-25 00:34:53 UTC.
 - Live https://lityfied.com/creator-lab/wan-demo.html and /creator-lab/motion-bridge.html; adult Creator Lab and Cut entry links verified desktop/mobile.
 - Actual free provider generated and downloaded third real clip from the production mobile-browser page. All 404 tests and three CI workflows green; $0, no Stripe or child-route change.
+
+- 2026-12-25 01:39:20 UTC: Story Director PR #411, merge 869fc3ae6c46b3e84e1a53bef57b85a6344400d8, Render dep-dcmsi5ss728c73cav560 live. Verified https://lityfied.com/creator-lab/story-director.html on desktop and mobile, 407 local checks and three green CI workflows. No cost, billing, or child-route changes.
