@@ -33,6 +33,8 @@ test('new adult least-privilege predicate denies DB/schema/table grants and elev
   await db.exec('CREATE ROLE '+role+' LOGIN;'+grants);
   const check=async()=>{await db.exec('SET SESSION AUTHORIZATION '+role);try{return await adultRoleReady(async(sql:string,args:unknown[]=[])=> (await db.query(sql,args)).rows);}finally{await db.exec('RESET SESSION AUTHORIZATION;SET SESSION AUTHORIZATION postgres;');}};
   assert.equal(await check(),true);
+  await db.exec('ALTER TABLE lityfied_adult.accounts DISABLE ROW LEVEL SECURITY');assert.equal(await check(),false);
+  await db.exec('ALTER TABLE lityfied_adult.accounts ENABLE ROW LEVEL SECURITY');assert.equal(await check(),true);
   await db.exec('GRANT SELECT ON lityfied_adult.accounts TO '+role);assert.equal(await check(),false);
   await db.exec('REVOKE SELECT ON lityfied_adult.accounts FROM '+role);assert.equal(await check(),true);
   await db.exec('CREATE SCHEMA lityfied_extra;GRANT USAGE ON SCHEMA lityfied_extra TO '+role);assert.equal(await check(),false);
