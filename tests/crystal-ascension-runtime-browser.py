@@ -76,7 +76,20 @@ with sync_playwright() as p:
   assert count_audio(q)['noise']>1 and count_audio(q)['oscillator']==0
   if os.getenv('ARCADE_RUNTIME_SHOTS'):q.screenshot(path=os.environ['ARCADE_RUNTIME_SHOTS']+('/ascension-combo-mobile.png' if mobile else '/ascension-combo-desktop.png'))
   perf=raf_samples(q)
-  press(q.locator('#pause'));expect(q.locator('#pause')).to_have_text('Continue');hud=q.locator('#hud').inner_text();image=q.locator('#game').evaluate('c=>c.toDataURL()');q.wait_for_timeout(300);assert hud==q.locator('#hud').inner_text() and image==q.locator('#game').evaluate('c=>c.toDataURL()')
+  press(q.locator('#pause'));expect(q.locator('#pause')).to_have_text('Continue')
+  paused_hud=q.locator('#hud').inner_text()
+  # The button changes synchronously; the first paused render is intentionally
+  # scheduled on rAF and draws the overlay over the last interpolated frame.
+  # Wait for actual browser paints, not a guessed sleep before the snapshot.
+  q.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+  canvas=q.locator('#game')
+  assert canvas.evaluate('c=>Array.from(c.getContext("2d").getImageData(265,177,1,1).data)')==[23,12,39,255], 'Pause overlay was not painted'
+  hud=q.locator('#hud').inner_text();image=canvas.evaluate('c=>c.toDataURL()')
+  assert paused_hud==hud, 'Simulation HUD changed while painting the paused overlay'
+  q.wait_for_timeout(300)
+  expect(q.locator('#pause')).to_have_text('Continue')
+  assert hud==q.locator('#hud').inner_text(), 'Paused simulation HUD changed'
+  assert image==canvas.evaluate('c=>c.toDataURL()'), 'Paused canvas changed after the overlay rendered'
   press(q.locator('#sound'));expect(q.locator('#sound')).to_have_text('Sound off');off=count_audio(q)['noise']
   press(q.locator('#pause'));expect(q.locator('#pause')).to_have_text('Pause')
   if mobile:press(q.locator('[data-key="KeyQ"]'))
