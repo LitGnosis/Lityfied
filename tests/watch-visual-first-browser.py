@@ -81,8 +81,12 @@ with sync_playwright() as p:
    if width>500:
     card.locator('.wr-poster-link').focus();expect(card.locator('.wr-cover-title')).to_have_css('opacity','1')
     page.locator('#watch-app-shell .watch-app-search').focus()
-   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('.watch-live-card')).to_have_count(1,timeout=15000)
-   live=page.locator('.watch-live-art').bounding_box();assert abs(live['width']/live['height']-16/9)<.03
+   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('.watch-live-card')).to_have_count(2,timeout=15000)
+   assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews"]
+   assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews"]
+   assert all(p.startswith("/universe/") for p in page.locator(".watch-live-art img").evaluate_all("(imgs)=>imgs.map(i=>i.getAttribute('src'))"))
+   for art in page.locator('.watch-live-art').all():
+    live=art.bounding_box();assert abs(live['width']/live['height']-16/9)<.03
    assert not outside,outside
    if os.getenv('VISUAL_FIRST_SHOTS'):page.screenshot(path=f"{os.getenv('VISUAL_FIRST_SHOTS')}/visual-{route.replace('/','_')}-{width}.png")
    # The artwork itself opens the actual theater; title, source and fallback

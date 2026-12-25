@@ -55,8 +55,11 @@ with sync_playwright() as p:
   expect(q.locator('#watch-app-rails')).to_be_visible()
   assert q.evaluate("[...document.querySelectorAll('video,audio')].every(v=>v.paused)")
   q.locator('#watch-app-live').scroll_into_view_if_needed()
-  expect(q.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
-  expect(q.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC')
+  expect(q.locator('#watch-app-live .watch-live-card')).to_have_count(2,timeout=15000)
+  assert q.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews"]
+  assert q.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews"]
+  assert all(p.startswith("/universe/") for p in q.locator(".watch-live-art img").evaluate_all("(imgs)=>imgs.map(i=>i.getAttribute('src'))"))
+  expect(q.locator('#watch-app-live .watch-live-badge')).to_have_text(['● ON NOW · UTC','● ON NOW · UTC'])
   (q.locator('.watch-app-bottom').get_by_role('link',name='My List') if width<500 else q.locator('.watch-app-header-list')).click()
   expect(q.locator('#watchlist-app')).to_be_visible()
   q.locator('#watch-app-shell .watch-app-search').click()

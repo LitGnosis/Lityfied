@@ -29,8 +29,9 @@ with sync_playwright() as pw:
    else:r.continue_()
   p.route('**/*',route);p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   p.goto(origin+'/watch')
-  p.locator('.watch-live-card').last.wait_for();assert p.locator('.watch-live-card').count()==1
-  assert p.locator('.watch-live-badge').all_inner_texts()==['UTC SCHEDULED']
+  p.locator('.watch-live-card').last.wait_for();assert p.locator('.watch-live-card').count()==2
+  assert p.locator('.watch-live-channel').all_inner_texts()==['Lityfied Space Visuals','Mind & Body Interviews']
+  assert p.locator('.watch-live-badge').all_inner_texts()==['UTC SCHEDULED','UTC SCHEDULED']
   assert p.locator('.watch-live-next').first.inner_text().startswith('Next:')
   assert all(s.startswith('/universe/') for s in p.locator('.watch-live-art img').evaluate_all('(imgs)=>imgs.map(i=>i.getAttribute("src"))'))
   before=p.locator('.watch-live-progress').first.evaluate('(e)=>e.value')
@@ -40,7 +41,7 @@ with sync_playwright() as pw:
   p.wait_for_timeout(1400);assert p.locator('.watch-live-program').first.inner_text()=='Cosmic Cycles: The Moon'
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   cardwidth=p.locator('.watch-live-card').first.bounding_box()['width'];assert abs(cardwidth-(300 if width>600 else width*.68))<2
-  assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space']
+  assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space','/watch/live?channel=interviews']
   p.evaluate('window.scrollTo(0,1500)');p.wait_for_timeout(300);p.evaluate('window.scrollTo(0,0)');p.wait_for_timeout(400)
   # Rapid viewport changes do not evade the minimum refresh interval.
   assert requests.count(origin+'/api/watch/live/guide')==1
