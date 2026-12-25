@@ -42,3 +42,15 @@ test('new adult least-privilege predicate denies DB/schema/table grants and elev
   await db.exec('CREATE ROLE other_group; GRANT other_group TO '+role);assert.equal(await check(),false);
  }finally{await db.close();}
 });
+
+// Runtime startup probe must be opt-in, flag-off, bounded and report only known markers.
+test('Render startup probe is opt-in, fail-open for web availability and cannot run when accounts enabled',async()=>{
+ const {createRequire}=await import('node:module');const {inspectStartup}=createRequire(import.meta.url)('../scripts/passport-provider-startup.cjs');
+ let calls=0;const good=(...args:unknown[])=>{calls++;assert.equal((args[2] as {timeout:number}).timeout,18000);return {status:0,stdout:JSON.stringify({ready:true,stage:'provider_readiness_passed'}),stderr:'never emit provider diagnostics'};};
+ assert.equal(inspectStartup({},good),null);assert.equal(calls,0);
+ const enabled={LITYFIED_PROVIDER_PREFLIGHT_CONFIRMED:'YES'};
+ assert.deepEqual(inspectStartup({...enabled,ENABLE_LITYFIED_ADULT_ACCOUNTS:'true'},good),{ready:false,stage:'refused_active_account_flags'});assert.equal(calls,0);
+ assert.deepEqual(inspectStartup(enabled,good),{ready:true,stage:'provider_readiness_passed'});
+ assert.deepEqual(inspectStartup(enabled,()=>({status:2,stdout:'not JSON secret-like provider text'})),{ready:false,stage:'probe_unavailable'});
+ assert.deepEqual(inspectStartup(enabled,()=>({status:0,stdout:'{"ready":true,"stage":"unknown"}'})),{ready:false,stage:'invalid_probe_response'});
+});

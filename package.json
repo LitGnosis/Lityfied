@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prestart": "node scripts/passport-provider-startup.cjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "prebuild": "node --check public/creator-lab/screenplay.js && node scripts/screenplay-smoke.cjs && node scripts/books-smoke.cjs && node --test tests/direct-storefront-routing.test.mjs tests/lil-lit-studio-boundary.test.cjs && node scripts/digital-editions-smoke.mjs && node scripts/global-alliances-smoke.cjs && node scripts/prepare-local-ml-runtime.cjs && node scripts/install-pose-runtime.mjs && node scripts/build-creative-reel.mjs --check"
