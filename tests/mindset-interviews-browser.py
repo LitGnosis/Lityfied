@@ -38,11 +38,16 @@ try:
   b=p.chromium.launch(**opts)
   for width,height in [(390,844),(1440,900)]:
    page=b.new_page(viewport={'width':width,'height':height},is_mobile=width<500,has_touch=width<500,ignore_https_errors=remote)
-   req=[];responses=[];errors=[]
+   req=[];responses=[];errors=[];blocked=[]
    page.on('request',lambda r:req.append((r.url,r.headers)) if not r.url.startswith(origin) else None)
    page.on('response',lambda r:responses.append((r.url,r.status)) if not r.url.startswith(origin) else None)
    page.on('pageerror',lambda e:errors.append(str(e)))
-   if not remote:page.route('https://*',lambda r:r.abort())
+   if not remote:
+    # Playwright globs with a single star do not match URL path separators.
+    # Match every HTTPS URL prefix so CI never accidentally streams real media.
+    def block_external(route):
+     blocked.append(route.request.url);route.abort()
+    page.route(re.compile(r'^https://'),block_external)
    page.goto(origin+('/watch/mindset' if width<500 else '/universe/mindset.html'))
    expect(page.get_by_role('heading',name='Mindset & Soul',exact=True)).to_be_visible()
    expect(page.locator('button[data-interview]')).to_have_count(4)
@@ -87,6 +92,7 @@ try:
     expect(button).to_be_focused()
    assert not errors,errors
    assert set(u for u,_ in req)=={x[1] for x in sources},req
+   if not remote:assert set(blocked)=={x[1] for x in sources},blocked
    assert page.evaluate('localStorage.length===0&&sessionStorage.length===0&&document.cookie===""')
    if not remote:
     # Real user-initiated external link navigation, intercepted with a private
