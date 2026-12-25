@@ -39,7 +39,14 @@ with sync_playwright() as p:
     expect(page.locator('.watch-app-bottom').get_by_role('link',name='My List')).to_be_visible();page.get_by_role('button',name='Expand navigation').tap()
    assert page.locator('#watch-app-rail').get_by_role('link',name='Codex').get_attribute('href')=='/codex'
    assert page.locator('#watch-app-rail').get_by_role('link',name='Privacy & terms').get_attribute('href')=='/policies'
-   if width<500:page.get_by_role('button',name='Collapse navigation').tap()
+   if width<500:
+    page.get_by_role('button',name='Collapse navigation').tap()
+    bottom=page.locator('.watch-app-bottom')
+    page.wait_for_function("()=>{const e=document.querySelector('.watch-app-bottom a[aria-label=Browse]');const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}")
+    bottom.get_by_role('link',name='Browse').tap()
+    assert page.evaluate("document.activeElement.id")=='watch-app-rails'
+    bottom.get_by_role('link',name='Home').tap()
+    assert page.evaluate("document.activeElement.id")=='watch-app-hero'
    assert page.get_by_role('heading',name='Continue Watching').count()==0
    cards=page.locator('.wr-card');expect(cards).to_have_count(3)
    card=cards.first;card.scroll_into_view_if_needed()
