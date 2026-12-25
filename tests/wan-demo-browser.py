@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as t,sync_playwright() as p:
    elif req.url==video:r.fulfill(status=200,headers={**headers,'Content-Type':'video/mp4'},body=source)
    else:raise AssertionError(req.url)
   q.route(host+'/**',respond)
-  q.goto(origin+'/creator-lab/wan-demo.html');q.locator('#wan-image').set_input_files(str(root/'universe/studio-front/stream-after-dark-friday.webp'))
+  q.goto(origin+'/creator-lab/wan-demo.html');expect(q.locator('#wan-image')).to_be_enabled();q.locator('#wan-image').set_input_files(str(root/'universe/studio-front/stream-after-dark-friday.webp'))
   expect(q.locator('#wan-image-info')).to_contain_text('local preview');q.locator('#wan-prompt').fill('Fictional character turns her head')
   q.locator('#wan-generate').click();assert not calls and not outside
   q.locator('#wan-consent').check();q.locator('#wan-generate').click();expect(q.locator('#result')).to_be_visible(timeout=15000);expect(q.locator('#wan-details')).to_contain_text('320 × 180')

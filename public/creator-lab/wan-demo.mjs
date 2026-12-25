@@ -33,3 +33,5 @@ $('wan-video').addEventListener('error',()=>{revokeVideo();status('Provider MP4 
 $('wan-stop').addEventListener('click',()=>controller?.abort('user'));
 $('wan-clear').addEventListener('click',()=>{selection++;ref=null;revokePreview();revokeVideo();$('wan-form').reset();enable();status('Local workspace cleared.');});
 window.addEventListener('pagehide',()=>{controller?.abort('pagehide');revokePreview();revokeVideo();});
+
+enable();

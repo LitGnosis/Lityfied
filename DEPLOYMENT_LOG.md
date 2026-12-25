@@ -75,3 +75,9 @@ PR #402 merged 87510b29fb889cf80aa3cfe39da2fbb2e0474456; Render dep-dcmntbcipgvc
 - Render: dep-dcmqpi7b9u1s73ea4r5g live 2026-12-24 23:38:32 UTC.
 - Live: https://lityfied.com and https://lityfied.com/watch; four actual desktop/mobile layout checks and three video/soundtrack checks passed, with honest UTC fallback during occasional slow response.
 - Final CI checks 51686869931, 51686869903, 51686869870 all succeeded. 398/398 tests. $0 new spend, no Stripe or family changes.
+
+### Lityfied Motion — verified live Dec 24 Central
+- PR https://github.com/LitGnosis/Lityfied/pull/409; merge 085083a5dd257c7e7e1f57976b4bad0824613604.
+- Render dep-dcmrjv4s728c73c7hg5g live 2026-12-25 00:34:53 UTC.
+- Live https://lityfied.com/creator-lab/wan-demo.html and /creator-lab/motion-bridge.html; adult Creator Lab and Cut entry links verified desktop/mobile.
+- Actual free provider generated and downloaded third real clip from the production mobile-browser page. All 404 tests and three CI workflows green; $0, no Stripe or child-route change.
