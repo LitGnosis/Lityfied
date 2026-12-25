@@ -8,7 +8,7 @@ function update(){
  const fields=JSON.parse(brief.dataset.fields);
  const body=[subject,'',...(region.value==='all'?[]:[selected(region),'']),...fields.map(f=>f+': '),'','https://litgnosis.com','https://lityfied.com'].join('\n');
  brief.value=body;
- mail.href='mailto:LitGnosisLLC@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+ mail.href='mailto:contact@lityfied.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
  status.textContent='';
 }
 region.addEventListener('change',update);track.addEventListener('change',update);

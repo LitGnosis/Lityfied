@@ -43,7 +43,7 @@ with sync_playwright() as p:
   q.get_by_role('button',name='Prepare brief').click()
   expect(q.locator('#prepared')).to_be_visible()
   assert 'Fog Drift: Sector 9' in q.locator('#preview').inner_text()
-  assert q.locator('#email').get_attribute('href').startswith('mailto:hello@litgnosis.com')
+  assert q.locator('#email').get_attribute('href').startswith('mailto:contact@lityfied.com')
   assert q.evaluate('localStorage.length===0 && sessionStorage.length===0')
   # The new verified Watch title has its own buyer path, not a generic mailto.
   q.goto(base+'/gaming');signal=q.locator('.game-feature-card a[href="/developers?title=signal-runner#brief"]')
@@ -60,7 +60,7 @@ with sync_playwright() as p:
   with q.expect_download() as downloaded:
    button=q.locator('#download');(button.tap if mobile else button.click)()
   assert Path(downloaded.value.path()).read_text().rstrip()==brief.rstrip()
-  draft=q.locator('#email').get_attribute('href');assert 'Signal Runner' in unquote(draft) and 'hello@litgnosis.com' in draft
+  draft=q.locator('#email').get_attribute('href');assert 'Signal Runner' in unquote(draft) and 'contact@lityfied.com' in draft
   q.locator('input[name=organization]').fill('Edited synthetic buyer QA');expect(q.locator('#prepared')).to_be_hidden();assert q.locator('#email').get_attribute('href') is None
   assert q.evaluate('localStorage.length===0 && sessionStorage.length===0 && document.cookie===""')
   press_kit=c.request.get(base+'/universe/assets/gameplay/arcade-press-kit.txt');assert press_kit.ok and all('/developers?title='+slug+'#brief' in press_kit.text() for slug in routes)

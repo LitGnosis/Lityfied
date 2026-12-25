@@ -13,7 +13,7 @@ const clean = value => value.trim().normalize('NFC');
 const noControls = value => !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(value);
 const validHandle = value => /^@?[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}_.-]{0,78}$/u.test(value) && !value.includes('..') && noControls(value);
 const validRegion = value => /^[\p{L}\p{M}][\p{L}\p{M}\p{N} ,().'’/\-]{0,79}$/u.test(value) && noControls(value);
-const CONTACT = 'litgnosisllc@gmail.com';
+const CONTACT = 'contact@lityfied.com';
 const SUBJECT = 'Creator affiliate interest — Lityfied Studio';
 const focusNote = (input, copy) => {
   $('affiliate-status').textContent=copy;

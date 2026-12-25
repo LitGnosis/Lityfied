@@ -62,7 +62,7 @@ with sync_playwright() as p:
   with page.expect_download() as result:page.locator('#download').click()
   actual=json.loads(Path(result.value.path()).read_text());assert actual['status']=='local-review-not-submitted';assert actual['title']=='Review test';assert len(actual['package']['sha256'])==64
   page.evaluate("""()=>{const original=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.href.startsWith('mailto:')){window.testDraft=this.href;return;}return original.call(this)}}""")
-  page.locator('#draft').click();assert page.evaluate('window.testDraft').startswith('mailto:hello@litgnosis.com?subject=')
+  page.locator('#draft').click();assert page.evaluate('window.testDraft').startswith('mailto:contact@lityfied.com?subject=')
   expect(page.locator('#brief-status')).to_contain_text('No submission was sent')
   page.locator('#reset').click();expect(page.locator('#download')).to_be_disabled();expect(page.locator('#zip')).to_be_focused();expect(page.locator('#status')).to_have_text('No file selected.')
   # Deliberately inject adult lobby controls into a family URL; the module

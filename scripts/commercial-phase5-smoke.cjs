@@ -23,10 +23,10 @@ for (const key of ['skit','anime','brand','music','book','training','explainer',
   assert.ok(html.includes('data-brief-service="'+key+'"'),key);
 }
 assert.equal([...section('inquiry-paths').matchAll(/data-brief-intent=/g)].length,5);
-for (const match of html.matchAll(/href="(mailto:hello@litgnosis\.com[^"]+)"/g)) {
+for (const match of html.matchAll(/href="(mailto:contact@lityfied\.com[^"]+)"/g)) {
   const url = new URL(match[1].replaceAll('&amp;','&'));
-  assert.equal(url.pathname,'hello@litgnosis.com');
-  assert.equal(url.searchParams.get('cc'),'litgnosisllc@gmail.com');
+  assert.equal(url.pathname,'contact@lityfied.com');
+  assert.equal(url.searchParams.get('cc'),null);assert.equal(url.searchParams.get('bcc'),null);
 }
 assert.match(html,/Nothing is sent from this page/);
 assert.match(html,/No charge or reservation is made here/);

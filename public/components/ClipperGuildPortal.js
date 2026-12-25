@@ -59,7 +59,7 @@ form.addEventListener('submit', event => {
     'Please let me know what sample and asset permissions are needed. Thank you.'
   ].join('\n');
   draft.value = message;
-  mail.href = 'mailto:litgnosisllc@gmail.com?subject=Clipper%20Guild%20interest&body=' + encodeURIComponent(message);
+  mail.href = 'mailto:contact@lityfied.com?subject=Clipper%20Guild%20interest&body=' + encodeURIComponent(message);
   output.hidden = false;
   status.textContent = 'Draft ready. Nothing has been sent.';
   draft.focus();

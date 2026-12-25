@@ -44,7 +44,7 @@ form.addEventListener('submit', event => {
   });
   brief = ['Lityfied Studio | Technical evaluation request', '', ...lines, '', 'Adult business evaluation only. No rights transfer, commercial agreement or platform approval is implied.'].join('\n');
   preview.textContent = brief;
-  email.href = 'mailto:hello@litgnosis.com?cc=litgnosisllc%40gmail.com&subject=' + encodeURIComponent('Technical evaluation request') + '&body=' + encodeURIComponent(brief);
+  email.href = 'mailto:contact@lityfied.com?subject=' + encodeURIComponent('Technical evaluation request') + '&body=' + encodeURIComponent(brief);
   output.hidden = false;
   status.textContent = 'Brief prepared locally. Review it before you send.';
 });

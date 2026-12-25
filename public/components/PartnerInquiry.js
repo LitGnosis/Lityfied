@@ -35,7 +35,7 @@ if (form) {
       'Please let me know whether this collaboration is a fit.'
     ].join('\n');
     draft.value = body;
-    mail.href = 'mailto:hello@litgnosis.com?cc=litgnosisllc%40gmail.com&subject=' +
+    mail.href = 'mailto:contact@lityfied.com?subject=' +
       encodeURIComponent('Lityfied Studio partnership | ' + type) +
       '&body=' + encodeURIComponent(body);
     result.hidden = false;

@@ -130,11 +130,11 @@
       'Please do not add payment information, confidential files, full media masters, or children’s information to the initial inquiry.',
       '',
       'Public review: https://lityfied.com/rights',
-      'Contact: hello@litgnosis.com (CC: litgnosisllc@gmail.com)'
+      'Contact: contact@lityfied.com'
     ].join('\n');
     preview.value=activeBrief;
     const subject=encodeURIComponent('Lityfied title review | '+chosen.size+' propert'+(chosen.size===1?'y':'ies'));
-    email.setAttribute('href','mailto:hello@litgnosis.com?cc=litgnosisllc%40gmail.com&subject='+subject+'&body='+encodeURIComponent(activeBrief));
+    email.setAttribute('href','mailto:contact@lityfied.com?subject='+subject+'&body='+encodeURIComponent(activeBrief));
     result.hidden=false;
     feedback('Review brief is ready. Download, copy or open the email draft yourself. Nothing has been sent.');
     preview.focus();

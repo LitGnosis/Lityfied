@@ -59,7 +59,7 @@ try:
    page.locator('#partner-result').wait_for(state='visible')
    draft=page.locator('#partner-draft').input_value()
    assert 'Synthetic evaluation QA only' in draft and 'scoped pilot' in draft
-   assert page.locator('#partner-mail').get_attribute('href').startswith('mailto:hello@litgnosis.com')
+   assert page.locator('#partner-mail').get_attribute('href').startswith('mailto:contact@lityfied.com')
    assert not post_requests,post_requests
    assert not errors,errors
    print('PASS',('mobile' if mobile else 'desktop'),'enterprise → corporate → evaluation → Watch → reviewed email draft only; no POST')

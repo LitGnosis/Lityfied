@@ -52,7 +52,7 @@ with sync_playwright() as p:
   assert "Original setting" in obj["fields"]["audience"] and obj["fields"]["region"]=="Requested versions: EN, ES"
   assert obj["fields"]["service"]=="$797 Anime / 3D Commercial"
   assert set(obj["fields"])==set("intent service industry project audience format targetDate budget region materials".split())
-  assert "mailto:hello@litgnosis.com?" in (loc("#brief-open-email").get_attribute("href") or "")
+  assert "mailto:contact@lityfied.com?" in (loc("#brief-open-email").get_attribute("href") or "")
   assert len(requests)==before,requests[before:]
   assert page.evaluate("localStorage.length===0 && sessionStorage.length===0")
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")

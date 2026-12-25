@@ -170,3 +170,4 @@ jobs:
           HOUSE_DELIVERY_BASE=http://127.0.0.1:4261 CHROMIUM_BIN="$CHROMIUM_BIN" python tests/house-delivery-next-browser.py
           node --test tests/adult-inquiry-csp.test.cjs
           LITYFIED_SECURITY_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/adult-inquiry-csp-browser.py
+          LITYFIED_CONTACT_BASE=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-business-contact-browser.py

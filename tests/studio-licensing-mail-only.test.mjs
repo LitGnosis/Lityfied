@@ -16,7 +16,7 @@ test('reviewed portal is discoverable through both existing public entry points'
 
 test('email-only discussion never renders input, executable JavaScript, or an API', () => {
   assert.match(portal, /Online intake is off/);
-  assert.match(portal, /mailto:hello@litgnosis\.com\?subject=Lityfied%20Studio%20%26%20Licensing%20Inquiry&amp;cc=litgnosisllc%40gmail\.com"/);
+  assert.match(portal, /mailto:contact@lityfied\.com\?subject=Lityfied%20Studio%20%26%20Licensing%20Inquiry"/);
   assert.doesNotMatch(portal, /<(form|input|script|textarea|iframe|select|button)\b|\/api\/|mailto:[^"]*body=/i);
   assert.match(source('next.config.ts'), /form-action 'none'/);
   assert.equal(existsSync(new URL('../app/api/studio-licensing/route.ts', import.meta.url)), false);
