@@ -21,7 +21,7 @@ with sync_playwright() as p:
   assert q.locator('.wah-brand-slide a[data-watch-app-play]').count()==0
   card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
   expect(q.locator('.wr-destination-card')).to_have_count(1)
-  expect(q.get_by_role('link',name='Play now')).to_have_attribute('href','/arcade')
+  expect(q.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
   expect(q.locator('#space-visuals .wr-row-title')).to_have_text('Space Visuals')
   expect(q.locator('#space-visuals .wr-row-subtitle')).to_contain_text('NASA · 1080p')
   assert q.locator('.wah-brand-slide').count()==1

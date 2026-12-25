@@ -34,7 +34,7 @@ with sync_playwright() as p:
    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) or r.request.url.startswith('blob:') else (outside.append(r.request.url),r.abort()))
    page.goto(origin+route,wait_until='domcontentloaded');expect(page.locator('body')).to_have_class(re.compile('watch-app-ready'))
    assert abs(page.locator('.watch-app-top').bounding_box()['height']-56)<2
-   assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 12, 25)'
+   assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(7, 9, 15)'
    if width<500:
     expect(page.locator('.watch-app-bottom').get_by_role('link',name='My List')).to_be_visible();page.get_by_role('button',name='Expand navigation').tap()
    assert page.locator('#watch-app-rail').get_by_role('link',name='Codex').get_attribute('href')=='/codex'
@@ -58,8 +58,12 @@ with sync_playwright() as p:
    assert card.locator('.wr-cover-title').evaluate("e=>getComputedStyle(e).opacity")=='0'
    assert page.locator('.wr-empty').count()==0
    assert page.locator('.wr-destination-image').count()==1
-   expect(page.get_by_role('link',name='Play now')).to_have_attribute('href','/arcade')
+   expect(page.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
    assert page.locator('.wr-arcade-art img').count()==3
+   expect(page.get_by_role('link',name='Explore Universe Arcade')).to_have_attribute('href','/arcade')
+   expect(page.locator('.wr-game-card')).to_have_count(5)
+   expect(page.get_by_role('link',name='Play Fog Drift: Sector 9')).to_have_attribute('href','/arcade/play/fog-drift')
+   expect(page.get_by_role('link',name='Play Signal Runner')).to_have_attribute('href','/universe/signal-runner.html')
    assert page.locator('.wr-arcade-promo').bounding_box()['y']<page.locator('#space-visuals').bounding_box()['y']
    assert page.locator('.wr-business').count()==0
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')

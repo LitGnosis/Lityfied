@@ -71,14 +71,25 @@ export function mountWatchRails(root){
   // Build real destination tiles; no additional titles or channels are implied.
   const arcade=el(doc,'section','wr-arcade-promo');arcade.setAttribute('aria-label','Universe Arcade');
   const gameCopy=el(doc,'div','wr-arcade-copy');
-  gameCopy.append(el(doc,'h3','', 'Universe Arcade'),el(doc,'p','','Original browser games.'),link(doc,'/arcade','Play now','wr-arcade-play'));
-  const collage=el(doc,'div','wr-arcade-art');collage.setAttribute('aria-hidden','true');
+  gameCopy.append(el(doc,'h3','', 'Introducing Lityfied Arcade'),el(doc,'p','','Instant-play racers, arenas and brain games.'),link(doc,'/arcade','Explore Games','wr-arcade-play'));
+  const collage=link(doc,'/arcade','','wr-arcade-art');collage.setAttribute('aria-label','Explore Universe Arcade');
   for(const [name,src] of [
-    ['Boundary Blitz','boundary-blitz-original.webp'],
+    ['Tower of Illusions','tower-of-illusions-capture.webp'],
     ['Fog Drift','fog-drift-capture.webp'],
     ['Sovereign Aura','sovereign-aura-capture.webp']
   ]){const art=el(doc,'img','wr-arcade-tile');art.src='/universe/assets/arcade-key-art/'+src;art.alt='';art.loading='lazy';art.decoding='async';art.setAttribute('title',name);collage.append(art);}
   arcade.append(gameCopy,collage);
+  const games=el(doc,'section','wr-games');games.setAttribute('aria-labelledby','watch-games-title');
+  const gamesHead=el(doc,'div','wr-games-heading'),gamesTitle=el(doc,'h3','wr-row-title','Play Games');gamesTitle.id='watch-games-title';gamesHead.append(gamesTitle,link(doc,'/arcade','Browse all ›','wr-games-all'));
+  const gameRail=el(doc,'ul','wr-games-rail');gameRail.setAttribute('aria-label','Instant-play games');
+  for(const [title,slug,art] of [
+   ['Fog Drift: Sector 9','/arcade/play/fog-drift','fog-drift-capture.webp'],
+   ['Sovereign Aura','/arcade/play/sovereign-aura','sovereign-aura-capture.webp'],
+   ['Tower of Illusions','/arcade/play/tower-of-illusions','tower-of-illusions-capture.webp'],
+   ['Boundary Blitz: Tactical Duel','/arcade/play/boundary-blitz','boundary-blitz-capture.webp'],
+   ['Signal Runner','/universe/signal-runner.html','signal-runner-capture.webp']
+  ]){const li=el(doc,'li','wr-game-card'),a=link(doc,slug,'','wr-game-link'),image=el(doc,'img','wr-game-image');a.setAttribute('aria-label','Play '+title);image.src='/universe/assets/arcade-key-art/'+art;image.alt='';image.loading='lazy';image.decoding='async';a.append(image,el(doc,'span','wr-game-title',title));li.append(a);gameRail.append(li);}
+  games.append(gamesHead,gameRail);
   const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Listen'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
@@ -96,7 +107,7 @@ export function mountWatchRails(root){
    const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
    for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
   }
-  root.append(arcade,selected.section,live,discover,explore,family,footer);
+  root.append(arcade,selected.section,live,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

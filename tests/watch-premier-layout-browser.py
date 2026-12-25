@@ -51,7 +51,7 @@ with sync_playwright() as p:
    assert page.locator('#space-visuals').bounding_box()['y']<page.locator('.wr-destinations').bounding_box()['y']
    expect(page.locator('#watch-app-rail a[href="/commercial-studio.html"]')).to_have_attribute('href','/commercial-studio.html')
    expect(page.locator('#watch-app-rail a[href="/partners"]')).to_have_attribute('href','/partners')
-   expect(page.locator('.wr-destination-card')).to_have_count(1);expect(page.get_by_role('link',name='Play now')).to_have_attribute('href','/arcade')
+   expect(page.locator('.wr-destination-card')).to_have_count(1);expect(page.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
    page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
    expect(page.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC' if route=='/' else 'UTC SCHEDULED')
    click(page.locator('#watch-app-shell .watch-app-search'));page.fill('#watch-app-query','Moon')
