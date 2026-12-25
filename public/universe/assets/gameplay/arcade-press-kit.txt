@@ -1,21 +1,25 @@
 LITYFIED STUDIO | UNIVERSE ARCADE
 Developer / publisher contact: Lit Gnosis LLC / Joey Sosa (@JoeyGotMeLit)
 Official site: https://lityfied.com
-Portfolio: https://lityfied.com/universe/arcade-partners.html
+Portfolio: https://lityfied.com/gaming
+Archive-oriented partner kit: https://lityfied.com/universe/arcade-partners.html
+Title-specific technical brief: https://lityfied.com/developers#brief
 Business inquiries: hello@litgnosis.com
 
 CRYSTAL AWAKENING
 Genre: Solo crystal matching puzzle
 Public build: https://lityfied.com/games/crystal-awakening/index.html
 Gameplay capture: https://lityfied.com/universe/assets/gameplay/crystal-awakening.webp
-Features: 30 gates; Challenge, Relaxed and Daily modes; touch, keyboard and pointer. Local Challenge progress.
+Features: 30 gates; Challenge, Relaxed and Daily modes; touch, keyboard and pointer. Exact local mode saves, daily streak, actual cascade/radiance feedback and independent noise-only effects.
+Technical brief: https://lityfied.com/developers?title=crystal-awakening#brief
 Status: Playable public build; partner evaluation required.
 
 ILLUSION BREAKER: ASCENSION
 Genre: Solo action platformer
 Public beta: https://lityfied.com/lityfied-gaming-arcade/illusion-breaker-ascension.html
 Gameplay capture: https://lityfied.com/universe/assets/gameplay/illusion-breaker-ascension.webp
-Features: Cipher-9 in City of Mirrors; story progression, optional trials, hidden pathways and boss encounters; keyboard and touch controls. Local checkpoints.
+Features: Cipher-9 in City of Mirrors; story progression, optional trials, hidden pathways and boss encounters; keyboard and touch controls. Local room checkpoints; fixed-step action simulation, true combo/damage feedback and optional noise-only effects.
+Technical brief: https://lityfied.com/developers?title=illusion-breaker-ascension#brief
 Status: Playable beta; not a finished commercial certification.
 
 SHADOW RUNNER
@@ -23,6 +27,7 @@ Genre: Solo browser runner
 Public build: https://lityfied.com/universe/shadow-runner.html
 Gameplay capture: https://lityfied.com/universe/assets/gameplay/shadow-runner.webp
 Features: Six worlds, lane movement, jump, slide, shield, optional 3D view and local daily challenge. Keyboard and touch controls.
+Technical brief: https://lityfied.com/developers?title=shadow-runner#brief
 Status: Playable public build; partner evaluation required.
 
 LANTERN SIGNAL
@@ -32,6 +37,7 @@ Spanish: https://lityfied.com/universe/lantern-signal-es.html
 Brazilian Portuguese: https://lityfied.com/universe/lantern-signal-pt-br.html
 Gameplay capture: https://lityfied.com/universe/assets/gameplay/lantern-signal.webp
 Features: Three main puzzles and a bonus; touch, keyboard and pointer with reversible rotation.
+Technical brief: https://lityfied.com/developers?title=lantern-signal#brief
 Status: Playable public build; no game history stored, partner evaluation required.
 
 SEVEN GATES: REBORN
@@ -39,9 +45,52 @@ Genre: Solo action platformer
 Public build: https://lityfied.com/games/seven-gates-reborn/index.html
 Gameplay capture: https://lityfied.com/universe/assets/gameplay/seven-gates-reborn.webp
 Features: Seven distinct objectives, relics, routes, enemies and a multi-phase final encounter. Keyboard and touch; local unlocked gates, shards and upgrades.
+Technical brief: https://lityfied.com/developers?title=seven-gates-reborn#brief
 Status: Playable public build; partner evaluation required.
 
+CURRENT FEATURED EVALUATION DEMOS
+
+FOG DRIFT: SECTOR 9
+Genre: Solo racer (local WebGL2 or compatible Canvas2D)
+Public build: https://lityfied.com/arcade/play/fog-drift
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/portfolio-fog-drift.webp
+Features: Three genuine circuits with adjustable difficulty, checkpoint rewards, drift/boost, actual per-circuit records and optional browser-local persistence/reset. Keyboard and touch.
+Technical brief: https://lityfied.com/developers?title=fog-drift#brief
+Status: Playable public build; full Normal circuit cleared in a local browser QA run; commercial archive and target-platform evaluation separate.
+
+SOVEREIGN AURA
+Genre: Solo arena (local WebGL2 or compatible Canvas2D)
+Public build: https://lityfied.com/arcade/play/sovereign-aura
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/portfolio-sovereign-aura.webp
+Features: 60-second solo matches versus computer-controlled rivals, dodge, spark collection; keyboard and touch.
+Technical brief: https://lityfied.com/developers?title=sovereign-aura#brief
+Status: Playable public solo build. Separate short-lived private invitation rooms are service-dependent; no public matchmaking, permanent account, global leaderboard, or guaranteed network transport promised.
+
+TOWER OF ILLUSIONS
+Genre: Solo 2D platformer
+Public build: https://lityfied.com/arcade/play/tower-of-illusions
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/portfolio-tower-of-illusions.webp
+Features: Original platforms, jumps, hidden paths and Illumination Pulse; keyboard and touch.
+Technical brief: https://lityfied.com/developers?title=tower-of-illusions#brief
+Status: Playable public build; partner evaluation required.
+
+BOUNDARY BLITZ: TACTICAL DUEL
+Genre: Solo strategy and reaction game
+Public build: https://lityfied.com/arcade/play/boundary-blitz
+Gameplay capture: https://lityfied.com/universe/assets/gameplay/portfolio-boundary-blitz.webp
+Features: Fictional pressure tactics, response cards, adjustable difficulty and score; keyboard and touch. Not diagnosis or treatment.
+Technical brief: https://lityfied.com/developers?title=boundary-blitz#brief
+Status: Playable public build; partner evaluation required.
+
+SIGNAL RUNNER
+Genre: Solo three-lane relay
+Public build: https://lityfied.com/universe/signal-runner.html
+Gameplay capture: https://lityfied.com/universe/assets/arcade-key-art/signal-runner-capture.webp
+Features: Five relay sectors, Timed / Untimed play, keyboard and touch lane controls, browser-local adult objectives.
+Technical brief: https://lityfied.com/developers?title=signal-runner#brief
+Status: Public demo verified in desktop and touch browser runs, including a completed six-relay sector. Private archive evaluation and commercial clearance separate.
+
 PARTNER INQUIRY OPTIONS
-Browser portal distribution; adult branded/white-label editions; adult-sponsored campaigns; institutional game licensing. Provide platform, market, duration, SDK or access requirements, scope and proposed fee. These are potential agreements, not active licensing deals.
+Browser portal distribution; adult branded/white-label editions; adult-sponsored campaigns; institutional game licensing. Prepare a title-specific locally generated brief, then review/download it or open an email draft yourself. Discuss paid nonexclusive licensing, a negotiated minimum guarantee, or funded co-development; no advance, contract or fee is promised. Provide platform, market, duration, SDK or access requirements, scope and proposed fee. These are potential agreements, not active licensing deals.
 
 Licensing inquiries: propose territory, platforms, technical requirements, term, audience and a fee or minimum guarantee. Nonexclusive distribution discussions are welcome; no license or clearance is granted by this kit. Do not assume SDK integration, platform certification, audience statistics, game localization, commercial advertising rights or monetization capabilities. Family content is a separate catalog and is not included in this commercial inquiry kit.
