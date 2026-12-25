@@ -36,7 +36,11 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
  const drawer=el('dialog','watch-app-drawer');drawer.id='watch-app-drawer';drawer.setAttribute('aria-labelledby','watch-app-drawer-title');const drawerHead=el('div','watch-app-drawer-head'),drawerTitle=el('h2','','Watch');drawerTitle.id='watch-app-drawer-title';const drawerClose=btn('Close','close');drawerClose.classList.add('watch-app-close');drawerHead.append(drawerTitle,drawerClose);const content=el('div','watch-app-drawer-content');drawer.append(drawerHead,content);
  let trigger=null,mode='',previous='home',afterClose=null;
  function setDrawerOpen(open){for(const button of [search,ask,me,...tabNodes.filter(n=>n.key==='me').map(n=>n.node)]){button.setAttribute('aria-expanded',String(open&&(button===trigger)));button.setAttribute('aria-controls',drawer.id);}}
- function finishClose(){setDrawerOpen(false);if(mode==='me')activeTab(previous);mode='';const old=trigger;trigger=null;const next=afterClose;afterClose=null;if(next)next();else old?.focus();}
+ function finishClose(){setDrawerOpen(false);if(mode==='me'&&tabNodes.some(n=>n.key==='me'&&n.node.hasAttribute('aria-current')))activeTab(previous);mode='';const old=trigger;trigger=null;const next=afterClose;afterClose=null;if(next){next();return;}
+  // Native dialog.close() already restores the opener synchronously. Its close
+  // event arrives later; never steal focus from a newer key/touch navigation.
+  const focused=document.activeElement;if(old&&(focused===document.body||focused===old||drawer.contains(focused)))old.focus();
+ }
  function closeDrawer(next=null){if(drawer.open){afterClose=typeof next==='function'?next:null;drawer.close();}else if(typeof next==='function')next();}
  drawerClose.addEventListener('click',closeDrawer);drawer.addEventListener('close',finishClose);drawer.addEventListener('click',event=>{if(event.target===drawer)closeDrawer();});
  function drawerLink(title,key,ico){return sectionLink(title,key,ico,()=>{closeDrawer(()=>{focusTarget(key);activeTab(key==='watchlist'?'watchlist':key==='playback'?'me':'browse');});return false;});}
