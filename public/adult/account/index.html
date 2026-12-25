@@ -9,4 +9,26 @@
 <section><h4>Arcade Passport</h4><p>Manually record your private, self-reported shard count. This is not ranked XP, a reward, or an automatic game import.</p><form id="sync-shard-form"><label>Game<select id="sync-game"><option value="discernment-arcade">Discernment Arcade</option><option value="illusion-breaker-arena">Illusion Breaker Arena</option></select></label><label>Shard count<input id="sync-shards" type="number" min="0" max="1000000000" step="1" required></label><button>Save shard count</button></form><ul id="sync-shard-list" class="sync-list"></ul></section>
 <section><h4>30-day reflection</h4><p>Completion flags only. Keep all journal notes on your own device.</p><div id="sync-days" class="sync-days" role="group" aria-label="Reflection completion days"></div><p id="sync-day-count"></p></section>
 <section><h4>Erase private sync data</h4><p>Turn off sync and delete saved cloud watchlist, viewing progress, reminders, shards and reflection flags. This does not delete your account or device-local data.</p><label class="check"><input id="sync-erase-confirm" type="checkbox"> I understand this deletes my cloud sync data.</label><button id="sync-erase" type="button" disabled>Turn off and erase</button></section>
-</div><button id="sync-close" type="button">Close private sync</button></div></section><section id="deals" hidden><h3>Assigned projects</h3><div id="deal-list"></div><p>Project stages are operational records only. No signature, contract acceptance, payment, licensing transfer, or file delivery occurs here.</p></section></section><p id="message" role="status" aria-live="polite"></p><footer><a href="/legal/privacy">Privacy</a> · <a href="/partners">Partnership inquiries</a></footer></main></body></html>
+</div><button id="sync-close" type="button">Close private sync</button></div></section>
+<section id="studio-metadata" aria-labelledby="studio-metadata-heading" hidden>
+<h3 id="studio-metadata-heading">Private Studio planning drafts</h3>
+<p>Optional account-only planning metadata: a short title, format and concept. This does not save Animation Studio files, media, artwork, narration, captions or editing projects. No uploads, video hosting, creator channels, review submissions, public publishing or payments are offered here.</p>
+<p><a href="/watch/studio/create">Open the device-local Animation Studio</a></p>
+<button type="button" id="studio-metadata-open">Check private draft availability</button>
+<div id="studio-metadata-body" hidden>
+<p id="studio-metadata-status" role="status" aria-live="polite"></p>
+<div id="studio-metadata-consent" hidden><label class="check"><input id="studio-metadata-opt-in" type="checkbox"> I choose to save private adult planning metadata to this account. I will not enter personal information, contact details, passwords, sensitive or confidential records, private source URLs, or information about children.</label><button id="studio-metadata-enable" type="button" disabled>Enable private drafts</button></div>
+<div id="studio-metadata-tools" hidden>
+<div class="row"><h4>My saved drafts</h4><button type="button" id="studio-metadata-refresh">Refresh saved drafts</button><button type="button" id="studio-metadata-new">New draft</button></div>
+<ul id="studio-metadata-list" class="sync-list" aria-label="My private planning drafts"></ul>
+<form id="studio-metadata-form" autocomplete="off" hidden><h4 id="studio-metadata-edit-heading">New private draft</h4>
+<label>Title <input id="studio-metadata-title" maxlength="120" required></label>
+<label>Format <select id="studio-metadata-format"><option value="animation">Animation</option><option value="film">Film</option><option value="audio">Audio</option><option value="game">Game</option><option value="written">Written</option><option value="other">Other</option></select></label>
+<label>Brief concept <textarea id="studio-metadata-concept" maxlength="2000" rows="5" required></textarea></label>
+<p>Use only non-sensitive adult planning text. Do not enter private identities, URLs or child information. Up to 30 drafts per account.</p>
+<button type="submit" id="studio-metadata-save">Save private draft</button><button type="button" id="studio-metadata-cancel">Cancel edit</button></form>
+<section><h4>Turn off and erase all private Studio metadata</h4><p>This erases your hosted Studio drafts and any related private review snapshots. It does not delete your adult account, other private data, or local files.</p>
+<label class="check"><input id="studio-metadata-erase-confirm" type="checkbox"> I understand all of my stored Studio planning drafts will be erased.</label>
+<button id="studio-metadata-erase" type="button" disabled>Turn off and erase Studio drafts</button></section>
+</div><button id="studio-metadata-retry" type="button" hidden>Retry availability check</button><button id="studio-metadata-close" type="button">Close private drafts</button></div>
+</section><section id="deals" hidden><h3>Assigned projects</h3><div id="deal-list"></div><p>Project stages are operational records only. No signature, contract acceptance, payment, licensing transfer, or file delivery occurs here.</p></section></section><p id="message" role="status" aria-live="polite"></p><footer><a href="/legal/privacy">Privacy</a> · <a href="/partners">Partnership inquiries</a></footer></main></body></html>

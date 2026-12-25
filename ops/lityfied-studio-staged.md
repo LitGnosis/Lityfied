@@ -1,3 +1,5 @@
+> New draft-only candidate and separate review gate: see [private planning draft release hold](lityfied-studio-drafts-release-gate.md). The previous eight-routine review grant examples below remain staged review-only, not the default pilot grant set.
+
 # Creator studio persistence candidate — isolated QA only
 
 This is a separate additive schema for the proposed **invite-only adult account database**. It is not a hosted feature, does not create a public account, and has not been applied to any hosted database. It depends on the existing `lityfied_adult.identity(text)` session check (expiry, inactivity, revocation, disabled-account rejection) and leaves the adult, Watch, intake, checkout and fulfillment schemas unchanged.

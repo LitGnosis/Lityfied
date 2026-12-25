@@ -18,7 +18,7 @@ test('adult studio loopback HTTP and actual private PostgreSQL functions: isolat
    await q('INSERT INTO lityfied_adult.accounts(id,email,role,salt,verifier,mfa_envelope,disabled_at) VALUES($1,$2,$3,$4,$5,$6,CASE WHEN $7 THEN now() ELSE NULL END)',[id,name+'@example.test',role,'a'.repeat(32),'b'.repeat(64),role==='owner'?'A'.repeat(64):null,name==='disabled']);
    await q("INSERT INTO lityfied_adult.sessions(digest,account_id,expires_at,revoked_at,last_seen) VALUES($1,$2,now()+CASE WHEN $3 THEN interval '-1 minute' ELSE interval '1 hour' END,CASE WHEN $4 THEN now() ELSE NULL END,now()+CASE WHEN $5 THEN interval '-31 minutes' ELSE interval '0 minutes' END)",[digest,id,name==='expired',name==='revoked',name==='idle']);
   }
-  const svc=createStudioService({query:(sql,args)=>inRole(api,sql,args),pepper,origin,accountReady:async()=>accountReady,clock:()=>now});
+  const svc=createStudioService({reviewEnabled:true,query:(sql,args)=>inRole(api,sql,args),pepper,origin,accountReady:async()=>accountReady,clock:()=>now});
   server=http.createServer(async(req,res)=>{
    const chunks=[];for await(const c of req)chunks.push(c);const headers=new Headers();for(const [k,v] of Object.entries(req.headers))if(v!==undefined)headers.set(k,Array.isArray(v)?v.join('; '):v);
    const r=new Request(origin+req.url,{method:req.method,headers,...(chunks.length?{body:Buffer.concat(chunks)}:{})});const response=await svc.handle(r,new URL(r.url).pathname.split('/').at(-1));

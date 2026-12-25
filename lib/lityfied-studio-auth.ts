@@ -10,10 +10,16 @@ function service(){
   // The staged SQL explicitly references the same approved adult schema, but a
   // different restricted login. Refuse ambiguous provider/database mappings.
   if(!sameDatabaseDistinctRoles(adultUrl,studioUrl))return null;
-  const key=adultUrl+'\0'+studioUrl+'\0'+pepper;if(cached&&cacheKey===key)return cached;
+  const reviewEnabled=process.env.ENABLE_LITYFIED_STUDIO_REVIEW==='true';
+  const key=adultUrl+'\0'+studioUrl+'\0'+pepper+'\0'+reviewEnabled;if(cached&&cacheKey===key)return cached;
   const adultQuery=createScopedPgQuery(adultUrl);
-  cached=createStudioService({pepper,query:createScopedPgQuery(studioUrl),accountReady:()=>adultRoleReady(adultQuery)});cacheKey=key;return cached;
+  cached=createStudioService({pepper,reviewEnabled,query:createScopedPgQuery(studioUrl),accountReady:()=>adultRoleReady(adultQuery)});cacheKey=key;return cached;
  }catch{return null;}
+}
+// Separate operator release gate: never advertise merely because database flags exist.
+// Constructing the lazy service validates configuration without issuing a query.
+export function studioDraftUiAdvertised():boolean{
+ return process.env.ENABLE_LITYFIED_STUDIO_DRAFT_UI==='true'&&service()!==null;
 }
 export async function adultStudioRoute(request:Request,action:string):Promise<Response>{
  return await service()?.handle(request,action)||studioUnavailable();
