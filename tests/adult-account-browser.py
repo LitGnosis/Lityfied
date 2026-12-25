@@ -23,7 +23,7 @@ try:
   expect(page.locator('#message')).to_have_text('Account activated. Sign in using your new password.',timeout=15000)
   login=page.locator('#login');login.locator('[name=email]').fill(f['email']);login.locator('[name=password]').fill(f['password']);login.get_by_role('button').click()
   expect(page.locator('#workspace')).to_be_visible(timeout=15000);expect(page.locator('#role')).to_have_text('Client workspace')
-  expect(page.locator('#deal-list')).to_contain_text('No assigned projects.');expect(page.locator('#owner')).to_be_hidden()
+  expect(page.locator('#deal-list')).to_contain_text('No assigned projects.');expect(page.locator('#owner')).to_be_hidden();expect(page.locator('#cloud-sync')).to_be_hidden()
   cookies=context.cookies();adult=[c for c in cookies if c['name']=='__Secure-lityfied_adult']
   assert len(adult)==1 and adult[0]['path']=='/adult' and adult[0]['secure'] and adult[0]['httpOnly'] and adult[0]['sameSite']=='Strict'
   assert page.evaluate("document.cookie.includes('__Secure-lityfied_adult')")==False

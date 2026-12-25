@@ -6,6 +6,8 @@ export const MEDIA='/universe/house-delivery/house-bumper.mp4';
 export const CONTENT='/universe/lityfied-studio-ident.mp4';
 const NO_IMPRESSION='data:text/plain,no-impression-recorded';
 const VAST_NS='http://www.iab.com/VAST';
+// Explicit advertiser demo, not a production ad pod: allow cold first-party fetch/startup.
+const TAG_WAIT_MS=12000,START_WAIT_MS=15000,STALL_WAIT_MS=5000,MAX_BUMPER_MS=35000;
 const TAGS=['VAST','Ad','InLine','AdSystem','Impression','AdTitle','Creatives','Creative','UniversalAdId','Linear','Duration','MediaFiles','MediaFile'];
 const nodeText=node=>node?.textContent.trim();
 const ATTRS=Object.freeze({VAST:['version','xmlns'],Ad:['id'],InLine:[],AdSystem:['version'],AdTitle:[],Impression:['id'],Creatives:[],Creative:['id'],UniversalAdId:['idRegistry','idValue'],Linear:[],Duration:[],MediaFiles:[],MediaFile:['id','delivery','type','width','height','scalable','maintainAspectRatio']});
@@ -48,7 +50,7 @@ export function mount(doc=globalThis.document,win=globalThis.window){
   if(!['ready','done','failed'].includes(state))return;
   const token=++serial;stop();start.disabled=true;skip.hidden=false;
   phase('loading','House bumper · unpaid test','Loading the first-party test asset…');
-  abort=new AbortController();deadline=setTimeout(()=>playContent('The test tag did not load. Continuing directly to the ident.',token),3500);
+  abort=new AbortController();deadline=setTimeout(()=>playContent('The test tag did not load. Continuing directly to the ident.',token),TAG_WAIT_MS);
   try{
    const response=await win.fetch(TAG,{signal:abort.signal,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
    if(!active(token))return;
@@ -60,12 +62,12 @@ export function mount(doc=globalThis.document,win=globalThis.window){
    const ad=parseHouseVast(xml);
    stop();phase('bumper','House bumper · unpaid test','Viewing a first-party test bumper. No impression is recorded.');
    v.pause();v.src=ad.media;v.load();lastProgress=win.performance.now();lastTime=0;
-   deadline=setTimeout(()=>playContent('The bumper timed out. Continuing directly to the ident.',token),22000);
+   deadline=setTimeout(()=>playContent('The bumper timed out. Continuing directly to the ident.',token),MAX_BUMPER_MS);
    watchdog=setInterval(()=>{
     if(state!=='bumper'||token!==serial)return;
     const now=win.performance.now();
     if(v.currentTime>lastTime+.05){lastTime=v.currentTime;lastProgress=now;}
-    else if(now-lastProgress>5000)playContent('The bumper stopped progressing. Continuing directly to the ident.',token);
+    else if(now-lastProgress>(lastTime>0?STALL_WAIT_MS:START_WAIT_MS))playContent('The bumper stopped progressing. Continuing directly to the ident.',token);
    },250);
    v.play()?.catch(()=>playContent('The browser could not start the bumper. Continuing directly to the ident.',token));
   }catch{if(active(token))playContent('The test tag was unavailable. Continuing directly to the ident.',token)}
