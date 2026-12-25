@@ -94,10 +94,14 @@ export function mountWatchRails(root){
   const mindset=el(doc,'section','wr-mindset');mindset.id='mindset-soul';mindset.setAttribute('aria-labelledby','watch-mindset-title');
   const mindsetHead=el(doc,'div','wr-games-heading'),mindsetTitle=el(doc,'h3','wr-row-title','Mindset & Soul');mindsetTitle.id='watch-mindset-title';mindsetHead.append(mindsetTitle,link(doc,'/watch/mindset','Browse ›','wr-games-all'));
   const mindsetRail=el(doc,'ul','wr-mindset-rail');mindsetRail.setAttribute('aria-label','Licensed educational interviews');
-  for(const [title,id] of [['Donald Hoffman on what reality is','donald-hoffman'],['John List on changing the rules of economy','john-list']]){
+  for(const [title,id] of [['Donald Hoffman on what reality is','donald-hoffman'],['John List on changing the rules of economy','john-list'],['Pascale Fung on building robots with empathy','pascale-fung']]){
    const li=el(doc,'li','wr-mindset-card'),a=link(doc,'/watch/mindset#'+id,'','wr-mindset-link'),art=el(doc,'img','wr-mindset-art');a.setAttribute('aria-label','Watch '+title+' · VPRO educational interview');art.src='/universe/mindset/assets/'+id+'.svg';art.alt='';art.loading='lazy';art.decoding='async';a.append(art);li.append(a);mindsetRail.append(li);
   }
   mindset.append(mindsetHead,mindsetRail);
+  const bodySection=el(doc,'section','wr-mindset');bodySection.id='physiology-body';bodySection.setAttribute('aria-labelledby','watch-physiology-title');
+  const bodyHead=el(doc,'div','wr-games-heading'),bodyTitle=el(doc,'h3','wr-row-title','Physiology & Body');bodyTitle.id='watch-physiology-title';bodyHead.append(bodyTitle,link(doc,'/watch/mindset#physiology-body','Browse ›','wr-games-all'));
+  const bodyRail=el(doc,'ul','wr-mindset-rail');bodyRail.setAttribute('aria-label','Licensed physiology interviews');
+  const bodyCard=el(doc,'li','wr-physiology-card'),bodyLink=link(doc,'/watch/mindset#hans-clevers','','wr-mindset-link'),bodyArt=el(doc,'img','wr-mindset-art');bodyLink.setAttribute('aria-label','Watch Hans Clevers on organoids · Dutch audio and English subtitles · VPRO educational interview');bodyArt.src='/universe/mindset/assets/hans-clevers.svg';bodyArt.alt='';bodyArt.loading='lazy';bodyArt.decoding='async';bodyLink.append(bodyArt);bodyCard.append(bodyLink);bodyRail.append(bodyCard);bodySection.append(bodyHead,bodyRail);
   const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Listen'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
@@ -115,7 +119,7 @@ export function mountWatchRails(root){
    const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
    for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
   }
-  root.append(arcade,selected.section,live,mindset,games,discover,explore,family,footer);
+  root.append(arcade,selected.section,live,mindset,bodySection,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

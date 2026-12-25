@@ -37,11 +37,29 @@ with sync_playwright() as p:
    art=page.locator('.wah-art').first.bounding_box();scrub=page.locator('.wah-scrub').bounding_box();copy=page.locator('.wah-copy').first.bounding_box();shelf=page.locator('#space-visuals').bounding_box()
    print('geometry',route,width,art,scrub,copy,shelf,flush=True)
    if width<500:
-    assert abs(art['width']/art['height']-2.35)<.08,(art,scrub)
-    assert scrub['y']>=art['y']+art['height'] and copy['y']>=scrub['y']+scrub['height']-2,(art,scrub,copy)
-    assert shelf['y']<height
+    slide=page.locator('.wah-slide').first.bounding_box();track=page.locator('.wah-track').bounding_box()
+    assert 1.45<art['width']/art['height']<1.7,(art,scrub)
+    assert abs(art['width']-copy['width'])<2 and abs(art['height']-copy['height'])<2 and abs(art['y']-copy['y'])<2,(art,copy)
+    assert 18<track['width']-slide['width']<28,(track,slide)
+    assert scrub['y']>=art['y']+art['height'] and shelf['y']<height
+    hero=page.locator('.wah-slide').first
+    play=hero.locator('.wah-play');button=play.bounding_box()
+    assert button['width']==52 and button['height']==52,(button,art)
+    assert art['x']<button['x']<art['x']+art['width']-button['width'] and art['y']<button['y']<art['y']+art['height']-button['height']
+    expect(play).to_have_css('background-color','rgb(245, 158, 11)')
+    expect(hero.locator('.wah-description')).to_be_visible()
+    expect(hero.locator('.wah-description')).to_have_css('clip-path','none')
+    expect(hero.locator('.wah-kind')).to_be_visible()
+    expect(hero.locator('.wah-details')).to_be_visible()
     expect(page.locator('.watch-app-bottom')).to_be_visible()
     poster=page.locator('.wr-cover').first.bounding_box(); assert 3.0<=page.locator('.wr-rail').first.bounding_box()['width']/poster['width']<=3.4
+   footer=page.get_by_role('contentinfo',name='Lityfied information')
+   expect(footer).to_be_visible()
+   assert page.locator('main > :last-child').evaluate("e=>e.classList.contains('wr-home-footer')")
+   groups=footer.locator('.wr-footer-group');expect(groups).to_have_count(2)
+   a,bound=groups.nth(0).bounding_box(),groups.nth(1).bounding_box()
+   assert abs(a['y']-bound['y'])<2 and bound['x']>a['x']+a['width'],(a,bound)
+   for label,href in [('Studio','/studio-home'),('Partners','/partners'),('Support','/support'),('Privacy','/policies#privacy'),('Terms','/policies#terms')]:expect(footer.get_by_role('link',name=label,exact=True)).to_have_attribute('href',href)
    # actual browser initial image, thumbnail and title ordering
    if os.getenv('WATCH_PREMIER_SHOTS'):
     page.screenshot(path=f"{os.getenv('WATCH_PREMIER_SHOTS')}/{'root' if route=='/' else 'watch'}-{width}.png")
@@ -56,7 +74,21 @@ with sync_playwright() as p:
    expect(page.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC' if route=='/' else 'UTC SCHEDULED')
    click(page.locator('#watch-app-shell .watch-app-search'));page.fill('#watch-app-query','Moon')
    expect(page.locator('.watch-app-matches li')).to_have_count(1);click(page.get_by_role('button',name='Search library'));expect(page.locator('#screening-cards article:visible')).to_have_count(1)
-   click(page.locator('.watch-app-bottom').get_by_role('link',name='My List') if width<500 else page.locator('#watch-app-shell .watch-app-header-list'));expect(page.locator('#watchlist-app')).to_be_visible()
+   top=page.get_by_role('navigation',name='Watch app',exact=True)
+   header_list=top.get_by_role('link',name='My List',exact=True)
+   click(header_list);expect(page.locator('#watchlist-app')).to_be_visible()
+   if width<500:
+    menu=top.get_by_role('button',name='Expand navigation');search=top.get_by_role('button',name='Search',exact=True);me=top.get_by_role('button',name='Me',exact=True)
+    for control in (menu,search,header_list,me):
+     expect(control).to_be_visible();rect=control.bounding_box();assert rect['width']>=44 and rect['height']>=44,(control,rect)
+     assert 0<=rect['x'] and rect['x']+rect['width']<=width,(control,rect)
+    assert search.bounding_box()['x']<header_list.bounding_box()['x']<me.bounding_box()['x']
+    expect(page).to_have_url(origin+route+'#watchlist-app')
+    expect(page.locator('#watchlist-app')).to_be_in_viewport()
+    header_list.focus();page.keyboard.press('Enter');expect(page.locator('#watchlist-app')).to_be_focused()
+    click(me);expect(page.get_by_role('dialog')).to_be_visible();expect(page.get_by_role('dialog')).to_contain_text('no account or cloud history')
+    page.keyboard.press('Escape');expect(me).to_be_focused();expect(page.get_by_role('dialog')).to_be_hidden()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    assert page.evaluate('!localStorage.length&&!sessionStorage.length&&!document.cookie')
    assert not errors,errors;assert not outside,outside
    print('PASS',route,width,'clean hero, real scrubber, actual search/watchlist, UTC source guide, enterprise and product links, no passive external media',flush=True)

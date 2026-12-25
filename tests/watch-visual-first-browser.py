@@ -43,12 +43,18 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Collapse navigation').tap()
     bottom=page.locator('.watch-app-bottom')
     page.wait_for_function("()=>{const e=document.querySelector('.watch-app-bottom a[aria-label=Browse]');const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}")
-    def press_fixed(name):
-     target=bottom.get_by_role('link',name=name);hit=target.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}");assert hit['hit'],hit;page.touchscreen.tap(hit['x'],hit['y'])
-    press_fixed('Browse')
-    expect(page.locator('#watch-app-rails')).to_be_focused(timeout=5000)
-    press_fixed('Home')
-    expect(page.locator('#watch-app-hero')).to_be_focused(timeout=5000)
+    def touch_actual(target):
+     hit=target.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}")
+     assert hit['hit'],hit;page.touchscreen.tap(hit['x'],hit['y'])
+    for label,section in [('Browse','watch-app-rails'),('My List','watchlist-app'),('Home','watch-app-hero')]:
+     target=bottom.get_by_role('link',name=label);touch_actual(target)
+     expect(target).to_have_attribute('aria-current','location',timeout=7000)
+     expect(page).to_have_url(re.compile('#'+section+'$'),timeout=7000)
+     expect(page.locator('#'+section)).to_be_in_viewport(timeout=7000)
+    mobile_me=bottom.get_by_role('button',name='Me',exact=True);touch_actual(mobile_me)
+    expect(page.locator('#watch-app-drawer')).to_be_visible();page.keyboard.press('Escape');expect(page.locator('#watch-app-drawer')).to_be_hidden();expect(mobile_me).to_be_focused(timeout=5000)
+    # The phone layout must also transfer focus when activated by keyboard.
+    tab=bottom.get_by_role('link',name='Home');tab.focus();page.keyboard.press('Enter');expect(page.locator('#watch-app-hero')).to_be_focused(timeout=5000)
    assert page.get_by_role('heading',name='Continue Watching').count()==0
    cards=page.locator('.wr-card');expect(cards).to_have_count(3)
    card=cards.first;card.scroll_into_view_if_needed()
@@ -62,7 +68,9 @@ with sync_playwright() as p:
    assert page.locator('.wr-arcade-art img').count()==3
    expect(page.get_by_role('link',name='Explore Universe Arcade')).to_have_attribute('href','/arcade')
    expect(page.locator('.wr-game-card')).to_have_count(5)
-   expect(page.locator('.wr-mindset-card')).to_have_count(2)
+   expect(page.locator('.wr-mindset-card')).to_have_count(3)
+   expect(page.locator('.wr-physiology-card')).to_have_count(1)
+   expect(page.get_by_role('link',name=re.compile('Watch Hans Clevers on organoids'))).to_have_attribute('href','/watch/mindset#hans-clevers')
    expect(page.get_by_role('link',name='Watch Donald Hoffman on what reality is · VPRO educational interview')).to_have_attribute('href','/watch/mindset#donald-hoffman')
    expect(page.get_by_role('link',name='Watch John List on changing the rules of economy · VPRO educational interview')).to_have_attribute('href','/watch/mindset#john-list')
    expect(page.get_by_role('link',name='Play Fog Drift: Sector 9')).to_have_attribute('href','/arcade/play/fog-drift')

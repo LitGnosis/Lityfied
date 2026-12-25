@@ -5,8 +5,9 @@ import {validateReviewedCatalog,isOfficialSource,isReviewedNasaMedia} from '../l
 
 const row={identifier:'review-fixture',mediatype:'movies',title:'Example archive candidate',description:'<p>Unverified metadata</p>',subject:['spirituality','film'],collection:['feature_films'],licenseurl:'https://creativecommons.org/publicdomain/mark/1.0/'};
 const payload={response:{docs:[row]}};
-test('exact twelve fixed archive source queries, page/row and URL allowlist',()=>{
- assert.equal(Object.keys(SOURCE_QUERIES).length,12);
+test('exact twenty fixed Archive metadata search lanes, page/row and URL allowlist',()=>{
+ assert.equal(Object.keys(SOURCE_QUERIES).length,20);
+ for(const name of ['physiology','strategy_philosophy','analytical_psychology','new_thought','stoicism','eastern_philosophy','william_james','mythology_religion'])assert.ok(Object.hasOwn(SOURCE_QUERIES,name),name);
  for(const source of Object.keys(SOURCE_QUERIES)){
   const u=archiveSearchURL(source,{rows:10,page:2});assert.equal(u.hostname,'archive.org');assert.equal(u.pathname,'/advancedsearch.php');assert.equal(u.searchParams.get('q'),SOURCE_QUERIES[source]);assert.ok(isAllowedMetadataURL(u));
   assert.match(SOURCE_QUERIES[source],/^mediatype:movies AND /);
