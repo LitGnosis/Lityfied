@@ -43,9 +43,11 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Collapse navigation').tap()
     bottom=page.locator('.watch-app-bottom')
     page.wait_for_function("()=>{const e=document.querySelector('.watch-app-bottom a[aria-label=Browse]');const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}")
-    bottom.get_by_role('link',name='Browse').tap()
+    def press_fixed(name):
+     target=bottom.get_by_role('link',name=name);hit=target.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}");assert hit['hit'],hit;page.touchscreen.tap(hit['x'],hit['y'])
+    press_fixed('Browse')
     assert page.evaluate("document.activeElement.id")=='watch-app-rails'
-    bottom.get_by_role('link',name='Home').tap()
+    press_fixed('Home')
     assert page.evaluate("document.activeElement.id")=='watch-app-hero'
    assert page.get_by_role('heading',name='Continue Watching').count()==0
    cards=page.locator('.wr-card');expect(cards).to_have_count(3)

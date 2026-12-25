@@ -26,6 +26,12 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    page.wait_for_function("() => document.body.classList.contains('watch-app-shell-active')")
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    nav=page.get_by_role('navigation',name='Watch navigation' if width>850 else 'Watch mobile navigation',exact=True)
+   def press_fixed(locator):
+    if width>=500:locator.click();return
+    hit=locator.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}")
+    assert hit['hit'],hit
+    page.touchscreen.tap(hit['x'],hit['y'])
+
    assert nav.is_visible()
    if width>850:
     menu=page.get_by_role('button',name='Expand navigation')
@@ -33,12 +39,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
     page.keyboard.press('Escape');assert not nav.evaluate('(n)=>n.classList.contains("watch-app-expanded")')
    else:
     assert page.locator('.watch-app-bottom').evaluate('(n)=>getComputedStyle(n).position==="fixed"')
-   browse=nav.get_by_role('link',name='Browse')
-   if width<500:
-    # Real touch actionability, not a forced click. Confirm the actual link is the hit target.
-    page.wait_for_function("()=>{const e=document.querySelector('.watch-app-bottom a[aria-label=Browse]');const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}")
-    browse.tap()
-   else:browse.click()
+   press_fixed(nav.get_by_role('link',name='Browse'))
    assert page.evaluate("document.activeElement.id")=='watch-app-rails'
    page.get_by_role('button',name='Search',exact=True).click()
    query=page.get_by_role('searchbox',name='Search titles')
@@ -50,12 +51,12 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    assert page.locator('#library-count').inner_text()=='1 of 3 titles shown.'
    assert not page.locator('[data-screening-id=cosmic-cycles-moon]').is_hidden()
    assert page.locator('[data-screening-id=cosmic-cycles-sun]').is_hidden()
-   (nav.get_by_role('link',name='My List').tap() if width<500 else nav.get_by_role('link',name='My List').click())
+   press_fixed(nav.get_by_role('link',name='My List'))
    assert page.evaluate('document.activeElement.id')=='watchlist-app'
    page.get_by_role('button',name='Add Cosmic Cycles 4: The Moon to watchlist').click()
    assert 'Cosmic Cycles 4: The Moon' in page.locator('#watchlist-saved').inner_text()
    assert page.evaluate("localStorage.getItem('lityfied.watchlist.v1')") is None
-   nav.get_by_role('button',name='Me',exact=True).click()
+   press_fixed(nav.get_by_role('button',name='Me',exact=True))
    drawer=page.get_by_role('dialog')
    assert drawer.is_visible() and 'no account or cloud history' in drawer.inner_text()
    drawer.get_by_role('link',name='Watchlist & privacy settings').click()
