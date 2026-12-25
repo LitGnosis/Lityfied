@@ -21,6 +21,24 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
     ] })),
 
+    // Public adult business inquiry pages use reviewed first-party scripts/styles.
+    // Same-origin capability GET (and eventual gated fetch POST) only; manual
+    // email drafts remain navigation, never native form submission. No widget,
+    // external script, media, frame or worker while intake is unavailable.
+    ...['/licensing','/universe/licensing.html','/wholesale','/universe/wholesale.html','/events','/universe/events.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] })),
+
+    // The separate adult Creator Guild prepares local drafts and explicitly
+    // fetches a reviewed first-party regional text kit; it has no intake form.
+    ...['/guild','/universe/guild.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] })),
+
     // Existing adult/general public catalog pages, including their route aliases.
     // Watch's one existing inline local-resume script is pinned by its exact hash.
     // The player loads only first-party HLS; published Lit Gnosis audio is the sole

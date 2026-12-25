@@ -23,6 +23,14 @@ on:
       - 'public/universe/screening-progress.js'
       - 'tests/streaming-discovery*'
       - 'tests/public-surface-security-browser.py'
+      - 'tests/adult-inquiry-csp*'
+      - 'public/universe/inquiry-intake.js'
+      - 'public/universe/licensing.html'
+      - 'public/universe/wholesale.html'
+      - 'public/universe/events.html'
+      - 'public/universe/guild.html'
+      - 'public/components/CreatorAffiliateGuild.js'
+      - 'app/api/inquiries/**'
       - 'tests/watch-app-*'
       - 'tests/watch-theater*'
       - 'public/universe/anime-studio.html'
@@ -160,3 +168,5 @@ jobs:
           LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/gaming-partnership-browser.py
           CREATIVE_REEL_BASE=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/creative-reel-browser.py
           HOUSE_DELIVERY_BASE=http://127.0.0.1:4261 CHROMIUM_BIN="$CHROMIUM_BIN" python tests/house-delivery-next-browser.py
+          node --test tests/adult-inquiry-csp.test.cjs
+          LITYFIED_SECURITY_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/adult-inquiry-csp-browser.py
