@@ -1,6 +1,8 @@
 // Presentation only. Existing independent title playback, consent and privacy
 // controls remain intact. Never activate app navigation on a family route.
+import {mountChristmasGreeting} from './christmas.mjs';
 if (['/','/watch','/universe/tv.html'].includes(location.pathname)) {
+ mountChristmasGreeting({document,pathname:location.pathname,window});
  const shell=document.getElementById('watch-app-shell'), hero=document.getElementById('watch-app-hero');
  const rails=document.getElementById('watch-app-rails'), live=document.getElementById('watch-app-live');
  const library=document.getElementById('watch-app-library-details'), device=document.getElementById('watch-app-device'), extras=document.getElementById('watch-app-extras');
