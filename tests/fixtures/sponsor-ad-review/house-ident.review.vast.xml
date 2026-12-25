@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Offline metadata fixture. Intentionally omits impression/tracking URLs; not a live VAST ad response. -->
+<VAST version="4.3"><Ad id="lityfied-ident-review"><InLine>
+<AdSystem version="review">Lityfied Studio</AdSystem><AdTitle>Studio Ident — metadata review only</AdTitle>
+<Creatives><Creative><Linear><Duration>00:00:19.008</Duration><MediaFiles>
+<MediaFile delivery="progressive" type="video/mp4" width="1280" height="720">https://lityfied.com/universe/lityfied-studio-ident.mp4</MediaFile>
+</MediaFiles></Linear></Creative></Creatives>
+</InLine></Ad></VAST>

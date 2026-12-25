@@ -36,6 +36,16 @@ test('unreleased account and global leaderboard pages fail closed; family and ar
  env.ENABLE_LITYFIED_LEADERBOARDS='true';assert.equal(call('/adult/leaderboard/index.html').status,200);
 });
 
+test('private cloud sync preview allows exact writes only after both verified flags',()=>{
+ const src=read('proxy.ts').replace(/^import .*\r?\n/,'').replaceAll('request: NextRequest','request').replaceAll('export ','');
+ const env={RAILWAY_MIGRATION_READONLY:'true'};
+ const fn=vm.runInNewContext(src+'\nproxy',{process:{env},NextResponse:{next:()=>({status:200,headers:new Headers()}),json:(_,{status,headers})=>({status,headers:new Headers(headers)})}});
+ const call=(p,method='GET')=>fn({method,headers:new Headers({host:'lityfied.com'}),nextUrl:{pathname:p,search:''}});
+ assert.equal(call('/adult/api/cloud-sync/status').status,200);assert.equal(call('/adult/api/cloud-sync/mutate','POST').status,403);
+ env.ENABLE_LITYFIED_CLOUD_SYNC='true';assert.equal(call('/adult/api/cloud-sync/mutate','POST').status,403);
+ env.ENABLE_LITYFIED_ADULT_ACCOUNTS='true';assert.equal(call('/adult/api/cloud-sync/consent','POST').status,200);assert.equal(call('/adult/api/cloud-sync/mutate','POST').status,200);
+ for(const p of ['/adult/api/cloud-sync/mutate/child','/adult/api/cloud-sync/publish','/family/cloud-sync'])assert.equal(call(p,'POST').status,403);
+});
 test('disabled legacy checkout and certification route to working shop/inquiries',()=>{
  const config=read('next.config.ts');for(const p of ['/products/:path*','/cart','/checkout'])assert.ok(config.includes("source: '"+p+"', destination: '/shop'"),p);
  assert.match(config,/source: '\/certify', destination: '\/licensing'/);

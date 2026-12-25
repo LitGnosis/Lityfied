@@ -12,6 +12,7 @@ on:
       - 'tests/live-ios-*'
       - 'tests/live-interviews-browser.py'
       - 'tests/live-intelligence-browser.py'
+      - 'tests/live-expanded-interviews-browser.py'
       - 'scripts/live-guide-smoke.cjs'
       - 'public/universe/shorts*'
       - 'public/universe/tv.html'
@@ -96,6 +97,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-2d-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-3d-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/fog-drift-progression-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/crystal-ascension-runtime-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-submission-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-player-browser.py
       - name: Native Watch component browser tests
@@ -115,7 +117,9 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/live-ios-playback-browser.py
           VERIFY_VPRO_REMOTE=0 CHROMIUM="$CHROMIUM_BIN" python tests/live-interviews-browser.py
           VERIFY_VPRO_REMOTE=0 CHROMIUM="$CHROMIUM_BIN" python tests/live-intelligence-browser.py
+          VERIFY_VPRO_REMOTE=0 CHROMIUM="$CHROMIUM_BIN" python tests/live-expanded-interviews-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/mindset-interviews-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/sponsor-campaign-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'

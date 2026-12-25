@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../public'),{EPOCH,channels,schedule,makeClock,MAX_AGE}=require('../public/universe/live-guide-core.js');
-assert.deepEqual(channels.map(c=>c.id),['space','interviews','intelligence']);
+assert.deepEqual(channels.map(c=>c.id),['space','interviews','intelligence','culture','cosmos','life']);
 for(const c of channels){
  let offset=0;
  for(const [i,p] of c.programs.entries()){
@@ -9,7 +9,7 @@ for(const c of channels){
   assert.equal(a.index,i);assert.equal(a.elapsed,0);assert.equal(b.remaining,1);assert.equal(n.index,(i+1)%c.programs.length);
   assert.equal(b.nextAt,EPOCH+offset+p.ms);
   if(p.external && c.id==='space'){assert.equal(c.id,'space');assert.equal(p.silent,true);assert.ok(p.ms>=600000 && p.width>=1280 && p.height>=720);assert.match(p.src,/^https:\/\/assets\.science\.nasa\.gov\/content\/dam\/science\/cds\/svs\/.+\.webm$/);assert.match(p.page,/^https:\/\/science\.nasa\.gov\/svs\//);assert.match(p.poster,/^\/universe\/open-catalog\/assets\/[a-z0-9-]+\.jpg$/);assert.ok(fs.statSync(path.join(root,p.poster)).size>1000,p.poster);}
-  else if(c.id==='interviews'||c.id==='intelligence'){assert.equal(p.external,true);assert.equal(p.silent,false);assert.ok(p.ms>=600000&&p.width>=1280&&p.height>=720);assert.match(p.src,/^https:\/\/peertube\.beeldengeluid\.nl\/static\/webseed\/[0-9a-f-]+-1080\.mp4$/);assert.match(p.page,/^https:\/\/themindoftheuniverse\.org\/play\?id=[A-Za-z_]+$/);assert.equal(p.license,'https://creativecommons.org/licenses/by-sa/4.0/');assert.match(p.captionKind,/^(captions|subtitles)$/);for(const f of [p.poster,p.en])assert.ok(fs.statSync(path.join(root,f)).size>1000,f);}
+  else if(c.id!=='space'){assert.equal(p.external,true);assert.equal(p.silent,false);assert.ok(p.ms>=600000&&p.width>=1280&&p.height>=720);assert.match(p.src,/^https:\/\/peertube\.beeldengeluid\.nl\/static\/webseed\/[0-9a-f-]+-1080\.mp4$/);assert.match(p.page,/^https:\/\/themindoftheuniverse\.org\/play\?id=[A-Za-z_]+$/);assert.equal(p.license,'https://creativecommons.org/licenses/by-sa/4.0/');assert.match(p.captionKind,/^(captions|subtitles)$/);for(const f of [p.poster,p.en])assert.ok(fs.statSync(path.join(root,f)).size>1000,f);}
   else if(c.type==='video'){for(const asset of [p.src,p.poster,p.en,p.es,p.page].filter(Boolean))assert.ok(fs.existsSync(path.join(root,asset)),asset);}
   else assert.match(p.src,/^https:\/\/litgnosis\.com\/podcast\/audio\/[A-Za-z0-9_-]+\.mp3(?:\?v=[A-Za-z0-9_-]+)?$/);
   offset+=p.ms;

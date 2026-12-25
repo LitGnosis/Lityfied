@@ -13,12 +13,12 @@
 <a class="skip" href="#board">Skip to the game board</a>
 <main class="shell">
 <header class="mast"><a href="/play" class="studio">LITYFIED <span>STUDIO</span></a><span class="chapter">FLAGSHIP ARCADE</span></header>
-<div class="title"><p class="overline">THE THIRTY GATES</p><h1>Crystal Awakening</h1><p>Match crystals. Break the shadow seals. Light all thirty gates.</p></div>
+<div class="title"><p class="overline">THE THIRTY GATES</p><h1>Crystal Awakening</h1><p>Match crystals. Chain cascades for radiance. Break the shadow seals and light all thirty gates.</p></div>
 <section class="panel game" aria-label="Crystal Awakening game">
 <div class="board-set">
 <div class="modes" role="group" aria-label="Play mode"><button type="button" data-mode="challenge" aria-pressed="true">Challenge</button><button type="button" data-mode="relaxed" aria-pressed="false">Relaxed</button><button type="button" data-mode="daily" aria-pressed="false">Daily gate</button></div><p class="save-line" id="save-status" role="status">Checking local save…</p><p class="mode-info" id="mode-info">Win and unlock the next gate across the 30-stage campaign.</p>
 <div class="instrument"><div><p class="overline" id="chapter">GATE 01</p><h2 id="level-name">First light</h2></div><div class="moves" aria-live="polite"><strong id="moves">12</strong><span>MOVES</span></div></div>
-<div class="board-wrap"><div id="board" class="board" role="group" aria-label="Crystal board, 7 rows by 7 columns" tabindex="-1"></div><div class="pause-cover" id="pause-cover" hidden><strong>Paused</strong><span>Resume when you’re ready.</span></div></div>
+<div class="combo-line"><strong id="combo-visit">Best cascade this visit: —</strong><span id="combo-score">Radiance +0</span></div><div class="board-wrap"><div id="combo-feedback" class="combo-feedback" aria-hidden="true" hidden></div><div id="board" class="board" role="group" aria-label="Crystal board, 7 rows by 7 columns" tabindex="-1"></div><div class="pause-cover" id="pause-cover" hidden><strong>Paused</strong><span>Resume when you’re ready.</span></div></div>
 <p id="status" class="status" aria-live="polite">Select two adjacent crystals to start.</p>
 <div class="controls">
 <button type="button" id="pause" aria-pressed="false">Pause</button><button type="button" id="hint">Hint</button><button type="button" id="restart">Restart</button><button type="button" id="mute" aria-pressed="false">Sound off</button><button type="button" id="music" aria-pressed="false">Music off</button><button type="button" id="full" aria-pressed="false">Full screen</button>
@@ -42,5 +42,5 @@
 </main>
 <dialog id="summary"><div class="dialog-inner"><p class="overline" id="result-kicker">GATE CLEARED</p><h2 id="result-title">First light</h2><p id="result-note"></p><div class="controls"><button class="primary" id="next">Next gate</button><button id="review">View board</button></div></div></dialog>
 <noscript>Crystal Awakening needs JavaScript to run. It does not require an account.</noscript>
-<script type="module" src="./game.mjs"></script>
+<script src="./arcade-runtime.js"></script><script type="module" src="./game.mjs"></script>
 </body></html>

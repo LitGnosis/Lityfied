@@ -204,6 +204,11 @@ export function proxy(request: NextRequest) {
   ) || (
     /^\/adult\/api\/studio\/(?:consent|save-draft|submit-review|moderate)$/.test(path) && request.method === "POST" &&
     process.env.ENABLE_LITYFIED_ADULT_ACCOUNTS === "true" && process.env.ENABLE_LITYFIED_HOSTED_STUDIO === "true"
+  ) || (
+    /^\/adult\/api\/cloud-sync\/(?:status|state)$/.test(path) && request.method === "GET"
+  ) || (
+    /^\/adult\/api\/cloud-sync\/(?:consent|mutate)$/.test(path) && request.method === "POST" &&
+    process.env.ENABLE_LITYFIED_ADULT_ACCOUNTS === "true" && process.env.ENABLE_LITYFIED_CLOUD_SYNC === "true"
   );
   // Public, deterministic schedule data never reads account state or mutates storage.
   const watchGuideAllowed = (path === "/api/watch/live/guide" || path === "/api/watch/tv-feed.json") &&

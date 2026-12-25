@@ -5,22 +5,22 @@ import {INTERVIEWS,LICENSE,getInterview,matchesExpectedMedia} from '../public/un
 const root=new URL('../',import.meta.url);
 const read=path=>fs.readFileSync(new URL(path,root),'utf8');
 const html=read('public/universe/mindset.html'),config=read('next.config.ts'),player=read('public/universe/mindset/player.mjs');
-test('six exact publisher-approved interview paths, true HD runtime, attribution and captions',()=>{
- assert.equal(INTERVIEWS.length,6);
+test('twenty exact publisher-approved interview paths, true HD runtime, attribution and captions',()=>{
+ assert.equal(INTERVIEWS.length,20);
  assert.equal(LICENSE,'https://creativecommons.org/licenses/by-sa/4.0/');
- assert.deepEqual(INTERVIEWS.map(x=>x.id),['donald-hoffman','john-list','pascale-fung','hans-clevers','miguel-nicolelis','yoshua-bengio']);
- assert.deepEqual(INTERVIEWS.map(x=>x.duration),[2921.92,2940.72,2621.04,4040.48,4469.92,5458.36]);
+ assert.deepEqual(INTERVIEWS.map(x=>x.id),['donald-hoffman','john-list','pascale-fung','hans-clevers','miguel-nicolelis','yoshua-bengio','hani-hayajneh','susant-pattnaik','jennifer-chayes','carolina-cruz','erik-demaine','juan-maldacena','rick-tumlinson','martin-rees','trond-helge-torsvik','yuri-oganessian','segenet-kelemu','george-church','joanna-aizenberg','george-whitesides']);
+ assert.deepEqual(INTERVIEWS.map(x=>x.duration),[2921.92,2940.72,2621.04,4040.48,4469.92,5458.36,5364.32,4796.68,5102.2,5235.88,3055.28,4386.36,4552.92,3897.44,3264.56,4003.32,3715.76,3614.56,4012.72,4084.92]);
  for(const x of INTERVIEWS){
   assert.equal(getInterview(x.id),x);
   assert.match(x.src,/^https:\/\/peertube\.beeldengeluid\.nl\/static\/webseed\/[a-f0-9-]{36}-1080\.mp4$/);
-  assert.match(x.source,/^https:\/\/themindoftheuniverse\.org\/play\?id=[A-Z][a-z]+_[A-Z][a-z]+$/);
+  assert.match(x.source,/^https:\/\/themindoftheuniverse\.org\/play\?id=[A-Z][a-z]+(?:_[A-Z][a-z]+)+$/);
   for(const value of [x.title,x.source,x.poster,x.id])assert.ok(html.includes(value),value);
   assert.ok(config.includes(x.src));
   const caption=read('public'+x.caption);
-  assert.match(caption,/^WEBVTT\n\nNOTE Original VPRO (?:automatic source captions|source subtitles)/);
+  assert.match(caption,/^WEBVTT\n\nNOTE Original VPRO (?:automatic source captions|source subtitles|English source captions)/);
   assert.ok(caption.includes('CC BY-SA 4.0')&&caption.includes(x.source));
   const times=[...caption.matchAll(/^(\d{2}):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})$/gm)];
-  assert.equal(times.length,{'donald-hoffman':466,'john-list':426,'pascale-fung':472,'hans-clevers':744,'miguel-nicolelis':808,'yoshua-bengio':919}[x.id]);
+  assert.equal(times.length,{'donald-hoffman':466,'john-list':426,'pascale-fung':472,'hans-clevers':744,'miguel-nicolelis':808,'yoshua-bengio':919,'hani-hayajneh':774,'susant-pattnaik':795,'jennifer-chayes':723,'carolina-cruz':947,'erik-demaine':523,'juan-maldacena':764,'rick-tumlinson':660,'martin-rees':646,'trond-helge-torsvik':500,'yuri-oganessian':877,'segenet-kelemu':494,'george-church':621,'joanna-aizenberg':512,'george-whitesides':719}[x.id]);
   const sec=(a,b,c,d)=>+a*3600+b*60+ +c+d/1000;
   let last=-1;
   for(const [,a,b,c,d,e,f,g,h] of times){
@@ -38,8 +38,8 @@ test('six exact publisher-approved interview paths, true HD runtime, attribution
  assert.match(html,/Physiology &amp; Body/);
  assert.match(html,/Dutch audio · English subtitles/);
  assert.match(read('public/universe/mindset/assets/pascale-fung.vtt'),/Speaker 1: How does the robot learn that\?\nSpeaker 2: So children have multiple sensor input, right\?/);
- assert.equal((html.match(/rel="license"/g)||[]).length,6);
- assert.equal((html.match(/No affiliation or endorsement/g)||[]).length,6);
+ assert.equal((html.match(/rel="license"/g)||[]).length,20);
+ assert.equal((html.match(/No affiliation or endorsement/g)||[]).length,20);
 });
 test('reject non-HD, nonfinite, too-short or changed duration before acknowledging playback',()=>{
  for(const x of INTERVIEWS){
@@ -52,7 +52,7 @@ test('adult-only standalone route, exact CSP, click-to-load, no paid ad delivery
  assert.match(config,/\{ source: '\/watch\/mindset', destination: '\/universe\/mindset\.html' \}/);
  const at=config.indexOf("['/watch/mindset','/universe/mindset.html']");
  assert.ok(at>=0);
- const csp=config.slice(at,at+1500).match(/value: "([^"]+)"/)?.[1];
+ const csp=config.slice(at).match(/value: "([^"]+)"/)?.[1];
  assert.ok(csp);
  for(const rule of ["default-src 'none'","connect-src 'none'","worker-src 'none'","frame-ancestors 'none'","base-uri 'none'"])assert.ok(csp.includes(rule));
  assert.deepEqual(csp.match(/media-src ([^;]+);/)[1].split(' '),["'self'",...INTERVIEWS.map(x=>x.src)]);

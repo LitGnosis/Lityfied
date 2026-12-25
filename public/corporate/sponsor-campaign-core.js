@@ -1,6 +1,8 @@
 /* Local planning only: no network ad fetch, executable creatives, storage or tracking. */
 (function(){'use strict';
 const MAX_VAST_BYTES=256*1024;
+const AD_POLICY=Object.freeze({activeDelivery:false,adultOnly:true,familyDelivery:false,ownedProgramOrExplicitLicensedCommercialAuthorizationRequired:true,inventoryConfirmed:false});
+const VMAP_NS='http://www.iab.net/videosuite/vmap';
 const MEDIA=Object.freeze({
   promo:Object.freeze({title:'Lityfied Studio Ident',src:'/universe/lityfied-studio-ident.mp4',captions:'/universe/lityfied-studio-ident-en.vtt',seconds:19.008})
 });
@@ -46,9 +48,12 @@ function dryRunMacros(template,values){
  const result=template.trim().replace(/\[([A-Z][A-Z0-9_]{1,40})\]/g,(_,k)=>encodeURIComponent(values[k]));if(!publicHttps(result)||/[\[\]]/.test(result))throw new TypeError('Unsafe or unresolved dry-run URL.');
  return Object.freeze({status:'dry-run-only',url:result,networkRequests:0});
 }
-function inspectVast(xml,Parser){
+function parseSafeAdXml(xml,Parser){
  if(typeof xml!=='string'||new TextEncoder().encode(xml).length>MAX_VAST_BYTES||/<!DOCTYPE|<!ENTITY/i.test(xml)||/<\?/.test(xml.replace(/^\uFEFF?\s*<\?xml\s+version=["']1\.0["'](?:\s+encoding=["']UTF-8["'])?(?:\s+standalone=["'](?:yes|no)["'])?\s*\?>/i,'')))throw new TypeError('XML exceeds 256 KB or contains forbidden declarations.');
- const doc=new Parser().parseFromString(xml,'application/xml'),root=doc.documentElement;
+ const doc=new Parser().parseFromString(xml,'application/xml');if(!doc.documentElement||doc.getElementsByTagName('parsererror').length)throw new TypeError('Malformed ad XML.');return doc;
+}
+function inspectVast(xml,Parser){
+ const doc=parseSafeAdXml(xml,Parser),root=doc.documentElement;
  if(!root||root.localName!=='VAST'||root.namespaceURI||doc.getElementsByTagName('parsererror').length||! /^(?:3\.0|4\.[0-3])$/.test(root.getAttribute('version')||''))throw new TypeError('Use well-formed VAST 4.0–4.3 or legacy VAST 3.0 XML.');
  const all=Array.from(root.querySelectorAll('*'));if(all.length>500)throw new TypeError('Too many XML elements.');
  const refs=new Map();
@@ -86,10 +91,98 @@ function inspectVast(xml,Parser){
   if(length===null||!media.length)throw new TypeError('A playable-format inline linear progressive MP4 reference is required; media itself is not fetched or verified.');
   return {title,sequence,durationSeconds:length,media,trackingEvents:tracking,impressionReferences:children(inline,'Impression').length,clickReferences:clicks,interactiveReferences:0,macroNames:[...macros].sort(),knownFirstPartyMetadataMatch:media.some(x=>x.knownFirstPartyPreview),localPreviewEligible:false,deliveryAuthorized:false,review:'Unverified proposal. Tracking and interactive assets are never executed.'};
  });
- return Object.freeze({format:'VAST '+root.getAttribute('version'),status:'metadata-review-only',ads:rows,networkRequests:0,publicImpressions:0,deliveryAuthorized:false});
+ return Object.freeze({format:'VAST '+root.getAttribute('version'),status:'metadata-review-only',ads:rows,networkRequests:0,publicImpressions:0,deliveryAuthorized:false,policy:AD_POLICY});
+}
+
+// Strict VMAP 1.0 metadata subset. The XML is never attached to the DOM or
+// used as a timer/URI; no player, ad server, consent SDK or network is invoked.
+function vmapContainer(node,name,attrs,allowed,root=false){
+ if(node.localName!==name||node.namespaceURI!==VMAP_NS)throw new TypeError('Expected VMAP '+name+'.');
+ for(const a of Array.from(node.attributes)){
+  if(root&&a.namespaceURI==='http://www.w3.org/2000/xmlns/'&&a.value===VMAP_NS)continue;
+  if(a.namespaceURI||!attrs.includes(a.name))throw new TypeError('Unsupported VMAP attribute.');
+ }
+ for(const child of Array.from(node.childNodes)){
+  if(child.nodeType===1){if(!allowed.includes(child.localName))throw new TypeError('Unsupported or misplaced VMAP element: '+child.localName+'.');}
+  else if(child.nodeType!==8&&((child.nodeType!==3&&child.nodeType!==4)||child.textContent.trim()))throw new TypeError('Unexpected VMAP container text.');
+ }
+}
+function vmapId(node,name,set){
+ const id=node.getAttribute(name);if(id===null)return null;
+ if(!/^[A-Za-z0-9_.:-]{1,80}$/.test(id)||(set&&set.has(id)))throw new TypeError('Invalid or duplicate VMAP identifier.');
+ set?.add(id);return id;
+}
+function vmapBoolean(node,name){
+ const value=node.getAttribute(name);if(value===null)return null;
+ if(!['true','false','1','0'].includes(value))throw new TypeError('Invalid VMAP Boolean.');
+ return value==='true'||value==='1';
+}
+function vmapOffset(value){
+ if(value==='start'||value==='end')return {type:value,value};
+ if(typeof value!=='string')throw new TypeError('VMAP break time is required.');
+ const pct=/^(?:0|[1-9][0-9]?|100)%$/.exec(value);
+ if(pct){const amount=Number(value.slice(0,-1));return amount===0?{type:'start',value}:amount===100?{type:'end',value}:{type:'percentage',value,amount};}
+ const m=/^(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/.exec(value);
+ if(!m||+m[1]>23||+m[2]>59||+m[3]>59)throw new TypeError('Use start/end, absolute time under 24 hours, or a 0–100% VMAP break. Live opportunity and repeat offsets are unsupported.');
+ const amount=+m[1]*3600+ +m[2]*60+ +m[3]+Number('0.'+(m[4]||'0'));
+ return amount===0?{type:'start',value}:{type:'seconds',value,amount};
+}
+function vmapUri(node,name,attrs,cdataOnly=false){
+ if(node.localName!==name||node.namespaceURI!==VMAP_NS||node.children.length)throw new TypeError('Invalid VMAP URI reference.');
+ for(const a of Array.from(node.attributes))if(a.namespaceURI||!attrs.includes(a.name))throw new TypeError('Unsupported VMAP URI attribute.');
+ if(cdataOnly&&!Array.from(node.childNodes).some(x=>x.nodeType===4))throw new TypeError('VMAP external tag URI needs CDATA.');
+ return reviewUri(node.textContent,true);
+}
+function inspectVmap(xml,Parser,Serializer=globalThis.XMLSerializer){
+ const doc=parseSafeAdXml(xml,Parser),root=doc.documentElement;
+ vmapContainer(root,'VMAP',['version'],['AdBreak'],true);
+ if(root.getAttribute('version')!=='1.0')throw new TypeError('Only VMAP 1.0 is supported for metadata review.');
+ if(root.querySelectorAll('*').length>500)throw new TypeError('Too many VMAP XML elements.');
+ if(root.children.length>10)throw new TypeError('VMAP review allows at most 10 proposed breaks.');
+ const breaks=[],ads=[],breakIds=new Set(),sourceIds=new Set();let timeType=null,last=-1,ended=false;
+ for(const el of Array.from(root.children)){
+  vmapContainer(el,'AdBreak',['breakType','breakId','timeOffset'],['AdSource','TrackingEvents']);
+  if(el.getAttribute('breakType')!=='linear')throw new TypeError('Only linear VMAP break metadata is supported.');
+  const id=vmapId(el,'breakId',breakIds),offset=vmapOffset(el.getAttribute('timeOffset'));
+  if(ended||(offset.type==='start'&&breaks.length))throw new TypeError('Duplicate or out-of-order VMAP breaks.');
+  if(offset.type==='end')ended=true;
+  if(offset.amount!==undefined){if(timeType&&timeType!==offset.type||offset.amount<=last)throw new TypeError('Duplicate, mixed or out-of-order VMAP break offsets.');timeType=offset.type;last=offset.amount;}
+  const source=one(el,'AdSource');if(!source)throw new TypeError('VMAP break needs one local metadata source.');
+  vmapContainer(source,'AdSource',['id','allowMultipleAds','followRedirects'],['VASTAdData','VASTData','AdTagURI']);
+  if(source.children.length!==1)throw new TypeError('VMAP ad source needs one inline VAST or inert HTTPS tag reference.');
+  const sourceId=vmapId(source,'id',sourceIds),allowMultipleAds=vmapBoolean(source,'allowMultipleAds');
+  vmapBoolean(source,'followRedirects'); // validated, but redirects are never followed
+  const payload=source.children[0];let review;
+  if(payload.localName==='VASTAdData'||payload.localName==='VASTData'){
+   vmapContainer(payload,payload.localName,[],['VAST']);
+   const node=payload.children[0];
+   if(payload.children.length!==1||node.namespaceURI||node.prefix||typeof Serializer!=='function')throw new TypeError('VMAP inline data needs one unqualified VAST XML document.');
+   const result=inspectVast(new Serializer().serializeToString(node),Parser);
+   const seconds=result.ads.reduce((n,a)=>n+a.durationSeconds,0);
+   if(result.ads.length>3||seconds>180||allowMultipleAds===false&&result.ads.length>1||ads.length+result.ads.length>10)throw new TypeError('VMAP proposed ad pod exceeds review bounds.');
+   ads.push(...result.ads);review={mode:'inline-vast-review-only',adCount:result.ads.length,proposedDurationSeconds:seconds,ads:result.ads};
+  }else{
+   const ref=vmapUri(payload,'AdTagURI',['templateType'],true);
+   if(payload.getAttribute('templateType')!=='vast3')throw new TypeError('Only inert VAST3 tag references are recognized in VMAP 1.0; use inline data for VAST4.');
+   review={mode:'unfetched-tag-metadata-only',adCount:null,proposedDurationSeconds:null,tagOrigin:ref.origin,macroNames:ref.macros,ads:[]};
+  }
+  let trackingEvents=0;
+  const group=one(el,'TrackingEvents');
+  if(group){
+   vmapContainer(group,'TrackingEvents',[],['Tracking']);
+   if(group.children.length>20)throw new TypeError('Too many VMAP break tracking declarations.');
+   for(const tracking of Array.from(group.children)){vmapUri(tracking,'Tracking',['event']);if(!['breakStart','breakEnd','error'].includes(tracking.getAttribute('event')))throw new TypeError('Invalid VMAP tracking event.');trackingEvents++;}
+  }
+  breaks.push({id,sourceId,offset,breakType:'linear',trackingEvents,redirectsFollowed:false,deliveryAuthorized:false,...review});
+ }
+ return Object.freeze({format:'VMAP 1.0',status:'metadata-review-only',breaks,ads,networkRequests:0,publicImpressions:0,deliveryAuthorized:false,policy:AD_POLICY});
+}
+function inspectAdDocument(xml,Parser,Serializer=globalThis.XMLSerializer){
+ const root=parseSafeAdXml(xml,Parser).documentElement;
+ return root.localName==='VMAP'?inspectVmap(xml,Parser,Serializer):inspectVast(xml,Parser);
 }
 function newPreview(cap){if(!Number.isInteger(cap)||cap<1||cap>3)throw new TypeError('Bad preview cap');let starts=0,completions=0,active=false;return Object.freeze({canInsert:()=>starts<cap,start:()=>{if(starts>=cap)return false;starts++;active=true;return true;},complete:()=>{if(active){completions++;active=false;}},abandon:()=>{active=false;},summary:()=>({previewStarts:starts,previewCompletions:completions,cap,publicImpressions:0})});}
 function previewCoverage(ranges,seconds){let total=0,last=0;for(let i=0;i<ranges.length;i++){const a=Math.max(0,Math.min(seconds,ranges.start(i))),b=Math.max(a,Math.min(seconds,ranges.end(i)));if(Number.isFinite(a)&&Number.isFinite(b)){total+=Math.max(0,b-Math.max(last,a));last=Math.max(last,b);}}return Math.min(1,total/seconds);}
-const api=Object.freeze({MAX_VAST_BYTES,MEDIA,publicHttps,validatePlan,inspectVast,dryRunMacros,newPreview,previewCoverage});
+const api=Object.freeze({MAX_VAST_BYTES,MEDIA,AD_POLICY,publicHttps,validatePlan,inspectVast,inspectVmap,inspectAdDocument,dryRunMacros,newPreview,previewCoverage});
 if(typeof module==='object'&&module.exports)module.exports=api;else window.LityfiedSponsorCampaign=api;
 })();

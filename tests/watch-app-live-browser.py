@@ -29,9 +29,9 @@ with sync_playwright() as pw:
    else:r.continue_()
   p.route('**/*',route);p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   p.goto(origin+'/watch')
-  p.locator('.watch-live-card').last.wait_for();assert p.locator('.watch-live-card').count()==3
-  assert p.locator('.watch-live-channel').all_inner_texts()==['Lityfied Space Visuals','Mind & Body Interviews','Science & Intelligence']
-  assert p.locator('.watch-live-badge').all_inner_texts()==['UTC SCHEDULED']*3
+  p.locator('.watch-live-card').last.wait_for();assert p.locator('.watch-live-card').count()==6
+  assert p.locator('.watch-live-channel').all_inner_texts()==['Lityfied Space Visuals','Mind & Body Interviews','Science & Intelligence','Culture & Innovation','Cosmos & Physical World','Life & Materials']
+  assert p.locator('.watch-live-badge').all_inner_texts()==['UTC SCHEDULED']*6
   assert p.locator('.watch-live-next').first.inner_text().startswith('Next:')
   assert all(s.startswith('/universe/') for s in p.locator('.watch-live-art img').evaluate_all('(imgs)=>imgs.map(i=>i.getAttribute("src"))'))
   before=p.locator('.watch-live-progress').first.evaluate('(e)=>e.value')
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
   p.wait_for_timeout(1400);assert p.locator('.watch-live-program').first.inner_text()=='Cosmic Cycles: The Moon'
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   cardwidth=p.locator('.watch-live-card').first.bounding_box()['width'];assert abs(cardwidth-(300 if width>600 else width*.68))<2
-  assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space','/watch/live?channel=interviews','/watch/live?channel=intelligence']
+  assert p.locator('.watch-live-card-link').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space','/watch/live?channel=interviews','/watch/live?channel=intelligence','/watch/live?channel=culture','/watch/live?channel=cosmos','/watch/live?channel=life']
   p.evaluate('window.scrollTo(0,1500)');p.wait_for_timeout(300);p.evaluate('window.scrollTo(0,0)');p.wait_for_timeout(400)
   # Rapid viewport changes do not evade the minimum refresh interval.
   assert requests.count(origin+'/api/watch/live/guide')==1
@@ -52,8 +52,8 @@ with sync_playwright() as pw:
   x=c.new_page();bad=json.loads(json.dumps(guide));bad['channels'][0]['now_playing']['title']='<img src=x onerror=alert(1)>';bad['channels'][0]['now_playing']['poster_url']='https://bad.example/x.jpg'
   x.route('**/api/watch/live/guide',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps(bad)))
   x.goto(origin+'/watch');x.get_by_text('Current schedule is unavailable.').wait_for();assert x.locator('.watch-live-card').count()==0;assert x.get_by_role('link',name='Open the scheduled TV guide').get_attribute('href')=='/watch/live'
-  assert x.locator('.watch-live-fallback-card').count()==3
-  assert x.locator('.watch-live-fallback-card').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space','/watch/live?channel=interviews','/watch/live?channel=intelligence']
+  assert x.locator('.watch-live-fallback-card').count()==6
+  assert x.locator('.watch-live-fallback-card').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))')==['/watch/live?channel=space','/watch/live?channel=interviews','/watch/live?channel=intelligence','/watch/live?channel=culture','/watch/live?channel=cosmos','/watch/live?channel=life']
   assert x.locator('.watch-live-fallback-card .watch-live-badge,.watch-live-fallback-card progress').count()==0
   assert not x.locator('.watch-live-fallback-card img').evaluate_all('(imgs)=>imgs.some(i=>!i.getAttribute("src").startsWith("/universe/"))')
   if width==1440:
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     else:r.fulfill(status=200,content_type='application/json',body=json.dumps(guide))
    z.route('**/api/watch/live/guide',transient);z.goto(origin+'/watch');z.get_by_text('Current schedule is unavailable.').wait_for()
    assert z.locator('.watch-live-fallback-card').first.is_visible() and z.locator('.watch-live-card').count()==0
-   z.locator('.watch-live-card').last.wait_for(timeout=16000);assert z.locator('.watch-live-card').count()==3 and len(tries)==2
+   z.locator('.watch-live-card').last.wait_for(timeout=16000);assert z.locator('.watch-live-card').count()==6 and len(tries)==2
    assert not z.locator('.watch-live-fallback').is_visible();z.close()
   # Even if markup/module is maliciously injected on a child route, no mount/request.
   y=c.new_page();child_requests=[];y.on('request',lambda r:child_requests.append(r.url));y.goto(origin+'/family/test');y.wait_for_timeout(300)

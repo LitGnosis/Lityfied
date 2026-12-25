@@ -4,17 +4,22 @@ const {channels,schedule,upcoming,makeClock,sourceOrder,MAX_RTT}=window.Lityfied
 if(!channels||!schedule||!makeClock||!sourceOrder)return;
 const synchronizedClock=makeClock(()=>performance.now(),()=>Date.now());
 const now=()=>synchronizedClock.read().epochMs;
-let syncPending=false,lastAttempt=-Infinity,clockAttempted=false;
-async function syncClock(urgent=false){
+let syncPending=false,lastAttempt=-Infinity,clockAttempted=false,clockRetryTimer=null;
+function clearClockRetry(){if(clockRetryTimer!==null){clearTimeout(clockRetryTimer);clockRetryTimer=null;}}
+async function syncClock(urgent=false,retry=false){
  // Returning from a backgrounded tab or network interruption merits a fresh
  // server sample, but never flood the endpoint from repeated browser events.
- if(syncPending||performance.now()-lastAttempt<(urgent?2000:15000))return;syncPending=true;lastAttempt=performance.now();const start=lastAttempt;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MAX_RTT);
+ if(document.hidden||syncPending||performance.now()-lastAttempt<(urgent?2000:15000))return;clearClockRetry();syncPending=true;lastAttempt=performance.now();const start=lastAttempt;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),MAX_RTT);let accepted=false;
  try{const r=await fetch('/feed/utc-clock',{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))return;
-  const body=await r.text();if(body.length>128)return;const sample=JSON.parse(body);if(synchronizedClock.accept(sample?.epochMs,start,performance.now())){lastSecond=-1;tick();}
+  const body=await r.text();if(body.length>128)return;const sample=JSON.parse(body);if((accepted=synchronizedClock.accept(sample?.epochMs,start,performance.now()))){lastSecond=-1;tick();}
  }catch{/* Keep the most recent usable sample, otherwise show the device fallback. */}
- finally{clearTimeout(timer);syncPending=false;if(!clockAttempted){clockAttempted=true;lastSecond=-1;tick();}}
+ finally{clearTimeout(timer);syncPending=false;if(!clockAttempted){clockAttempted=true;lastSecond=-1;tick();}
+  // One bounded visible-only retry after a failed/unsuitable clock sample.
+  // Do not alter MAX_RTT accuracy or replace a previously accepted sample.
+  if(!accepted&&!retry&&!document.hidden)clockRetryTimer=setTimeout(()=>{clockRetryTimer=null;void syncClock(true,true);},2100);
+ }
 }
 const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channel-audio'),join=$('join-channel'),status=$('channel-status'),cc=$('channel-captions'),direct=$('channel-direct'),clock=$('utc-clock'),overlay=$('channel-play'),videoStage=$('channel-video-stage');
 if(![video,audio,join,status,cc,direct,clock,overlay,videoStage].every(Boolean))return;
@@ -158,9 +163,9 @@ function regainVisibility(){
  if(active){lastProgressAt=performance.now();lastPlaybackTime=media().currentTime;lastCorrection=-Infinity;}
  tick();syncClock(true);
 }
-document.addEventListener('visibilitychange',regainVisibility);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearClockRetry();else regainVisibility();});
 window.addEventListener('online',regainVisibility);
-window.addEventListener('pagehide',()=>{active=false;loading=false;visualMusic?.clear();release(video);release(audio);});
+window.addEventListener('pagehide',()=>{clearClockRetry();active=false;loading=false;visualMusic?.clear();release(video);release(audio);});
 window.addEventListener('pageshow',ev=>{if(ev.persisted){stop('Guide restored. Join again to catch the current moment.');regainVisibility();}});
 // D-pad / keyboard navigation only among visible explicit controls; preserve native media and form keys.
 document.addEventListener('keydown',ev=>{
