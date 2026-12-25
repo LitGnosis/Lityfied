@@ -11,7 +11,7 @@ test('four published print editions use exact Lit Gnosis checkout, with parent g
  for(const sku of SKUS)assert.ok(a.some(x=>x.url===target(sku)&&/Order Direct from Lit Gnosis/.test(x.label)),sku);
  assert.doesNotMatch(s,/www\.lulu\.com\/shop\/|Shop Here Lulu|Shop Here Amazon/);
  for(let i=1;i<=3;i++)assert.ok(a.some(x=>x.url==='https://litgnosis.com/book-'+i+'.html'));
- assert.ok(a.some(x=>x.url==='https://litgnosis.gumroad.com/l/ebgtzj'));
+ assert.ok(a.some(x=>x.url==='https://litgnosis.gumroad.com/l/xwxgsz'));
  assert.equal(a.filter(x=>x.label==='Audio on Spotify').length,3);
 });
 test('physical merchandise points to live verified product destinations, no POD vendor redirect',()=>{
@@ -23,7 +23,7 @@ test('physical merchandise points to live verified product destinations, no POD 
  for(const id of ['hoodie','crewneck','stay-lit-tee','nice-gets-played-tee','solar-mug','stay-lit-tote','notebook'])assert.ok(shop.some(x=>x.url==='https://litgnosis.com/merch/?item='+id),id);
  assert.equal(shop.filter(x=>x.url.startsWith('https://litgnosis.com/merch/?item=')).length,8);
  assert.doesNotMatch(read('public/universe/shop.html'),/printify\.me|printful\.me|www\.lulu\.com/i);
- assert.ok(shop.some(x=>x.url==='https://litgnosis.com/books/checkout'));assert.ok(shop.some(x=>x.url==='https://litgnosis.gumroad.com/l/ebgtzj'));
+ assert.ok(shop.some(x=>x.url==='https://litgnosis.com/books/checkout'));assert.ok(shop.some(x=>x.url==='https://litgnosis.gumroad.com/l/xwxgsz'));
 });
 test('all six founder pages link exact print editions in supported checkout locales',()=>{
  for(const lang of ['en','es','pt','fr','hi','ja']){

@@ -32,7 +32,7 @@ with sync_playwright() as test:
                 assert matrix.locator('[data-media-lane="review"] a').get_attribute("href") == "#open-request"
                 assert matrix.locator('a[href^="mailto:"]').count() == 5
                 assert page.locator("#affiliate-application").get_attribute("href") == "https://litgnosis.gumroad.com/affiliates"
-                assert page.locator("#sovereign-bundle-buy").get_attribute("href") == "https://litgnosis.gumroad.com/l/ebgtzj"
+                assert page.locator("#sovereign-bundle-buy").get_attribute("href") == "https://litgnosis.gumroad.com/l/xwxgsz"
                 assert page.locator("#arc-dialog a[href*='gumroad.com']").count() == 0
                 assert page.locator(".lane-grid section").nth(1).locator("li").count() == 3
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -60,7 +60,7 @@ with sync_playwright() as test:
             for buyer_route in ("/books", "/shop"):
                 buyer = ctx.request.get(BASE + buyer_route)
                 assert buyer.ok and 'id="sovereign-bundle-buy"' in buyer.text(), buyer_route
-                assert 'href="https://litgnosis.gumroad.com/l/ebgtzj"' in buyer.text(), buyer_route
+                assert 'href="https://litgnosis.gumroad.com/l/xwxgsz"' in buyer.text(), buyer_route
                 assert 'href="https://litgnosis.gumroad.com/affiliates"' not in buyer.text(), buyer_route
             family = ctx.request.get(BASE+"/glowville-game.html", max_redirects=0)
             assert family.status in (307, 308) and family.headers["location"] == "https://litgnosis.com/glowville-game.html"

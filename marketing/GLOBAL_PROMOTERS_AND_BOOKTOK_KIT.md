@@ -84,11 +84,11 @@ Use only cleared studio-owned footage. Don’t imply affiliation with a third-pa
 
 ## Separate affiliate invitation — hold until enrollment is verified
 
-Only after the actual $27 Sovereign Bundle checkout, provider, 50% commission base, refund/chargeback treatment, payout timing and eligible markets are verified. Test approval, attribution and payout before inviting partners. This is an optional commercial relationship with adult promoters, never a condition or reward for a review.
+Only after the actual US$19 Lit Gnosis Sovereign Foundations – Digital Edition checkout, provider, 50% commission base, refund/chargeback treatment, payout timing and eligible markets are verified. The replacement includes only two e-books and the printable 30-Day Mastery Tracker PDF. Test approval, attribution and payout before inviting partners. This is an optional commercial relationship with adult promoters, never a condition or reward for a review.
 
-- **EN:** Lit Gnosis has a separate optional affiliate program for the $27 Sovereign Bundle. Approved partners can earn 50% on eligible referrals as calculated in the terms. It’s unrelated to any review copy or review. Terms and enrollment: {verified URL}.
-- **ES:** Lit Gnosis tiene un programa de afiliación independiente y voluntario para el Sovereign Bundle de 27 USD. Los afiliados aprobados pueden ganar el 50 % de las ventas aptas según las condiciones. No está vinculado a ejemplares de cortesía ni a reseñas. Condiciones e inscripción: {URL verificada}.
-- **PT-BR:** A Lit Gnosis tem um programa de afiliados separado e opcional para o Sovereign Bundle de US$ 27. Afiliados aprovados podem receber 50% sobre vendas elegíveis, conforme os termos. O programa não tem relação com exemplares de cortesia ou resenhas. Termos e inscrição: {URL verificada}.
+- **EN:** Lit Gnosis has a separate optional affiliate program for the US$19 Lit Gnosis Sovereign Foundations – Digital Edition. Approved partners can earn 50% on eligible referrals as calculated in the terms. It’s unrelated to any review copy or review. Terms and enrollment: {verified URL}.
+- **ES:** Lit Gnosis tiene un programa de afiliación independiente y voluntario para el Lit Gnosis Sovereign Foundations – Digital Edition de 19 USD. Los afiliados aprobados pueden ganar el 50 % de las ventas aptas según las condiciones. No está vinculado a ejemplares de cortesía ni a reseñas. Condiciones e inscripción: {URL verificada}.
+- **PT-BR:** A Lit Gnosis tem um programa de afiliados separado e opcional para o Lit Gnosis Sovereign Foundations – Digital Edition de US$ 19. Afiliados aprovados podem receber 50% sobre vendas elegíveis, conforme os termos. O programa não tem relação com exemplares de cortesia ou resenhas. Termos e inscrição: {URL verificada}.
 
 Disclose near the endorsement and link, in the same language: “I earn a commission if you buy through this link” / “Recibo una comisión si compras a través de este enlace” / “Recebo uma comissão se você comprar por este link.” Include the disclosure in the video, not just the caption, when using video.
 
