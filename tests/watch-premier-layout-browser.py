@@ -70,11 +70,11 @@ with sync_playwright() as p:
    expect(page.locator('#watch-app-rail a[href="/commercial-studio.html"]')).to_have_attribute('href','/commercial-studio.html')
    expect(page.locator('#watch-app-rail a[href="/partners"]')).to_have_attribute('href','/partners')
    expect(page.locator('.wr-destination-card')).to_have_count(1);expect(page.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
-   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(2,timeout=15000)
-   assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews"]
-   assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews"]
+   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(3,timeout=15000)
+   assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews","Science & Intelligence"]
+   assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews","/watch/live?channel=intelligence"]
    assert all(p.startswith("/universe/") for p in page.locator(".watch-live-art img").evaluate_all("(imgs)=>imgs.map(i=>i.getAttribute('src'))"))
-   expect(page.locator('#watch-app-live .watch-live-badge')).to_have_text(['● ON NOW · UTC' if route=='/' else 'UTC SCHEDULED']*2)
+   expect(page.locator('#watch-app-live .watch-live-badge')).to_have_text(['● ON NOW · UTC' if route=='/' else 'UTC SCHEDULED']*3)
    click(page.locator('#watch-app-shell .watch-app-search'));page.fill('#watch-app-query','Moon')
    expect(page.locator('.watch-app-matches li')).to_have_count(1);click(page.get_by_role('button',name='Search library'));expect(page.locator('#screening-cards article:visible')).to_have_count(1)
    top=page.get_by_role('navigation',name='Watch app',exact=True)

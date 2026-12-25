@@ -50,3 +50,13 @@ test('advertise is no-submission, no-payment, no external script or tracking; no
  assert.doesNotMatch(html,/<form|buy\.stripe\.com|<iframe|<script[^>]+https?:/);
  for(const f of readdirSync(new URL('../public/family/',import.meta.url),{recursive:true}).filter(x=>x.endsWith('.html')))assert.doesNotMatch(read('public/family/'+f),/watch-advertise|watch-house-offers/);
 });
+
+test('rate card sends visitors to the local sponsor inquiry with an exact allowlisted tier, never an apparent reservation',()=>{
+ const rateCard=read('src/components/SponsorRateCard.tsx'),js=read('public/universe/watch-advertise.mjs');
+ for(const tier of SPONSOR_TIERS)assert.ok(rateCard.includes("id: '"+tier.id+"'"));
+ assert.ok(rateCard.includes("'/watch/advertise?tier=' + tier.id + '#sponsor-inquiry'"));
+ assert.match(rateCard,/Prepare Sponsorship Inquiry/);assert.doesNotMatch(rateCard,/Reserve Sponsor Slot/);
+ assert.match(rateCard,/No payment or reservation/);assert.match(rateCard,/Email draft instead/);
+ assert.match(js,/new URLSearchParams\(location.search\).getAll\('tier'\)/);
+ assert.match(js,/requested.length===1&&SPONSOR_TIERS.some\(tier=>tier.id===requested\[0\]\)/);
+});

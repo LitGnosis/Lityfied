@@ -102,6 +102,11 @@ export function mountWatchRails(root){
   const bodyHead=el(doc,'div','wr-games-heading'),bodyTitle=el(doc,'h3','wr-row-title','Physiology & Body');bodyTitle.id='watch-physiology-title';bodyHead.append(bodyTitle,link(doc,'/watch/mindset#physiology-body','Browse ›','wr-games-all'));
   const bodyRail=el(doc,'ul','wr-mindset-rail');bodyRail.setAttribute('aria-label','Licensed physiology interviews');
   const bodyCard=el(doc,'li','wr-physiology-card'),bodyLink=link(doc,'/watch/mindset#hans-clevers','','wr-mindset-link'),bodyArt=el(doc,'img','wr-mindset-art');bodyLink.setAttribute('aria-label','Watch Hans Clevers on organoids · Dutch audio and English subtitles · VPRO educational interview');bodyArt.src='/universe/mindset/assets/hans-clevers.svg';bodyArt.alt='';bodyArt.loading='lazy';bodyArt.decoding='async';bodyLink.append(bodyArt);bodyCard.append(bodyLink);bodyRail.append(bodyCard);bodySection.append(bodyHead,bodyRail);
+  const science=el(doc,'section','wr-mindset');science.id='science-intelligence';science.setAttribute('aria-labelledby','watch-science-title');
+  const scienceHead=el(doc,'div','wr-games-heading'),scienceTitle=el(doc,'h3','wr-row-title','Science & Intelligence');scienceTitle.id='watch-science-title';scienceHead.append(scienceTitle,link(doc,'/watch/mindset#science-intelligence','Browse ›','wr-games-all'));
+  const scienceRail=el(doc,'ul','wr-mindset-rail');scienceRail.setAttribute('aria-label','Licensed neuroscience and intelligence interviews');
+  for(const [title,id] of [['Neuroscientist Miguel Nicolelis on connecting brains and machines','miguel-nicolelis'],['Yoshua Bengio on intelligent machines','yoshua-bengio']]){const li=el(doc,'li','wr-science-card'),a=link(doc,'/watch/mindset#'+id,'','wr-mindset-link'),image=el(doc,'img','wr-mindset-art');a.setAttribute('aria-label','Watch '+title+' · VPRO educational interview');image.src='/universe/mindset/assets/'+id+'.svg';image.alt='';image.loading='lazy';image.decoding='async';a.append(image);li.append(a);scienceRail.append(li);}
+  science.append(scienceHead,scienceRail);
   const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Listen'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
@@ -119,7 +124,7 @@ export function mountWatchRails(root){
    const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
    for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
   }
-  root.append(arcade,selected.section,live,mindset,bodySection,games,discover,explore,family,footer);
+  root.append(arcade,selected.section,live,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

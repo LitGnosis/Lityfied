@@ -20,7 +20,7 @@ const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channe
 if(![video,audio,join,status,cc,direct,clock,overlay,videoStage].every(Boolean))return;
 const buttons=channels.map(c=>$('channel-'+c.id));
 let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'space';
-let active=false,index=-1,token=0,loading=false,ended=false,caption=selected==='interviews'?'en':'off',lastSecond=-1,lastCorrection=-Infinity,lastProgressAt=0,lastPlaybackTime=0,buffering=false,hasAdvanced=false,metadataReady=false,sourceAttempt=0,activeSource=null;
+let active=false,index=-1,token=0,loading=false,ended=false,caption=selected!=='space'?'en':'off',lastSecond=-1,lastCorrection=-Infinity,lastProgressAt=0,lastPlaybackTime=0,buffering=false,hasAdvanced=false,metadataReady=false,sourceAttempt=0,activeSource=null;
 const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const current=()=>channels.find(c=>c.id===selected);
 const media=()=>current().type==='audio'?audio:video;
@@ -127,7 +127,7 @@ function tick(){
 }
 function selectChannel(id,playNow=false){
  if(!channels.some(c=>c.id===id))return;
- if(selected!==id){stop('Channel selected. Press Join to start.');selected=id;caption=id==='interviews'?'en':'off';render();}
+ if(selected!==id){stop('Channel selected. Press Join to start.');selected=id;caption=id!=='space'?'en':'off';render();}
  if(playNow&&!active)join.click();
 }
 for(const [i,b] of buttons.entries())b.addEventListener('click',()=>selectChannel(channels[i].id));

@@ -1,9 +1,9 @@
 import styles from './SponsorRateCard.module.css';
 
 const tiers = [
-  { name: 'Network Bumper Spot', price: '$150', unit: 'week', duration: '10-second bumper', description: 'Animated or voiced mid-roll creative for an eligible Lityfied TV placement.', detail: 'Request hourly rotation if a continuous feed launches, a network banner, or a pinned link if an eligible chat is active. Frequency, dates and link placement are confirmed in writing.', color: 'copper' },
-  { name: 'Episode & Audio Drama Integration', price: '$450', unit: 'episode', duration: '30-second host-read', description: 'Request a disclosed host-read integration by Joey Sosa (@JoeyGotMeLit) for one eligible episode or audio drama.', detail: 'Propose Lityfied Studio, YouTube, Kick, Rumble or Spotify Podcasts. The agreement identifies which channels can carry the placement; no reach or distribution is guaranteed.', color: 'gold' },
-  { name: 'Season Founding Partner', price: '$1,500', unit: 'month', duration: 'Custom lore integration', description: 'Discuss custom animated integration, an eligible Vault or Architect Passport placement, and social cutdowns.', detail: 'Request English, Spanish or Portuguese cutdowns where supported. Deliverables, sponsor approval, placement term, and renewal are agreed in writing; placement is not perpetual.', color: 'orchid' },
+  { id: 'bumper', name: 'Network Bumper Spot', price: '$150', unit: 'week', duration: '10-second bumper', description: 'Animated or voiced mid-roll creative for an eligible Lityfied TV placement.', detail: 'Request hourly rotation if a continuous feed launches, a network banner, or a pinned link if an eligible chat is active. Frequency, dates and link placement are confirmed in writing.', color: 'copper' },
+  { id: 'episode', name: 'Episode & Audio Drama Integration', price: '$450', unit: 'episode', duration: '30-second host-read', description: 'Request a disclosed host-read integration by Joey Sosa (@JoeyGotMeLit) for one eligible episode or audio drama.', detail: 'Propose Lityfied Studio, YouTube, Kick, Rumble or Spotify Podcasts. The agreement identifies which channels can carry the placement; no reach or distribution is guaranteed.', color: 'gold' },
+  { id: 'partner', name: 'Season Founding Partner', price: '$1,500', unit: 'month', duration: 'Custom lore integration', description: 'Discuss custom animated integration, an eligible Vault or Architect Passport placement, and social cutdowns.', detail: 'Request English, Spanish or Portuguese cutdowns where supported. Deliverables, sponsor approval, placement term, and renewal are agreed in writing; placement is not perpetual.', color: 'orchid' },
 ] as const;
 
 function inquiry(tier: typeof tiers[number]) {
@@ -41,8 +41,8 @@ export function SponsorRateCard() {
         <p className={styles.rate}>{tier.price} <span>USD / {tier.unit}</span></p>
         <p className={styles.description}>{tier.description}</p>
         <details><summary>Placement details</summary><p>{tier.detail}</p></details>
-        <a className={styles.reserve} href={inquiry(tier)} aria-label={'Reserve Sponsor Slot inquiry: ' + tier.name}>Reserve Sponsor Slot</a>
-        <p className={styles.meta}>Opens an email draft. No payment or reservation.</p>
+        <a className={styles.reserve} href={'/watch/advertise?tier=' + tier.id + '#sponsor-inquiry'} aria-label={'Prepare sponsorship inquiry: ' + tier.name}>Prepare Sponsorship Inquiry</a>
+        <p className={styles.meta}>Review a local brief, download it or open email. <a href={inquiry(tier)}>Email draft instead</a>. No payment or reservation.</p>
       </section>)}
     </div>
     <section className={styles.policy} aria-labelledby="sponsor-exclusions">

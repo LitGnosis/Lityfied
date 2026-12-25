@@ -70,6 +70,9 @@ with sync_playwright() as p:
    expect(page.locator('.wr-game-card')).to_have_count(5)
    expect(page.locator('.wr-mindset-card')).to_have_count(3)
    expect(page.locator('.wr-physiology-card')).to_have_count(1)
+   expect(page.locator('.wr-science-card')).to_have_count(2)
+   expect(page.get_by_role('link',name=re.compile('Watch Neuroscientist Miguel Nicolelis'))).to_have_attribute('href','/watch/mindset#miguel-nicolelis')
+   expect(page.get_by_role('link',name=re.compile('Watch Yoshua Bengio'))).to_have_attribute('href','/watch/mindset#yoshua-bengio')
    expect(page.get_by_role('link',name=re.compile('Watch Hans Clevers on organoids'))).to_have_attribute('href','/watch/mindset#hans-clevers')
    expect(page.get_by_role('link',name='Watch Donald Hoffman on what reality is · VPRO educational interview')).to_have_attribute('href','/watch/mindset#donald-hoffman')
    expect(page.get_by_role('link',name='Watch John List on changing the rules of economy · VPRO educational interview')).to_have_attribute('href','/watch/mindset#john-list')
@@ -81,11 +84,11 @@ with sync_playwright() as p:
    if width>500:
     card.locator('.wr-poster-link').focus();expect(card.locator('.wr-cover-title')).to_have_css('opacity','1')
     page.locator('#watch-app-shell .watch-app-search').focus()
-   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('.watch-live-card')).to_have_count(2,timeout=15000)
-   assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews"]
-   assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews"]
+   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('.watch-live-card')).to_have_count(3,timeout=15000)
+   assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews","Science & Intelligence"]
+   assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews","/watch/live?channel=intelligence"]
    assert all(p.startswith("/universe/") for p in page.locator(".watch-live-art img").evaluate_all("(imgs)=>imgs.map(i=>i.getAttribute('src'))"))
-   for art in page.locator('.watch-live-art').all():
+   for art in page.locator('.watch-live-card .watch-live-art').all():
     live=art.bounding_box();assert abs(live['width']/live['height']-16/9)<.03
    assert not outside,outside
    if os.getenv('VISUAL_FIRST_SHOTS'):page.screenshot(path=f"{os.getenv('VISUAL_FIRST_SHOTS')}/visual-{route.replace('/','_')}-{width}.png")

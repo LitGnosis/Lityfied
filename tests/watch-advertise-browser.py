@@ -20,6 +20,13 @@ with sync_playwright() as p:
   response=page.goto(base+'/watch/advertise',wait_until='networkidle')
   assert response.status==200
   page.locator('#sponsor-inquiry-fields').wait_for(state='visible')
+  for query,selected in [('tier=episode','episode'),('tier=partner','partner'),('tier=bumper','bumper'),('tier=partner&tier=episode','bumper'),('tier=invalid','bumper')]:
+   page.goto(base+'/watch/advertise?'+query+'#sponsor-inquiry',wait_until='networkidle')
+   page.locator('#sponsor-inquiry-fields').wait_for(state='visible')
+   assert page.locator('#sponsor-tier').input_value()==selected
+   assert page.locator('#sponsor-download').is_disabled()
+  page.goto(base+'/watch/advertise',wait_until='networkidle')
+  page.locator('#sponsor-inquiry-fields').wait_for(state='visible')
   assert page.locator('.watch-house-card').count()==3
   assert page.locator('.watch-house-card a').evaluate_all("(items)=>items.map(x=>x.getAttribute('href'))")==['/books','/academy','/commercial-studio.html']
   assert [' '.join(x.split()) for x in page.locator('.rate').all_inner_texts()]==['$150 USD / week','$450 USD / episode','$1,500 USD / month']

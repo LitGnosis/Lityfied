@@ -5,11 +5,11 @@ import {INTERVIEWS,LICENSE,getInterview,matchesExpectedMedia} from '../public/un
 const root=new URL('../',import.meta.url);
 const read=path=>fs.readFileSync(new URL(path,root),'utf8');
 const html=read('public/universe/mindset.html'),config=read('next.config.ts'),player=read('public/universe/mindset/player.mjs');
-test('four exact publisher-approved interview paths, true HD runtime, attribution and captions',()=>{
- assert.equal(INTERVIEWS.length,4);
+test('six exact publisher-approved interview paths, true HD runtime, attribution and captions',()=>{
+ assert.equal(INTERVIEWS.length,6);
  assert.equal(LICENSE,'https://creativecommons.org/licenses/by-sa/4.0/');
- assert.deepEqual(INTERVIEWS.map(x=>x.id),['donald-hoffman','john-list','pascale-fung','hans-clevers']);
- assert.deepEqual(INTERVIEWS.map(x=>x.duration),[2921.92,2940.72,2621.04,4040.48]);
+ assert.deepEqual(INTERVIEWS.map(x=>x.id),['donald-hoffman','john-list','pascale-fung','hans-clevers','miguel-nicolelis','yoshua-bengio']);
+ assert.deepEqual(INTERVIEWS.map(x=>x.duration),[2921.92,2940.72,2621.04,4040.48,4469.92,5458.36]);
  for(const x of INTERVIEWS){
   assert.equal(getInterview(x.id),x);
   assert.match(x.src,/^https:\/\/peertube\.beeldengeluid\.nl\/static\/webseed\/[a-f0-9-]{36}-1080\.mp4$/);
@@ -20,7 +20,7 @@ test('four exact publisher-approved interview paths, true HD runtime, attributio
   assert.match(caption,/^WEBVTT\n\nNOTE Original VPRO (?:automatic source captions|source subtitles)/);
   assert.ok(caption.includes('CC BY-SA 4.0')&&caption.includes(x.source));
   const times=[...caption.matchAll(/^(\d{2}):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})$/gm)];
-  assert.equal(times.length,{'donald-hoffman':466,'john-list':426,'pascale-fung':472,'hans-clevers':744}[x.id]);
+  assert.equal(times.length,{'donald-hoffman':466,'john-list':426,'pascale-fung':472,'hans-clevers':744,'miguel-nicolelis':808,'yoshua-bengio':919}[x.id]);
   const sec=(a,b,c,d)=>+a*3600+b*60+ +c+d/1000;
   let last=-1;
   for(const [,a,b,c,d,e,f,g,h] of times){
@@ -38,8 +38,8 @@ test('four exact publisher-approved interview paths, true HD runtime, attributio
  assert.match(html,/Physiology &amp; Body/);
  assert.match(html,/Dutch audio · English subtitles/);
  assert.match(read('public/universe/mindset/assets/pascale-fung.vtt'),/Speaker 1: How does the robot learn that\?\nSpeaker 2: So children have multiple sensor input, right\?/);
- assert.equal((html.match(/rel="license"/g)||[]).length,4);
- assert.equal((html.match(/No affiliation or endorsement/g)||[]).length,4);
+ assert.equal((html.match(/rel="license"/g)||[]).length,6);
+ assert.equal((html.match(/No affiliation or endorsement/g)||[]).length,6);
 });
 test('reject non-HD, nonfinite, too-short or changed duration before acknowledging playback',()=>{
  for(const x of INTERVIEWS){

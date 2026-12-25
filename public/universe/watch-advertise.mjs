@@ -1,4 +1,4 @@
-import {buildSponsorBrief} from './watch-advertise-core.mjs';
+import {SPONSOR_TIERS,buildSponsorBrief} from './watch-advertise-core.mjs';
 import './watch-house-offers.mjs';
 const get=id=>document.getElementById(id);
 const form=get('sponsor-inquiry-fields'),feedback=get('sponsor-feedback'),draft=get('sponsor-draft'),open=get('sponsor-email'),download=get('sponsor-download');
@@ -34,5 +34,8 @@ if(form&&feedback&&draft&&open&&download){
   get('sponsor-tier').selectedIndex=0;get('sponsor-placement').selectedIndex=0;get('sponsor-acknowledge').checked=false;
   clearPrepared();feedback.textContent='Local draft cleared. Previously downloaded files remain on your device.';get('sponsor-organization').focus();
  });
+ // A shared first-party rate-card link may preselect one exact tier only.
+ const requested=new URLSearchParams(location.search).getAll('tier');
+ if(requested.length===1&&SPONSOR_TIERS.some(tier=>tier.id===requested[0]))get('sponsor-tier').value=requested[0];
  form.hidden=false;
 }

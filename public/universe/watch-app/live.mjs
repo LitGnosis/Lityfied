@@ -6,11 +6,12 @@ const definitions=Object.freeze({
   'Cosmic Cycles: The Moon':[618133,'/universe/open-catalog/assets/cosmic-cycles-moon.jpg'],
   'Cosmic Cycles: Echoes of the Big Bang':[947012,'/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg']
  }},
- interviews:{slug:"mind-body-interviews",name:"Mind & Body Interviews",type:"video",label:"VPRO · original spoken interviews",titles:{"Donald Hoffman on what reality is": [2921920, "/universe/mindset/assets/donald-hoffman.svg"], "John List on changing the rules of economy": [2940720, "/universe/mindset/assets/john-list.svg"], "Pascale Fung on building robots with empathy": [2621040, "/universe/mindset/assets/pascale-fung.svg"], "Chemist Hans Clevers replaces worn-down body parts with organoids created outside the body": [4040480, "/universe/mindset/assets/hans-clevers.svg"]}}
+ interviews:{slug:"mind-body-interviews",name:"Mind & Body Interviews",type:"video",label:"VPRO · original spoken interviews",titles:{"Donald Hoffman on what reality is": [2921920, "/universe/mindset/assets/donald-hoffman.svg"], "John List on changing the rules of economy": [2940720, "/universe/mindset/assets/john-list.svg"], "Pascale Fung on building robots with empathy": [2621040, "/universe/mindset/assets/pascale-fung.svg"], "Chemist Hans Clevers replaces worn-down body parts with organoids created outside the body": [4040480, "/universe/mindset/assets/hans-clevers.svg"]}},
+ intelligence:{slug:"science-intelligence",name:"Science & Intelligence",type:"video",label:"VPRO · original spoken interviews",titles:{"Neuroscientist Miguel Nicolelis on connecting brains and machines": [4469920, "/universe/mindset/assets/miguel-nicolelis.svg"], "Yoshua Bengio on intelligent machines": [5458360, "/universe/mindset/assets/yoshua-bengio.svg"]}}
 });
 const podcastPoster='/universe/studio-front/podcast-cover.webp';
 const ids=Object.keys(definitions);
-export const REFRESH_MS=45000,MIN_REFRESH_MS=10000,MAX_RTT_MS=2500,MAX_AGE_MS=120000;
+export const REFRESH_MS=45000,MIN_REFRESH_MS=10000,MAX_RTT_MS=4500,MAX_AGE_MS=120000;
 function isoMs(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return NaN;
  const n=Date.parse(value);return Number.isFinite(n)&&new Date(n).toISOString()===value?n:NaN;
@@ -28,7 +29,7 @@ export function validateGuide(data){
  if(!data||data.schema_version!==1||data.mode!=='scheduled_on_demand'||data.kids_catalog!==false||!Number.isSafeInteger(data.server_epoch_ms)||data.server_epoch_ms!==isoMs(data.server_utc)||data.server_epoch_ms<Date.UTC(2000,0,1)||data.server_epoch_ms>=Date.UTC(2100,0,1)||!Array.isArray(data.channels)||data.channels.length!==ids.length)throw Error('Invalid guide response');
  const channels=ids.map(id=>{
   const matches=data.channels.filter(c=>c?.id===id),c=matches[0],d=definitions[id];
-  if(matches.length!==1||c.slug!==d.slug||c.name!==d.name||c.media_type!==d.type||c.is_kids_safe!==false||c.watch_url!==ORIGIN+'/watch/live?channel='+id||!Array.isArray(c.up_next)||c.up_next.length!==4||(id==='space'&&c.silent!==true)||(id==='interviews'&&c.silent===true))throw Error('Unknown channel');
+  if(matches.length!==1||c.slug!==d.slug||c.name!==d.name||c.media_type!==d.type||c.is_kids_safe!==false||c.watch_url!==ORIGIN+'/watch/live?channel='+id||!Array.isArray(c.up_next)||c.up_next.length!==4||(id==='space'&&c.silent!==true)||(id!=='space'&&c.silent===true))throw Error('Unknown channel');
   const list=[program(c.now_playing,d),...c.up_next.map(p=>program(p,d))];
   if(data.server_epoch_ms<list[0].start||data.server_epoch_ms>=list[0].end||list.some((p,i)=>i>0&&p.start!==list[i-1].end))throw Error('Inconsistent guide schedule');
   return {id,name:d.name,label:d.label,href:'/watch/live?channel='+id,programs:list};
@@ -51,11 +52,16 @@ export function mountLiveRow(root){
  const frontdoor=document.body.classList.contains('streaming-frontdoor');
  const head=el('div','watch-live-head'),heading=el('h2','','On now · UTC'),link=el('a','watch-live-guide-link',document.body.classList.contains('streaming-home')?'Guide →':'Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
- const explanation=el('p','watch-live-description','NASA Space Visuals and Mind & Body Interviews · scheduled playback, not live broadcast.');
+ const explanation=el('p','watch-live-description','NASA Space Visuals, Mind & Body Interviews and Science & Intelligence · scheduled playback, not live broadcast.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
  const rail=el('div','watch-live-rail');rail.hidden=true;
- const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';nav.append(fallback);
- root.append(head,explanation,status,rail,nav);
+ // Known released channel destinations remain useful even if a slow or
+ // unavailable endpoint prevents an accurate now-playing schedule. These
+ // local tiles never show a live badge, current title, progress or time.
+ const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';
+ const staticRail=el('div','watch-live-fallback-rail');staticRail.setAttribute('aria-label','Available channel guides');
+ for(const id of ids){const c=definitions[id],a=el('a','watch-live-fallback-card');a.href='/watch/live?channel='+id;a.setAttribute('aria-label','Open '+c.name+' channel guide');const art=el('div','watch-live-art'),poster=el('img');poster.alt='';poster.loading='lazy';poster.decoding='async';poster.src=Object.values(c.titles)[0]?.[1]||podcastPoster;art.append(poster);a.append(art,el('span','watch-live-fallback-channel',c.name),el('span','watch-live-fallback-mode','Open channel guide ›'));staticRail.append(a)}
+ nav.append(staticRail,fallback);root.append(head,explanation,status,rail,nav);
  let snapshot=null,anchor=null,visible=false,tickTimer=null,pollTimer=null,retryTimer=null,request=null,lastAttempt=-Infinity,stopped=false;
  const cards=new Map();
  function fallbackState(message){snapshot=null;anchor=null;rail.hidden=true;nav.hidden=false;status.textContent=message;cards.clear();rail.replaceChildren()}
@@ -89,7 +95,7 @@ export function mountLiveRow(root){
  }
  async function refresh(force=false){
   if(stopped||!visible||document.hidden||request||(performance.now()-lastAttempt<(force?MIN_REFRESH_MS:REFRESH_MS)))return;
-  const start=performance.now();lastAttempt=start;
+  const start=performance.now();lastAttempt=start;let retry=false;
   const controller=new AbortController();request=controller;
   const timeout=setTimeout(()=>controller.abort(),MAX_RTT_MS);
   try{
@@ -102,6 +108,9 @@ export function mountLiveRow(root){
    const data=validateGuide(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
    const end=performance.now();if(request!==controller||controller.signal.aborted||!visible||document.hidden||stopped)return;
    if(end-start>MAX_RTT_MS)throw Error('Slow guide response');
+   // Discovery progress is an estimate, not a player seek. A bounded 4.5s
+   // response window tolerates real mobile requests while limiting midpoint
+   // uncertainty to 2.25s; the actual channel player retains its own 2.5s gate.
    const candidate=data.epochMs+(end-start)/2,prior=anchor?timeNow():candidate;
    if(candidate<prior-MAX_RTT_MS)throw Error('Stale guide');
    snapshot=data;anchor={epochMs:Math.max(candidate,prior),mono:end,received:end};
@@ -109,8 +118,8 @@ export function mountLiveRow(root){
   }catch{
    if(request!==controller||!visible||document.hidden||stopped)return;
    // Do not show a fabricated schedule or stale LIVE badge after a failed refresh.
-   fallbackState('Current schedule is unavailable. Open the guide to retry.');
-  }finally{clearTimeout(timeout);if(request===controller)request=null}
+   fallbackState('Current schedule is unavailable. Channel guides remain available below; retrying the schedule.');retry=true;
+  }finally{clearTimeout(timeout);if(request===controller)request=null;if(retry&&visible&&!document.hidden&&!stopped&&retryTimer===null){const delay=Math.max(1000,MIN_REFRESH_MS-(performance.now()-lastAttempt)+5);retryTimer=setTimeout(()=>{retryTimer=null;void refresh(true)},delay)}}
  }
  function suspend(){if(retryTimer!==null){clearTimeout(retryTimer);retryTimer=null}if(tickTimer!==null){clearInterval(tickTimer);tickTimer=null}if(pollTimer!==null){clearInterval(pollTimer);pollTimer=null}request?.abort();request=null}
  function activate(){if(stopped||!visible||document.hidden){suspend();return}if(tickTimer!==null)return;
