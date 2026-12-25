@@ -35,9 +35,11 @@ on:
       - 'tests/creator-studio-*'
       - 'public/creator-lab/motion-bridge*'
       - 'public/creator-lab/wan-demo*'
+      - 'public/creator-lab/story-director*'
       - 'public/creator-lab/longform-tools/run-wan-local.py'
       - 'tests/motion-bridge*'
       - 'tests/wan-demo*'
+      - 'tests/story-director*'
       - 'ops/lityfied-studio-staged.*'
       - 'tests/shorts*'
       - 'next.config.ts'
@@ -81,6 +83,7 @@ jobs:
           CHROMIUM_EXECUTABLE="$CHROMIUM_BIN" python tests/anime-studio-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/motion-bridge-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/wan-demo-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/story-director-browser.py
       - name: Arcade desktop and mobile regressions
         run: |
           CHROMIUM_BIN="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"

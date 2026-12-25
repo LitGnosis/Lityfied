@@ -55,3 +55,5 @@ Statuses mean verified production delivery only when the corresponding productio
 Gaming partner portfolio: VERIFIED LIVE (PR #404): 4 real gameplay captures, 4 current games, 5 legacy evaluations, title-specific licensing brief builder and funded co-development roadmap. No signed partnerships, global scores, or hosted multiplayer claimed.
 
 | Lityfied Motion (Dec 24 PR #409) | **Live, actual external demo generation tested.** One short rights-cleared image-to-motion request from the browser to the independent free Wan Space; 0.5–5s request, tested 832×480/16fps silent output, variable shared quota. Private local 5B manifest, offline launcher validation and local Cut handoff verified. No official CapCut integration, guaranteed hosted HD, 30–120-minute generation, or automatically published content. |
+
+| Local Story Director | Candidate, locally verified | Editable cast continuity notes, ordered micro-drama shots, authored captions, import/export and manual Wan/Cut handoff tested in desktop and mobile Chromium. No hosted inference, generated speech, character-lock guarantee or autonomous publish. |
