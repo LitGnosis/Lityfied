@@ -42,8 +42,27 @@ try:
    assert page.evaluate('localStorage.length===0 && sessionStorage.length===0')
    assert not errors,errors
    context.close()
-  browser.close()
- assert requests==[None,None],requests
+  # First failed sample is retried once while visible, then accepts exact valid UTC.
+  c=browser.new_context();page=c.new_page();attempts=[];foreign=[]
+  page.on('request',lambda r:foreign.append(r.url) if not r.url.startswith(origin) else None)
+  def once(r):
+   attempts.append(r.request.url)
+   if len(attempts)==1:r.abort()
+   else:r.continue_()
+  page.route('**/feed/utc-clock',once);page.goto(origin+'/universe/live-guide.html')
+  expect(page.locator('#clock-source')).to_contain_text('Device-clock fallback')
+  expect(page.locator('#clock-source')).to_have_text('Server UTC synchronized',timeout=8000)
+  assert len(attempts)==2 and not foreign and page.locator('video').evaluate('v=>v.paused&&!v.hasAttribute("src")')
+  c.close()
+  # Two failed samples must not produce an unbounded retry loop.
+  c=browser.new_context();page=c.new_page();attempts=[]
+  def never(r):
+   attempts.append(r.request.url);r.abort()
+  page.route('**/feed/utc-clock',never);page.goto(origin+'/universe/live-guide.html')
+  page.wait_for_timeout(5700)
+  assert len(attempts)==2;expect(page.locator('#clock-source')).to_contain_text('Device-clock fallback')
+  c.close();browser.close()
+ assert requests==[None,None,None],requests
  print('PASS: two independent desktop/mobile clocks 48h apart, same program and guide; no cookies or media requests.')
 finally:
  srv.shutdown()

@@ -50,7 +50,7 @@ try:
    expect(page.locator('#channel-play')).to_be_visible()
    assert page.locator('#channel-video').evaluate("v=>!v.controls&&!v.hasAttribute('src')")
    assert not requests
-   assert page.locator('.guide-card').count()==3 and page.locator('.guide-card > button:first-child').evaluate_all('(buttons)=>buttons.map(b=>b.id)')==['channel-space','channel-interviews','channel-intelligence'] and page.locator('.future-lanes').count()==0
+   assert page.locator('.guide-card').count()==6 and page.locator('.guide-card > button:first-child').evaluate_all('(buttons)=>buttons.map(b=>b.id)')==['channel-space','channel-interviews','channel-intelligence','channel-culture','channel-cosmos','channel-life'] and page.locator('.future-lanes').count()==0
    page.locator('#channel-play').tap()
    if fail:
     expect(page.locator('#channel-status')).to_contain_text('Join again',timeout=15000)

@@ -18,13 +18,13 @@ CONTACT='hello@litgnosis.com (copy litgnosisllc@gmail.com)'
 CATALOG={
  'crystal-awakening':{
   'title':'Crystal Awakening','status':'Playable public build','source':'games/crystal-awakening/index.html',
-  'assets':['game.css','game.mjs','engine.mjs','save.mjs'],
+  'assets':['game.css','game.mjs','engine.mjs','save.mjs','arcade-runtime.js'],
   'controls':'Mouse/touch tap or swipe; keyboard arrows, Enter/Space/Shift+arrow',
   'storage':'lityfied.crystal-awakening.v1 and lityfied.crystal-awakening.stats.v1: private local checkpoints and optional play totals. Not synced or sent.',
   'languages':['en'],'runtime':'DOM, ES modules; Web Audio optional, fullscreen optional'},
  'illusion-breaker-ascension':{
   'title':'Illusion Breaker: Ascension','status':'Playable beta','source':'lityfied-gaming-arcade/illusion-breaker-ascension.html',
-  'assets':[],'shared':{'adult-play-totals.js':'universe/adult-play-totals.js'},'controls':'A/D or arrows; Space, J/K, L, Shift, Q, E, R and on-screen touch controls',
+  'assets':[],'shared':{'adult-play-totals.js':'universe/adult-play-totals.js','arcade-runtime.js':'games/crystal-awakening/arcade-runtime.js'},'controls':'A/D or arrows; Space, J/K, L, Shift, Q, E, R and on-screen touch controls',
   'storage':'Local story and Custody room checkpoints, optional private totals and rewards; not exact player position.',
   'languages':['en'],'runtime':'Canvas 2D; Web Audio optional, fullscreen optional'},
  'shadow-runner':{
@@ -55,6 +55,7 @@ def source_bytes(path):
 def adapt_html(data,slug):
  text=data.decode('utf-8')
  if slug in ('illusion-breaker-ascension','seven-gates-reborn'):text=text.replace('src="/universe/adult-play-totals.js"','src="adult-play-totals.js"')
+ if slug=='illusion-breaker-ascension':text=text.replace('src="/games/crystal-awakening/arcade-runtime.js"','src="arcade-runtime.js"')
  # Only navigation hrefs are rewritten: the original canonical/hreflang site
  # metadata is retained. External studio links require an explicit user click.
  if slug=='lantern-signal':

@@ -90,7 +90,7 @@ with sync_playwright() as p:
   page.screenshot(path=f'/tmp/full-length-watch-{mobile}.png',full_page=True)
   assert not errors,errors
   assert all(r.startswith(origin) or r.startswith('https://assets.science.nasa.gov/') for r in requests),requests
-  page.goto(origin+'/watch/live');expect(page.locator('#screen-title')).to_contain_text('Cosmic Cycles');assert page.locator('#channel-prime').count()==0;assert page.locator('.guide-card').count()==3 and page.locator('.guide-card > button:first-child').evaluate_all('(buttons)=>buttons.map(b=>b.id)')==['channel-space','channel-interviews','channel-intelligence'];assert 'Not broadcasting' not in page.locator('.guide-card').first.inner_text();assert page.locator('.future-lanes').count()==0
+  page.goto(origin+'/watch/live');expect(page.locator('#screen-title')).to_contain_text('Cosmic Cycles');assert page.locator('#channel-prime').count()==0;assert page.locator('.guide-card').count()==6 and page.locator('.guide-card > button:first-child').evaluate_all('(buttons)=>buttons.map(b=>b.id)')==['channel-space','channel-interviews','channel-intelligence','channel-culture','channel-cosmos','channel-life'];assert 'Not broadcasting' not in page.locator('.guide-card').first.inner_text();assert page.locator('.future-lanes').count()==0
   page.goto(origin+'/watch/open-catalog');expect(page.locator('.title-card')).to_have_count(24);expect(page.get_by_role('button',name='Play visuals:',exact=False)).to_have_count(3)
   print('PASS',mobile,outcome,flush=True);c.close()
  b.close()

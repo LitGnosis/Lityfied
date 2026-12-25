@@ -18,7 +18,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
   page=b.new_page(viewport={'width':800,'height':800})
-  for slug,url in [('books','https://lityfied.com/books'),('advertise','https://lityfied.com/watch/advertise')]:
+  for slug,url in [('books','https://lityfied.com/books'),('advertise','https://lityfied.com/studio-licensing/sponsor-one-sheet.pdf')]:
    page.goto(base+'/universe/watch-promos/qr-'+slug+'.svg')
    svg=page.locator('svg').first
    assert svg.get_attribute('aria-label')=='QR code for '+url

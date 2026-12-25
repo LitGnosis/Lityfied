@@ -1,0 +1,2174 @@
+WEBVTT
+
+NOTE Original VPRO English source captions. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Source: https://themindoftheuniverse.org/play?id=Jennifer_Chayes
+Format conversion only; zero-duration cues joined only where next cue begins at the same exact instant. Source caption errors may remain.
+
+00:00:01.000 --> 00:00:08.970
+So Jennifer thank you so much for giving us this opportunity to have a wide ranging conversation so just perhaps to
+
+00:00:08.980 --> 00:00:12.800
+begin with something very simple Where are we.
+
+00:00:12.800 --> 00:00:17.420
+We are in the Microsoft New England research
+
+00:00:17.430 --> 00:00:24.550
+and development center which is in Cambridge Massachusetts we're right next to MIT and down the road from Harvard
+
+00:00:25.030 --> 00:00:38.080
+and how did you end up here. I took a strange path here just how did you end up here. Well I took a very strange path here.
+
+00:00:38.080 --> 00:00:46.000
+I actually started out as an undergraduate in biology I wanted to be a doctor.
+
+00:00:46.000 --> 00:00:50.840
+And then I fell in love with physics I had to take some physics to become a biologist
+
+00:00:51.130 --> 00:00:58.640
+and a doctor to get into medical school and I fell in love with physics so then I did a physics major
+
+00:00:59.010 --> 00:01:05.540
+and then I decided that I really didn't want to be a doctor I wanted to be a physicist so I went to physics grad school
+
+00:01:05.550 --> 00:01:13.760
+and did mathematical physics and I was you know practicing mathematical physicists for I don't know fifteen years
+
+00:01:13.770 --> 00:01:22.170
+or so when at the Institute for Advanced Study Nathan Myhrvold who founded Microsoft Research and.
+
+00:01:22.170 --> 00:01:30.040
+Tried to convince me to go there and start a theory group there which would bring together math physics
+
+00:01:30.050 --> 00:01:35.500
+and theoretical computer science and I knew nothing about theoretical computer science
+
+00:01:35.900 --> 00:01:42.700
+but I went because there was an opportunity to start an interdisciplinary lab
+
+00:01:42.710 --> 00:01:52.650
+and that was irresistible to me so you know here I am twenty years later having opened this lab about ten years ago
+
+00:01:52.660 --> 00:02:00.470
+and that's that's how I got here and what was your experience kind of being on the other side. You have been in academia and now you're
+
+00:02:00.860 --> 00:02:03.730
+You're in industry.
+
+00:02:03.730 --> 00:02:11.470
+How does the world look like from that point of view well I it first of all we have a very academic industrial lab you
+
+00:02:11.480 --> 00:02:16.110
+know I've had probably one hundred fifty or two hundred post docs over the years
+
+00:02:16.530 --> 00:02:24.730
+and I would say that ninety to ninety five percent of them have landed up as professors so that tells you that we are
+
+00:02:25.250 --> 00:02:27.960
+we are an academic enterprise
+
+00:02:28.240 --> 00:02:35.880
+but one of the things that I find really exciting is that I hear about problems in a very early stage
+
+00:02:36.230 --> 00:02:45.250
+when you know it's even it's difficult to formulate them mathematically and I love translating
+
+00:02:45.290 --> 00:02:52.090
+and connecting the pieces so I will hear about a problem in the context of technology
+
+00:02:52.510 --> 00:02:58.460
+and I will see that there are some way to view it through the lens of mathematics or the lens of physics
+
+00:02:59.160 --> 00:03:08.450
+and then you know then bring in the academic community to start looking at the problem so for me this is very exciting
+
+00:03:08.680 --> 00:03:13.000
+so I must also be exciting to be kind of so close to.
+
+00:03:13.000 --> 00:03:15.990
+Kind of a force that shapes kind of technology
+
+00:03:16.350 --> 00:03:24.790
+and actually a world you know it's if you look at it from your own personal perspective you know that that's
+
+00:03:24.800 --> 00:03:31.820
+perhaps one of the big stories of our lives that we went through these enormous transition in technology particularly
+
+00:03:31.830 --> 00:03:38.480
+information technology how do you relate to that yourself well I love being so close to it
+
+00:03:38.490 --> 00:03:46.990
+and I think it's actually just begun I think that machine learning in artificial intelligence are going to transform
+
+00:03:47.840 --> 00:03:49.480
+our individual lives.
+
+00:03:49.480 --> 00:03:57.250
+Because we will start to interact right now we have our phones we have Siri and Cortana
+
+00:03:57.260 --> 00:04:00.770
+and the you know different personal assistants.
+
+00:04:00.800 --> 00:04:10.100
+But I think it's going to become so much deeper than that we will have beings that really understand us that relate
+
+00:04:10.440 --> 00:04:11.250
+to us
+
+00:04:11.710 --> 00:04:21.310
+and we will have companions for older people which is going to become a big problem in in the world we will have companions
+
+00:04:21.320 --> 00:04:30.660
+for our children and then machine learning will also transform health care it will transform.
+
+00:04:30.660 --> 00:04:33.670
+environmental science which is incredibly important
+
+00:04:34.080 --> 00:04:38.150
+and it will also I I believe transform the more basic sciences
+
+00:04:38.160 --> 00:04:46.470
+you know I believe that cosmology for example will get transformed by machine learning because of the data that
+
+00:04:46.480 --> 00:04:48.260
+we're bringing in
+
+00:04:48.310 --> 00:05:00.060
+and you know even how we collect this data radio astronomers work very hard to collect data far status so that they
+
+00:05:00.070 --> 00:05:05.110
+don't have to orientate transform it I was just sitting in a board meeting
+
+00:05:05.120 --> 00:05:15.630
+and I asked Well has anyone tried to use some of the new machine learning techniques so that we could actually measure
+
+00:05:15.640 --> 00:05:16.670
+and for you transform
+
+00:05:16.680 --> 00:05:26.320
+and see if we can get enough signal from that so I think you know in all aspects of this as we develop machine learning
+
+00:05:27.250 --> 00:05:31.000
+we're going to be able to.
+
+00:05:31.000 --> 00:05:36.210
+Really push ahead in the basic sciences the Applied Sciences
+
+00:05:36.220 --> 00:05:43.210
+and the way in which we interact with the world this is already impacting your life right now if you just look at your
+
+00:05:43.220 --> 00:05:55.150
+own personal life perhaps. Do you feel that you. technology is changing that Oh absolutely I mean technology is.
+
+00:05:55.150 --> 00:06:00.690
+You know we we all have our phones we get very attached to our phones in fact you see withdrawal
+
+00:06:00.800 --> 00:06:10.170
+if people My husband just lost his phone last week and he was that's what he was desperate he was desperate.
+
+00:06:10.170 --> 00:06:18.160
+You know your phone connects you in so many different ways it also connects me socially I am actually a user of
+
+00:06:18.170 --> 00:06:18.700
+Facebook
+
+00:06:18.710 --> 00:06:27.800
+and Twitter it took me a long time to adjust because I was not born into them like some younger people were for me it's
+
+00:06:27.810 --> 00:06:34.200
+not my native tongue it's an acquired language for the kids who are growing up today it's their native tongue
+
+00:06:34.600 --> 00:06:45.100
+but I have connected with so many people people from my past scientists so I hear about different kinds of science you
+
+00:06:45.110 --> 00:06:49.330
+know from scientists who are on Facebook and you know
+
+00:06:49.340 --> 00:06:58.350
+and talking about new discoveries so it's it's just it it connects us all in.
+
+00:06:58.350 --> 00:06:59.640
+In a really exciting way
+
+00:06:59.650 --> 00:07:09.510
+and for me especially because I love interdisciplinary work it allows me to tap into these different kinds of science
+
+00:07:09.980 --> 00:07:20.180
+to think about how they might be ripe for the kinds of approaches so so for me it's really I could not imagine living
+
+00:07:20.190 --> 00:07:26.860
+without information technology if you think about particularly  this kind of knowledge element you know the fact that you know knowledge is
+
+00:07:26.870 --> 00:07:37.250
+now so easy. You can easily connect to it. It's so easy to collaborate it's easy for knowledge to spread.
+
+00:07:37.250 --> 00:07:48.110
+You think that changes just the way. You know our research and perhaps even you know our collective kind of brain works.
+
+00:07:48.110 --> 00:07:56.740
+I personally do think it changes everything I mean I am someone who in my career I've you know started out in math
+
+00:07:56.750 --> 00:08:00.760
+and physics and I ventured into computer science.
+
+00:08:00.980 --> 00:08:05.200
+And then ventured into economics and some social sciences
+
+00:08:05.210 --> 00:08:13.350
+and ventured into computational biology there's no way that I could have done this without.
+
+00:08:13.350 --> 00:08:20.980
+You know the world of knowledge the universe of knowledge at my fingertips to learn about different things to connect
+
+00:08:20.990 --> 00:08:29.340
+with different people and also you know I sometimes get my best ideas when I.
+
+00:08:29.340 --> 00:08:31.720
+Am hearing about different disciplines
+
+00:08:32.110 --> 00:08:40.980
+and I get an intuition that I might be able to connect them to the lenses through through which I see the world you
+
+00:08:40.990 --> 00:08:46.680
+know through mathematics and physics and phase transitions in in particular
+
+00:08:47.460 --> 00:08:58.640
+and so for me this knowledge we are we're really accelerating with information technology.
+
+00:08:58.640 --> 00:09:02.070
+The building of this fabric of knowledge
+
+00:09:02.860 --> 00:09:11.320
+and we're breaking down the silos which existed. if you push that at little bit further there are clearly
+
+00:09:11.320 --> 00:09:19.890
+Silos within academia and research that are being broken but if you think a little bit broader in terms of the world so to which extent are we
+
+00:09:19.900 --> 00:09:23.040
+able to kind of reach everyone.
+
+00:09:23.040 --> 00:09:32.110
+And that connectivity is that something that's helping so to say also to spread knowledge truly across the globe Well I
+
+00:09:32.120 --> 00:09:36.940
+think one of the really exciting things is that.
+
+00:09:36.940 --> 00:09:40.130
+You know with online courses
+
+00:09:40.530 --> 00:09:52.560
+and with you know articles available on the archives and this kind of thing you know you can be a scientist anywhere.
+
+00:09:52.560 --> 00:09:59.450
+Even in the developing world where you don't have very much but you have enough connectivity for a cell phone
+
+00:10:00.000 --> 00:10:00.770
+and you.
+
+00:10:00.800 --> 00:10:11.050
+Can tap into this so I think it it has allowed us as scientists to help spur the scientific endeavor in the developing
+
+00:10:11.060 --> 00:10:18.100
+world you know I don't know how we would have done it otherwise you you can't build up libraries in subsaharan africa
+
+00:10:18.110 --> 00:10:22.320
+Now obviously if you're starving you're not going to be doing science
+
+00:10:22.330 --> 00:10:30.610
+but if you were not starving you might still have been isolated from this kind of worldwide scientific endeavor
+
+00:10:30.910 --> 00:10:39.770
+and now you're not. so it's just such a powerful force in there you're very close to the center these big drivers do you see
+
+00:10:39.780 --> 00:10:48.160
+it almost by definition as a force for good or are there also aspects that you worry about so. I.
+
+00:10:48.160 --> 00:10:54.730
+See a lot of wonderful aspects of it I see that.
+
+00:10:54.730 --> 00:11:05.740
+You know people are able to learn so much I see that you know we we also are able to spread technologies that help in
+
+00:11:06.040 --> 00:11:08.450
+really important ways in terms of clean water
+
+00:11:08.460 --> 00:11:15.470
+and things like that so as we train people in the various countries they they can do this but I also.
+
+00:11:15.470 --> 00:11:21.140
+Think especially recently you know we've seen this spread of fake news.
+
+00:11:21.140 --> 00:11:21.630
+And
+
+00:11:22.530 --> 00:11:33.380
+and so I think this was a great shock I think everyone expected the Internet or the World Wide Web to be the great equalizer
+
+00:11:33.710 --> 00:11:36.310
+and to spread information
+
+00:11:36.860 --> 00:11:47.150
+and we realize that of course it can also spread misinformation so one of the areas that's being developed now I have
+
+00:11:47.160 --> 00:11:56.720
+a group in one of my two labs that calls itself the fate group: fairness accountability transparency.
+
+00:11:56.720 --> 00:12:00.770
+And ethics and it brings together people from.
+
+00:12:01.150 --> 00:12:05.640
+Ethics philosophy law with machine learning
+
+00:12:05.680 --> 00:12:17.000
+and information retrieval to look at whether there are ways in which we can use these technologies to guard against you
+
+00:12:17.010 --> 00:12:19.710
+know the dark side of the Web
+
+00:12:20.340 --> 00:12:28.620
+but if you think about other technologies in fact industrial development by itself of course costs lots of issues that
+
+00:12:28.930 --> 00:12:35.750
+often then technology is again is basically our only resource to.
+
+00:12:35.750 --> 00:12:41.480
+Deal with these kind of adverse effects so you think for information technology it will be something similar in the end
+
+00:12:41.490 --> 00:12:48.860
+It's the next. Iteration of technology that will help to. I think that.
+
+00:12:48.860 --> 00:13:02.840
+A lot of people in machine learning and AI are now devoting efforts to trying to stop this spread of misinformation.
+
+00:13:02.840 --> 00:13:09.370
+And also of bias you know we have the the problem with machine learning is
+
+00:13:09.410 --> 00:13:15.410
+and artificial intelligence is that you have the algorithm but you also have the data Yes
+
+00:13:15.450 --> 00:13:22.760
+and the algorithm takes in the data and out put something and the data is created by human beings
+
+00:13:23.250 --> 00:13:34.470
+and so if the human beings have bias then the outcome has bias if you are looking for an engineer the Web is more
+
+00:13:34.480 --> 00:13:37.280
+likely to return a male name than a female name
+
+00:13:38.090 --> 00:13:48.210
+and this is because it has learned from all the interactions so I have some people in one of my labs who said how can
+
+00:13:48.220 --> 00:13:57.570
+we use technology to solve this problem to rebalance to rebalance so there are there's something
+
+00:13:57.580 --> 00:14:00.600
+called word vectors which are used to generalize and.
+
+00:14:00.800 --> 00:14:03.270
+broaden searches by all search engines
+
+00:14:03.770 --> 00:14:13.510
+and those word vectors have implicit biases in them they associate things in a gender biased way in a racially biased
+
+00:14:13.520 --> 00:14:24.040
+way in an economically biased way and so some of my researchers took this the gender bias and they de-biased
+
+00:14:24.050 --> 00:14:29.150
+the word vectors so that you could feed that into the search engine
+
+00:14:29.720 --> 00:14:34.390
+and get outputs which were not gender biased anymore you know
+
+00:14:34.400 --> 00:14:42.740
+and so this is using machine learning using algorithms using mathematics to.
+
+00:14:42.740 --> 00:14:49.420
+To deal with some of the problems that are caused by the technology. do you worry sometimes that that knowledge becomes
+
+00:14:50.280 --> 00:14:56.250
+kind of integrated in our lives that we aren't even aware of it's what is doing for us
+
+00:14:56.260 --> 00:15:04.780
+or not doing for instance you just said that young children they don't know the world without the internet.
+
+00:15:04.780 --> 00:15:10.860
+But I'm not worried about it I'm I believe that.
+
+00:15:10.860 --> 00:15:14.890
+They pick it up just like any other language it's almost as if
+
+00:15:14.900 --> 00:15:18.540
+when language didn't exist in that well language started to exist slowly
+
+00:15:18.550 --> 00:15:24.220
+but if you know if I have one set of children who are raised with one language
+
+00:15:24.460 --> 00:15:28.880
+and another set who were raised with three languages.
+
+00:15:28.880 --> 00:15:36.420
+In fact they might start talking a little later but they are going to see the world in in a deeper way
+
+00:15:36.630 --> 00:15:44.160
+and I believe that children and even we who learn this not as our native tongue.
+
+00:15:44.160 --> 00:15:47.580
+Use it to connect things
+
+00:15:47.630 --> 00:15:57.310
+and to do things that were not possible in the past I think it's actually part of our evolution that we now
+
+00:15:57.310 --> 00:16:00.660
+Are beginning to adjust to the ways in which.
+
+00:16:01.000 --> 00:16:08.960
+Technology can enhance our lives. So you talked about how knowledge and information spreads much more easily.
+
+00:16:08.960 --> 00:16:11.620
+On the other hand knowledge always was power
+
+00:16:12.580 --> 00:16:20.580
+and in some sense Microsoft you can say this is certainly one of the centers of power so can you say something about
+
+00:16:20.590 --> 00:16:25.830
+how how do we deal with this paradox that on the one hand information is spreading
+
+00:16:25.840 --> 00:16:30.420
+but on the other hand some of the most powerful companies.
+
+00:16:30.420 --> 00:16:37.810
+Use that kind of knowledge. so I think that this is a real problem that.
+
+00:16:37.810 --> 00:16:40.190
+That these networks
+
+00:16:40.360 --> 00:16:49.750
+and I think study networks I study them mathematically I study their applications in social networks and biology in.
+
+00:16:49.750 --> 00:16:57.630
+Economics. Networks actually centralize power.
+
+00:16:57.630 --> 00:17:05.160
+For the network providers networks are incredibly powerful people go on them and interact
+
+00:17:05.170 --> 00:17:13.100
+and the network providers have incredible power Jaron Lanier is a wonderful wonderful author and technologist
+
+00:17:13.600 --> 00:17:21.950
+and he wrote a book I believe it was. Who owns the future.
+
+00:17:21.950 --> 00:17:32.020
+And it was precisely this question these networks while generating so much value for the world then take that value
+
+00:17:32.030 --> 00:17:44.310
+and centralize it among a few individuals or a few companies and so he had a view that some would call a utopian view.
+
+00:17:44.310 --> 00:17:53.580
+Attempting to redistribute that value to the people who participated in the network and created the value
+
+00:17:53.970 --> 00:18:00.770
+and I'm not sure that he has come up with the right way to do that yet but I think it's something that society
+
+00:18:00.910 --> 00:18:07.780
+needs to consider social good has been created but then its value has been centralized
+
+00:18:08.290 --> 00:18:12.320
+and how do we bring it back what economic systems
+
+00:18:12.330 --> 00:18:22.110
+and social systems can we engineer to take some of the value back to those who helped create it by participating in the
+
+00:18:22.120 --> 00:18:26.950
+network. what I find fascinating though which of course you never really have an academic setting
+
+00:18:26.960 --> 00:18:30.450
+but if you talk to R&D being done at these large companies
+
+00:18:31.210 --> 00:18:37.790
+some of it is secret it's knowledge that is very held very closely.
+
+00:18:37.790 --> 00:18:45.500
+And you're also in competition with others so how does that feel well I think first of all How much is there that we don't know
+
+00:18:45.510 --> 00:18:55.800
+there is proprietary information kind of business information most of the people in my labs publish everything
+
+00:18:55.870 --> 00:18:57.330
+openly so
+
+00:18:57.340 --> 00:19:06.350
+and I think that's a requirement we have brought in a lot of people from academia who's for whom being able to share
+
+00:19:06.360 --> 00:19:16.140
+knowledge is incredibly important that's how science is is done now so there is some proprietary business information
+
+00:19:16.390 --> 00:19:28.140
+and that of course does feed this centralization of value there is also personally identifiable information. P.-I I.
+
+00:19:28.140 --> 00:19:34.560
+Which includes both things like your search history which can reveal so much about you it's unbelievable
+
+00:19:35.070 --> 00:19:43.400
+and also for example your health information there is nothing more personally identifiable than your genome you know
+
+00:19:43.410 --> 00:19:53.080
+and your clinical health records are incredibly personal So there's a big question about how do we extract value for
+
+00:19:53.090 --> 00:20:00.740
+individuals and for society from this data without compromising people's privacy.
+
+00:20:01.070 --> 00:20:02.430
+And people's integrity
+
+00:20:02.730 --> 00:20:13.110
+and I think this is one of the great challenges of the age of big data you know there are again some technological
+
+00:20:13.120 --> 00:20:19.910
+mathematical solutions there's homomorphic encryption which is.
+
+00:20:19.910 --> 00:20:27.270
+A mathematical construct which allows you to extract information from the data
+
+00:20:27.580 --> 00:20:37.610
+but return something which doesn't reveal that information however it slows the typical calculation down by about ten
+
+00:20:37.620 --> 00:20:44.460
+to the thirteenth OK That's not what you want to do. but.
+
+00:20:44.460 --> 00:20:52.270
+There are certain kinds of calculations which it only slows down by ten to the sixth which might still sound like a lot
+
+00:20:52.280 --> 00:20:57.380
+to you but what if I said oh you know you've done twenty three and Me
+
+00:20:57.390 --> 00:21:03.150
+or some other service which you know looks at parts of your genome
+
+00:21:03.390 --> 00:21:08.540
+and tells you your odds of developing diabetes or Alzheimers.
+
+00:21:08.540 --> 00:21:12.370
+You probably don't want that information to be public
+
+00:21:12.600 --> 00:21:22.410
+but you might want that information used in some ways if I slow down those calculations by tend to the sixth I can do ten
+
+00:21:22.420 --> 00:21:30.900
+thousand of them in one minute would you be willing to wait a minute to know this information about yourself in a
+
+00:21:30.910 --> 00:21:32.330
+completely private way
+
+00:21:32.690 --> 00:21:39.160
+and you probably would so that is a price you want to pay that's a price you want to pay so so the question is What are the
+
+00:21:39.400 --> 00:21:49.620
+what's the price we're willing to pay in time in calculation for privacy and I think that is something that
+
+00:21:50.570 --> 00:21:54.670
+and then there's other forms of this there's.
+
+00:21:54.670 --> 00:22:00.630
+Secure multiparty computation and other things so we're going to have to as a society or as.
+
+00:22:00.970 --> 00:22:05.270
+Different societies with different ethical norms
+
+00:22:05.280 --> 00:22:12.920
+and different social norms decide what are the tradeoffs we're willing to make we you know I don't think we can run
+
+00:22:12.930 --> 00:22:13.160
+away
+
+00:22:13.170 --> 00:22:20.070
+and say we don't want any of this technology because I think we're harming ourselves more than the technology should
+
+00:22:20.080 --> 00:22:27.600
+harm us or could harm us so you know how do different societies strike that balance
+
+00:22:27.610 --> 00:22:34.520
+and this is a conversation that I believe society should be having and then eventually.
+
+00:22:34.520 --> 00:22:38.300
+You know there are legislatures can legislate about it
+
+00:22:38.310 --> 00:22:45.500
+but we have to talk it out on a philosophical first on a technological level what is it possible to do
+
+00:22:45.850 --> 00:22:52.660
+and then on a philosophical and ethical level and the best thing would be to have the philosophical
+
+00:22:52.670 --> 00:23:00.460
+and ethical conversations combined with the scientific conversations about what's possible.
+
+00:23:00.460 --> 00:23:03.970
+You mentioned already few times.
+
+00:23:03.970 --> 00:23:11.620
+this kind of end of artificial intelligence machine learning machines getting smarter and smarter.
+
+00:23:11.620 --> 00:23:20.830
+Just take that thought and push it a little bit further so what are we how will our lives be impacted by that say first think about
+
+00:23:20.840 --> 00:23:22.630
+the next five years
+
+00:23:22.640 --> 00:23:31.470
+but then also take a longer view. so I I think there are certain you know certain things that are going to be really
+
+00:23:31.510 --> 00:23:36.850
+really improved by this technology I recall you know talking to my husband
+
+00:23:36.860 --> 00:23:40.500
+and saying oh I might want to you know get a house here or there
+
+00:23:40.510 --> 00:23:46.640
+and he says I Well we have to be careful because you know if you want to have this house for thirty years you know
+
+00:23:46.650 --> 00:23:54.170
+maybe you'll be too old to you know do you want to drive to the you know to the store to get your eggs to
+
+00:23:54.180 --> 00:24:00.740
+and I said Oh you don't have to worry about that we won't we won't be driving ourselves in ten years.
+
+00:24:01.230 --> 00:24:08.570
+None of us will drive ourselves our cars will drive us so we don't have to worry about that so there are you know
+
+00:24:08.580 --> 00:24:17.810
+things on a shorter time scale also just I really think a lot about elder care my parents are getting older.
+
+00:24:17.810 --> 00:24:28.350
+I think there will be robots that can actually help us help our parents which will impact me because I care deeply
+
+00:24:28.360 --> 00:24:38.510
+about them and I want them to have a life in which they're more independent which this technology will allow us to do.
+
+00:24:38.510 --> 00:24:49.250
+I think in the long run I the things that I get really excited about in you know out ten to twenty years is the effect
+
+00:24:49.290 --> 00:24:58.160
+on personalized medicine it's going to be unbelievable I mean we we have so many layers of information to bring
+
+00:24:58.170 --> 00:25:04.250
+together we have the genome but we also have.
+
+00:25:04.250 --> 00:25:13.600
+You know devices that sit on our wrists that very soon these devices will be good enough to measure your blood sugar
+
+00:25:13.610 --> 00:25:20.350
+just through your skin from whether you're you know hemoglobin is oxygenated or
+
+00:25:20.390 --> 00:25:27.030
+or not they'll be able to tell how much glucose you you have.
+
+00:25:27.030 --> 00:25:28.880
+You know they can tell your gait
+
+00:25:28.890 --> 00:25:34.060
+and whether as a person ages whether there's something wrong with the way in which they're walking
+
+00:25:34.370 --> 00:25:43.170
+and then you start to combine that with clinical information with diagnostic tests of various sorts you know each of us
+
+00:25:43.180 --> 00:25:44.900
+has.
+
+00:25:44.900 --> 00:25:55.120
+Thousands of codes of diagnostic codes associated with us over our lives if we could put that information together with
+
+00:25:55.320 --> 00:26:00.770
+continuously collected information and genomic information then.
+
+00:26:01.480 --> 00:26:04.720
+Information that a doctor records in his
+
+00:26:04.730 --> 00:26:13.120
+or her notes which will be able to access via natural language processing we will be able to increase the quality of
+
+00:26:13.130 --> 00:26:16.270
+life tremendously we will be able to prolong it
+
+00:26:16.280 --> 00:26:25.190
+but for me I think the most important thing is increasing the quality of life so that really excites me on an
+
+00:26:25.270 --> 00:26:29.920
+intermediate time scale. Are you worried that in the end the kind of decisions
+
+00:26:29.930 --> 00:26:37.670
+and sense of the place where all this information will come together will not be the human mind right it will be in
+
+00:26:37.680 --> 00:26:38.450
+it might be in a machine
+
+00:26:38.490 --> 00:26:47.830
+or it might be some combination so I am not someone who is worried about the singularity which is who's worried
+
+00:26:47.840 --> 00:26:56.460
+about the machines taking over I know a lot of very good technologists are worried about this so it's not I mean it's
+
+00:26:56.470 --> 00:26:58.130
+not.
+
+00:26:58.130 --> 00:27:03.370
+Something that can just be dismissed but I but are you not worried about in the sense it's fine with you
+
+00:27:03.410 --> 00:27:12.800
+or are you not worried in the sense you don't see it happening I see that there will be.
+
+00:27:12.800 --> 00:27:25.800
+An integration of human knowledge in the human mind with these what I view is enhancements of the human mind I I am
+
+00:27:25.810 --> 00:27:33.250
+not particularly worried that these will turn on us and.
+
+00:27:33.250 --> 00:27:34.830
+And you know
+
+00:27:34.840 --> 00:27:43.500
+and take over because I think that they are really extensions of us you know you might have worried I don't know in the
+
+00:27:43.780 --> 00:27:50.660
+in the time of the first printing presses that if the masses get this knowledge from books well first it was just the
+
+00:27:50.670 --> 00:27:58.040
+wealthy people who got the knowledge and then over time the masses that there would be a restructuring of society
+
+00:27:58.050 --> 00:28:00.740
+and indeed there was a restructuring of society.
+
+00:28:00.800 --> 00:28:11.010
+but that was because there was so much more value that we could actually improve a lot of more of society
+
+00:28:11.020 --> 00:28:16.490
+and I my hope is that as we.
+
+00:28:16.490 --> 00:28:20.710
+Integrate humans with computers
+
+00:28:20.720 --> 00:28:29.850
+and with technology as enhancements of ourselves that again there will be a lot of value you know we still have half
+
+00:28:29.860 --> 00:28:33.550
+the population on this earth which.
+
+00:28:33.550 --> 00:28:37.120
+does not live as well as the developed world
+
+00:28:37.540 --> 00:28:46.110
+and so we could really use value creation in this world to improve the lot of those people if you take the long view
+
+00:28:46.120 --> 00:28:52.100
+and you think of the billions of years of evolution of life you know even the hundreds of thousands of years of human
+
+00:28:52.160 --> 00:28:58.890
+evolution and now we are in this phase where technology is some sense. Happening.
+
+00:28:58.890 --> 00:29:02.370
+You see this as some kind of a continuation of what nature's doing but then
+
+00:29:02.380 --> 00:29:11.020
+at a different level at a different speed I do see this as a continuation of what nature is is doing
+
+00:29:11.030 --> 00:29:16.270
+and in fact you know if you look at all of.
+
+00:29:16.270 --> 00:29:21.100
+All of human evolution so far you know we started out as hunters and gatherers
+
+00:29:21.540 --> 00:29:29.550
+and then we began to farm and what did we do well we harnessed other you know.
+
+00:29:29.550 --> 00:29:32.650
+Other organisms for our own good you know
+
+00:29:32.660 --> 00:29:41.050
+and we we interfered with their genomes not by going in there on a cellular level
+
+00:29:41.060 --> 00:29:49.310
+and interfering or on a molecular level but we bred certain plants for and animals and
+
+00:29:50.290 --> 00:30:00.770
+and so I see this as a natural evolution I see it as a way in which we are harnessing other kinds.
+
+00:30:01.150 --> 00:30:01.710
+Of power
+
+00:30:01.720 --> 00:30:11.080
+and I honestly expect that there are probably others in this universe who have already done this So you say we are kind of domesticating
+
+00:30:11.090 --> 00:30:17.280
+technology we're domesticating technology we're domesticating technology it's our creation
+
+00:30:17.450 --> 00:30:31.830
+but it is also something that we domesticate you know we have we have created species honestly so and I think provided that.
+
+00:30:31.830 --> 00:30:46.430
+Science as it develops and technology as it develops is. Is done in concert with ethics.
+
+00:30:46.430 --> 00:30:57.460
+Then we will be fine OK So I think it's very very important that we have ethicists philosophers.
+
+00:30:57.460 --> 00:31:07.220
+Legal scholars sociologists anthropologists participating in the creation of this science
+
+00:31:07.230 --> 00:31:13.690
+and technology. is that a big if in the sense that you know we can kind of survive technology you know if you honestly
+
+00:31:13.700 --> 00:31:22.290
+look at previous episodes not that long ago like nuclear arms etc there were some close calls very close calls so it's not
+
+00:31:22.300 --> 00:31:28.390
+that it's not an obvious fact that humans are smart enough to control
+
+00:31:28.400 --> 00:31:33.950
+and deal in a responsible way with technology I think it's definitely not an obvious fact
+
+00:31:34.390 --> 00:31:43.300
+and I you know I don't know how much I would wager that we will be here ten thousand years from now we could destroy
+
+00:31:43.310 --> 00:31:53.890
+ourselves with nuclear weapons I think we are laying the foundation to destroy ourselves with climate change so I am
+
+00:31:53.900 --> 00:32:05.660
+hoping that we will wake up to some of this and we will be. Able to use technology to.
+
+00:32:05.660 --> 00:32:09.860
+Help correct some of the things that we have already done
+
+00:32:10.320 --> 00:32:20.810
+and help us to survive what we cannot correct. Jennifer we were talking about the kind of specific time in human evolution
+
+00:32:20.820 --> 00:32:26.710
+that we are right now where kind of restarting this kind of symbiotic relationship with technology
+
+00:32:26.720 --> 00:32:34.660
+and you're about to tell us this is something that reminds you of a phase transition What's a phase transition so a phase
+
+00:32:34.670 --> 00:32:43.070
+transition is something that everybody experiences when water freezes going from liquid to solid
+
+00:32:43.080 --> 00:32:53.700
+when water boils it's going from liquid to gas these are qualitative changes we have quantitative changes as you know
+
+00:32:53.710 --> 00:33:02.600
+water goes from ninety seven to ninety eight to ninety nine degrees it hits one hundred degrees Celsius
+
+00:33:02.860 --> 00:33:05.920
+and there's a qualitative change of state
+
+00:33:06.620 --> 00:33:16.260
+and so phase transitions are those qualitative changes that occur at specific values of a parameter
+
+00:33:16.800 --> 00:33:20.940
+and yet for me I mean I study phase transitions mathematically
+
+00:33:21.200 --> 00:33:29.320
+but they're also one of the lenses through which I view the world sometimes that can be sometimes you know these lenses
+
+00:33:29.330 --> 00:33:36.960
+can be made incredibly mathematically precise and other times they're only a metaphor and you know this case.
+
+00:33:36.960 --> 00:33:50.290
+I see points in human behavior in in human evolution as phase transition points I see the shift from you know from
+
+00:33:50.300 --> 00:34:00.770
+hunter gatherer to domestication as a qualitative shift in you know what homo sapiens.
+
+00:34:00.880 --> 00:34:01.480
+Could do
+
+00:34:01.770 --> 00:34:14.590
+and I do believe that we are very near another one of those cusps where we are going to be able to integrate the technology
+
+00:34:15.040 --> 00:34:24.330
+and the knowledge with our own minds and with our own bodies and we're going to be able to.
+
+00:34:24.330 --> 00:34:27.440
+Do things we were never able to do before
+
+00:34:27.950 --> 00:34:33.670
+or that we were never able to do for the vast majority of people before and
+
+00:34:34.040 --> 00:34:39.560
+and I think that you know if we're still around ten thousand years from now
+
+00:34:39.770 --> 00:34:50.250
+and somebody looks at the different ages you know where we domesticated animals or the industrial revolution.
+
+00:34:50.250 --> 00:34:58.200
+I think that this roughly around this time people will identify. Another.
+
+00:34:58.200 --> 00:35:05.120
+Change another phase transition in which we interact with the world
+
+00:35:05.130 --> 00:35:12.410
+and with each other in a different way. one of the pushing that metaphor a little bit one of the effects of phase transition
+
+00:35:12.420 --> 00:35:18.340
+that certainly you get kind of connections correlations over very different kind of skills
+
+00:35:18.350 --> 00:35:24.970
+and we were talking about this kind of connectivity is that would that be one of the kind of hallmarks of this kind of
+
+00:35:24.980 --> 00:35:32.370
+new phase of human kind where it's no longer us as individuals but it's us together
+
+00:35:32.380 --> 00:35:36.440
+and with machines do you see a role of that. I see.
+
+00:35:36.440 --> 00:35:46.860
+A definite role I'm one of the so what I love about phase transitions is that local interactions create a global effect
+
+00:35:46.900 --> 00:35:55.080
+yes local interactions between the water molecules lead to a change from liquid to gas as the water boils
+
+00:35:56.030 --> 00:36:09.590
+and so I believe that we are and typically you see. The the. The onset or the disappearance of long range order.
+
+00:36:09.590 --> 00:36:14.740
+You know when we learned to write things down.
+
+00:36:14.740 --> 00:36:22.900
+We could do much more than before we were able to write things down right we couldn't have we could pass information to
+
+00:36:22.910 --> 00:36:31.740
+other generations we could pass information to other generations we could have an economic system between us in which we didn't
+
+00:36:31.750 --> 00:36:41.930
+just barter but you know I gave you grain today and you gave me some animal tomorrow because we could write it down
+
+00:36:42.420 --> 00:36:50.530
+and our minds have the capacity to only deal with a certain number of people they say it's about one hundred fifty
+
+00:36:50.540 --> 00:36:58.470
+or so deal with a certain amount of information some of us can remember more than others but there's a limit
+
+00:36:58.950 --> 00:37:11.030
+and so writing things down qualitatively changed the size of the domains in which humans could interact
+
+00:37:11.400 --> 00:37:21.710
+and I believe that we're at another transition now where we're going really to a global scale of interaction
+
+00:37:21.750 --> 00:37:25.820
+and we've talked about global scales for years with planes
+
+00:37:25.830 --> 00:37:31.850
+and economy and you know the stock market of one country connected to that of another
+
+00:37:32.100 --> 00:37:42.920
+but I think this is the going to be the deep manifestation of it that our knowledge base is becoming universal is
+
+00:37:42.930 --> 00:37:54.020
+becoming long range so we're seeing the onset of long range order in our knowledge. if you think about this as a force
+
+00:37:54.650 --> 00:38:03.630
+is it kind of unstoppable is that somehow an autonomous development I think it is definitely unstoppable.
+
+00:38:03.630 --> 00:38:09.460
+Actually there there are. There are.
+
+00:38:09.460 --> 00:38:18.390
+Systems where there's kind of a driving force that then leads to a critical transition there's something in mathematics
+
+00:38:18.400 --> 00:38:18.740
+that I
+
+00:38:18.780 --> 00:38:24.700
+and physics that I worked on many years ago called self organized criticality So that was driving you towards a certain
+
+00:38:24.710 --> 00:38:26.290
+kind of phase transition
+
+00:38:26.480 --> 00:38:36.790
+but the driving force there was just you know the deposit of certain particles here there is a driving force I
+
+00:38:36.800 --> 00:38:40.680
+believe in human beings to connect with each other
+
+00:38:41.110 --> 00:38:50.610
+and that force is leading us towards this transition I don't think it's stoppable in any way.
+
+00:38:50.610 --> 00:38:59.170
+You know no one you you know this no one is going to stop you from trying to learn more about particle physics
+
+00:38:59.180 --> 00:39:03.370
+or for me trying to learn more and you know it just it's not going to happen
+
+00:39:03.630 --> 00:39:15.000
+and on so many different levels on emotional levels on intellectual levels on levels of survival we are driven to
+
+00:39:15.010 --> 00:39:16.930
+connect and I think
+
+00:39:16.980 --> 00:39:24.380
+but these are local interactions Yes And I think that what's happening is that technology has facilitated.
+
+00:39:24.380 --> 00:39:33.090
+The onset of long range order here so the title of the series is the mind of the universe.
+
+00:39:33.090 --> 00:39:37.870
+And the idea is really that in some sense this connectivity is creating a mind that's going to
+
+00:39:38.220 --> 00:39:45.500
+at least a global mind or something is I think you see that the kind of happening.
+
+00:39:45.500 --> 00:39:53.530
+Our individual being becomes much more part of a global ensemble. I very much believe this is happening
+
+00:39:53.540 --> 00:40:00.740
+and I find it so exciting Yes I believe that we are part of this global ensemble I see.
+
+00:40:00.800 --> 00:40:06.880
+You know I start to work I come up with a you know theory of phase transitions for deep learning
+
+00:40:06.890 --> 00:40:14.950
+and before I know it there are people in other parts of the world that I thought were disconnected I thought the their
+
+00:40:14.960 --> 00:40:22.800
+research was on something different and they find they find the paper on the archives and they or they hear a talk
+
+00:40:23.080 --> 00:40:26.090
+and all of a sudden we're connected we're connected we're connected
+
+00:40:26.380 --> 00:40:36.460
+and it happens so much more rapidly over obviously you know world scale geographical distances
+
+00:40:36.590 --> 00:40:46.180
+but also intellectual distances are shrinking you know we are we are able to connect across what previously were
+
+00:40:46.190 --> 00:40:54.230
+intellectual divides so it's a world scale but also it's. Our.
+
+00:40:54.230 --> 00:41:02.510
+Our knowledge is is becoming integrated at an incredible rate. Can you speak also I mean there's knowledge in terms of different
+
+00:41:02.520 --> 00:41:04.350
+fields or subjects
+
+00:41:04.760 --> 00:41:10.100
+but I guess there's also something like the culture from which you approach this cultures has been developed in various
+
+00:41:10.110 --> 00:41:17.500
+countries now it could be gender based or various ways to look at the World.
+
+00:41:17.500 --> 00:41:24.510
+Talk about what this kind of diversity means once we start connecting these various points of view because not
+
+00:41:24.520 --> 00:41:27.740
+everybody has the same point of view.
+
+00:41:27.740 --> 00:41:37.300
+I actually love the fact that not everybody has the same point of view in you know my career what I've done is I have
+
+00:41:37.800 --> 00:41:46.980
+brought together different disciplines because I believe that the most exciting things happen at the boundaries of
+
+00:41:46.990 --> 00:41:50.870
+disciplines you know you bring the insights and the lens
+
+00:41:50.880 --> 00:41:59.550
+and the specific techniques of one discipline to bear on another and it it just.
+
+00:42:01.360 --> 00:42:11.300
+It's accellerates the the understanding of of a different subject so so much I believe also we should have different
+
+00:42:12.010 --> 00:42:13.850
+cultural backgrounds.
+
+00:42:13.850 --> 00:42:19.490
+Now in fact in the different fields we really do have different cultural backgrounds a physicist views the
+
+00:42:19.500 --> 00:42:22.790
+world very differently from an anthropologist
+
+00:42:22.800 --> 00:42:28.390
+and I I see these these different views coming together over time
+
+00:42:28.730 --> 00:42:39.300
+but you know I also have people from many different countries in my lab they have different social norms.
+
+00:42:39.300 --> 00:42:49.020
+I love this because then we step back and we consider the differences in social norms in information technology.
+
+00:42:49.020 --> 00:42:55.140
+There are so many questions around privacy the social norms in Germany
+
+00:42:55.150 --> 00:43:00.800
+and the Netherlands are so different than in the U.S. You know we always in the U.S.
+
+00:43:00.950 --> 00:43:06.410
+Err on the side of free speech and I hope we continue to do so.
+
+00:43:06.410 --> 00:43:14.780
+And you know and in Germany they err on the side of privacy and so when we bring Germans
+
+00:43:14.790 --> 00:43:20.870
+and Americans together we have to deal with these differences and we have to stand back
+
+00:43:20.910 --> 00:43:29.180
+and try to understand how those norms formed why they formed and what are the benefits of each
+
+00:43:29.190 --> 00:43:37.010
+and under what circumstances we retain which norms which is you know almost a kind of international law.
+
+00:43:37.010 --> 00:43:44.720
+And then finally you know I I think gender balance is incredibly important.
+
+00:43:44.720 --> 00:43:52.500
+In my labs we happen to have a lot of women some people say to me how do you get so many women
+
+00:43:52.950 --> 00:43:56.550
+and I said well I guess we just scare the men away.
+
+00:43:56.550 --> 00:44:05.080
+Or certain men we scare the ones who are uncomfortable with gender. You know with gender diversity away.
+
+00:44:05.080 --> 00:44:13.680
+You know and I I think also women when they see a woman leader they say OK there's a there's a place for me here.
+
+00:44:13.680 --> 00:44:21.470
+But I think that. These are sweeping generalizations but I think that women.
+
+00:44:21.470 --> 00:44:29.880
+Sometimes tend to be more into collaboration sometimes tend to be more into taking their mathematics for example
+
+00:44:29.890 --> 00:44:34.630
+or their computer science and applying it to the real world and veer
+
+00:44:34.640 --> 00:44:40.590
+and as I say it's sweeping generalisations because there are many men who really care about the social implications of
+
+00:44:40.600 --> 00:44:49.180
+their work but I think it just it just as you want to bring different cultures from different countries
+
+00:44:49.190 --> 00:44:56.650
+and from different disciplines together I think you want to bring different genders together and different racial
+
+00:44:56.660 --> 00:45:02.540
+and religious backgrounds together because it just causes you to step back
+
+00:45:03.070 --> 00:45:12.140
+and see the world more broadly which is I think the way to really push science forward so you would argue this
+
+00:45:12.150 --> 00:45:14.550
+really just benefits research
+
+00:45:14.560 --> 00:45:21.950
+and development by itself to have this greater diversity absolutely I feel that way I think that.
+
+00:45:21.950 --> 00:45:29.710
+Just you know if you're always with the people who come from the same background.
+
+00:45:29.710 --> 00:45:37.300
+You know if you just have this is they ask the kinds of questions that physicists ask which are wonderful I mean I was
+
+00:45:37.630 --> 00:45:46.550
+you know raised a physicist but I love the fact that I talk to a biologist and I and I begin it
+
+00:45:46.560 --> 00:45:54.220
+and it takes years actually to appreciate people think you have to learn the techniques of a different field
+
+00:45:54.470 --> 00:46:00.770
+but I think you really have to learn the values of the different field and what are the kinds of questions they.
+
+00:46:00.800 --> 00:46:07.350
+Ask what are the things they care about in a different field before you can have a deep
+
+00:46:07.560 --> 00:46:11.150
+and incredibly impactful collaborations
+
+00:46:11.500 --> 00:46:21.770
+and in the same way having gender balance having you know nationally cultural balance allows you to broaden your view
+
+00:46:22.190 --> 00:46:29.750
+and which ultimately allows you to go into something more deeply. if you just look at your own personal life story
+
+00:46:29.790 --> 00:46:37.180
+and you know your professional development you seem to be very adventurous you know going into new cultures
+
+00:46:37.190 --> 00:46:42.810
+or something you know how did that feel was it something you had from the very beginning.
+
+00:46:42.810 --> 00:46:51.550
+You know it's it's really funny because I. How were you as a child. I thought I would be scared of things.
+
+00:46:51.550 --> 00:47:00.080
+I actually am scared of things sometimes but there is this other I Somebody once told me I was counter phobic.
+
+00:47:00.080 --> 00:47:07.230
+Anything that scares me I rushed towards so sometimes my initial reaction is a little bit of fear I don't understand
+
+00:47:07.240 --> 00:47:16.330
+that at all you know and I think but then if I don't understand it it has power over me so I'm just going to rush in
+
+00:47:16.340 --> 00:47:19.290
+and I'm going to try to understand it
+
+00:47:19.300 --> 00:47:28.790
+and try to absorb it because then I can absorb that power that way of looking at the world so I land up
+
+00:47:29.150 --> 00:47:35.220
+and I just got excited about it. why are you so attracted to things you don't know what's.
+
+00:47:35.220 --> 00:47:46.000
+I think you see each time I also as I get older come with things that I do know now so.
+
+00:47:46.000 --> 00:47:52.730
+Now when you're when you're first a graduate student you actually come with very little you know
+
+00:47:52.900 --> 00:48:00.200
+and so it's really hard because you're coming to these very difficult questions and you have very few bows
+
+00:48:01.210 --> 00:48:08.320
+You know you have very few ways I mean I've you you have your own mind and your own creativity and that's wonderful
+
+00:48:08.880 --> 00:48:16.470
+but you have very little perspective and now as I move into different fields there's the initial fear
+
+00:48:16.800 --> 00:48:23.120
+and there's the activation barrier of having to learn not only the techniques but also the values
+
+00:48:23.130 --> 00:48:32.330
+and the questions of that field but then I bring my probability theory distribution perspective to it
+
+00:48:32.380 --> 00:48:37.760
+or I bring my phase transition perspective so I bring all these different perspectives you have all these different arrows now
+
+00:48:37.770 --> 00:48:40.050
+and I have all these different arrows
+
+00:48:40.350 --> 00:48:47.310
+and all of a sudden I'm so much of a better graduate student than I was the first time around you know.
+
+00:48:47.310 --> 00:48:47.590
+You know
+
+00:48:47.600 --> 00:48:55.420
+and hopefully I still retain some of my creativity I think it also really allows me to retain creativity because I
+
+00:48:55.430 --> 00:48:59.720
+think when you enter a new field.
+
+00:48:59.720 --> 00:49:05.090
+You have to create something yourself to understand that field and
+
+00:49:05.780 --> 00:49:14.670
+when you stay in a field sometimes you just hone the details of what you know which can lead to remarkable
+
+00:49:14.680 --> 00:49:15.440
+breakthroughs
+
+00:49:15.680 --> 00:49:24.540
+but this excitement of Oh now I understand something I didn't understand before this rush you get mixed with the fear
+
+00:49:24.550 --> 00:49:28.270
+that you get as a graduate student.
+
+00:49:28.270 --> 00:49:31.690
+I guess must be addictive to me because I keep doing it again
+
+00:49:31.700 --> 00:49:38.730
+and again. do you kind of imagine the future do you imagine somehow what's out there in the areas that you don't
+
+00:49:38.740 --> 00:49:46.410
+know. Do I imagine the future Well you know my one great sadness is that I won't be able to you know I won't be
+
+00:49:46.420 --> 00:49:51.020
+here to see all of this unless I'm wrong in my religious views
+
+00:49:51.030 --> 00:49:57.280
+where you solved these pesky problems in biology. Although God forbid then for
+
+00:49:57.290 --> 00:50:00.770
+all the people who are on the earth. But I.
+
+00:50:00.800 --> 00:50:13.460
+I do I magine the barriers in science in the different sciences being broken down much as the you know we've seen it in
+
+00:50:13.500 --> 00:50:19.290
+economics we have one economic system throughout much of the world
+
+00:50:19.690 --> 00:50:25.630
+and I I believe that we are going to move towards a time
+
+00:50:25.640 --> 00:50:34.030
+when science is more unified So for me this is really really exciting that we can kind of re-enter a renaissance you
+
+00:50:34.040 --> 00:50:39.760
+know the Renaissance had all the sciences together and then we specialized and we went apart
+
+00:50:40.120 --> 00:50:46.580
+and now I believe this new knowledge base which we all share
+
+00:50:47.000 --> 00:50:56.280
+and this new ability to communicate will bring us back you know to a post modern Renaissance where the sciences are
+
+00:50:56.290 --> 00:51:02.070
+more united. How will life be in this
+
+00:51:02.070 --> 00:51:10.900
+New Renaissance era? well I'm not sure how I mean I I hope that some of the inconveniences of life will be removed
+
+00:51:10.910 --> 00:51:15.120
+you know having to drive myself somewhere when I'm tired
+
+00:51:15.130 --> 00:51:22.320
+or having you know We're now stuck in between epochs where we have to sit on the phone
+
+00:51:22.330 --> 00:51:29.420
+and press buttons press one press two you know hopefully that will be removed to all these pesky little things that
+
+00:51:29.610 --> 00:51:38.240
+interfere on the other hand I hope that. You know we will not remove our ability to.
+
+00:51:38.240 --> 00:51:44.980
+Walk by the Charles River and you know and see the boats and see the birds and
+
+00:51:45.440 --> 00:51:54.210
+and feel connected to the universe in other ways I hope that we can retain the physicality which brings us great joy and
+
+00:51:54.220 --> 00:52:04.460
+peace and which I think is necessary for creativity of all kinds and yet. We can remove some of the.
+
+00:52:04.460 --> 00:52:16.640
+Less enjoyable aspects of physicality. What about. You said there's this incredible force that drives technology and.
+
+00:52:16.640 --> 00:52:25.300
+Another element in that is just the joy of finding things out, there's this playfulness to it. yes
+
+00:52:25.770 --> 00:52:29.110
+technology and science and research are serious business
+
+00:52:29.120 --> 00:52:38.180
+but do you consider yourself a serious person? I always play with science I always play.
+
+00:52:38.180 --> 00:52:45.010
+You know it's interesting when I was a member at the I.A.S. for the first time.
+
+00:52:45.010 --> 00:52:50.050
+Enrico Bombieri asked me how it was going and I'd been there for about a month
+
+00:52:50.060 --> 00:52:53.550
+and I said well I'm not having ideas
+
+00:52:53.560 --> 00:53:00.170
+and he said Are you worried that your ideas aren't great enough because this happens to people
+
+00:53:00.180 --> 00:53:03.390
+when they spend a year at the Institute for the first time
+
+00:53:03.940 --> 00:53:12.420
+and I said Yeah maybe I am. Maybe I should just go back to playing with mathematics to just you know I don't know
+
+00:53:12.430 --> 00:53:17.410
+where I'm going I'm just wondering around and I just started doing that again
+
+00:53:17.420 --> 00:53:24.230
+I started playing I started saying it doesn't matter I don't have to have a great idea today you know I'm just
+
+00:53:24.240 --> 00:53:34.680
+playing and it was actually during that year that I made the connection between statistical physics
+
+00:53:34.920 --> 00:53:43.260
+and theoretical computer science I played I talked to people I found all these connections so I think wandering
+
+00:53:43.660 --> 00:53:46.060
+and playing.
+
+00:53:46.060 --> 00:53:55.110
+Are really necessary for scientists. They're serious business. they are serious business. Is that something you encourage in others
+
+00:53:55.610 --> 00:54:00.770
+I very much encourage wandering in others.
+
+00:54:00.800 --> 00:54:05.530
+I have many postdocs in my labs at a given time ten or fifteen of them
+
+00:54:06.030 --> 00:54:21.250
+and I very much encourage them to talk across disciplines to step back that you know to play because that forms their
+
+00:54:21.560 --> 00:54:24.040
+worldviews for later you know
+
+00:54:24.050 --> 00:54:34.790
+and the more they play the broader their worldview so I very very much encourage this I sometimes tell people you're
+
+00:54:34.840 --> 00:54:44.100
+writing too many papers you know you're not you you should relax this is a time to really figure out what kind of a
+
+00:54:44.110 --> 00:54:47.620
+scientist you're going to be.
+
+00:54:47.620 --> 00:54:56.470
+If you think back. we started our conversation with you as a young girl you know having certain dreams.
+
+00:54:56.470 --> 00:55:04.170
+Looking back. Everything you have experienced, that you have seen happening in your own life and in society.
+
+00:55:04.170 --> 00:55:11.450
+Are you surprised by that? I'm completely surprised you know I'm I'm very driven in a way I'm playful and driven
+
+00:55:11.790 --> 00:55:18.680
+and so I'm always driven toward something I always have some I mean right now I really want to understand cancer
+
+00:55:18.690 --> 00:55:23.790
+immunotherapy because I'm starting a project with Arnie Levine at the I.A.S.
+
+00:55:23.800 --> 00:55:32.380
+I'm always driven and so I am rushing towards some goal but then I take a turn.
+
+00:55:32.380 --> 00:55:35.400
+And I start going towards another goal you know
+
+00:55:35.410 --> 00:55:42.920
+and so all these turns have you know have taken me on a path I never would have imagined
+
+00:55:43.040 --> 00:55:47.620
+and I also try to encourage the young scientists I mentor
+
+00:55:47.630 --> 00:55:55.840
+and I work with to just not to to always have great goals because I think it's important.
+
+00:55:55.840 --> 00:56:00.770
+But to always be open to the opportunities you know to to.
+
+00:56:01.190 --> 00:56:10.540
+Grab that brass ring that you know that might just appear because you never know where that is going to take you
+
+00:56:10.800 --> 00:56:17.690
+and it's not as if you're not bringing all of it along with you you know you're bringing all that you've
+
+00:56:17.700 --> 00:56:22.380
+done. Are you feeling a part of something which is much bigger than yourself in that.
+
+00:56:22.580 --> 00:56:32.600
+Absolutely I'm very much feeling a part of this as I said to you earlier I believe that the world that barriers are
+
+00:56:32.610 --> 00:56:41.080
+being broken down in science and I'd like it to extend even further I'd like it to extend to ethics
+
+00:56:41.090 --> 00:56:48.070
+and you know law and these other areas and that's why I get very excited every day
+
+00:56:48.080 --> 00:56:55.180
+when I see some other little barrier falling you know.
+
+00:56:55.180 --> 00:57:01.850
+Robert Frost said you know something there is that doesn't love a wall and I do not like walls
+
+00:57:01.890 --> 00:57:07.110
+I do not like walls and so I see them break down on small scales
+
+00:57:07.120 --> 00:57:12.370
+and then all of a sudden there's a phase transition because there is not a wall
+
+00:57:12.650 --> 00:57:20.010
+and so then a lot of people are passing between two disciplines at first only the ones who are willing to climb over
+
+00:57:20.230 --> 00:57:23.970
+the part of the wall that remains do that
+
+00:57:24.010 --> 00:57:31.130
+but then it gets it gets broken down enough that you see unifications of different parts of science
+
+00:57:31.350 --> 00:57:38.790
+I know it's difficult on a day to day basis but are you an optimist? Oh I'm very much an optimist I mean yes on day to day
+
+00:57:38.800 --> 00:57:45.520
+you know oh my God I'll never be able to prove this or. But.
+
+00:57:45.520 --> 00:57:45.860
+You know
+
+00:57:45.870 --> 00:57:56.020
+on medium to long range scales I'm very much an optimist which is also why I love mentoring young people because I'm
+
+00:57:56.060 --> 00:58:02.530
+optimistic about their futures as well and I feel that's a way in which. You know.
+
+00:58:02.530 --> 00:58:07.710
+I can have a piece of this science that goes on. Because if you think about it
+
+00:58:07.720 --> 00:58:09.620
+one of the great things is you said
+
+00:58:09.630 --> 00:58:15.780
+when people start writing things down they were passing things to the next generation and then you know the knowledge that we
+
+00:58:16.350 --> 00:58:19.550
+are enjoying right now is from many many generations before us
+
+00:58:19.560 --> 00:58:27.320
+and do you feel you are also passing this along to the future? I feel I'm very much passing it along I mean my the grad
+
+00:58:27.330 --> 00:58:28.430
+students with whom I work
+
+00:58:28.440 --> 00:58:36.910
+and the post-docs are you know perhaps what I am proudest of I mean I'm proud of particular pieces of my own work but.
+
+00:58:36.910 --> 00:58:44.880
+You know I probably have over a hundred well over a hundred of my ex students
+
+00:58:44.890 --> 00:58:50.500
+and postdocs sitting at top universities around the world and
+
+00:58:51.460 --> 00:59:00.070
+and I see an element of what they do they're approaching things in a slightly different way because of the
+
+00:59:00.080 --> 00:59:02.850
+environment I helped to create for them
+
+00:59:03.060 --> 00:59:09.910
+and the world view I helped to give them a little piece of so I mean that's you know.
+
+00:59:09.910 --> 00:59:16.250
+That's definitely my greatest legacy. You talked about how we're forming this kind of great network.
+
+00:59:16.250 --> 00:59:19.460
+This kind of global intelligence.
+
+00:59:19.460 --> 00:59:26.470
+That's in space but do you also see this kind of extending in time? absolutely extending in time
+
+00:59:26.480 --> 00:59:33.400
+and you know I won't be you know leading labs a hundred years from now certainly.
+
+00:59:33.400 --> 00:59:38.750
+But they and their disciples will you know they are just
+
+00:59:39.140 --> 00:59:45.780
+and they are going to do things that I cannot imagine which is very exciting to me
+
+00:59:46.680 --> 00:59:55.680
+Undoubtly you tried so. OK Jennifer I want to go into some of the more specific technologies that are driving these
+
+00:59:55.760 --> 01:00:02.530
+tremendous changes. The first thing I want to talk about is virtual reality.
+
+01:00:02.530 --> 01:00:07.420
+You told us about how we're going to live in this kind of new world.
+
+01:00:07.420 --> 01:00:13.330
+Probably a lot of what we will experience in that new world will not be direct experiences as we do right now
+
+01:00:13.370 --> 01:00:20.610
+but probably in a virtual form so what do you see happening there. So I think that virtual reality
+
+01:00:20.620 --> 01:00:33.710
+and actually augmented reality which is the projection of some virtual elements into your physical space.
+
+01:00:33.710 --> 01:00:43.080
+Are just going to be wonderful I mean I think it you know it will have all kinds of applications from obviously
+
+01:00:43.120 --> 01:00:50.930
+games and amusement to many people being able to travel to other countries to which they haven't been able to travel
+
+01:00:50.940 --> 01:01:00.720
+while sitting in their chairs you know to travel in the universe you know fly through the universe
+
+01:01:00.730 --> 01:01:07.590
+and see various stars to very concrete things like.
+
+01:01:07.590 --> 01:01:20.230
+A doctor in the United States being able to guide operations in the developing world so it you know it it will have very
+
+01:01:20.320 --> 01:01:28.590
+practical applications and it will also be magical in so many ways
+
+01:01:28.600 --> 01:01:33.460
+and I feel like I I get to travel all the time for my work.
+
+01:01:33.460 --> 01:01:41.380
+But I feel bad for people who can't travel so many of them will have a lot of these experiences
+
+01:01:41.710 --> 01:01:48.930
+and in augmented reality and virtual reality these are essentially visceral experiences.
+
+01:01:48.930 --> 01:01:51.220
+Perhaps in some sense our reality is already
+
+01:01:51.230 --> 01:01:58.760
+augmented right because you know our brain is processing what we see, is adding stuff to it. Absolutely I definitely
+
+01:01:58.770 --> 01:02:00.770
+think that my reality is.
+
+01:02:00.960 --> 01:02:04.340
+Augmented because I project. What you know
+
+01:02:04.350 --> 01:02:14.250
+I project what I know I project my views I you know I see networks I see phase transitions.
+
+01:02:14.250 --> 01:02:14.550
+You know
+
+01:02:14.560 --> 01:02:23.540
+and so I have kind of these parallel views going on. Is there a risk that we will kind of detach from the world
+
+01:02:23.550 --> 01:02:33.170
+and detach from each other. I don't think we will detach from each other I think there is.
+
+01:02:33.170 --> 01:02:39.790
+That it is really inbred in us to want to connect with each other.
+
+01:02:39.790 --> 01:02:51.060
+The World Wide Web started at first there was just information on the World Wide Web. What became the most popular
+
+01:02:51.070 --> 01:02:57.800
+things on the World Wide Web It was social media it was connecting it was Facebook
+
+01:02:57.810 --> 01:03:06.980
+and Twitter and Instagram it was not just passively interacting with some knowledge
+
+01:03:06.990 --> 01:03:16.930
+or some entertainment it was interaction so I believe that we will always want to interact. We are just kind of a social animal
+
+01:03:17.060 --> 01:03:20.300
+and this will be just enhancing that. yes
+
+01:03:20.340 --> 01:03:29.610
+and it would take many many many millions of years for us to evolve into something other than a social
+
+01:03:29.650 --> 01:03:37.060
+animal. So I believe that we will continue to remain fundamentally social.
+
+01:03:38.040 --> 01:03:43.680
+One of the things that is driving all of this. We also talked about artificial intelligence and machine learning
+
+01:03:43.690 --> 01:03:51.110
+and virtual reality is the sheer computing power that is.
+
+01:03:51.110 --> 01:03:52.360
+Now available
+
+01:03:53.110 --> 01:04:00.000
+and often this is kind of a semi secret how incredibly strong these resources are particularly in the private
+
+01:04:00.010 --> 01:04:00.570
+industry.
+
+01:04:01.770 --> 01:04:08.740
+But what do you see happening in computing in particular we are now in the phase where quantum computing
+
+01:04:08.750 --> 01:04:09.630
+is getting closer
+
+01:04:09.640 --> 01:04:18.930
+and I know Microsoft is heavily betting on that. So what will that do to us. Well you know for many years now people have
+
+01:04:18.940 --> 01:04:24.200
+been worried about the end of Moore's Law You know the doubling every year and a half
+
+01:04:24.540 --> 01:04:33.740
+and so we are going to need new computing paradigms I think quantum computing will be one there are different kinds of
+
+01:04:33.880 --> 01:04:44.590
+quantum computers. Mike Freedman at Microsoft he's a wonderful topologist is you know looking at topological quantum
+
+01:04:44.600 --> 01:04:53.420
+computing there are other kinds of chronic computing one could consider Adiabatic quantum computing which would
+
+01:04:53.430 --> 01:04:57.200
+have different realizations.
+
+01:04:57.200 --> 01:05:00.840
+I'm just starting to work with some people in Holland on this actually
+
+01:05:00.850 --> 01:05:10.950
+on adiabatic quantum computing possibly to create hardware that learns So you know there are we need people
+
+01:05:10.960 --> 01:05:14.770
+thinking about what are the next generations.
+
+01:05:14.810 --> 01:05:21.720
+But try to kind of get us a feeling of the magnitude of these changes you know what will be possible what's not possible
+
+01:05:21.730 --> 01:05:29.340
+right now just in terms of sheer power computational power. Well you know I think that.
+
+01:05:29.340 --> 01:05:36.330
+We are going to be able to conjure up. One of the things that is really.
+
+01:05:36.330 --> 01:05:39.890
+Computation intensive is image
+
+01:05:39.900 --> 01:05:50.790
+and graphics OK And we spoke about virtual reality well virtual reality will not be possible without a great deal more
+
+01:05:51.270 --> 01:06:00.770
+computing power so we really need many generations more of computing power for you to be.
+
+01:06:00.970 --> 01:06:03.220
+Able to be in this room
+
+01:06:03.230 --> 01:06:11.880
+and yet walk among the pyramids you know to interact with each other there will be things that you know where a
+
+01:06:11.890 --> 01:06:18.730
+hologram of someone else is in the room with you a little bit like Star Trek.
+
+01:06:18.730 --> 01:06:27.730
+I very much hope I think everybody who travels very much hopes that virtual meetings will get much much better so that
+
+01:06:27.740 --> 01:06:32.710
+we don't have to keep hopping on planes and wasting our time
+
+01:06:32.720 --> 01:06:38.390
+and destroying the environment so all of these things are going to be facilitated
+
+01:06:38.400 --> 01:06:45.280
+and then also you know precision medicine we want to integrate so much.
+
+01:06:45.280 --> 01:06:52.600
+Your genome right now we're only looking at certain parts of the genome we're going to be able to look at so much more
+
+01:06:52.610 --> 01:06:59.680
+and we're going to be able to take in the genomes of so many more individuals right now
+
+01:06:59.690 --> 01:07:08.380
+in many diseases we don't yet have enough signal to be able to say anything. So you say we just kind of miss the
+
+01:07:08.390 --> 01:07:17.420
+computational power. We miss the computational power. To attack these kinds of issues right on. Absolutely there are so many
+
+01:07:17.430 --> 01:07:20.110
+diseases where.
+
+01:07:20.110 --> 01:07:27.690
+We don't have enough samples we don't have enough computational power on those samples to be able to get a good signal
+
+01:07:28.020 --> 01:07:34.790
+and as we do that we are going to be able to .
+
+01:07:34.790 --> 01:07:44.310
+To really allow people to live very productive lives with mental illness with many other conditions which we really
+
+01:07:44.320 --> 01:07:52.550
+can't touch now. We are in a very primitive place our treatment of cancer is incredibly primitive we you know
+
+01:07:52.560 --> 01:08:00.770
+poison the whole body most of the time in order to try to cure someone of cancer so really we're in the dark ages.
+
+01:08:00.800 --> 01:08:10.170
+medically and in order to realize the promise we're going to need many more generations of computing power
+
+01:08:10.330 --> 01:08:16.440
+Let's go back also to the theme of technological progress and inequality
+
+01:08:16.450 --> 01:08:22.730
+or equality. So clearly in the beginning phase this is benefiting a small group
+
+01:08:22.800 --> 01:08:28.530
+but you're indicating in the end you see this as kind of spreading So what will these kind of technological revolutions
+
+01:08:28.540 --> 01:08:37.460
+do to the poor half of the world and also perhaps. In many countries there are.
+
+01:08:37.460 --> 01:08:44.590
+Places that are so to say very close by but they're very far away in terms of the spreading of ideas
+
+01:08:44.650 --> 01:08:54.530
+and technology so what what do you see changing there. so I think there are very many people in technology both you
+
+01:08:54.540 --> 01:08:58.070
+know people who have made their fortunes in technology
+
+01:08:58.460 --> 01:09:08.750
+and people who are currently doing technology creating technology who care deeply about inequality. I think we need to
+
+01:09:08.760 --> 01:09:18.880
+get connectivity to all parts of the world and we need to get inexpensive devices to all parts of the world I think.
+
+01:09:18.880 --> 01:09:28.980
+We need energy sources that will enable us to power those devices without destroying our climate so we need
+
+01:09:29.570 --> 01:09:39.630
+renewable energy sources and we need nanotechnology in other areas that will really allow us to to do that.
+
+01:09:39.630 --> 01:09:45.370
+We'll be able we will be able to.
+
+01:09:45.370 --> 01:09:54.800
+Transmit knowledge so that to help people you know create clean sources of water to help in agriculture
+
+01:09:54.810 --> 01:10:00.720
+and we can be applying machine learning to agricultural data.
+
+01:10:01.140 --> 01:10:08.460
+And really improving the food sources for a lot of people in the developing world.
+
+01:10:08.460 --> 01:10:15.850
+We can ultimately once we have gotten the medical and nutritional.
+
+01:10:15.850 --> 01:10:24.180
+Requirements dealt with we can start to teach people in other parts of the world and hopefully.
+
+01:10:24.180 --> 01:10:31.630
+Virtual meetings will be much better right now we do have online classes but I hope there will be a time
+
+01:10:31.640 --> 01:10:36.370
+when you know someone from subsaharan Africa can really you know his
+
+01:10:36.380 --> 01:10:45.190
+or her hologram can be in the classroom with someone at Cambridge University or Princeton University.
+
+01:10:45.190 --> 01:10:52.480
+You know and we can really begin to deal with the fact that.
+
+01:10:52.480 --> 01:11:00.690
+If people are not together it's hard to give them equal access. Do you feel we have the right incentives both in the
+
+01:11:00.700 --> 01:11:08.570
+academic world, in government but also in the private industry to do these kinds of.
+
+01:11:08.570 --> 01:11:17.700
+Right things for human development. So honestly I feel that some of the incentives are wrong OK.
+
+01:11:17.700 --> 01:11:24.610
+And I think that's one of the big questions in society is you know.
+
+01:11:24.610 --> 01:11:33.910
+How do we create incentives for social good or for what a game theorist would call social welfare.
+
+01:11:33.910 --> 01:11:43.800
+And I think right now we have swung a little too far in the United States this is my own private view towards
+
+01:11:44.680 --> 01:11:52.580
+centralization of power centralization of finances.
+
+01:11:52.580 --> 01:11:59.650
+Wealth creation and you know we're hearing about it all the time and I think.
+
+01:12:01.030 --> 01:12:11.420
+We're experiencing a lot of instability globally because of this so my hope is that.
+
+01:12:11.420 --> 01:12:18.530
+The pendulum that seems to be swinging one way will swing back the other way towards.
+
+01:12:18.530 --> 01:12:24.880
+Towards a little more regulation which would allow us to share the wealth more
+
+01:12:25.230 --> 01:12:33.780
+but for this I believe it's also really important that we have social scientists interacting with scientists
+
+01:12:33.790 --> 01:12:46.610
+and technologists on a fundamental level and figuring out Jaron Lanier had you know had suggested that maybe any.
+
+01:12:46.610 --> 01:12:53.500
+Knowledge creation through following people in their movements on the web instead of all of the wealth of that going to a
+
+01:12:53.510 --> 01:13:02.760
+centralized power some fraction of it should trickle back to the people who help to create the data that powers these
+
+01:13:02.770 --> 01:13:10.400
+great advances so you know I'm not sure whether that's the answer but I believe that we will have technologists
+
+01:13:10.410 --> 01:13:17.620
+and economists and anthropologists and ethicists looking at these questions
+
+01:13:18.490 --> 01:13:25.580
+when the world becomes sufficiently unhappy with how far the pendulum has swung. So in some sense fundamentally you feel
+
+01:13:25.590 --> 01:13:34.600
+that we kind of control our destiny in that respect by doing the right things. I think that we.
+
+01:13:34.600 --> 01:13:43.770
+You know that that human beings learn and I don't think anybody is comfortable with the instability now
+
+01:13:44.060 --> 01:13:52.580
+and so in learning to decrease the variance and to decrease the instability.
+
+01:13:52.580 --> 01:13:57.120
+We're going to swing a little bit back towards equality
+
+01:13:57.460 --> 01:14:04.460
+and then you know we'll probably swing back again because we are. We're a dynamical system.
+
+01:14:04.460 --> 01:14:09.760
+Coming back to that. I don't dare to say the word phase transition because all the technology will collapse
+
+01:14:09.770 --> 01:14:16.190
+but let's briefly go back to your own.
+
+01:14:16.190 --> 01:14:24.770
+Earlier life where you were much more focused on your original I would say kind of academic love in mathematical
+
+01:14:24.780 --> 01:14:31.130
+physics so can you just tell us a little bit how did you start out in science and what did you exactly study
+
+01:14:31.140 --> 01:14:38.460
+and what did you do. so in my early career I studied phase transitions.
+
+01:14:38.460 --> 01:14:47.670
+In what are called disordered systems systems with some noise in them there were realizations of this
+
+01:14:47.680 --> 01:14:57.060
+in laboratories and some nice materials have special properties because of the noise.
+
+01:14:57.060 --> 01:15:05.960
+What was interesting is that although this was certainly not the reason that I went to Microsoft I went to found
+
+01:15:05.970 --> 01:15:13.810
+interdisciplinary groups because they were willing to support me on that but when the Internet started to take off
+
+01:15:14.180 --> 01:15:23.460
+and the World Wide Web started to take off I saw many of the same structures in these self organized
+
+01:15:23.500 --> 01:15:31.100
+but very noisy networks and so it really there was.
+
+01:15:31.100 --> 01:15:35.470
+The mathematical models I could take
+
+01:15:35.780 --> 01:15:46.570
+and I could look at these huge networks that we were creating So it was very much you know it was this lens through
+
+01:15:46.580 --> 01:15:53.430
+which I viewed phase transitions I mean I found inequalities on critical exponents
+
+01:15:53.440 --> 01:16:00.580
+and various various esoteric things in these systems I studied.
+
+01:16:00.880 --> 01:16:09.130
+But then I could go over to these other systems and see the same structures I think as scientists
+
+01:16:09.390 --> 01:16:14.210
+when we're young we learn that we put on certain lenses
+
+01:16:14.220 --> 01:16:22.650
+and no matter how we try those are always the first eyes with which we view any new problem
+
+01:16:22.900 --> 01:16:30.630
+and what got me so excited about technology is that occasionally they were very good eyes through which to view
+
+01:16:30.640 --> 01:16:35.740
+You could see things that others couldn't see that others couldn't see yes.
+
+01:16:35.740 --> 01:16:41.870
+That's terrific. perhaps you know just wrapping up a little bit I want just to circle back to kind of the
+
+01:16:41.880 --> 01:16:47.500
+big picture and you know with all the lovely things we have seen happening in terms of technology
+
+01:16:47.510 --> 01:16:54.960
+and just come back to looking to the future so if you kind of close your eyes
+
+01:16:54.970 --> 01:16:59.460
+and you envision this world of tomorrow.
+
+01:16:59.460 --> 01:17:00.940
+Tell us just what comes up
+
+01:17:00.950 --> 01:17:09.420
+what bubbles up what do you see in this in this dream. so one of the things for me that would be very exciting I have
+
+01:17:09.430 --> 01:17:17.850
+collaborators all over the world and I love to see them and I think they like to see me and.
+
+01:17:17.850 --> 01:17:25.100
+It is just so frustrating because we have to carve time out of our schedules and we have to get on planes
+
+01:17:25.110 --> 01:17:29.180
+and you know get jetlag.
+
+01:17:29.180 --> 01:17:39.110
+And I really believe that at some point in the not too distant future I'm going to be able to be sitting in a room with
+
+01:17:39.120 --> 01:17:47.270
+you but you're not going to be here Or I'm going to be able to be standing at a you know blackboard with you and writing
+
+01:17:47.280 --> 01:17:50.080
+and we're both going to write and we're going to see each other's stuff
+
+01:17:50.260 --> 01:17:56.560
+and we can have somebody from yet another place interacting with us so for me as a scientist
+
+01:17:57.490 --> 01:18:04.510
+when I get an idea being able to connect with anyone in the. World at any time essentially.
+
+01:18:04.510 --> 01:18:11.680
+Is something that I'm really looking forward to and you know for others who do their own thing who are artists
+
+01:18:11.690 --> 01:18:21.230
+or who are musicians you know can they you know can you have a string quartet with four people in different countries
+
+01:18:21.960 --> 01:18:32.450
+you know wouldn't that be lovely. So where where it's not a degraded a terribly degraded form of reality
+
+01:18:32.780 --> 01:18:35.070
+so for me.
+
+01:18:35.070 --> 01:18:39.480
+You know this technology moves towards greater connection for me
+
+01:18:39.490 --> 01:18:47.770
+a scientific connection for others it will be artistic or you know your family is in Holland wouldn't you love to be
+
+01:18:47.780 --> 01:18:58.140
+able to sit down and have a dinner with them when you're sitting in Princeton you know. So you see this.
+
+01:18:58.140 --> 01:19:05.510
+If you then take the long view and you see human beings how they started probably living you know with just a handful.
+
+01:19:05.510 --> 01:19:14.250
+of very small isolated groups and we grow and now we have this incredibly complicated world getting closer to each
+
+01:19:14.260 --> 01:19:19.700
+other in some sense connecting more so we will have.
+
+01:19:19.700 --> 01:19:23.490
+Some transition to a phase where basically everybody is in contact with everybody as much as you want
+
+01:19:23.500 --> 01:19:34.750
+You think that will happen? I think it will be. It will be sparse in the sense OK so a sparse graph is one in which.
+
+01:19:34.750 --> 01:19:40.700
+You're not connected to a positive fraction of everybody else in the graph I don't think I'm going to have a billion
+
+01:19:41.210 --> 01:19:42.950
+people with whom I'm interacting
+
+01:19:43.010 --> 01:19:53.830
+but they can be anywhere that distances are just going to shrink so physical distances are going to shrink intellectual
+
+01:19:53.890 --> 01:20:00.770
+distances are going to shrink and so we will have. A much more
+
+01:20:00.800 --> 01:20:03.540
+unified connected world
+
+01:20:03.550 --> 01:20:10.200
+and I think you know all of us strive whether you're you know a particle physicist actually striving for what you call
+
+01:20:10.210 --> 01:20:20.160
+grand unification or you know whether you are someone like me who wants to see certain aspects of physics and biology.
+
+01:20:20.160 --> 01:20:23.440
+Connected to each other.
+
+01:20:23.440 --> 01:20:30.200
+You know I think we all strive for that and that the technology will allow us to do that
+
+01:20:30.210 --> 01:20:38.270
+and we're seeing some of the intellectual connections before the physical connections but virtual reality I think
+
+01:20:38.500 --> 01:20:48.210
+when it's done right when you can really read someone else's emotions and you can. You can relate to them.
+
+01:20:48.210 --> 01:20:57.940
+Will allow us to also break down those you know barriers of distance. I'm not sure about the rest of the universe I mean
+
+01:20:58.040 --> 01:21:05.850
+I believe there are other I truly believe there are other sentient beings in the universe.
+
+01:21:05.850 --> 01:21:15.980
+So Also it would be very nice I think if we could connect with them without having to travel long distances. You feel we
+
+01:21:16.220 --> 01:21:22.990
+first have to connect with ourselves in order to make that next step? Yes I do actually
+
+01:21:23.360 --> 01:21:28.820
+and you know I don't know we are probably limited by the speed of light but.
+
+01:21:28.820 --> 01:21:41.010
+But you know I actually believe that within a distance that we can see there are other sentient beings you know that I
+
+01:21:41.020 --> 01:21:50.260
+can see in my lifetime. Do you see us pursuing that exploring the universe in the end. I hope so. Will we do it
+
+01:21:50.260 --> 01:21:57.420
+As physical beings or will we do it through our technology. I think we'll do it through our technology I think we have
+
+01:21:58.070 --> 01:22:00.760
+inherent limitations as
+
+01:22:00.880 --> 01:22:01.700
+Physical beings
+
+01:22:01.760 --> 01:22:16.550
+and what this technology is going to do is free us from the physical limitations so that our almost unlimited drive to
+
+01:22:16.560 --> 01:22:17.550
+understand
+
+01:22:17.590 --> 01:22:26.350
+and to connect can truly be unleashed. If you then look at the timeline of human beings spending a few billion years
+
+01:22:26.360 --> 01:22:30.040
+on Planet Earth Life as we know it.
+
+01:22:30.040 --> 01:22:36.790
+But then at some point we'll be spreading across the universe is that what you see happening? I think we might especially
+
+01:22:36.800 --> 01:22:42.090
+if we ruin the earth which is a distinct possibility.
+
+01:22:42.090 --> 01:22:42.550
+But
+
+01:22:43.340 --> 01:22:51.780
+but I also believe that maybe we'll connect with other parts of the universe without actually physically going there so
+
+01:22:52.120 --> 01:22:57.490
+which might be easier I mean you know right now we're physically going just to the other side of the earth
+
+01:22:57.860 --> 01:23:06.370
+and you know last month I went to Europe three times from the US and it just.
+
+01:23:06.370 --> 01:23:14.720
+It's too much right it's too much and I certainly you know wouldn't want to try to leave our solar system.
+
+01:23:14.720 --> 01:23:20.890
+One of the big frustrations in life is that you can't unify with
+
+01:23:20.900 --> 01:23:22.520
+another person.
+
+01:23:22.520 --> 01:23:30.910
+But somehow you are sketching a future where science and technology will allow us to do so. I believe so
+
+01:23:30.920 --> 01:23:36.380
+you know in my own personal life I have tried to do that. you know my husband and I work together
+
+01:23:37.040 --> 01:23:45.120
+and we write papers together we do research we run labs together so I do try to do this because I like to do many many
+
+01:23:45.130 --> 01:23:45.630
+things
+
+01:23:45.640 --> 01:23:51.220
+and I also like to be connected with people which means for my husband we must work together because we're going to
+
+01:23:51.230 --> 01:23:57.220
+spend too much time working and you know wouldn't it be nice if not quite to that extent
+
+01:23:57.230 --> 01:24:00.770
+but connection is possible because I believe.
+
+01:24:01.280 --> 01:24:07.550
+That scientifically you know very very often the whole is greater than the sum of the parts
+
+01:24:07.990 --> 01:24:14.550
+and so we need to break down both the intellectual barriers and the physical barriers
+
+01:24:14.560 --> 01:24:23.610
+and the part that technology has not realized for us yet are the physical barriers you know it's still I mean I know we
+
+01:24:23.620 --> 01:24:29.490
+can we can have a Skype call and it's wonderful relative to not having a Skype call
+
+01:24:29.580 --> 01:24:39.230
+but we still fly to see each other if we really want to work together you know and I'm really hoping that we can.
+
+01:24:39.230 --> 01:24:43.980
+Feel the other person's presence and.
+
+01:24:43.980 --> 01:24:50.220
+Not be inhibited by this barrier and be able to work together
+
+01:24:50.230 --> 01:24:59.010
+and you know do science together. I'm so happy I flew over here to have this conversation. Thank you very much.
+
+01:24:59.010 --> 01:25:02.180
+Can you imagine having this all the time. Yes. that's terrific.

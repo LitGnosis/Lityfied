@@ -13,7 +13,7 @@ if(routePaths.has(location.pathname)){
    const item=getInterview(id);if(!item)return;
    release();lastTrigger=button;
    stage.hidden=false;title.textContent=item.title;source.href=item.source;
-   status.textContent='Connecting to the original publisher…';captionStatus.textContent=item.audioLanguage==='Dutch'?'Original Dutch speech; English publisher subtitles are available through CC. Translation may contain errors.':'Original English speech; English automatic source captions are available through CC. Transcription may contain errors.';
+   status.textContent='Connecting to the original publisher…';captionStatus.textContent=item.audioLanguage==='Dutch'?'Original Dutch speech; English publisher subtitles are available through CC. Translation may contain errors.':item.audioLanguage==='English'?'Original English speech; English automatic source captions are available through CC. Transcription may contain errors.':'Original publisher speech; English source captions or subtitles are available through CC. Source transcription or translation may contain errors.';
    const video=document.createElement('video');
    video.controls=true;video.playsInline=true;video.preload='none';video.crossOrigin='anonymous';video.poster=item.poster;
    video.setAttribute('aria-label',item.title);

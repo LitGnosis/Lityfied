@@ -7,7 +7,17 @@ const localRead=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{re
 const localWrite=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
 let state,selected=null,focus=0,hinted=[],flashes=[],drag=null,ignoreClick=0;
 let sound=false,music=false,audio=null,ambientTimer=null,ambientBeat=0,paused=false,drops=[];
-const ambientNodes=new Set();
+const ambientNodes=new Set(), runtime=globalThis.LityfiedArcadeRuntime, effects=runtime.noiseEffects(), visualClock=runtime.fixedStepper(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let visualFrame=0,visualElapsed=0,visualDuration=0,visitBest=0;
+const comboBadge=$('combo-feedback'),comboVisit=$('combo-visit'),comboScore=$('combo-score');
+function stopVisual(){if(visualFrame)cancelAnimationFrame(visualFrame);visualFrame=0;visualClock.reset();visualElapsed=0;comboBadge.hidden=true;for(const b of document.querySelectorAll('.tile:is(.flash,.fall)'))b.classList.remove('flash','fall');}
+function visualTick(now){visualClock.advance(now,dt=>{visualElapsed+=dt;return visualElapsed<visualDuration;});if(visualElapsed>=visualDuration){stopVisual();return;}visualFrame=requestAnimationFrame(visualTick);}
+function feedback(kind,text,score=0,chain=0){
+ stopVisual();if(chain>visitBest)visitBest=chain;comboVisit.textContent='Best cascade this visit: '+(visitBest?visitBest+'×':'—');comboScore.textContent='Radiance +'+score;
+ comboBadge.dataset.kind=kind;comboBadge.textContent=text;comboBadge.hidden=false;visualDuration=kind==='cascade'?1.45:kind==='match'?1.0:.75;visualClock.reset();visualFrame=requestAnimationFrame(visualTick);
+}
+function resetFeedback(){stopVisual();visitBest=0;comboVisit.textContent='Best cascade this visit: —';comboScore.textContent='Radiance +0';}
+function fx(kind,chain=1){if(sound)effects.play(audio,kind,chain)}
 const msPerDay=86400000, epoch=Date.UTC(2026,11,20);
 const dailyDay=(now=Date.now())=>Math.floor((now-epoch)/msPerDay);
 const gateForDay=day=>((day%CAMPAIGN.length)+CAMPAIGN.length)%CAMPAIGN.length+1;
@@ -91,18 +101,7 @@ document.addEventListener('pointerdown',()=>{ignoreClick=0;},true);
 document.addEventListener('click',e=>{
  if(e.detail&&performance.now()<ignoreClick){e.preventDefault();e.stopImmediatePropagation();ignoreClick=0;}
 },true);
-function chirp(kind){
- if(!sound||!audio)return;
- const tones=kind==='win'?[392,493.88,587.33]:kind==='tap'?[240]:[360,540];
- tones.forEach((frequency,i)=>{
-  const osc=audio.createOscillator(), gain=audio.createGain(), when=audio.currentTime+i*.075;
-  osc.frequency.value=frequency;osc.type='sine';
-  gain.gain.setValueAtTime(.0001,when);
-  gain.gain.exponentialRampToValueAtTime(.16,when+.025);
-  gain.gain.exponentialRampToValueAtTime(.0001,when+.155);
-  osc.connect(gain);gain.connect(audio.destination);osc.start(when);osc.stop(when+.18);
- });
-}
+function chirp(kind,chain=1){fx(kind==='win'?'complete':kind==='tap'?'tap':kind==='invalid'?'invalid':chain>1?'cascade':'crystal',chain)}
 async function audioAccess(){
  const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
  if(!AC)throw Error('unsupported');
@@ -130,9 +129,9 @@ function ambientSync(){
  ambientStop();
  if(music&&!paused&&!document.hidden){ambientTone();ambientTimer=window.setInterval(ambientTone,1200);}
 }
-document.addEventListener('visibilitychange',()=>{ambientSync();if(!document.hidden)drawDailyProgress();});
+document.addEventListener('visibilitychange',()=>{ambientSync();if(document.hidden){effects.stop();stopVisual();drag=null;}else drawDailyProgress();});
 $('mute').addEventListener('click',async()=>{
- if(sound){sound=false;}else{
+ if(sound){sound=false;effects.stop();}else{
   try {await audioAccess();sound=true;chirp('tap');}
   catch{note('Sound is unavailable on this browser. You can still play.');}
  }
@@ -165,7 +164,7 @@ function unlockMaximum(){return Math.min(CAMPAIGN.length,save.completed.length+1
 function canOpen(id){return shared?id===gateForDay(sharedDay):mode==='daily'?id===dailyID():mode==='relaxed'||id<=unlockMaximum();}
 function pause(set=!paused){
  if(state.status!=='playing')return;
- paused=set;drag=null;
+ paused=set;drag=null;if(paused){stopVisual();effects.stop();}
  $('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));
  $('pause-cover').hidden=!paused;
  board.classList.toggle('paused',paused);ambientSync();
@@ -227,7 +226,7 @@ function begin(id,apply=false,resume=false){
  paused=restored?.paused??false;
  if(!restored)record('starts');
  ambientSync();board.classList.toggle('paused',paused);$('pause-cover').hidden=!paused;$('pause').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-pressed',String(paused));
- selected=null;hinted=[];flashes=[];drops=[];drag=null;
+ selected=null;hinted=[];flashes=[];drops=[];drag=null;resetFeedback();
  $('mode-info').textContent=shared?'Fresh shared gate '+id+' · '+requested[0]+' UTC. Unsaved; no rankings or rewards.':mode==='challenge'?'Win and unlock the next gate across the 30-stage campaign.':mode==='relaxed'?'Practice any gate with unlimited moves. No Challenge progress is changed.':'Daily gate '+id+' · '+new Date().toISOString().slice(0,10)+' UTC. Changes at midnight UTC. No Challenge progress is changed.';
  draw();buildMap();setFocus(Math.floor(SIZE*SIZE/2),apply);drawDailyProgress();persist();
  if(restored&&state.status!=='playing'){showResult();return;}
@@ -253,13 +252,17 @@ function showResult(){
 function attempt(a,b){
  if(!shared&&mode==='daily'&&activeDailyDay!==dailyDay()){begin(dailyID(),true);note('A new UTC day has begun. Today’s gate is ready.');return;}
  if(state.status!=='playing'||paused)return;
- const r=move(state,a,b);
+ const prior=state.stats.score,r=move(state,a,b);
  selected=null;hinted=[];flashes=[];drops=[];
- if(!r.valid){draw();note("That swap doesn't make a match. No move used.");return;}
+ if(!r.valid){draw();feedback('invalid','No match · move kept');chirp('invalid');note("That swap doesn't make a match. No move used.");return;}
  state=r.state;flashes=r.cleared;drops=r.drops;record('moves');
- draw(true);chirp('match');
+ const earned=state.stats.score-prior,chainText=r.chain>1?r.chain+'× CASCADE':'MATCH';
+ feedback(r.chain>1?'cascade':'match',chainText+' · +'+earned+' radiance',earned,r.chain);
+ // Restart the actual fall/pulse on consecutive moves without delaying input.
+ if(!reduced.matches){void board.offsetWidth;draw(true);}else draw(false);
+ chirp('match',r.chain);
  if(state.status!=='playing'){note(state.status==='won'?'Gate cleared.':'No moves left.');end();}
- else {persist();note(r.shuffled?'No swaps remained, so the crystals reshuffled.':r.chain>1?r.chain+' cascades! Keep going.':(state.unlimited?'Match made. Keep going.':'Match made. '+state.moves+' moves left.'));}
+ else {persist();note(r.shuffled?'No swaps remained, so the crystals reshuffled.':chainText+' · +'+earned+' radiance. '+(state.unlimited?'Keep going.':state.moves+' moves left.'));}
 }
 function select(i){
  if(state.status!=='playing'||paused)return;
@@ -304,7 +307,8 @@ board.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
  const last=drag;drag=null;
  const dx=e.clientX-last.x,dy=e.clientY-last.y;
- if(Math.max(Math.abs(dx),Math.abs(dy))<18){
+ const threshold=Math.max(12,Math.min(24,board.clientWidth/SIZE*.32));
+ if(Math.max(Math.abs(dx),Math.abs(dy))<threshold){
   // Primary touch or pen taps should not depend on the compatibility click.
   if(e.pointerType==='touch'||e.pointerType==='pen'){
    ignoreClick=performance.now()+450;setFocus(last.i);select(last.i);

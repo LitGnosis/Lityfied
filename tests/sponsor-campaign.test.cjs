@@ -9,3 +9,15 @@ test('played coverage does not double count overlaid ranges or unplayed seeks',(
 test('ads.txt and app-ads.txt declare no sellers via the IAB reserved placeholder only',()=>{for(const name of ['ads.txt','app-ads.txt']){const body=fs.readFileSync(path.join(__dirname,'../public',name),'utf8');a.match(body,/no authorized programmatic advertising sellers/);a.deepEqual(body.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#')),['placeholder.example.com, placeholder, DIRECT, placeholder']);}});
 
 test('pure explicit VAST macro dry-run encodes only four allowed values and never performs I/O',()=>{const t='https://ads.example.com/test?cb=[CACHEBUSTING]&date=[TIMESTAMP]&play=[CONTENTPLAYHEAD]&error=[ERRORCODE]',v={CACHEBUSTING:'00012345',TIMESTAMP:'2026-12-24T00:00:00.000Z',CONTENTPLAYHEAD:'00:01:09.123',ERRORCODE:'405'};a.deepEqual(c.dryRunMacros(t,v),{status:'dry-run-only',url:'https://ads.example.com/test?cb=00012345&date=2026-12-24T00%3A00%3A00.000Z&play=00%3A01%3A09.123&error=405',networkRequests:0});for(const bad of [{...v,CACHEBUSTING:'123'},{...v,TIMESTAMP:'2026-02-31T00:00:00.000Z'},{...v,CONTENTPLAYHEAD:'00:00:60.000'},{...v,ERRORCODE:'x'},{...v,ERRORCODE:'200&x=1'}])a.throws(()=>c.dryRunMacros(t,bad));for(const bad of ['https://[CACHEBUSTING].example.com/', 'https://ads.example.com/?x=[DEVICEIP]','https://ads.example.com/?x=[UNSUPPORTED]','https://ads.example.com/?x=%5BCACHEBUSTING%5D','https://127.0.0.1/?x=[CACHEBUSTING]'])a.throws(()=>c.dryRunMacros(bad,v));});
+
+test('review-only VMAP policy never permits active paid, licensed-source or family delivery',()=>{
+ a.deepEqual(c.AD_POLICY,{activeDelivery:false,adultOnly:true,familyDelivery:false,ownedProgramOrExplicitLicensedCommercialAuthorizationRequired:true,inventoryConfirmed:false});
+ a.equal(typeof c.inspectAdDocument,'function');a.equal(typeof c.inspectVmap,'function');
+ const fixture=fs.readFileSync(path.join(__dirname,'fixtures/sponsor-ad-review/house-ident.review.vmap.xml'),'utf8');
+ a.match(fixture,/http:\/\/www\.iab\.net\/videosuite\/vmap/);a.match(fixture,/timeOffset="00:08:00"/);
+ a.doesNotMatch(fixture,/Impression>|Tracking>|AdTagURI>/);
+ for(const name of ['tv.html','tv-mode.html','live-guide.html','mindset.html','glowville-lanterns.html','lil-lit.html','hospitality-family.html']){
+  const html=fs.readFileSync(path.join(__dirname,'../public/universe',name),'utf8');
+  a.doesNotMatch(html,/sponsor-campaign-core\.js|sponsor-campaign\.js|watch-promo\.js/);
+ }
+});
