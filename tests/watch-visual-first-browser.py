@@ -46,9 +46,9 @@ with sync_playwright() as p:
     def press_fixed(name):
      target=bottom.get_by_role('link',name=name);hit=target.evaluate("e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:e.contains(document.elementFromPoint(x,y))}}");assert hit['hit'],hit;page.touchscreen.tap(hit['x'],hit['y'])
     press_fixed('Browse')
-    page.wait_for_function("document.activeElement.id==='watch-app-rails'");assert page.evaluate("document.activeElement.id")=='watch-app-rails'
+    expect(page.locator('#watch-app-rails')).to_be_focused(timeout=5000)
     press_fixed('Home')
-    page.wait_for_function("document.activeElement.id==='watch-app-hero'");assert page.evaluate("document.activeElement.id")=='watch-app-hero'
+    expect(page.locator('#watch-app-hero')).to_be_focused(timeout=5000)
    assert page.get_by_role('heading',name='Continue Watching').count()==0
    cards=page.locator('.wr-card');expect(cards).to_have_count(3)
    card=cards.first;card.scroll_into_view_if_needed()
