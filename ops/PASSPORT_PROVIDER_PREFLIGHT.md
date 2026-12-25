@@ -19,8 +19,8 @@ Use exact current source and existing `ops/lityfied-adult-accounts.sql`, `ops/li
 
 Configure private (not NEXT_PUBLIC) env using authorized secure secret entry. Examples are **illustrative URI shapes only**, not credentials:
 ```
-LITYFIED_ADULT_DATABASE_URL=postgresql://lityfied_adult_app.PROJECT_REF:ENCODED_ROLE_PASSWORD@DASHBOARD_SESSION_HOST:5432/postgres?sslmode=verify-full
-LITYFIED_CLOUD_SYNC_DATABASE_URL=postgresql://lityfied_sync_app.PROJECT_REF:ENCODED_ROLE_PASSWORD@DASHBOARD_SESSION_HOST:5432/postgres?sslmode=verify-full
+LITYFIED_ADULT_DATABASE_URL=<secure session-pooler connection URI, verify-full TLS>
+LITYFIED_CLOUD_SYNC_DATABASE_URL=<secure session-pooler connection URI, verify-full TLS>
 LITYFIED_ADULT_AUTH_PEPPER=<separate 32+ random bytes stored securely>
 LITYFIED_POSTGRES_CA_PEM=<exact independently verified dashboard CA PEM>
 ```
