@@ -31,8 +31,11 @@ try:
   for width in [390,1440]:
    sample=epoch+7500
    page=b.new_page(viewport={'width':width,'height':844},is_mobile=width<500,has_touch=width<500,ignore_https_errors=remote)
-   req=[];res=[];errors=[];page.on('request',lambda r:req.append((r.url,r.headers)) if not r.url.startswith(origin) else None);page.on('response',lambda r:res.append((r.url,r.status)) if not r.url.startswith(origin) else None);page.on('pageerror',lambda e:errors.append(str(e)))
-   if not remote:page.route('https://*',lambda r:r.abort())
+   req=[];res=[];errors=[];blocked=[];page.on('request',lambda r:req.append((r.url,r.headers)) if not r.url.startswith(origin) else None);page.on('response',lambda r:res.append((r.url,r.status)) if not r.url.startswith(origin) else None);page.on('pageerror',lambda e:errors.append(str(e)))
+   if not remote:
+    def block_external(route):
+     blocked.append(route.request.url);route.abort()
+    page.route(re.compile(r'^https://'),block_external)
    page.goto(origin+('/watch/live' if width<500 else '/watch/tv')+'?channel=interviews')
    expect(page.locator('#clock-source')).to_have_text('Server UTC synchronized')
    expect(page.locator('#screen-title')).to_have_text('Donald Hoffman on what reality is')
@@ -56,6 +59,7 @@ try:
    expect(page.locator('#join-channel')).to_have_text('Join channel')
    assert v.evaluate('v=>v.paused&&!v.hasAttribute("src")')
    assert all('peertube.beeldengeluid.nl/static/webseed/' in u and not h.get('referer') and not h.get('cookie') for u,h in req),req
+   if not remote:assert len(set(blocked))==1 and set(blocked)=={u for u,_ in req},blocked
    assert not errors,errors
    print('PASS',width,'verified original speech and captions, server UTC seek and rollover' if remote else 'fail closed without passive external request',flush=True)
    page.close()
