@@ -59,7 +59,7 @@ with sync_playwright() as pw:
    page.locator('#affiliate-draft').click()
    expect(page.locator('#affiliate-output')).to_be_visible()
    assert '@SyntheticQA' in page.locator('#affiliate-message').input_value()
-   assert page.locator('#affiliate-mail').get_attribute('href').startswith('mailto:litgnosisllc@gmail.com?')
+   assert page.locator('#affiliate-mail').get_attribute('href').startswith('mailto:contact@lityfied.com?')
    page.locator('#affiliate-reset').click()
    expect(page.locator('#affiliate-output')).to_be_hidden()
    page.locator('#kit-language').select_option('es')

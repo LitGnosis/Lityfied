@@ -6,7 +6,7 @@ const matrix = require('./media-matrix.json');
 const { affiliateCard, bundleCard, withBuyerPromo } = require('./gumroad-bundle.cjs');
 const path = require('node:path');
 function build(options={}) {
-const { root='https://lityfied.com', output='public/universe', sitemapPath='public/sitemap.xml', assets={ css:'/styles/global-promoters.css', script:'/components/GlobalPromotersHub.js', seal:'/assets/brand/official-candle-seal.png', logo:'/assets/brand/official-lit-gnosis-logo.png' }, mailbox='LitGnosisLLC@gmail.com', siteName='Lityfied Studio', routes={}, affiliateModule='/components/GlobalPromotersAffiliate.js' } = options;
+const { root='https://lityfied.com', output='public/universe', sitemapPath='public/sitemap.xml', assets={ css:'/styles/global-promoters.css', script:'/components/GlobalPromotersHub.js', seal:'/assets/brand/official-candle-seal.png', logo:'/assets/brand/official-lit-gnosis-logo.png' }, mailbox='contact@lityfied.com', siteName='Lityfied Studio', routes={}, affiliateModule='/components/GlobalPromotersAffiliate.js' } = options;
 const {homeRoute='/',booksRoute='/books',clippersRoute='/clippers',bioRoute='/joey-sosa',wholesaleRoute='/wholesale',guildRoute='/guild',licensingRoute='/licensing',privacyRoute='/policies#privacy'}=routes;
 fs.mkdirSync(output,{recursive:true});
 const urls = Object.fromEntries(Object.keys(copy).map(l=>[l,root+(l==='en'?'':'/'+l)+'/partners']));

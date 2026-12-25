@@ -17,7 +17,7 @@ test('adult business intake canonical and direct aliases share least privilege p
   const html=fs.readFileSync('public/universe/'+slug+'.html','utf8');
   assert.match(html,new RegExp('<section hidden data-inquiry-kind="'+slug+'"'));
   assert.match(html,/src="\/universe\/inquiry-intake\.js"/);
-  assert.ok(html.includes('href="mailto:'+(slug==='wholesale'?'litgnosisllc@gmail.com':'hello@litgnosis.com')+'?'),slug);
+  assert.ok(html.includes('href="mailto:'+('contact@lityfied.com')+'?'),slug);
   assert.doesNotMatch(html,/<form\b|<script\b(?![^>]*\bsrc=)[^>]*>|<style\b|<[^>]+\s(?:style|on\w+)\s*=/i);
  }
 });

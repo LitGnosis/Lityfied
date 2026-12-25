@@ -55,7 +55,7 @@ try:
             assert '<script>not executable</script>' in page.locator('#preview').inner_text()
             assert not page.locator('#preview script').count()
             href=page.locator('#email').get_attribute('href')
-            assert href.startswith('mailto:hello@litgnosis.com?cc=litgnosisllc%40gmail.com')
+            assert href.startswith('mailto:contact@lityfied.com?')
             assert 'Example evaluation' in unquote(href)
             with page.expect_download() as event:
                 page.get_by_role('button',name='Download brief').click()

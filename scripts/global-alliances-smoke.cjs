@@ -12,7 +12,7 @@ for(const l of langs){
  for(const tr of [...langs,'x-default']){const h='hreflang="'+tr+'" href="https://lityfied.com'+route(tr==='x-default'?'en':tr)+'"';assert.ok(html.includes(h));assert.ok(sitemap.includes(h));}
  for(const k of ['region','track','brief','mail','copy','status'])assert.ok(html.includes('id="'+k+'"'));
  assert.equal((html.match(/data-region=/g)||[]).length,4);
- assert.ok(html.includes('mailto:LitGnosisLLC@gmail.com?subject='));
+ assert.ok(html.includes('mailto:contact@lityfied.com?subject='));
  assert.ok(!html.includes('<form'));
 }
 console.log('Global alliances localization checks passed.');

@@ -12,8 +12,8 @@ test('existing sponsor rates and names exactly retained; email draft has fixed r
  for(const t of SPONSOR_TIERS){assert.ok(rateCard.includes(t.name));assert.ok(rateCard.includes(t.rate));assert.ok(html.includes(t.rate));}
  const draft=buildSponsorBrief(form);
  const link=new URL(draft.mailto);
- assert.equal(link.protocol,'mailto:');assert.equal(link.pathname,'hello@litgnosis.com');
- assert.equal(link.searchParams.get('cc'),'litgnosisllc@gmail.com');assert.equal(link.searchParams.get('bcc'),null);
+ assert.equal(link.protocol,'mailto:');assert.equal(link.pathname,'contact@lityfied.com');
+ assert.equal(link.searchParams.get('cc'),null);assert.equal(link.searchParams.get('bcc'),null);
  assert.equal(link.searchParams.get('subject'),draft.subject);
  assert.equal(link.searchParams.get('body'),draft.body);
  assert.match(draft.body,/\$450 USD \/ episode starting rate/);assert.match(draft.body,/Adult audio proposal \(review only\)/);
@@ -23,7 +23,7 @@ test('existing sponsor rates and names exactly retained; email draft has fixed r
 test('validation rejects unknown rates/placement, missing acknowledgement and oversized drafts; field data cannot add mail headers',()=>{
  for(const raw of [{...form,tier:'special'},{...form,placement:'Lil Lit'},{...form,acknowledged:false},{...form,organization:' '},{...form,audience:'x'.repeat(301)},{...form,creative:'bad\u0000text'}])assert.throws(()=>buildSponsorBrief(raw));
  const injected=buildSponsorBrief({...form,organization:'Example&bcc=outside@example.test'});
- assert.deepEqual([...new URL(injected.mailto).searchParams.keys()],['cc','subject','body']);
+ assert.deepEqual([...new URL(injected.mailto).searchParams.keys()],['subject','body']);
  assert.match(injected.body,/Example&bcc=outside@example\.test/);
 });
 test('house cards are deterministic, route-gated and restricted to existing first-party destinations',()=>{

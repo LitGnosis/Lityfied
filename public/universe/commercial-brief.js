@@ -46,8 +46,8 @@
     const subject = subjects.get(intent.value) || defaultSubject;
     subjectLabel.textContent = subject;
     const hasDetail = fields.some(([field]) => field.value.trim() !== "");
-    const params = new URLSearchParams({ subject, cc: "litgnosisllc@gmail.com", body: output.value.replace(/\n/g, "\r\n") });
-    const emailUrl = "mailto:hello@litgnosis.com?" + params.toString().replace(/\+/g, "%20");
+    const params = new URLSearchParams({ subject, body: output.value.replace(/\n/g, "\r\n") });
+    const emailUrl = "mailto:contact@lityfied.com?" + params.toString().replace(/\+/g, "%20");
     const tooLong = hasDetail && emailUrl.length > maxMailtoLength;
     primary.setAttribute("href", tooLong ? "#brief-builder" : hasDetail ? emailUrl : originalEmail);
     primary.textContent = tooLong ? "Copy this brief for webmail" : "Email a project brief";

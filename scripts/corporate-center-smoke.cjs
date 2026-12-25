@@ -12,7 +12,7 @@ for (const [route,file] of Object.entries(pages)) {
   assert.doesNotMatch(html,/<form\b|<script src=|payment\/checkout|localStorage|sessionStorage/);
   for (const m of html.matchAll(/href="(\/corporate\/[^"?#]+)"/g)) assert.ok(fs.existsSync(path.join(p,m[1])), m[1]);
   if (route!=='divisions') {
-    assert.match(html,/mailto:hello@litgnosis.com\?cc=litgnosisllc%40gmail.com/);
+    assert.match(html,/mailto:contact@lityfied.com\?/);
     assert.match(html,/Nothing is sent automatically/);
     assert.match(html,/An inquiry is not an agreement/);
   }
@@ -26,7 +26,7 @@ for(const profile of profiles){
   const h=fs.readFileSync(path.join(p,profile),'utf8');
   assert.match(h,/Public property profile/);
   assert.match(h,/not broadcast masters or commercial permissions/);
-  assert.match(h,/mailto:hello@litgnosis.com\?cc=litgnosisllc%40gmail.com/);
+  assert.match(h,/mailto:contact@lityfied.com\?/);
   assert.match(h,/Property%20review/);
 }
 for(const f of ['partner-deck.pdf','partner-one-sheet.pdf']) assert.equal(fs.readFileSync(path.join(p,'studio-licensing',f)).subarray(0,5).toString(),'%PDF-');

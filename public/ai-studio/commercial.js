@@ -57,7 +57,7 @@ export function formatCommercialPlan(plan) {
     `Format: ${plan.brief.fields.format}`, `Deliverables: ${plan.deliverables}`, `Revision assumptions: ${plan.revisionAssumption}`,
     `Additional requested scope: ${plan.requestedScope||'None specified'}`, `Materials: ${plan.brief.fields.materials}`, `Estimate: ${plan.estimate}`,
     '\nProposed planning milestones (not charges):', ...(plan.milestones.length?plan.milestones.map(m=>`• ${m.stage}: ${dollars(m.proposedAmountCents)} USD. ${m.condition}`):['• Actual pricing and milestones must be confirmed in writing.']),
-    '\nRelease checklist:',...plan.checklist.map(s=>`□ ${s}`),'\nNothing has been sent, billed or accepted. Review a written quote with the studio separately: hello@litgnosis.com.'
+    '\nRelease checklist:',...plan.checklist.map(s=>`□ ${s}`),'\nNothing has been sent, billed or accepted. Review a written quote with the studio separately: contact@lityfied.com.'
   ].join('\n');
 }
 function createEl(tag, props={}, child) {

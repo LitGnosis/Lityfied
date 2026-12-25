@@ -56,7 +56,7 @@ with sync_playwright() as pw:
   # No form submission or transmission: verified local downloadable quote only.
   p.locator('#brief-builder').evaluate('(el)=>el.open=true');p.locator('#brief-project').fill('Evaluation fixture')
   assert 'Evaluation fixture' in p.locator('#brief-preview').input_value()
-  assert p.locator('#brief-open-email').get_attribute('href').startswith('mailto:hello@litgnosis.com?')
+  assert p.locator('#brief-open-email').get_attribute('href').startswith('mailto:contact@lityfied.com?')
   with p.expect_download() as e:press(p.locator('#brief-download'))
   assert 'Evaluation fixture' in open(e.value.path()).read()
   video=p.locator('video').first;video.evaluate('(el)=>{el.muted=true;return el.play()}')

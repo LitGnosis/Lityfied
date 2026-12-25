@@ -25,7 +25,7 @@ if (dialog && typeof dialog.showModal === 'function') {
   let subject = '', trigger = null;
   const syncMail = () => {
     const body = typeof draft.value.toWellFormed === 'function' ? draft.value.toWellFormed() : Array.from(draft.value, char => /^[\uD800-\uDFFF]$/.test(char) ? '\uFFFD' : char).join('');
-    mail.href = 'mailto:hello@litgnosis.com?cc=litgnosisllc%40gmail.com&subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    mail.href = 'mailto:contact@lityfied.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   };
   document.querySelectorAll('[data-brief]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();

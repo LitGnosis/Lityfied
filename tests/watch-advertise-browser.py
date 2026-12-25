@@ -45,7 +45,7 @@ with sync_playwright() as p:
   page.locator('#sponsor-review').click()
   email=urllib.parse.urlsplit(page.locator('#sponsor-email').get_attribute('href'))
   fields=urllib.parse.parse_qs(email.query)
-  assert email.path=='hello@litgnosis.com' and 'bcc' not in fields and fields['cc']==['litgnosisllc@gmail.com']
+  assert email.path=='contact@lityfied.com' and 'bcc' not in fields and 'cc' not in fields
   assert 'Example Studio & Team' in fields['body'][0] and '$450 USD / episode starting rate' in fields['body'][0]
   assert 'Nothing has been sent' in page.locator('#sponsor-feedback').inner_text()
   with page.expect_download() as info:page.locator('#sponsor-download').click()

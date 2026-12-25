@@ -1,5 +1,5 @@
 // Public capability mapping. Keep provider secrets server-side.
-export const businessEmail='hello@litgnosis.com';
+export const businessEmail='contact@lityfied.com';
 const channels=Object.freeze({
   licensing:'rights and licensing',
   'studio-licensing':'studio and licensing',

@@ -19,5 +19,5 @@ export function buildSponsorBrief(raw){
  const creative=clean(raw.creative,600,'creative and rights notes');
  const subject='Lityfied TV sponsorship inquiry: '+tier.name;
  const body=['Hello Lityfied Studio,','','I would like to request a review of a potential sponsorship.','Starting package: '+tier.name+' ('+tier.rate+' USD / '+tier.unit+' starting rate)','Organization: '+org,'Requested adult placement: '+raw.placement,'Adult audience and objective: '+audience,'Target dates / time zone: '+(dates||'To discuss'),'Estimated budget: '+(budget||'To discuss'),'Creative and usage-rights notes: '+(creative||'To discuss'),'','I understand this is an inquiry only. No inventory is reserved, campaign active, payment made, impressions or results guaranteed. All scope, availability, disclosures, rights and final pricing require written confirmation.','Thank you.'].join('\n');
- return Object.freeze({subject,body,mailto:'mailto:hello@litgnosis.com?cc=litgnosisllc%40gmail.com&subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body),status:'draft-only',inventoryReserved:false,paymentMade:false,advertiserConfirmed:false});
+ return Object.freeze({subject,body,mailto:'mailto:contact@lityfied.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body),status:'draft-only',inventoryReserved:false,paymentMade:false,advertiserConfirmed:false});
 }

@@ -14,7 +14,7 @@ get('draft').addEventListener('click',()=>{
  const brief=buildBrief();if(!brief)return;
  const subject='Lityfied game publishing inquiry';
  const body=['Hello Lityfied Studio,','','I would like to discuss evaluation of my original HTML5 game.','Title: '+brief.title,'Creator / studio: '+brief.creator,'Genre: '+(brief.genre||'To discuss'),'Controls and supported devices: '+(brief.controls||'To discuss'),'Package SHA-256: '+brief.package.sha256,'I attest that I own or have permission to use the assets. The package passed local static integrity and signature preflight only; no code was executed.','','Please advise on your human review requirements and proposed written rights and compensation terms.','Thank you.'].join('\n');
- const a=document.createElement('a');a.href='mailto:hello@litgnosis.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);document.body.append(a);a.click();a.remove();
+ const a=document.createElement('a');a.href='mailto:contact@lityfied.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);document.body.append(a);a.click();a.remove();
  get('brief-status').textContent='Email draft requested. Review and send it in your mail app. No submission was sent by this page.';
 });
 get('reset').addEventListener('click',()=>{

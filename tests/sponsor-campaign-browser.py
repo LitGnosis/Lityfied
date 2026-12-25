@@ -139,7 +139,7 @@ with sync_playwright() as p:
   assert page.locator('video,#play,#skip,#reset,#cap').count()==0
   assert page.get_by_role('button',name='Validate proposal').is_enabled()
   assert page.locator('#channel option').all_inner_texts()==['Original video proposal (review only)','Adult audio proposal (review only)']
-  assert page.locator('#mail').get_attribute('href').startswith('mailto:hello@litgnosis.com?')
+  assert page.locator('#mail').get_attribute('href').startswith('mailto:contact@lityfied.com?')
   assert page.locator('#export').is_enabled()
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert page.evaluate('localStorage.length===0 && sessionStorage.length===0')
