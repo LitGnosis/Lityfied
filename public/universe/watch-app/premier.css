@@ -210,3 +210,26 @@ body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-family{bor
  body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-rail.watch-app-expanded .watch-app-ask .watch-app-label{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
  body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-header-actions .watch-app-search{min-width:44px}
 }
+
+/* One actual games destination beside Home, not a duplicate commercial banner. */
+body.streaming-home.watch-app-shell-ready .wr-arcade-promo{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:138px;padding:1rem 1.2rem;margin:.55rem 0 1.35rem;border:1px solid #514657;border-radius:15px;overflow:hidden;background:linear-gradient(112deg,#231d31,#1b1927 65%,#34213e);isolation:isolate}
+body.streaming-home.watch-app-shell-ready .wr-arcade-copy{position:relative;z-index:2}
+body.streaming-home.watch-app-shell-ready .wr-arcade-copy h3{font-size:clamp(1.25rem,2.3vw,1.9rem);line-height:1.05;margin:0 0 .33rem;color:#fff}
+body.streaming-home.watch-app-shell-ready .wr-arcade-copy p{font-size:.82rem;line-height:1.3;color:#e1dbea;margin:0 0 .5rem}
+body.streaming-home.watch-app-shell-ready .wr-arcade-play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#f59e0b;color:#100c19;padding:.45rem .85rem;font-weight:800;font-size:.85rem;text-decoration:none}
+body.streaming-home.watch-app-shell-ready .wr-arcade-play:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body.streaming-home.watch-app-shell-ready .wr-arcade-art{height:120px;min-width:0;display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:6px;align-items:stretch;transform:rotate(-4deg) scale(1.08);transform-origin:65% center;pointer-events:none}
+body.streaming-home.watch-app-shell-ready .wr-arcade-art .wr-arcade-tile{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border:1px solid #ffffff38;border-radius:7px;box-shadow:0 8px 20px #0008}
+body.streaming-home.watch-app-shell-ready .wr-arcade-art .wr-arcade-tile:first-child{grid-row:1/3}
+body.streaming-home.watch-app-shell-ready .wr-home-footer{display:flex;gap:2rem;flex-wrap:wrap;border-top:1px solid #3b3448;margin:1.25rem 0 .7rem;padding:1rem 0;background:transparent;color:#d6cedd}
+body.streaming-home.watch-app-shell-ready .wr-footer-group h3{margin:0 0 .4rem;color:#fff;font-size:.85rem}
+body.streaming-home.watch-app-shell-ready .wr-footer-link{display:block;color:#d6cedd;font-size:.83rem;text-decoration:none;min-height:35px}
+body.streaming-home.watch-app-shell-ready .wr-footer-link:hover{color:#f59e0b;text-decoration:underline}
+@media(max-width:700px){
+ body.streaming-home.watch-app-shell-ready .wr-arcade-promo{padding:.65rem .75rem;min-height:116px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:.5rem;margin:.45rem 0 .9rem}
+ body.streaming-home.watch-app-shell-ready .wr-arcade-copy h3{font-size:1.12rem}
+ body.streaming-home.watch-app-shell-ready .wr-arcade-copy p{font-size:.7rem;margin-bottom:.35rem}
+ body.streaming-home.watch-app-shell-ready .wr-arcade-art{height:95px;gap:4px}
+ body.streaming-home.watch-app-shell-ready .wr-arcade-art .wr-arcade-tile{border-radius:5px}
+ body.streaming-home.watch-app-shell-ready .wr-arcade-play{padding:.3rem .7rem;min-height:44px;font-size:.76rem}
+}

@@ -48,7 +48,11 @@ with sync_playwright() as p:
    assert card.locator('.wr-meta').evaluate("e=>getComputedStyle(e).clipPath")=='inset(50%)'
    assert card.locator('.wr-cover-title').evaluate("e=>getComputedStyle(e).opacity")=='0'
    assert page.locator('.wr-empty').count()==0
-   assert page.locator('.wr-destination-image').count()==3
+   assert page.locator('.wr-destination-image').count()==1
+   expect(page.get_by_role('link',name='Play now')).to_have_attribute('href','/arcade')
+   assert page.locator('.wr-arcade-art img').count()==3
+   assert page.locator('.wr-arcade-promo').bounding_box()['y']<page.locator('#space-visuals').bounding_box()['y']
+   assert page.locator('.wr-business').count()==0
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    if width>500:
     card.locator('.wr-poster-link').focus();expect(card.locator('.wr-cover-title')).to_have_css('opacity','1')

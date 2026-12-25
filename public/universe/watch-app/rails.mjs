@@ -69,12 +69,20 @@ export function mountWatchRails(root){
   promo.querySelector('p').textContent='Explore real browser games, podcasts and our local creator tools.';
   promo.append(link(doc,'/arcade','Play games','wr-promo-action'),link(doc,'/creator-lab','Create in the lab','wr-promo-action'));
   // Build real destination tiles; no additional titles or channels are implied.
-  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Explore more'));
+  const arcade=el(doc,'section','wr-arcade-promo');arcade.setAttribute('aria-label','Universe Arcade');
+  const gameCopy=el(doc,'div','wr-arcade-copy');
+  gameCopy.append(el(doc,'h3','', 'Universe Arcade'),el(doc,'p','','Original browser games.'),link(doc,'/arcade','Play now','wr-arcade-play'));
+  const collage=el(doc,'div','wr-arcade-art');collage.setAttribute('aria-hidden','true');
+  for(const [name,src] of [
+    ['Boundary Blitz','boundary-blitz-original.webp'],
+    ['Fog Drift','fog-drift-capture.webp'],
+    ['Sovereign Aura','sovereign-aura-capture.webp']
+  ]){const art=el(doc,'img','wr-arcade-tile');art.src='/universe/assets/arcade-key-art/'+src;art.alt='';art.loading='lazy';art.decoding='async';art.setAttribute('title',name);collage.append(art);}
+  arcade.append(gameCopy,collage);
+  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Listen'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
-    ['Universe Arcade','Playable browser games','/arcade','/universe/assets/arcade-key-art/boundary-blitz-original.webp'],
-    ['L.I.T. Tactical Dispatch','Podcast · audio','/listen','/universe/studio-front/podcast-cover.webp'],
-    ['Creator Lab','Local creation & editing','/creator-lab','/universe/studio-front/hero-studio.webp']
+    ['L.I.T. Tactical Dispatch','Podcast · audio','/listen','/universe/studio-front/podcast-cover.webp']
   ]){const li=el(doc,'li','wr-destination-card'),a=link(doc,href,'','wr-destination-link'),image=el(doc,'img','wr-destination-image');
    image.src=art;image.alt='';image.loading='lazy';image.decoding='async';
    a.append(image,el(doc,'span','wr-destination-title',title),el(doc,'span','wr-destination-sub',sub));li.append(a);tiles.append(li);
@@ -83,8 +91,12 @@ export function mountWatchRails(root){
   selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
   selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional music';
   const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
-  const partner=el(doc,'aside','wr-business');partner.append(el(doc,'h3',null,'Studio & business'),link(doc,'/commercial-studio.html','Hire our studio','wr-promo-action'),link(doc,'/partners','Partner with us','wr-promo-action'),link(doc,'/studio-home','Studio overview','wr-promo-action'));
-  root.append(selected.section,live,discover,partner,explore,family);
+  const footer=el(doc,'footer','wr-home-footer');
+  for(const [title,items] of [['Company',[['Studio','/studio-home'],['Partners','/partners'],['Support','/support']]],['Legal',[['Privacy','/policies#privacy'],['Terms','/policies#terms']]]]){
+   const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
+   for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
+  }
+  root.append(arcade,selected.section,live,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));
