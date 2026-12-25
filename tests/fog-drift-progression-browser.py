@@ -38,12 +38,12 @@ with sync_playwright() as p:
    cdp=c.new_cdp_session(q);pt=[pos(rb,1),pos(bb,2)]
    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[pt[0]]});cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':pt})
    expect(right).to_have_class(re.compile(r'\bactive\b'));expect(boost).to_have_class(re.compile(r'\bactive\b'));q.wait_for_timeout(500)
-   q.wait_for_function("document.querySelector('#boost').value<95",timeout=5000)
+   q.wait_for_function("()=>document.querySelector('#boost').value<95",timeout=5000)
    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
    expect(right).not_to_have_class(re.compile(r'\bactive\b'));expect(boost).not_to_have_class(re.compile(r'\bactive\b'));cdp.detach()
   else:
    q.keyboard.down('ArrowRight');q.keyboard.down('Shift');expect(right).to_have_class(re.compile(r'\bactive\b'));expect(boost).to_have_class(re.compile(r'\bactive\b'));q.wait_for_timeout(500)
-   q.wait_for_function("document.querySelector('#boost').value<95",timeout=5000)
+   q.wait_for_function("()=>document.querySelector('#boost').value<95",timeout=5000)
    q.keyboard.up('Shift');expect(boost).not_to_have_class(re.compile(r'\bactive\b'));expect(right).to_have_class(re.compile(r'\bactive\b'));q.keyboard.up('ArrowRight')
   press(q.locator('#pause'));d=q.locator('#run-distance').inner_text();t=q.locator('#run-clock').inner_text();q.wait_for_timeout(300);assert (d,t)==(q.locator('#run-distance').inner_text(),q.locator('#run-clock').inner_text())
   press(q.locator('#pause'));expect(q.locator('#run-distance')).not_to_have_text(d)
