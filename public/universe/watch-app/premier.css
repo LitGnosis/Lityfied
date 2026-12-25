@@ -120,3 +120,9 @@
  .streaming-home.watch-app-shell-ready #watch-app-hero .wah-description{max-width:52ch;margin:.5rem 0 .7rem}
  .streaming-home.watch-app-shell-ready #watch-app-hero .wah-credit{margin:.6rem 0 0}
 }
+/* One-day greeting, inserted only during the Chicago Christmas window. */
+.streaming-home .watch-christmas-greeting{display:flex;align-items:center;gap:.7rem;margin:0 0 .6rem;padding:.55rem .85rem;background:linear-gradient(110deg,#292033,#191e27 60%,#15271f);border:1px solid #7c6545;border-radius:10px;color:#f3ecdf}
+.streaming-home .watch-christmas-greeting p{margin:0;font-size:.86rem;line-height:1.35;overflow-wrap:anywhere}
+.streaming-home .watch-christmas-greeting strong,.streaming-home .watch-christmas-star{color:#f5cd83;font-weight:800}
+.streaming-home .watch-christmas-star{font-size:1.5rem;line-height:1;flex:none}
+@media(max-width:500px){.streaming-home .watch-christmas-greeting{padding:.45rem .65rem;gap:.5rem}.streaming-home .watch-christmas-greeting p{font-size:.76rem}}
