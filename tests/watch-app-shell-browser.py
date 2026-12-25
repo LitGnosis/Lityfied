@@ -40,7 +40,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    else:
     assert page.locator('.watch-app-bottom').evaluate('(n)=>getComputedStyle(n).position==="fixed"')
    press_fixed(nav.get_by_role('link',name='Browse'))
-   assert page.evaluate("document.activeElement.id")=='watch-app-rails'
+   page.wait_for_function("document.activeElement.id==='watch-app-rails'");assert page.evaluate("document.activeElement.id")=='watch-app-rails'
    page.get_by_role('button',name='Search',exact=True).click()
    query=page.get_by_role('searchbox',name='Search titles')
    query.fill('Moon')
@@ -52,12 +52,13 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    assert not page.locator('[data-screening-id=cosmic-cycles-moon]').is_hidden()
    assert page.locator('[data-screening-id=cosmic-cycles-sun]').is_hidden()
    press_fixed(nav.get_by_role('link',name='My List'))
-   assert page.evaluate('document.activeElement.id')=='watchlist-app'
+   page.wait_for_function("document.activeElement.id==='watchlist-app'");assert page.evaluate('document.activeElement.id')=='watchlist-app'
    page.get_by_role('button',name='Add Cosmic Cycles 4: The Moon to watchlist').click()
    assert 'Cosmic Cycles 4: The Moon' in page.locator('#watchlist-saved').inner_text()
    assert page.evaluate("localStorage.getItem('lityfied.watchlist.v1')") is None
    press_fixed(nav.get_by_role('button',name='Me',exact=True))
    drawer=page.get_by_role('dialog')
+   drawer.wait_for(state='visible')
    assert drawer.is_visible() and 'no account or cloud history' in drawer.inner_text()
    drawer.get_by_role('link',name='Watchlist & privacy settings').click()
    page.wait_for_function("() => document.activeElement.id==='watchlist-app'")
