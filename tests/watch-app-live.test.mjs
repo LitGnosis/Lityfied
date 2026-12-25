@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {buildGuide} from '../lib/lityfied-watch-guide.mjs';
 import {validateGuide,channelAt,REFRESH_MS,MIN_REFRESH_MS,MAX_RTT_MS,MAX_AGE_MS} from '../public/universe/watch-app/live.mjs';
 const epoch=Date.UTC(2026,11,24);
-test('exact one scheduled channels and local poster paths, coherent UTC intervals',()=>{
- const data=validateGuide(buildGuide(epoch+21500));assert.equal(data.channels.length,1);
- assert.deepEqual(data.channels.map(c=>c.href),['/watch/live?channel=space']);
+test('exact two scheduled channels and local poster paths, coherent UTC intervals',()=>{
+ const data=validateGuide(buildGuide(epoch+21500));assert.equal(data.channels.length,2);
+ assert.deepEqual(data.channels.map(c=>c.href),['/watch/live?channel=space','/watch/live?channel=interviews']);
  assert.ok(data.channels.flatMap(c=>c.programs).every(p=>p.poster.startsWith('/universe/')&&!p.poster.includes('://')));
  for(const c of data.channels){
  const current=channelAt(c,data.epochMs);assert.ok(current.progress>=0&&current.progress<100);

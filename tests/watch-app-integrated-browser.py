@@ -19,7 +19,10 @@ with sync_playwright() as p:
   expect(page.locator('#watch-app-shell')).to_be_visible()
   expect(page.locator('#watch-app-hero .wah-slide')).to_have_count(3)
   page.locator('#watch-app-live').scroll_into_view_if_needed()
-  expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
+  expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(2,timeout=15000)
+  assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews"]
+  assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews"]
+  assert all(p.startswith("/universe/") for p in page.locator(".watch-live-art img").evaluate_all("(imgs)=>imgs.map(i=>i.getAttribute('src'))"))
   page.evaluate('window.scrollTo(0,0)')
   assert page.locator('#watch-app-live').evaluate("(e)=>e.parentElement.id")=='watch-app-live-anchor'
   expect(page.locator('header.top')).to_be_hidden()
@@ -66,7 +69,7 @@ with sync_playwright() as p:
   assert not outside,outside
   assert not errs,errs
   assert not page.evaluate('window.qaViolations'),page.evaluate('window.qaViolations')
-  print('PASS integrated actual Watch', 'mobile' if mobile else 'desktop','app shell, 3 HD titles, one real EPG channel, native source failure/recovery and consented local watchlist, no tracking/CSP violation',flush=True)
+  print('PASS integrated actual Watch', 'mobile' if mobile else 'desktop','app shell, 3 HD titles, two exact curated EPG channels, native source failure/recovery and consented local watchlist, no tracking/CSP violation',flush=True)
   c.close()
  # Actual built route retirement, brand exception, and unavailable Shorts/party.
  c=b.new_context();page=c.new_page()

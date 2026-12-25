@@ -5,7 +5,8 @@ const definitions=Object.freeze({
   'Cosmic Cycles: The Sun':[639572,'/universe/open-catalog/assets/cosmic-cycles-sun.jpg'],
   'Cosmic Cycles: The Moon':[618133,'/universe/open-catalog/assets/cosmic-cycles-moon.jpg'],
   'Cosmic Cycles: Echoes of the Big Bang':[947012,'/universe/open-catalog/assets/cosmic-cycles-big-bang.jpg']
- }}
+ }},
+ interviews:{slug:"mind-body-interviews",name:"Mind & Body Interviews",type:"video",label:"VPRO · original spoken interviews",titles:{"Donald Hoffman on what reality is": [2921920, "/universe/mindset/assets/donald-hoffman.svg"], "John List on changing the rules of economy": [2940720, "/universe/mindset/assets/john-list.svg"], "Pascale Fung on building robots with empathy": [2621040, "/universe/mindset/assets/pascale-fung.svg"], "Chemist Hans Clevers replaces worn-down body parts with organoids created outside the body": [4040480, "/universe/mindset/assets/hans-clevers.svg"]}}
 });
 const podcastPoster='/universe/studio-front/podcast-cover.webp';
 const ids=Object.keys(definitions);
@@ -27,7 +28,7 @@ export function validateGuide(data){
  if(!data||data.schema_version!==1||data.mode!=='scheduled_on_demand'||data.kids_catalog!==false||!Number.isSafeInteger(data.server_epoch_ms)||data.server_epoch_ms!==isoMs(data.server_utc)||data.server_epoch_ms<Date.UTC(2000,0,1)||data.server_epoch_ms>=Date.UTC(2100,0,1)||!Array.isArray(data.channels)||data.channels.length!==ids.length)throw Error('Invalid guide response');
  const channels=ids.map(id=>{
   const matches=data.channels.filter(c=>c?.id===id),c=matches[0],d=definitions[id];
-  if(matches.length!==1||c.slug!==d.slug||c.name!==d.name||c.media_type!==d.type||c.is_kids_safe!==false||c.watch_url!==ORIGIN+'/watch/live?channel='+id||!Array.isArray(c.up_next)||c.up_next.length!==4||(id==='space'&&c.silent!==true))throw Error('Unknown channel');
+  if(matches.length!==1||c.slug!==d.slug||c.name!==d.name||c.media_type!==d.type||c.is_kids_safe!==false||c.watch_url!==ORIGIN+'/watch/live?channel='+id||!Array.isArray(c.up_next)||c.up_next.length!==4||(id==='space'&&c.silent!==true)||(id==='interviews'&&c.silent===true))throw Error('Unknown channel');
   const list=[program(c.now_playing,d),...c.up_next.map(p=>program(p,d))];
   if(data.server_epoch_ms<list[0].start||data.server_epoch_ms>=list[0].end||list.some((p,i)=>i>0&&p.start!==list[i-1].end))throw Error('Inconsistent guide schedule');
   return {id,name:d.name,label:d.label,href:'/watch/live?channel='+id,programs:list};
@@ -50,7 +51,7 @@ export function mountLiveRow(root){
  const frontdoor=document.body.classList.contains('streaming-frontdoor');
  const head=el('div','watch-live-head'),heading=el('h2','','On now · UTC'),link=el('a','watch-live-guide-link',document.body.classList.contains('streaming-home')?'Guide →':'Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
- const explanation=el('p','watch-live-description','NASA Space Visuals · scheduled playback, not live broadcast.');
+ const explanation=el('p','watch-live-description','NASA Space Visuals and Mind & Body Interviews · scheduled playback, not live broadcast.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
  const rail=el('div','watch-live-rail');rail.hidden=true;
  const nav=el('div','watch-live-fallback');const fallback=el('a','watch-live-guide-link','Open the scheduled TV guide');fallback.href='/watch/live';nav.append(fallback);
