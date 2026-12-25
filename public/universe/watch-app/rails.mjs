@@ -69,7 +69,7 @@ export function mountWatchRails(root){
   promo.querySelector('p').textContent='Explore real browser games, podcasts and our local creator tools.';
   promo.append(link(doc,'/arcade','Play games','wr-promo-action'),link(doc,'/creator-lab','Create in the lab','wr-promo-action'));
   // Build real destination tiles; no additional titles or channels are implied.
-  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','More to explore'));
+  const discover=el(doc,'section','wr-destinations');discover.append(el(doc,'h3','wr-row-title','Explore more'));
   const tiles=el(doc,'ul','wr-destination-rail');
   for(const [title,sub,href,art] of [
     ['Universe Arcade','Playable browser games','/arcade','/universe/assets/arcade-key-art/boundary-blitz-original.webp'],
@@ -81,10 +81,10 @@ export function mountWatchRails(root){
   }
   discover.append(tiles);
   selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
-  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional public-domain music. Not films or narrated shows.';
-  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics & catalog information'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
-  const partner=el(doc,'aside','wr-business');partner.append(el(doc,'div','wr-promo-kicker','WORK WITH LITYFIED'),el(doc,'h3',null,'Original worlds. Real creative services.'),el(doc,'p',null,'Meet the independent studio behind the platform. Explore commercial production, licensing and strategic partnership inquiries.'),link(doc,'/commercial-studio.html','Hire our studio','wr-promo-action'),link(doc,'/partners','Partner with us','wr-promo-action'),link(doc,'/studio-home','Studio overview','wr-promo-action'));
-  root.append(selected.section,live,discover,partner,promo,explore,family);
+  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional music';
+  const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
+  const partner=el(doc,'aside','wr-business');partner.append(el(doc,'h3',null,'Studio & business'),link(doc,'/commercial-studio.html','Hire our studio','wr-promo-action'),link(doc,'/partners','Partner with us','wr-promo-action'),link(doc,'/studio-home','Studio overview','wr-promo-action'));
+  root.append(selected.section,live,discover,partner,explore,family);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

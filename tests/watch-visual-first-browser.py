@@ -1,0 +1,66 @@
+"""Actual frontend browser smoke using the apex route handler plus /watch rewrite.
+No external media is loaded; source choice is verified separately by player tests."""
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import os,threading,subprocess,json,re
+repo=Path(__file__).resolve().parents[1];root=repo/'public'
+script="import {GET} from './app/route.ts';const r=await GET(new Request('https://lityfied.com/')); console.log(JSON.stringify({headers:Object.fromEntries(r.headers),body:await r.text()}));"
+apex=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],cwd=repo))
+class H(SimpleHTTPRequestHandler):
+ def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
+ def do_GET(self):
+  path=self.path.split('?')[0]
+  if path=='/':
+   self.send_response(200)
+   for k,v in apex['headers'].items():self.send_header(k,v)
+   self.end_headers();self.wfile.write(apex['body'].encode());return
+  if path=='/api/watch/live/guide':
+   body=subprocess.check_output(['node','--input-type=module','-e',"import {buildGuide} from './lib/lityfied-watch-guide.mjs'; console.log(JSON.stringify(buildGuide()))"],cwd=repo)
+   self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(body);return
+  self.path={'/watch':'/universe/tv.html','/watch/kids':'/universe/glowville-lanterns.html'}.get(path,self.path)
+  super().do_GET()
+ def end_headers(self):
+  if self.path!='/':self.send_header('Content-Security-Policy',apex['headers']['content-security-policy'])
+  super().end_headers()
+ def log_message(self,*args):pass
+http=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=http.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{http.server_address[1]}'
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/tmp/chromium'),args=['--no-sandbox','--disable-dev-shm-usage'])
+ for route in ['/','/watch']:
+  for width,height in [(390,844),(1440,900)]:
+   c=b.new_context(viewport={'width':width,'height':height},is_mobile=width<500,has_touch=width<500,reduced_motion='reduce')
+   page=c.new_page();errors=[];outside=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) or r.request.url.startswith('blob:') else (outside.append(r.request.url),r.abort()))
+   page.goto(origin+route,wait_until='domcontentloaded');expect(page.locator('body')).to_have_class(re.compile('watch-app-ready'))
+   cards=page.locator('.wr-card');expect(cards).to_have_count(3)
+   card=cards.first;card.scroll_into_view_if_needed()
+   poster=card.locator('.wr-cover');rect=poster.bounding_box();assert abs(rect['width']/rect['height']-2/3)<.025
+   assert card.locator('.wr-title').evaluate("e=>getComputedStyle(e).clipPath")=='inset(50%)'
+   assert card.locator('.wr-meta').evaluate("e=>getComputedStyle(e).clipPath")=='inset(50%)'
+   assert card.locator('.wr-cover-title').evaluate("e=>getComputedStyle(e).opacity")=='0'
+   assert page.locator('.wr-empty').count()==0
+   assert page.locator('.wr-destination-image').count()==3
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+   if width>500:
+    card.locator('.wr-poster-link').focus();expect(card.locator('.wr-cover-title')).to_have_css('opacity','1')
+    page.locator('#watch-app-shell .watch-app-search').focus()
+   page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('.watch-live-card')).to_have_count(1,timeout=15000)
+   live=page.locator('.watch-live-art').bounding_box();assert abs(live['width']/live['height']-16/9)<.03
+   assert not outside,outside
+   if os.getenv('VISUAL_FIRST_SHOTS'):page.screenshot(path=f"{os.getenv('VISUAL_FIRST_SHOTS')}/visual-{route.replace('/','_')}-{width}.png")
+   # The artwork itself opens the actual theater; title, source and fallback
+   # controls remain accessible, not decorative-only cards.
+   play=card.locator('.wr-poster-link');expect(play).to_have_attribute('aria-label',re.compile('Cosmic Cycles 1: The Sun'))
+   play.click();expect(page.locator('#watch-app-theater')).to_be_visible()
+   expect(page.locator('#lityfied-tv-now')).to_contain_text('Cosmic Cycles 1: The Sun')
+   expect(page.locator('#lityfied-tv-status')).to_contain_text('temporarily unavailable',timeout=20000)
+   sun='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014313/Cosmic_Cycles-The_Sun_Concert_50mbps.webm'
+   assert set(outside)=={sun,sun.replace('.webm','.mp4')},outside
+   expect(page.locator('#lityfied-tv-direct')).to_have_attribute('href','https://science.nasa.gov/svs/cosmic-cycles-1-the-sun/')
+   page.keyboard.press('Escape');expect(page.locator('#watch-app-theater')).to_be_hidden()
+   assert not errors,errors
+   print('PASS',route,width,'artwork-only 2:3 cover, 16:9 live card, title on keyboard focus, tap opens actual source details, no passive external request',flush=True)
+   c.close()
+ b.close()
+http.shutdown()

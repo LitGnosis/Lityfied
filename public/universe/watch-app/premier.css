@@ -126,3 +126,73 @@
 .streaming-home .watch-christmas-greeting strong,.streaming-home .watch-christmas-star{color:#f5cd83;font-weight:800}
 .streaming-home .watch-christmas-star{font-size:1.5rem;line-height:1;flex:none}
 @media(max-width:500px){.streaming-home .watch-christmas-greeting{padding:.45rem .65rem;gap:.5rem}.streaming-home .watch-christmas-greeting p{font-size:.76rem}}
+
+/* Visual-first browsing: art remains the primary action, while title and source
+   information stay available to assistive tech, on focus, and in title details. */
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-description,
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-sub,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-title,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-meta,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-destination-sub,
+body.streaming-home.watch-app-shell-ready .watch-live-mode,
+body.streaming-home.watch-app-shell-ready .watch-live-channel,
+body.streaming-home.watch-app-shell-ready .watch-live-next {
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important
+}
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-copy h2{margin:.2rem 0;line-height:1.04}
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-meta{margin:.2rem 0 .5rem}
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-credit{font-size:.68rem;margin:.4rem 0 0}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card{position:relative;min-width:0;display:block}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover{border-radius:10px;aspect-ratio:2/3;overflow:hidden}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover .wr-art{inset:-40% 0 auto!important;width:100%!important;height:159%!important;object-fit:cover!important;object-position:center}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover::after,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover .wr-mast,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover .wr-cover-title,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover .wr-cover-type{opacity:0;transition:opacity .16s ease}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card:is(:hover,:focus-within) .wr-cover::after,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card:is(:hover,:focus-within) .wr-cover .wr-cover-title,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card:is(:hover,:focus-within) .wr-cover .wr-cover-type,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover.wr-fallback::after,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover.wr-fallback .wr-cover-title,
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover.wr-fallback .wr-cover-type{opacity:1}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover .wr-cover-title{inset:auto .6rem 3.65rem;text-align:left}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-cover .wr-cover-type{inset:auto .6rem 2.85rem;text-align:left}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card .wr-native{position:absolute;right:8px;bottom:8px;z-index:3;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;border:1px solid #f2c57b;color:#fff;background:#100c1bcf;font-size:0;box-shadow:0 2px 14px #0008;opacity:0}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card .wr-native::before{content:'';display:block;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:10px solid currentColor;margin-left:3px}
+body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card:is(:hover,:focus-within) .wr-native{opacity:1}
+body.streaming-home.watch-app-shell-ready .wr-destination-card .wr-destination-link{position:relative;display:block}
+body.streaming-home.watch-app-shell-ready .wr-destination-card .wr-destination-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+body.streaming-home.watch-app-shell-ready .wr-destination-card .wr-destination-title{position:absolute;inset:auto 1px 1px;padding:1.1rem .65rem .55rem;border-radius:0 0 9px 9px;background:linear-gradient(transparent,#07090fe8);font-size:clamp(.85rem,2vw,1.02rem)}
+body.streaming-home.watch-app-shell-ready .watch-live-card{position:relative;border:0}
+body.streaming-home.watch-app-shell-ready .watch-live-card-link{display:block;position:relative;padding:0}
+body.streaming-home.watch-app-shell-ready .watch-live-art{aspect-ratio:16/9;border-radius:10px}
+body.streaming-home.watch-app-shell-ready .watch-live-program{position:absolute;inset:auto .1rem .3rem;opacity:0;padding:1.3rem .65rem .45rem;margin:0;background:linear-gradient(transparent,#07090fe8);color:#fff;font-weight:800;font-size:.9rem;line-height:1.2}
+body.streaming-home.watch-app-shell-ready .watch-live-card-link:is(:hover,:focus-visible) .watch-live-program{opacity:1}
+body.streaming-home.watch-app-shell-ready .watch-live-progress{position:absolute;inset:auto 0 0;width:100%;margin:0;height:4px}
+body.streaming-home.watch-app-shell-ready .watch-live-description{font-size:.74rem;line-height:1.35;margin:.1rem 0}
+body.streaming-home.watch-app-shell-ready .watch-live-row:has(.watch-live-rail:not([hidden])) .watch-live-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+body.streaming-home.watch-app-shell-ready .wr-business{padding:.75rem 1rem;background:#11141d;border-color:#514657}
+body.streaming-home.watch-app-shell-ready .wr-business h3{font-size:1.12rem;margin:.1rem 0 .35rem}
+body.streaming-home.watch-app-shell-ready .wr-family{padding:.8rem 1rem;margin:.8rem 0}
+body.streaming-home.watch-app-shell-ready .wr-family h3{font-size:1.1rem;margin:.1rem 0}
+body.streaming-home.watch-app-shell-ready .wr-family p:not(.wr-eyebrow){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.streaming-home.watch-app-shell-ready .wr-family .wr-eyebrow{font-size:.68rem;margin:0}
+@media(hover:none){body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card .wr-native{opacity:1;background:#100c1b9c}}
+@media(max-width:700px){
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-copy h2{font-size:clamp(1.56rem,6.4vw,2.1rem);max-width:none}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-kind{font-size:.63rem;margin:0 0 .2rem}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-meta{font-size:.7rem;margin:.3rem 0}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-credit{font-size:.63rem;margin:.3rem 0 0}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-controls{margin:.1rem 0 0}
+ body.streaming-home.watch-app-shell-ready #watch-app-rails .wr-card .wr-native{width:44px;height:44px;min-height:44px;right:5px;bottom:5px}
+ body.streaming-home.watch-app-shell-ready .watch-live-description{font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){body.streaming-home.watch-app-shell-ready .wr-cover *{transition:none!important}}
+/* Preserve descriptive labels on hover/focus and keep the primary action clear. */
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-play:not(.wah-brand-slide .wah-play)::before{content:'';display:inline-block;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor;margin:0 .45rem 0 0}
+@media(min-width:701px){
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-slide{min-height:clamp(350px,32vw,430px)}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-slide:not(.wah-brand-slide) .wah-art{height:146%;top:-33%;object-position:center}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-heading{margin:0 0 .4rem}
+ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-copy h2{font-size:clamp(2.15rem,3.8vw,3.5rem)}
+}
