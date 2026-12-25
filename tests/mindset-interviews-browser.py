@@ -16,7 +16,9 @@ sources=[
  ('donald-hoffman','https://peertube.beeldengeluid.nl/static/webseed/10e8d4ab-7007-40c8-84b2-eab301d8f181-1080.mp4',2921.92,'https://themindoftheuniverse.org/play?id=Donald_Hoffman'),
  ('john-list','https://peertube.beeldengeluid.nl/static/webseed/305df4b1-5001-4b9d-81c2-11cb0be5047e-1080.mp4',2940.72,'https://themindoftheuniverse.org/play?id=John_List'),
  ('pascale-fung','https://peertube.beeldengeluid.nl/static/webseed/95a2b105-2eef-4ccf-acf7-a833fd0c340d-1080.mp4',2621.04,'https://themindoftheuniverse.org/play?id=Pascale_Fung'),
- ('hans-clevers','https://peertube.beeldengeluid.nl/static/webseed/67d535d1-f98c-4612-bd6a-8b2749ca102b-1080.mp4',4040.48,'https://themindoftheuniverse.org/play?id=Hans_Clevers')]
+ ('hans-clevers','https://peertube.beeldengeluid.nl/static/webseed/67d535d1-f98c-4612-bd6a-8b2749ca102b-1080.mp4',4040.48,'https://themindoftheuniverse.org/play?id=Hans_Clevers'),
+ ('miguel-nicolelis', 'https://peertube.beeldengeluid.nl/static/webseed/1ab7942f-4b91-401b-8df7-f7c157aae6a6-1080.mp4', 4469.92, 'https://themindoftheuniverse.org/play?id=Miguel_Nicolelis'),
+ ('yoshua-bengio', 'https://peertube.beeldengeluid.nl/static/webseed/409c9d19-0410-4ad9-8d57-b10be60c1356-1080.mp4', 5458.36, 'https://themindoftheuniverse.org/play?id=Yoshua_Bengio')]
 offers=[
  ('donald-hoffman','where','Where Illusions End and Illumination Begins'),
  ('john-list','why','Why Being Poor Is Expensive')]
@@ -50,7 +52,7 @@ try:
     page.route(re.compile(r'^https://'),block_external)
    page.goto(origin+('/watch/mindset' if width<500 else '/universe/mindset.html'))
    expect(page.get_by_role('heading',name='Mindset & Soul',exact=True)).to_be_visible()
-   expect(page.locator('button[data-interview]')).to_have_count(4)
+   expect(page.locator('button[data-interview]')).to_have_count(6)
    expect(page.locator('#mindset-player')).to_be_hidden()
    expect(page.get_by_role('heading',name='Physiology & Body',exact=True)).to_be_visible()
    expect(page.locator('.book-offer')).to_have_count(2)
@@ -77,7 +79,7 @@ try:
      video=page.locator('video')
      meta=video.evaluate("v=>({duration:v.duration,w:v.videoWidth,h:v.videoHeight,t:v.currentTime,volume:v.volume,muted:v.muted,paused:v.paused,decodedAudioBytes:v.webkitAudioDecodedByteCount,captionCues:v.textTracks[0].cues.length,captionMode:v.textTracks[0].mode,captionKind:v.textTracks[0].kind})")
      assert abs(meta['duration']-duration)<.1 and meta['h']>=720 and meta['w']>=1280 and not meta['muted'] and meta['volume']>0 and not meta['paused'],meta
-     assert meta.get('decodedAudioBytes',0)>0 and meta['captionCues']=={'donald-hoffman':466,'john-list':426,'pascale-fung':472,'hans-clevers':744}[i],meta
+     assert meta.get('decodedAudioBytes',0)>0 and meta['captionCues']=={'donald-hoffman':466,'john-list':426,'pascale-fung':472,'hans-clevers':744,'miguel-nicolelis':808,'yoshua-bengio':919}[i],meta
      assert meta['captionKind']==('subtitles' if i=='hans-clevers' else 'captions'),meta
      time1=meta['t'];page.wait_for_timeout(1000);assert video.evaluate('v=>v.currentTime')>time1+.25
      assert any(u==src and status==206 for u,status in responses),(src,responses)

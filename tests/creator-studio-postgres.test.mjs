@@ -1,3 +1,4 @@
+import "./creator-studio-http-fixture.mjs";
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import {randomUUID,randomBytes} from 'node:crypto';
 const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
 test('isolated creator studio: consent, strict ownership, private drafts, templates, moderated snapshot and fail-closed grants',async()=>{

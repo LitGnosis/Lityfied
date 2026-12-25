@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {buildGuide} from '../lib/lityfied-watch-guide.mjs';
 import {validateGuide,channelAt,REFRESH_MS,MIN_REFRESH_MS,MAX_RTT_MS,MAX_AGE_MS} from '../public/universe/watch-app/live.mjs';
 const epoch=Date.UTC(2026,11,24);
-test('exact two scheduled channels and local poster paths, coherent UTC intervals',()=>{
- const data=validateGuide(buildGuide(epoch+21500));assert.equal(data.channels.length,2);
- assert.deepEqual(data.channels.map(c=>c.href),['/watch/live?channel=space','/watch/live?channel=interviews']);
+test('exact three scheduled channels and local poster paths, coherent UTC intervals',()=>{
+ const data=validateGuide(buildGuide(epoch+21500));assert.equal(data.channels.length,3);
+ assert.deepEqual(data.channels.map(c=>c.href),['/watch/live?channel=space','/watch/live?channel=interviews','/watch/live?channel=intelligence']);
  assert.ok(data.channels.flatMap(c=>c.programs).every(p=>p.poster.startsWith('/universe/')&&!p.poster.includes('://')));
  for(const c of data.channels){
  const current=channelAt(c,data.epochMs);assert.ok(current.progress>=0&&current.progress<100);
@@ -22,7 +22,7 @@ test('rejects fake channels, wrong titles/posters, invalid UTC and family claims
  ]){const data=buildGuide(epoch+100);mutate(data);assert.throws(()=>validateGuide(data))}
 });
 test('bounded refresh, exact same-origin endpoint, no storage or dynamic HTML',async()=>{
- assert.equal(REFRESH_MS,45000);assert.equal(MIN_REFRESH_MS,10000);assert.equal(MAX_RTT_MS,2500);assert.equal(MAX_AGE_MS,120000);
+ assert.equal(REFRESH_MS,45000);assert.equal(MIN_REFRESH_MS,10000);assert.equal(MAX_RTT_MS,4500);assert.equal(MAX_AGE_MS,120000);
  const s=await readFile(new URL('../public/universe/watch-app/live.mjs',import.meta.url),'utf8');
  assert.match(s,/fetch\('\/api\/watch\/live\/guide'/);assert.match(s,/credentials:'omit'/);assert.match(s,/redirect:'error'/);assert.match(s,/IntersectionObserver/);assert.match(s,/document\.hidden/);
  for(const forbidden of ['innerHTML','localStorage','sessionStorage','document.cookie','sendBeacon'])assert.ok(!s.includes(forbidden),forbidden);

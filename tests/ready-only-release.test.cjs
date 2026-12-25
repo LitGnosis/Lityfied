@@ -22,6 +22,12 @@ test('unreleased account and global leaderboard pages fail closed; family and ar
  function call(p,method='GET'){return fn({method,headers:new Headers({host:'lityfied.com'}),nextUrl:{pathname:p,search:''}})}
  for(const p of ['/adult/account','/adult/account/index.html','/adult/leaderboard/index.html'])assert.equal(call(p).status,404,p);
  assert.equal(call('/adult/api/account/status').status,200);
+ assert.equal(call('/adult/api/studio/status').status,200);
+ for(const action of ['consent','save-draft','submit-review','moderate'])assert.equal(call('/adult/api/studio/'+action,'POST').status,403);
+ env.ENABLE_LITYFIED_HOSTED_STUDIO='true';assert.equal(call('/adult/api/studio/save-draft','POST').status,403);
+ env.ENABLE_LITYFIED_ADULT_ACCOUNTS='true';for(const action of ['consent','save-draft','submit-review','moderate'])assert.equal(call('/adult/api/studio/'+action,'POST').status,200);
+ for(const action of ['upload','publish','save-draft/child','other'])assert.equal(call('/adult/api/studio/'+action,'POST').status,403);
+ delete env.ENABLE_LITYFIED_ADULT_ACCOUNTS;delete env.ENABLE_LITYFIED_HOSTED_STUDIO;
  assert.equal(call('/api/aura-room','POST').status,200);
  assert.equal(call('/family/lantern-valley-light-weaver/index.html').status,200);
  env.ENABLE_LITYFIED_ADULT_ACCOUNTS='true';

@@ -50,7 +50,7 @@ test('discovery feed has no fake channels, family claims, or resale permission',
   assert.equal(feed.kids_catalog,false);
   assert.match(feed.distribution_status,/Not a certified Roku\/Fire TV channel/);
   assert.match(feed.rights_notice,/Separate title-specific licensing/);
-  assert.deepEqual(feed.channels.map(c=>c.slug),['lityfied-space-visuals','mind-body-interviews']);
+  assert.deepEqual(feed.channels.map(c=>c.slug),['lityfied-space-visuals','mind-body-interviews','science-intelligence']);
   assert.ok(feed.channels.every(c=>!c.is_kids_safe && !c.now_playing.is_kids_safe));
   assert.ok(feed.channels.flatMap(c=>[c.now_playing,...c.up_next]).every(p=>/^https:\/\/(?:lityfied\.com|litgnosis\.com|assets\.science\.nasa\.gov|peertube\.beeldengeluid\.nl)\//.test(p.media_url)));
 });
@@ -73,7 +73,7 @@ test('route handlers are anonymous, serve current UTC and disallow storage in sh
     assert.equal(response.headers.get('set-cookie'),null);
     const data = await response.json();
     assert.ok(Math.abs(data.server_epoch_ms-Date.now())<2000);
-    assert.equal(data.channels.length,2);
+    assert.equal(data.channels.length,3);
   }
 });
 test('family route preserves deny-by-default CSP; creator workspace is still private local', async () => {
@@ -118,7 +118,7 @@ test('second channel exactly mirrors the four released VPRO interviews, audio an
  const c=channels.find(c=>c.id==='interviews');
  assert.equal(c.silent,false);assert.equal(c.programs.length,4);assert.equal(schedule(c.id,EPOCH).cycle,12524160);
  for(let i=0;i<c.programs.length;i++){
-  const p=c.programs[i],row=INTERVIEWS[i];
+  const p=c.programs[i],row=INTERVIEWS.filter(x=>x.group!=='intelligence')[i];
   assert.equal(p.title,row.title);assert.equal(p.src,row.src);assert.equal(p.ms,Math.round(row.duration*1000));assert.equal(p.page,row.source);assert.equal(p.en,row.caption);assert.equal(p.poster,row.poster);
   assert.equal(p.license,LICENSE);assert.equal(p.captionKind,row.captionKind);assert.equal(p.audioLanguage,row.audioLanguage);assert.equal(p.silent,false);
  }
@@ -129,4 +129,17 @@ test('second channel exactly mirrors the four released VPRO interviews, audio an
  const config=await readFile(new URL('../next.config.ts',import.meta.url),'utf8');
  const policy=config.match(/\['\/watch\/live','\/watch\/tv','\/universe\/live-guide.html','\/universe\/tv-mode.html'\].*?value: "([^"]+)"/s)?.[1];
  assert.ok(policy);assert.ok(INTERVIEWS.every(i=>policy.includes(i.src)));assert.ok(!policy.includes('https://peertube.beeldengeluid.nl;'));
+});
+test('third channel uses two unique verified 60+ minute original-speech interviews, never repeats another channel',async()=>{
+ const {INTERVIEWS,LICENSE}=await import('../public/universe/mindset/catalog.mjs');
+ const c=channels.find(c=>c.id==='intelligence'),rows=INTERVIEWS.filter(x=>x.group==='intelligence');
+ assert.equal(c.silent,false);assert.equal(c.programs.length,2);assert.equal(schedule(c.id,EPOCH).cycle,9928280);
+ assert.equal(new Set(channels.flatMap(x=>x.programs.map(p=>p.src))).size,channels.flatMap(x=>x.programs).length);
+ for(let i=0;i<c.programs.length;i++){
+  const p=c.programs[i],row=rows[i];
+  assert.equal(p.title,row.title);assert.equal(p.src,row.src);assert.equal(p.page,row.source);assert.equal(p.ms,Math.round(row.duration*1000));assert.ok(p.ms>3600000);
+  assert.equal(p.license,LICENSE);assert.equal(p.captionKind,'captions');assert.equal(p.en,row.caption);assert.equal(p.poster,row.poster);assert.equal(p.silent,false);assert.equal(p.audioLanguage,'English');
+ }
+ const feed=buildGuide(EPOCH).channels.find(c=>c.id==='intelligence');
+ for(const p of [feed.now_playing,...feed.up_next]){assert.equal(p.source_type,'mp4');assert.equal(p.silent,false);assert.equal(p.is_kids_safe,false);assert.equal(p.subtitles.length,1);assert.equal(p.usage_policy_url,LICENSE)}
 });

@@ -22,3 +22,31 @@ The expected staging sequence is existing adult schema, then this candidate, the
 ## Reproducible verification
 
 Run `PGLITE_TEST_MODULE=/path/to/existing/pglite/dist/index.js node --test tests/creator-studio-postgres.test.mjs` with the already available PGlite installation (or omit the variable if installed). This opens a disposable in-memory database, applies the exact SQL, creates synthetic users, roles and template records, exercises consent, ownership, moderation, replay, revoke and zero publication states, and closes the database. No connection to production is used.
+
+## Staged private HTTP adapter (December 25)
+
+The exact metadata SQL above now has a **disabled-by-default**, adult-scoped HTTP adapter under `/adult/api/studio/[action]`. No public or creator-facing navigation links to it. Nothing is enabled or migrated. This is the prerequisite for a future invite-only hosted metadata workspace, not hosted video production. The existing offline Animation Studio and creator planner remain unchanged.
+
+- Both `ENABLE_LITYFIED_ADULT_ACCOUNTS=true` and `ENABLE_LITYFIED_HOSTED_STUDIO=true` plus securely provisioned adult credentials and a distinct `LITYFIED_STUDIO_DATABASE_URL` are necessary. The adapter requires matching PostgreSQL host/port/database and different runtime login names, reusing the existing adult auth pepper strictly server-side. It uses the existing certificate-verified TLS pool without changing the provider network allowlist. No public registration is created.
+- In the independently approved isolated database, apply the existing adult and studio staged migrations with the DBA account. Grant only the exact `STUDIO_ROUTINES` printed below to a dedicated Studio restricted runtime login; do not grant base tables, sequences, schema CREATE, privileged role membership, or other function execution. The account runtime login remains separate.
+
+```sql
+-- Illustrative grants for a pre-approved, pre-created restricted login; NOT auto-applied.
+GRANT USAGE ON SCHEMA lityfied_adult, lityfied_studio TO lityfied_studio_app;
+GRANT EXECUTE ON FUNCTION
+ lityfied_adult.identity(text),
+ lityfied_studio.set_consent(text,bigint,boolean),
+ lityfied_studio.browse_templates(),
+ lityfied_studio.save_draft(text,bigint,uuid,integer,uuid,uuid,text,text,text),
+ lityfied_studio.list_drafts(text),
+ lityfied_studio.submit_review(text,bigint,uuid,integer,uuid,boolean,boolean,text,text,text),
+ lityfied_studio.list_submissions(text),
+ lityfied_studio.moderate_submission(text,uuid,text,text)
+ TO lityfied_studio_app;
+```
+
+`GET status` returns only enabled/private-metadata status or unavailable. Every private request checks adult account readiness, exact restricted Studio grants/RLS, existing cookie-derived adult identity, and same-origin Fetch Metadata. Mutations additionally require exact canonical Origin, JSON, fixed request keys, bounded UTF-8 content and unchanged server-assigned identity. No cross-origin or child-route calls, persistent tracking, uploads, binary delivery, third-party communication or publication. Existing SQL consent, generation/revision, ownership, idempotency, immutable review, rights/likeness disclosure, owner moderation and deletion rules still run within the database. Returned fields are allowlisted. An `approved_for_review` result is **not** publication or commercial clearance.
+
+Adapter rate guard: in one process a maximum six concurrent requests, 240/minute overall, 60/minute per session digest and 20 mutations/minute per session digest. Only bounded ephemeral HMAC digests are held for a one-minute window; no IP logging. This is not a cross-instance rate limiter and is not sufficient evidence to admit public customers. Provider-side abuse monitoring and retention/crash/backup checks remain a release gate. No UI is published before live account/TLS/grant/two-account and isolated customer-data checks plus independent UX/security review. Never reuse creator metadata as a media upload placeholder or public catalog entry.
+
+Local verification: `node --test tests/creator-studio-postgres.test.mjs` and `node --import tsx --test tests/creator-studio-http-route.test.ts`. The actual HTTP fixture uses only disposable PGlite DB data; no provider credentials, external accounts, media assets or production writes.

@@ -24,9 +24,13 @@ class H(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(H,directory=ROOT));Thread(target=server.serve_forever,daemon=True).start()
 origin=f'http://127.0.0.1:{server.server_port}'
 args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']
-def hold(page,locator,ms,relative_x=.5):
+def hold(page,locator,ms,relative_x=.5,until=None):
  box=locator.bounding_box();p={'x':box['x']+box['width']*relative_x,'y':box['y']+box['height']/2};cdp=page.context.new_cdp_session(page)
- cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[p]});page.wait_for_timeout(ms);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach()
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[p]})
+ try:
+  if until:page.wait_for_function(until,timeout=10000)
+  else:page.wait_for_timeout(ms)
+ finally:cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach()
 def measure(page):
  return page.evaluate("""()=>new Promise(resolve=>{const samples=[];let last=performance.now();function tick(t){samples.push(t-last);last=t;if(samples.length<28)requestAnimationFrame(tick);else{samples.shift();samples.sort((a,b)=>a-b);resolve({frames:samples.length,medianMs:Math.round(samples[Math.floor(samples.length/2)]*10)/10,p95Ms:Math.round(samples[Math.floor(samples.length*.95)]*10)/10});}}requestAnimationFrame(tick);})""")
 try:
@@ -46,9 +50,14 @@ try:
     if slug=='fog-drift':
      page.locator('#restart').click()
      expect(page.locator('#score')).not_to_have_text('0',timeout=15000)
-     if mobile:hold(page,page.locator('[data-action=boost]'),500)
-     else:page.keyboard.down('Shift');page.wait_for_timeout(500);page.keyboard.up('Shift')
-     assert page.locator('#boost').evaluate('e=>e.value')<99
+     # Observe the real consumption while the physical control is held,
+     # not after release when the game intentionally regenerates the meter.
+     spent="()=>document.querySelector('#boost').value<99"
+     if mobile:hold(page,page.locator('[data-action=boost]'),500,until=spent)
+     else:
+      page.keyboard.down('Shift')
+      try:page.wait_for_function(spent,timeout=10000)
+      finally:page.keyboard.up('Shift')
      if mobile:hold(page,page.locator('[data-action=right]'),300)
      else:page.keyboard.down('ArrowRight');page.wait_for_timeout(300);page.keyboard.up('ArrowRight')
     else:

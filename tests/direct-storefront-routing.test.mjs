@@ -14,12 +14,16 @@ test('four published print editions use exact Lit Gnosis checkout, with parent g
  assert.ok(a.some(x=>x.url==='https://litgnosis.gumroad.com/l/ebgtzj'));
  assert.equal(a.filter(x=>x.label==='Audio on Spotify').length,3);
 });
-test('physical merchandise points to the exact verified tee, no POD vendor redirect',()=>{
+test('physical merchandise points to live verified product destinations, no POD vendor redirect',()=>{
  for(const p of ['public/universe/shop.html','public/universe/explore.html']){
   const s=read(p);assert.ok(links(s).some(x=>x.url===tee&&/Order Solar Gold Tee Direct from Lit Gnosis/.test(x.label)),p);
   assert.doesNotMatch(s,/litgnosis\.printful\.me|Shop Solar Gold Tee at Printful/);
  }
- const shop=links(read('public/universe/shop.html'));assert.ok(shop.some(x=>x.url==='https://litgnosis.com/books/checkout'));assert.ok(shop.some(x=>x.url==='https://litgnosis.gumroad.com/l/ebgtzj'));
+ const shop=links(read('public/universe/shop.html'));assert.ok(shop.some(x=>x.url==='https://litgnosis.com/merch/'&&x.label==='Shop Lit Gnosis'));
+ for(const id of ['hoodie','crewneck','stay-lit-tee','nice-gets-played-tee','solar-mug','stay-lit-tote','notebook'])assert.ok(shop.some(x=>x.url==='https://litgnosis.com/merch/?item='+id),id);
+ assert.equal(shop.filter(x=>x.url.startsWith('https://litgnosis.com/merch/?item=')).length,8);
+ assert.doesNotMatch(read('public/universe/shop.html'),/printify\.me|printful\.me|www\.lulu\.com/i);
+ assert.ok(shop.some(x=>x.url==='https://litgnosis.com/books/checkout'));assert.ok(shop.some(x=>x.url==='https://litgnosis.gumroad.com/l/ebgtzj'));
 });
 test('all six founder pages link exact print editions in supported checkout locales',()=>{
  for(const lang of ['en','es','pt','fr','hi','ja']){
