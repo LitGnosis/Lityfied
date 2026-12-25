@@ -31,3 +31,11 @@ test('Quota or provider failure does not retry, and hostile output links are rej
  for(const x of ['/etc/passwd','/tmp/gradio/'+hash+'/../file.png'])assert.throws(()=>validateUploadPath(x));
  assert.throws(()=>validateResult('https://example.org/file.mp4'));
 });
+test('Slow-loading module cannot lose an early reference selection before listeners exist',async()=>{
+ const fs=await import('node:fs/promises');
+ const demo=await fs.readFile(new URL('../public/creator-lab/wan-demo.html',import.meta.url),'utf8');
+ const bridge=await fs.readFile(new URL('../public/creator-lab/motion-bridge.html',import.meta.url),'utf8');
+ assert.match(demo,/id="wan-image" disabled/);assert.match(bridge,/id="reference" type="file" disabled/);
+ const code=await fs.readFile(new URL('../public/creator-lab/wan-demo.mjs',import.meta.url),'utf8');
+ assert.match(code,/enable\(\);\s*$/);
+});

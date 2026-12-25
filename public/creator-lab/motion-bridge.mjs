@@ -34,3 +34,5 @@ $('motion-form').addEventListener('submit',e=>{e.preventDefault();if(pending)ret
 $('download').addEventListener('click',()=>{if(manifest)download(new Blob([JSON.stringify(manifest,null,2)+'\n'],{type:'application/json'}),'manifest.json');});
 $('clear').addEventListener('click',()=>{clearRef();$('motion-form').reset();invalidate();status('Private workspace cleared.');});
 window.addEventListener('pagehide',revoke);
+
+$('reference').disabled=false;$('example').disabled=false;$('prepare').disabled=false;

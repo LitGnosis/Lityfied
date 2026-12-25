@@ -34,3 +34,6 @@ The private 60-minute Nice Gets Played, Lit Gets Respected review file is 3600.0
 The current review-approved catalog remains small: three silent NASA scientific visualizations. More licensed, verified ten-minute-plus HD programming and owner approval of original film quality are required before a broader catalog can be advertised. No unverified films or sample clips were added.
 
 Gaming collaboration: awaiting partner response and written agreement on scope, rights, secured funding and revenue terms. No speculative development or external promises.
+
+### Wan short-shot proof superseding Dec 24 blanket generation finding
+A real limited free external Wan 2.2 demo works and is linked within the adult Creator Lab (PR #409); three actual decoded motion clips at 832×480/16fps, including live browser output. Free capacity and availability are variable, outputs require rights and quality review, and no verified hosted native HD 30–120-minute engine exists. Official local 5B engine needs compatible hardware (official flow 24 GB VRAM) and model setup. Keep premium film/TV and cloud accounts gated, not sold as automatically available. User requested functionality and quality before audience growth.

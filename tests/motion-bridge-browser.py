@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
   page=c.new_page();errors=[];outside=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:outside.append(r.url) if not r.url.startswith((origin,'blob:'+origin)) else None)
   page.goto(origin+'/creator-lab');link=page.get_by_role('link',name='Motion shot prep · Wan local bridge',exact=False);expect(link).to_be_visible();link.click()
   expect(page.get_by_role('heading',name='Turn a story into cinematic shots.')).to_be_visible()
-  page.locator('#example').click();page.locator('#rights').check();page.locator('#reference').set_input_files(str(image));expect(page.locator('#reference-info')).to_contain_text('180 × 320')
+  expect(page.locator('#reference')).to_be_enabled();page.locator('#example').click();page.locator('#rights').check();page.locator('#reference').set_input_files(str(image));expect(page.locator('#reference-info')).to_contain_text('180 × 320')
   page.locator('#prepare').click();expect(page.locator('#summary')).to_contain_text('3 planned shots')
   page.get_by_role('button',name='Copy shot-01 prompt').click();expect(page.locator('#status')).to_contain_text('prompt copied')
   assert page.evaluate('navigator.clipboard.readText()').startswith('Photorealistic')

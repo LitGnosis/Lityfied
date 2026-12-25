@@ -30,3 +30,6 @@ Runtime b8d3e5177bb4f12fa3c92a8841597b959ea2337b; existing Render service deploy
 Apex is the existing safe Watch experience, not a corporate sales landing. The former landing is preserved at /studio-home. It offers three existing reviewed silent HD space visualizations and one real deterministic channel, not the extensive catalog of larger platforms. No unapproved original, paid ad network, or hosted generation is claimed.
 
 Dec 24 gaming partnership release #404 is live and independently browser-tested on desktop and mobile layouts. Two WebGL2 games and two other playable games demonstrated. Concept art is clearly labeled; captures are real. No console-quality or investment guarantee.
+
+### Dec 24 Lityfied Motion
+Live PR #409, Render dep-dcmrjv4s728c73c7hg5g. Three actual short moving scenes generated at $0 via independent Wan public demo, including a successful live browser job, with scoped provider CSP, opt-in, validated local MP4 download, private manifest and existing local Cut import/export. 404 tests and production navigation green. No guaranteed free quota, native hosted HD feature, 60-minute output or official CapCut AI. No public short/low-quality video admitted to Watch.
