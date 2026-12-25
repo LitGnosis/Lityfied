@@ -46,12 +46,12 @@ with sync_playwright() as p:
   # Native player requests only a reviewed NASA URI. Block it deliberately to prove fail-closed locally.
   # Exact real-source decoding is tested separately by watch-full-length-browser.py with reviewed bytes.
   moon='https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014300/a014320/MoonCosmicCycles_NoAudioH264.webm'
-  page.route(moon,lambda r:r.abort());page.evaluate("window.qaVideo=document.querySelector('#lityfied-tv-player')")
+  mp4=moon.replace('.webm','.mp4');page.route(moon,lambda r:r.abort());page.route(mp4,lambda r:r.abort());page.evaluate("window.qaVideo=document.querySelector('#lityfied-tv-player')")
   trigger=page.locator('#watch-app-rails button[data-watch-app-play=cosmic-cycles-moon]').first
   trigger.click();dialog=page.locator('#watch-app-theater');expect(dialog).to_be_visible()
   assert page.evaluate("window.qaVideo===document.querySelector('#lityfied-tv-player')")
   expect(page.locator('#lityfied-tv-status')).to_contain_text('temporarily unavailable',timeout=20000)
-  assert any(u==moon for _,u in requests),requests
+  assert {u for _,u in requests if u.startswith('https://assets.science.nasa.gov/')}=={moon,mp4},requests
   assert page.locator('#lityfied-tv-player').get_attribute('src') is None
   expect(page.locator('#lityfied-tv-retry')).to_be_visible()
   page.keyboard.press('Escape');expect(dialog).to_be_hidden()
