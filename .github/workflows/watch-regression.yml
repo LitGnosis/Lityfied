@@ -36,6 +36,8 @@ on:
       - 'public/universe/anime-studio.html'
       - 'public/universe/anime-studio/**'
       - 'public/universe/arcade*'
+      - 'public/universe/signal-runner*'
+      - 'tests/signal-runner*'
       - 'public/corporate/gaming*'
       - 'public/corporate/developers.html'
       - 'public/corporate/partner-evaluation.html'
@@ -123,6 +125,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-2d-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-3d-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/fog-drift-progression-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/signal-runner-relay-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/crystal-ascension-runtime-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-submission-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-player-browser.py

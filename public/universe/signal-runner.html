@@ -2,18 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Signal Runner | Lityfied Studio</title>
 <link rel="canonical" href="https://lityfied.com/universe/signal-runner.html"><meta name="description" content="Race across the Outer Ring in a three-lane Lityfied relay game.">
-<link rel="stylesheet" href="/universe/signal-runner.css?v=pace-1">
-<script src="/universe/architect-progress.js" defer></script><script src="/universe/signal-runner.js?v=pace-1" defer></script><script type="application/ld+json" id="arcade-game">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://lityfied.com/universe/signal-runner.html#game","name":"Signal Runner","description":"Five Outer Ring browser relay courses with keyboard or touch controls.","url":"https://lityfied.com/universe/signal-runner.html","gamePlatform":"Web browser","publisher":{"@id":"https://lityfied.com/#organization"}}]}</script>
-
+<link rel="stylesheet" href="/universe/signal-runner.css?v=relay-3">
+<script src="/universe/architect-progress.js" defer></script><script src="/universe/signal-runner.js?v=relay-3" defer></script><script type="application/ld+json" id="arcade-game">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://lityfied.com/universe/signal-runner.html#game","name":"Signal Runner","description":"Five Outer Ring browser relay courses with keyboard or touch controls.","url":"https://lityfied.com/universe/signal-runner.html","gamePlatform":"Web browser","publisher":{"@id":"https://lityfied.com/#organization"}}]}</script>
 </head>
 <body><main>
 <nav><a href="/universe/arcade.html">Universe Arcade</a> · <a href="/universe/passport.html#architect-trials">Architect Passport</a> · <a href="/franchise-encyclopedia/vespera-and-the-seventh-window.html">Outer Ring lore</a></nav>
-<h1>Signal Runner</h1><p>Carry the Outer Ring signal through five relay sectors. Catch gold signals, dodge red interference and keep your chain alive. Five sectors each have four Passport objectives.</p>
-<p id="keys">Use the arrow keys or A / D, or tap a lane button. Choose Untimed to take each relay at your own pace. Press Lock lane to advance. Both modes earn the same Passport objectives.</p>
-<div class="toolbar"><label>Sector <select id="sector"></select></label><label>Pace <select id="pace"><option value="timed">Timed</option><option value="untimed">Untimed</option></select></label><label>Trail <select id="trail"></select></label></div>
-<canvas id="course" width="720" height="380" aria-hidden="true"></canvas>
-<p id="status" role="status" aria-live="polite">Ready to run.</p><p id="cue" aria-live="polite"></p>
-<div class="toolbar"><button id="start" type="button">Start run</button><button id="pause" type="button" disabled>Pause</button><button id="lock" type="button" hidden disabled>Lock lane</button></div>
-<div class="lanes" role="group" aria-label="Lane controls"><button type="button" aria-pressed="false" data-lane="0">Left</button><button type="button" aria-pressed="true" data-lane="1">Center</button><button type="button" aria-pressed="false" data-lane="2">Right</button></div>
-<p class="fine">Adult arcade. Progress is saved on this browser only and never unlocks paid access. No sign-in required.</p>
+<header><p class="eyebrow">OUTER RING / RELAY SERIES</p><h1>Signal <em>Runner</em></h1><p class="intro">Catch gold signals, dodge interference and carry the chain through five sectors.</p></header>
+<section class="setup" aria-label="Run settings"><div class="toolbar"><label for="sector">Sector <select id="sector"></select></label><label for="pace">Pace <select id="pace"><option value="timed">Timed</option><option value="untimed">Untimed</option></select></label><label for="trail">Trail <select id="trail"></select></label></div><p id="best" class="best">Best this visit: no completed run in this sector and pace.</p></section>
+<div class="cabinet">
+ <div class="hud" aria-label="Current run"><div><small>RELAY</small><strong id="relay-count">0 / 6</strong></div><div><small>SIGNALS</small><strong id="signal-count">0 / 6</strong></div><div><small>CHAIN</small><strong id="chain-count">×0</strong></div><div><small>SHIELD</small><strong id="shield-count">3 / 3</strong></div></div>
+ <canvas id="course" width="720" height="380" aria-hidden="true"></canvas>
+ <p id="cue" class="cue" aria-live="polite">Choose a sector and pace.</p>
+ <div class="lanes" role="group" aria-label="Lane controls"><button type="button" aria-pressed="false" data-lane="0" aria-label="Left lane">← <span>Left</span></button><button type="button" aria-pressed="true" data-lane="1" aria-label="Center lane">◆ <span>Center</span></button><button type="button" aria-pressed="false" data-lane="2" aria-label="Right lane">→ <span>Right</span></button></div>
+ <div class="actions"><button id="start" type="button">Start run</button><button id="pause" type="button" disabled>Pause</button><button id="lock" type="button" hidden disabled>Lock lane</button><button id="sound" type="button" aria-pressed="false" aria-label="Sound effects">Sound off</button></div>
+ <p id="feedback" class="feedback" aria-live="polite">Gold ◆ captures a signal. Red × damages one shield.</p>
+ <p id="status" role="status" aria-live="polite">Ready to run.</p>
+</div>
+<details><summary>How to play &amp; local objectives</summary><p id="keys">Use the arrow keys or A / D, or tap a lane button. Choose Untimed to take each relay at your own pace. Press Lock lane to advance. Both modes earn the same four Passport objectives per sector: finish, every signal, no hits and flow. Best runs are shown for this visit only, separately by sector and pace. Optional sound effects start off and reset on reload.</p></details>
+<p class="fine">Adult arcade. Passport objectives are saved on this browser only and never unlock paid access. No sign-in required.</p>
 </main></body></html>
