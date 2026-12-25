@@ -56,7 +56,7 @@ with sync_playwright() as p:
   q.locator('#watch-app-live').scroll_into_view_if_needed()
   expect(q.locator('#watch-app-live .watch-live-card')).to_have_count(1,timeout=15000)
   expect(q.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC')
-  q.locator('.watch-app-header-list').click()
+  (q.locator('.watch-app-bottom').get_by_role('link',name='My List') if width<500 else q.locator('.watch-app-header-list')).click()
   expect(q.locator('#watchlist-app')).to_be_visible()
   q.locator('#watch-app-shell .watch-app-search').click()
   q.locator('#watch-app-query').fill('Moon')

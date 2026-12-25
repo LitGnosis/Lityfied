@@ -45,7 +45,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    assert page.locator('#library-count').inner_text()=='1 of 3 titles shown.'
    assert not page.locator('[data-screening-id=cosmic-cycles-moon]').is_hidden()
    assert page.locator('[data-screening-id=cosmic-cycles-sun]').is_hidden()
-   nav.get_by_role('link',name='Watchlist').click()
+   nav.get_by_role('link',name='My List').click()
    assert page.evaluate('document.activeElement.id')=='watchlist-app'
    page.get_by_role('button',name='Add Cosmic Cycles 4: The Moon to watchlist').click()
    assert 'Cosmic Cycles 4: The Moon' in page.locator('#watchlist-saved').inner_text()
@@ -56,21 +56,21 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',0),Handler) as server:
    drawer.get_by_role('link',name='Watchlist & privacy settings').click()
    page.wait_for_function("() => document.activeElement.id==='watchlist-app'")
    assert page.locator('#watchlist-app').is_visible()
-   page.get_by_role('button',name='Ask Lit').click()
-   assert 'not an AI assistant' in drawer.inner_text()
+   page.get_by_role('button',name='Ask Lit: explore by mood').click()
+   assert 'not a chat assistant' in drawer.inner_text()
    assert drawer.get_by_role('link',name='Reflect on a topic').get_attribute('href')=='/listen'
    drawer.get_by_role('link',name='Learn something new').click()
    page.wait_for_function("() => document.activeElement.id==='shelf-documentaries'")
-   page.get_by_role('button',name='Ask Lit').click()
+   page.get_by_role('button',name='Ask Lit: explore by mood').click()
    page.keyboard.press('Escape')
    page.wait_for_function("() => !document.querySelector('#watch-app-drawer').open")
-   assert page.evaluate("document.activeElement.getAttribute('aria-label')")=='Ask Lit'
+   assert page.evaluate("document.activeElement.getAttribute('aria-label')")=='Ask Lit: explore by mood'
    assert page.locator('.watch-app-pills .watch-app-family').get_attribute('href')=='/watch/kids'
    assert page.locator('.watch-app-pills').get_by_role('link',name='Watch together').count()==0
    assert page.locator('.watch-app-pills').get_by_role('link',name='Creator Studio').get_attribute('href')=='/watch/studio/create'
    assert page.evaluate('localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ""')
    assert not errors,errors;assert not outside,outside;assert not mutations,mutations
-   print(f'PASS {width}x{height}: navigation, search/actual filter, watchlist session-only, Me/local settings, Ask Lit deterministic, focus/Escape, no outside traffic or storage')
+   print(f'PASS {width}x{height}: navigation, search/actual filter, watchlist session-only, Me/local settings, local mood picker deterministic, focus/Escape, no outside traffic or storage')
    page.close()
   child=browser.new_page()
   child.goto(root+'/universe/glowville-lanterns.html')

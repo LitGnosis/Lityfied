@@ -56,7 +56,7 @@ with sync_playwright() as p:
    expect(page.locator('#watch-app-live .watch-live-badge')).to_contain_text('ON NOW · UTC' if route=='/' else 'UTC SCHEDULED')
    click(page.locator('#watch-app-shell .watch-app-search'));page.fill('#watch-app-query','Moon')
    expect(page.locator('.watch-app-matches li')).to_have_count(1);click(page.get_by_role('button',name='Search library'));expect(page.locator('#screening-cards article:visible')).to_have_count(1)
-   click(page.locator('#watch-app-shell .watch-app-header-list'));expect(page.locator('#watchlist-app')).to_be_visible()
+   click(page.locator('.watch-app-bottom').get_by_role('link',name='My List') if width<500 else page.locator('#watch-app-shell .watch-app-header-list'));expect(page.locator('#watchlist-app')).to_be_visible()
    assert page.evaluate('!localStorage.length&&!sessionStorage.length&&!document.cookie')
    assert not errors,errors;assert not outside,outside
    print('PASS',route,width,'clean hero, real scrubber, actual search/watchlist, UTC source guide, enterprise and product links, no passive external media',flush=True)

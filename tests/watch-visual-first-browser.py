@@ -33,6 +33,14 @@ with sync_playwright() as p:
    page=c.new_page();errors=[];outside=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin) or r.request.url.startswith('blob:') else (outside.append(r.request.url),r.abort()))
    page.goto(origin+route,wait_until='domcontentloaded');expect(page.locator('body')).to_have_class(re.compile('watch-app-ready'))
+   assert abs(page.locator('.watch-app-top').bounding_box()['height']-56)<2
+   assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 12, 25)'
+   if width<500:
+    expect(page.locator('.watch-app-bottom').get_by_role('link',name='My List')).to_be_visible();page.get_by_role('button',name='Expand navigation').tap()
+   assert page.locator('#watch-app-rail').get_by_role('link',name='Codex').get_attribute('href')=='/codex'
+   assert page.locator('#watch-app-rail').get_by_role('link',name='Privacy & terms').get_attribute('href')=='/policies'
+   if width<500:page.get_by_role('button',name='Collapse navigation').tap()
+   assert page.get_by_role('heading',name='Continue Watching').count()==0
    cards=page.locator('.wr-card');expect(cards).to_have_count(3)
    card=cards.first;card.scroll_into_view_if_needed()
    poster=card.locator('.wr-cover');rect=poster.bounding_box();assert abs(rect['width']/rect['height']-2/3)<.025

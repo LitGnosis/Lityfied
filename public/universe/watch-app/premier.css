@@ -196,3 +196,17 @@ body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-play:not(.wah-bra
  body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-heading{margin:0 0 .4rem}
  body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-copy h2{font-size:clamp(2.15rem,3.8vw,3.5rem)}
 }
+
+/* Unified Home app chrome: one gold interactive accent, no floating assistant. */
+body.streaming-home.watch-app-shell-ready{--wa-bg:#100c19;--wa-panel:#1b1525;--wa-gold:#f59e0b;--wa-cyan:#f59e0b;--wa-text:#fff;--wa-top:56px;background:#100c19}
+body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-top{min-height:56px}
+body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-ask{position:static;background:transparent;color:#f7f4ef;border:0;border-radius:.6rem;box-shadow:none}
+body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-ask:hover{color:#f59e0b;background:#211d2b}
+body.streaming-home.watch-app-shell-ready .watch-live-badge{background:#f59e0b;color:#100c19;border-color:#f59e0b}
+body.streaming-home.watch-app-shell-ready #watch-app-hero .wah-play{background:#f59e0b;color:#100c19;border-color:#f59e0b}
+body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-family{border-color:#554d62}
+@media(max-width:850px){
+ body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-header-list{display:none}
+ body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-rail.watch-app-expanded .watch-app-ask .watch-app-label{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+ body.streaming-home.watch-app-shell-ready #watch-app-shell .watch-app-header-actions .watch-app-search{min-width:44px}
+}
