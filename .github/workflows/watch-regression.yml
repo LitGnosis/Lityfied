@@ -52,6 +52,10 @@ on:
       - 'next.config.ts'
       - 'proxy.ts'
       - 'tests/watch-*'
+      - 'tests/house-delivery*'
+      - 'tests/cloud-sync-browser*'
+      - 'public/universe/house-delivery/**'
+      - 'ops/lityfied-cloud-sync-gate2.md'
       - '.github/workflows/watch-regression.yml'
   workflow_dispatch:
 permissions:
@@ -123,6 +127,8 @@ jobs:
           VERIFY_VPRO_REMOTE=0 CHROMIUM="$CHROMIUM_BIN" python tests/live-expanded-interviews-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/mindset-interviews-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/sponsor-campaign-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/house-delivery-browser.py
+          CHROMIUM_BIN="$CHROMIUM_BIN" python tests/cloud-sync-browser.py
       - name: Real native Watch route and family boundaries
         env:
           NEXT_TELEMETRY_DISABLED: '1'
@@ -139,3 +145,4 @@ jobs:
           LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-boundary-browser.py
           LITYFIED_WATCH_APP_LOCAL=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/gaming-partnership-browser.py
           CREATIVE_REEL_BASE=http://127.0.0.1:4261 CHROMIUM="$CHROMIUM_BIN" python tests/creative-reel-browser.py
+          HOUSE_DELIVERY_BASE=http://127.0.0.1:4261 CHROMIUM_BIN="$CHROMIUM_BIN" python tests/house-delivery-next-browser.py

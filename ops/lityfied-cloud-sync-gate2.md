@@ -1,0 +1,53 @@
+# Gate 2 — Adult cloud-sync provider release gate, Lityfied #421
+## Status
+Verified source: production #421 merge 900bbd2…; exact local source tree f356c93389687f77c6176b63932e0c89dfdf7b3a. Existing invitation-only code, staged SQL and six-channel registry are already present. No duplicate schema or service should be created. No migration/secret/flag/account change was made. Live canonical /adult/account/index.html returns 404; /adult/api/account/status and /adult/api/cloud-sync/status return 503 with enabled:false. This is intentional before configuration, not proof that hosted accounts work.
+The existing production service is configured for inquiry-only database access and lacks adult/cloud-sync flags and identity credentials. Do not repurpose existing commerce/inquiry databases or unrelated provider projects; preserve their private allowlists and existing data. No approved separate provider capacity was verified. No proven $0 dedicated adult identity database/auth capacity. Obtain specific approved database isolation and confirmed existing no-additional-cost quota before proceeding. Do not provision a paid service or copy data into another project's database.
+## What has been genuinely tested
+Browser test uses actual released /adult/account/index.html, actual invitation activation, sign-in, app services and disposable PostgreSQL PGlite schema with production grants/registry. Two independently authenticated, synthetic adult player accounts and three separate browser contexts, including mobile; same-origin secure HttpOnly cookie Path=/adult; API read/write/replay, cross-device watchlist + exact UTC reminder + two approved shard games (tested one) + numbered reflection completion (no notes text), private account separation, denied malformed/child/account-id payloads and generation erasure, same-session logout. Actual shipped Bubbles Pop family game runs in signed-in adult browser with no cookie, external/network-to-account request, local storage, session storage, service worker, shared adult script or login UI. 30 authenticated HTTP browser checks passed. Local fixture does not simulate browser APIs or SQL responses. It does not execute actual Next proxy/hosting/TLS provider, and it is not hosted proof. Existing Node tests separately verify route gating, grants, and simulated Supabase JWT SQL.
+No public signup (invitation only); no user-facing cloud-sync controls are integrated into Watch/Arcade/Reflection Tracker; no cross-domain Lit Gnosis session, private journal backup, ranked XP, push, followed-channel digest or email delivery. UTC reminder is only saved exact upcoming slot metadata. Do not advertise these or hosted accounts until tested at actual public entry points.
+## Exact operator sequence (STOP unless prerequisites approved)
+1. Verify latest production commit and exact current rights-reviewed registry; source must remain on Render and GitHub. Backup/restore drill approved isolated database; no customer-data reuse. Confirm no incremental cost, private reachability, TLS verified certificate and exact hostname, separate trusted DBA and distinct restricted login roles. Do not weaken TLS or existing allowlist. Existing flags remain off. Check that roles and target DB have not already been provisioned; if existing schema found, do not rerun these non-idempotent migrations.
+2. Run in approved isolated DB only: authenticate psql via libpq's private service file/credential store, never secrets in arguments/history. Configure the "lityfied_adult_migration" service to point only to the reviewed isolated DB with sslmode=verify-full and approved CA. Confirm exact DB/user/host before any writes:
+```sh
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -c "SELECT current_database(), current_user, inet_server_addr(), current_setting('server_version');"
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -c "SELECT nspname FROM pg_namespace WHERE nspname IN ('lityfied_adult','lityfied_watch','lityfied_sync');"
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -c "SELECT rolname FROM pg_roles WHERE rolname IN ('lityfied_adult_app','lityfied_sync_app');"
+```
+Stop if either schema/roles exist without independent verification; the next commands apply only a reviewed pristine private adult DB.
+```sh
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -f ops/lityfied-adult-accounts.sql
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -f ops/lityfied-watch-commerce-staged.sql
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -f ops/lityfied-cloud-sync-staged.sql
+PGSERVICE=lityfied_adult_migration psql -X -v ON_ERROR_STOP=1 -f ops/lityfied-cloud-sync-registry.review.sql
+```
+The registry is reviewed only for this source version, 23 adult titles/six channels; do not seed child records or approve rights automatically. Execute dedicated role grants via interactive psql, no credentials in logs:
+```sql
+CREATE ROLE lityfied_adult_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE lityfied_sync_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+\password lityfied_adult_app
+\password lityfied_sync_app
+GRANT USAGE ON SCHEMA lityfied_adult TO lityfied_adult_app;
+GRANT EXECUTE ON FUNCTION lityfied_adult.ready(),lityfied_adult.begin_activation(text,text,text),lityfied_adult.claim_invite(text,text,text,text),lityfied_adult.begin_login(text,text,text),lityfied_adult.finish_login(text,text,text,bigint),lityfied_adult.identity(text),lityfied_adult.revoke(text),lityfied_adult.list_deals(text),lityfied_adult.read_deal(text,uuid),lityfied_adult.list_clients(text),lityfied_adult.open_deal(text,uuid,text),lityfied_adult.advance(text,uuid,text,text) TO lityfied_adult_app;
+GRANT USAGE ON SCHEMA lityfied_adult,lityfied_watch,lityfied_sync TO lityfied_sync_app;
+GRANT EXECUTE ON FUNCTION lityfied_adult.identity(text),lityfied_watch.enable_viewing(text,bigint),lityfied_watch.clear_viewing(text,bigint),lityfied_sync.registry(),lityfied_sync.list_state(text),lityfied_sync.mutate(text,text,text,bigint,integer,bigint,bigint,uuid) TO lityfied_sync_app;
+```
+No base-table/sequence privilege, role membership, schema ownership, PUBLIC execution or web registry writes. Verify actual role isolation and RLS with tested service. The staged SQL is additive; failure before provider release means keep flags off and investigate; restore reviewed isolated backup only if necessary, never wipe production or run drop schema against real customer data.
+3. In existing Render service, securely configure server-side LITYFIED_ADULT_DATABASE_URL + LITYFIED_CLOUD_SYNC_DATABASE_URL for same approved host/port/db with distinct role usernames, verified TLS (URL sslmode=verify-full or omitted; adapter enforces verification), LITYFIED_ADULT_AUTH_PEPPER of 32+ random bytes and optional LITYFIED_POSTGRES_CA_PEM only for independently verified trust anchor. Never expose through NEXT_PUBLIC, chat/log, branch, or client. Preserve all other settings. Both flags remain unset/false; do not enable until actual rollback, privacy/retention/recovery and provider approval. Confirm separate passwords, least privilege, auth readiness and documented cleanup of expired challenges/invites/sessions; privacy and account deletion/export review. Local QA fixture uses player role only; independent owner TOTP/recovery and operational monitoring required before owner account release.
+4. Run exact existing checks and new browser gate in independent branch:
+```sh
+node --import tsx --test --test-concurrency=1 tests/cloud-sync-client.test.mjs tests/cloud-sync-route.test.ts tests/watch-commerce-postgres.test.mjs tests/ready-only-release.test.cjs tests/adult-account-http.test.mjs
+CHROMIUM_BIN=/path/to/installed/chromium python tests/cloud-sync-browser.py
+npm run typecheck
+npm run build
+```
+PGlite is repository's locked dev dependency. Python Playwright is preinstalled in tested runner; if absent install only authorized development tooling and use an existing Chromium, never add a paid runtime dependency. Use free existing repository CI, verify checks on exact branch, no customer changes.
+5. Only after approval of isolated provider/identity controls, enable ENABLE_LITYFIED_ADULT_ACCOUNTS=true and ENABLE_LITYFIED_CLOUD_SYNC=true on a controlled owner-only invited QA release. Canonical lityfied.com is required by current same-origin service. GET both status endpoints -> 200 enabled:true; /adult/account/index.html activates only issued adult invitations. No public navigation/promises yet. On mismatch immediately disable both flags and inspect sanitized logs.
+6. DBA issues two **disposable operator-controlled QA player invitations**, not customer addresses, after verifying adult identity. Generate each random 32-byte base64url invitation and exact digest using repo's adultInviteDigest; only digest stored in lityfied_adult.invites (matching normalized QA email, role=player, purpose=activate, 1h expiration). Private invitation/password delivery and deletion/cleanup reviewed beforehand; never use actual owner credentials. Generate exact reviewed upcoming UTC slot using current guide core:
+```sh
+node -e "const g=require('./public/universe/live-guide-core.js'); console.log(g.upcoming('space',Date.now(),2)[1].start)"
+```
+Prepare the private, permission-0600 JSON file with origin https://lityfied.com, fixtures array containing email/invite/password for each fresh QA account, watchItem cosmic-cycles-moon, channel space, startAt numeric exact epoch ms. Load only into private process environment, never echo the contents or command trace:
+```sh
+CLOUD_SYNC_QA_MODE=hosted CLOUD_SYNC_QA_DISPOSABLE_ACCOUNTS=YES CLOUD_SYNC_QA_INPUT_JSON="$(cat "$QA_PRIVATE_FILE")" CHROMIUM_BIN=/path/to/chromium python tests/cloud-sync-browser.py
+```
+This writes only the two disposable QA accounts and clears their viewing consent; if interrupted, DBA must revoke sessions, erase their data and delete invitations and QA accounts per verified lifecycle policy. No email/digest sent; do not claim a public signup or digest. Fail closed on any assertion, disabled status, cross-origin, range/slot mismatch, family egress or leakage. Verify status with flags off after failure. If provider test passes, implement separately reviewed adult-only customer controls (explicit opt-in and manual sync, revision conflict UX; never auto-import notes or tracking), and run end-to-end public Watch/Arcade/Reflection and cross-device entry points. No enablement in child routes. Followed-channel digest requires separately authorized delivery preference/unsubscribe and verified sender; currently unavailable. Do not expose owner or client workspace as self-service signup.
