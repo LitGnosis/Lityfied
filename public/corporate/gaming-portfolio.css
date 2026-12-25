@@ -46,3 +46,7 @@
 .game-roadmap-cta a{flex:0 0 auto}
 @media(max-width:760px){.game-hero{grid-template-columns:1fr}.game-hero h1{font-size:clamp(2.5rem,9vw,3.6rem)}.game-hero-art{order:-1}.game-hero-art img{aspect-ratio:16/8.8}.game-proof-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.game-proof-strip span{border-bottom:1px solid var(--line)}.game-section-heading{align-items:flex-start;flex-direction:column}.game-feature-grid,.game-roadmap-grid{grid-template-columns:1fr}.game-roadmap-cta{flex-wrap:wrap}.game-feature-copy{padding:.85rem 1rem}.game-feature-copy .actions{gap:.5rem}.gaming-portfolio .shell{width:calc(100% - 1.4rem)}}
 @media(prefers-reduced-motion:reduce){.gaming-portfolio{scroll-behavior:auto}}
+
+
+/* Balance the fifth real portfolio title without an empty feature-grid slot. */
+@media(min-width:761px){.game-feature-grid>.game-feature-card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.game-feature-grid>.game-feature-card:last-child:nth-child(odd) figure{align-self:stretch;display:flex;flex-direction:column}.game-feature-grid>.game-feature-card:last-child:nth-child(odd) figure img{flex:1;height:100%;min-height:0;object-fit:contain}.game-feature-grid>.game-feature-card:last-child:nth-child(odd) .game-feature-copy{justify-content:center}}

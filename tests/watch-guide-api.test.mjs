@@ -158,3 +158,26 @@ test('six active schedules contain 23 unique nonduplicate approved videos, inclu
  }
  assert.ok(Buffer.byteLength(JSON.stringify(buildGuide(EPOCH)))<65536);
 });
+test('TV discovery exports exactly the 23 unique current web program records, stable identity and strict rights caveats',async()=>{
+ const first=buildTvFeed(EPOCH),second=buildTvFeed(EPOCH+12345678);
+ assert.equal(first.program_count,23);assert.equal(first.program_catalog.length,23);
+ assert.deepEqual(first.program_catalog,second.program_catalog);
+ assert.ok(!('program_catalog' in buildGuide(EPOCH)));
+ assert.deepEqual(first.platform_readiness,{web_discovery:true,roku_app_certified:false,fire_tv_app_certified:false,third_party_carriage_approved:false,live_transport:false});
+ assert.equal(new Set(first.program_catalog.map(p=>p.program_id)).size,23);
+ assert.equal(new Set(first.program_catalog.map(p=>p.media_url)).size,23);
+ const all=new Map(first.program_catalog.map(p=>[p.program_id,p]));
+ const interviews=(await import('../public/universe/mindset/catalog.mjs')).INTERVIEWS;
+ assert.equal(first.program_catalog.filter(p=>p.content_type==='raw_factual_documentary_interview').length,20);
+ assert.equal(first.program_catalog.filter(p=>p.content_type==='scientific_visualization').length,3);
+ for(const p of first.program_catalog){
+   const row=channels.find(c=>c.id===p.channel_id).programs.find(x=>x.src===p.media_url);
+   assert.ok(row);assert.equal(p.title,row.title);assert.equal(p.duration_seconds,row.ms/1000);assert.equal(p.source_url,row.page);assert.equal(p.usage_policy_url,row.license);
+   assert.equal(p.own_content,false);assert.equal(p.feed_grants_redistribution_rights,false);assert.equal(p.approved_for_third_party_carriage,false);assert.equal(p.is_kids_safe,false);
+   assert.ok(!('start_utc' in p)&&!('end_utc' in p));assert.ok(p.duration_seconds>=600&&p.height>=720);
+   if(p.channel_id==='space'){assert.equal(p.license_type,'NASA source usage policy');assert.equal(p.silent,true);assert.match(p.first_party_viewing_url,/^https:\/\/lityfied\.com\/watch\/open-catalog#catalog-cosmic-cycles-/);}
+   else {const item=interviews.find(x=>x.id===p.program_id);assert.ok(item);assert.equal(p.media_url,item.src);assert.equal(p.license_type,'CC BY-SA 4.0');assert.equal(p.first_party_viewing_url,'https://lityfied.com/watch/mindset#'+item.id);assert.equal(p.subtitles[0].url,'https://lityfied.com'+item.caption);}
+ }
+ for(const c of second.channels)for(const p of [c.now_playing,...c.up_next]){assert.equal(all.get(p.program_id).media_url,p.media_url);assert.equal(all.get(p.program_id).channel_id,c.id);}
+ assert.ok(Buffer.byteLength(JSON.stringify(first))<131072);
+});

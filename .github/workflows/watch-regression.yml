@@ -31,6 +31,8 @@ on:
       - 'public/corporate/gaming*'
       - 'public/corporate/developers.html'
       - 'public/corporate/partner-evaluation.html'
+      - 'public/corporate/distribution.html'
+      - 'tests/tv-discovery-partner-browser.py'
       - 'public/universe/invest.html'
       - 'tests/gaming-partnership-browser.py'
       - 'public/universe/games/**'
@@ -108,6 +110,7 @@ jobs:
           CHROMIUM_EXECUTABLE="$CHROMIUM_BIN" python tests/watch-app-shell-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-rails-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-app-live-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/tv-discovery-partner-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-theater-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-full-length-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/visual-soundtrack-browser.py

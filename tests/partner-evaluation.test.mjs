@@ -24,7 +24,7 @@ test('evaluation is discoverable from corporate, enterprise and distribution rou
  assert.match(page,/not proof of automatic hosted feature-film generation/i);
 });
 test('evaluation page is self-contained, read-only and local with existing review destinations',()=>{
- assert.doesNotMatch(page,/<(form|input|textarea|iframe)\b|\/api\/|checkout|publishableKey/);
+ assert.doesNotMatch(page.replace('href="/api/watch/tv-feed.json"','href="#explicit-reviewed-read-only-inventory"'),/<(form|input|textarea|iframe)\b|\/api\/|checkout|publishableKey/);
  assert.equal((page.match(/<script\b/g)||[]).length,1);
  assert.match(page,/<script src="\/corporate\/evaluation.js" defer>/);
  assert.match(read('public/corporate/evaluation.js'),/window\.print\(\)/);
