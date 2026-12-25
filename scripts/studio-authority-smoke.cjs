@@ -12,8 +12,9 @@ assert.match(home,/28-SECOND DEVELOPMENT TEASER/);
 assert.match(home,/A concept preview, not a finished film/);
 assert.match(home,/data-open-screening href="\/universe\/tv\.html#studio-title"/);
 assert.match(theater,/<meta property="og:url" content="https:\/\/lityfied\.com\/universe\/programming-theater\/index\.html">/);
-const teaser=JSON.parse(theater.match(/id="programming-video">([^<]+)<\/script>/)[1])['@graph'][0];
-assert.equal(teaser['@type'],'VideoObject');assert.equal(teaser.duration,'PT28S');assert.doesNotMatch(teaser.description,/full film/i);
+// The withdrawn teaser is not a watchable video; never add a fake publication timestamp.
+assert.doesNotMatch(theater,/id="programming-video"|VideoObject/);
+assert.match(theater,/Development teaser withheld from streaming/);
 assert.match(passport,/<h1>Architect Passport<\/h1>/);
 assert.match(passport,/Your progress stays on this browser/);
 assert.match(passport,/Self-reported dates do not establish paid membership or official tenure/);
