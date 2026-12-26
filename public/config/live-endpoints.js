@@ -90,17 +90,18 @@ export function editionUrl(kind,entry) {
   }catch{return null;}
 }
 
-// Affiliate onboarding is intentionally closed until the owner verifies a real
-// merchant product, checkout fulfilment and its exact approved referral terms.
-// Creator Co-Op work and its proposed 70/30 split are not affiliate referrals.
+// The owner approved this exact adult product referral offer on 2026-12-25.
+// Provider settings and no-charge buyer-library delivery were verified. Application
+// does not guarantee approval, attributed sales, earnings or payment; Creator Co-Op
+// work, clipping rights and fan-page advertising are separate and not activated here.
 export const creatorAffiliateOffer = Object.freeze({
-  approved: false,
-  provider: '',
-  signupUrl: '',
-  productUrl: '',
-  offerLabel: '',
-  commissionPercent: null,
-  verifiedOn: '',
+  approved: true,
+  provider: 'gumroad',
+  signupUrl: 'https://litgnosis.gumroad.com/affiliates',
+  productUrl: 'https://litgnosis.gumroad.com/l/xwxgsz',
+  offerLabel: 'Lit Gnosis Sovereign Foundations – Digital Edition (US$19)',
+  commissionPercent: 50,
+  verifiedOn: '2026-12-25',
 });
 const isIsoDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 function cleanMerchantUrl(value) {
@@ -186,7 +187,7 @@ export function worldwideChannelUrl(key,entry=worldwideChannelListings[key]) {
 // are independently verified. Never put private Drive URLs or credentials here.
 export const clipperGuildEndpoints = Object.freeze({
   RAW_CLIPPING_DRIVE_URL: Object.freeze({ approvedPublicKit: false, url: '' }),
-  AFFILIATE_SIGNUP_URL: '',
+  AFFILIATE_SIGNUP_URL: creatorAffiliateOffer.signupUrl,
 });
 
 // Verified editorial archive mirrored in the crawlable founder profile.

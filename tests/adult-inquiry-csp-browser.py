@@ -52,7 +52,11 @@ with sync_playwright() as pw:
    response=page.goto(base+path,wait_until='networkidle')
    assert response and response.status==200 and response.headers.get('content-security-policy')==policy,path
    expect(page.locator('#affiliate-draft-builder')).to_be_visible()
-   expect(page.locator('#offer-status')).to_contain_text('Affiliate enrollment is not open')
+   expect(page.locator('#offer-status')).to_contain_text('50% commission on eligible attributed sales of Lit Gnosis Sovereign Foundations – Digital Edition (US$19) only')
+   expect(page.locator('#offer-status')).to_contain_text('Applying does not guarantee approval, earnings or payment.')
+   expect(page.locator('#offer-active')).to_be_visible()
+   expect(page.locator('#offer-apply')).to_have_attribute('href','https://litgnosis.gumroad.com/affiliates')
+   expect(page.locator('#offer-apply')).to_have_attribute('referrerpolicy','no-referrer')
    expect(page.locator('form')).to_have_count(0)
    page.locator('#creator-handle').fill('@SyntheticQA')
    page.locator('#creator-region').fill('US')
@@ -71,6 +75,42 @@ with sync_playwright() as pw:
    assert not any('/api/inquiries' in x[1] for x in requests[before:]),path
    assert not page.evaluate('window.__cspProblems'),path
    assert not errors and not outside and not bad_method,(path,errors,outside,bad_method)
+  # Clipper is the same verified adult product application, not access to
+  # raw material or advertising revenue. Test the actual route and local draft;
+  # never navigate externally, submit an email, or acquire a referral account.
+  before=len(requests)
+  response=page.goto(base+'/clippers',wait_until='networkidle')
+  assert response and response.status==200
+  assert response.headers.get('content-security-policy')=="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  assert response.headers.get('referrer-policy')=='no-referrer'
+  expect(page.locator('#offerLink')).to_be_visible()
+  expect(page.locator('#offerLink')).to_have_attribute('href','https://litgnosis.gumroad.com/affiliates')
+  expect(page.locator('#offerLink')).to_have_attribute('referrerpolicy','no-referrer')
+  expect(page.locator('#offerStatus')).to_contain_text('50% commission on eligible attributed sales of Lit Gnosis Sovereign Foundations – Digital Edition (US$19) only')
+  expect(page.locator('#offerStatus')).to_contain_text('not video ad revenue or permission to clip footage')
+  expect(page.locator('#offerStatus')).to_contain_text('Applying does not guarantee approval, earnings or payment.')
+  expect(page.locator('#vaultLink')).to_be_hidden()
+  assert page.locator('#vaultLink').get_attribute('href') is None
+  expect(page.locator('#vaultStatus')).to_contain_text('raw-footage vault isn’t publicly available')
+  expect(page.locator('#clipperForm')).to_be_visible()
+  expect(page.locator('#adult')).not_to_be_checked()
+  page.locator('#handle').fill('@SyntheticQA')
+  page.locator('#region').fill('US')
+  page.locator('#platform').select_option('YouTube Shorts')
+  page.locator('#language').select_option('en')
+  page.locator('#adult').check()
+  page.get_by_role('button',name='Prepare email draft').click()
+  expect(page.locator('#output')).to_be_visible()
+  expect(page.locator('#status')).to_contain_text('Nothing has been sent.')
+  assert '@SyntheticQA' in page.locator('#draft').input_value()
+  assert page.locator('#mail').get_attribute('href').startswith('mailto:contact@lityfied.com?')
+  page.locator('#clear').click()
+  expect(page.locator('#output')).to_be_hidden()
+  expect(page.locator('#adult')).not_to_be_checked()
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+  assert not page.evaluate('window.__cspProblems')
+  assert not any('/api/inquiries' in x[1] for x in requests[before:])
+  assert not errors and not outside and not bad_method,(errors,outside,bad_method)
   # Fixture only: prove least-privilege CSP preserves existing opt-in UI if
   # authorized later. No production TEST flags, no submitting even locally.
   mock[0]=True
@@ -86,7 +126,8 @@ with sync_playwright() as pw:
    assert response and response.status==200,path
    assert "connect-src 'none'" in response.headers.get('content-security-policy',''),path
    assert not any('/api/inquiries' in x[1] or 'challenges.cloudflare.com' in x[1] for x in requests[before:]),path
+   expect(page.locator('a[href*="litgnosis.gumroad.com"],a[href="/clippers"],script[src*="ClipperGuildPortal"],script[src*="CreatorAffiliateGuild"]')).to_have_count(0)
   assert not bad_method and not errors and not outside,(bad_method,errors,outside)
-  print('PASS',width,'six canonical/alias pages with exact CSP, real disabled capability, manual drafts/copy, hypothetical opt-in UI without POST, Guild local draft/reset and first-party kit, no family inquiry or external egress',flush=True)
+  print('PASS',width,'six canonical/alias pages with exact CSP, real disabled capability, manual drafts/copy, hypothetical opt-in UI without POST, Guild and Clipper exact adult referral, closed raw vault, local drafts/reset and first-party kit, no family referral, inquiry or external egress',flush=True)
   page.close()
  browser.close()
