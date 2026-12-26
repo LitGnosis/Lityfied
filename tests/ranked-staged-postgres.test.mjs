@@ -1,3 +1,4 @@
+import {PRIVATE_BEST_ROLE_READY_SQL} from '../lib/private-best-policy.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import {randomUUID,randomBytes} from 'node:crypto';
 const {PGlite}=await import(process.env.PGLITE_TEST_MODULE||'@electric-sql/pglite');
 const core=await fs.readFile(new URL('../public/universe/games/boundary-blitz/game-core.js',import.meta.url),'utf8');
@@ -59,6 +60,28 @@ test('ranked DB: exact authoritative replay, two-account isolation, consent, one
  await q("UPDATE lityfied_ranked.challenges SET issued_at=clock_timestamp()-interval '100 seconds' WHERE id=$1",[cb.challenge]);
  const accepted=await invoke('submit_run',[b,0,cb.challenge,JSON.stringify(vb.events),vb.finishMs]);
  assert.equal(accepted.score,vb.score);assert.equal(accepted.best_xp,Math.floor(vb.score/100));assert.equal((await invoke('submit_run',[b,0,cb.challenge,JSON.stringify(vb.events),vb.finishMs])).status,'not_found');
+ // Read-only role must never inherit the shared board, replay or table access.
+ const reader='private_best_reader';
+ await db.exec('CREATE ROLE '+reader+' LOGIN; GRANT USAGE ON SCHEMA lityfied_ranked TO '+reader+'; GRANT EXECUTE ON FUNCTION lityfied_ranked.personal_best(text) TO '+reader);
+ const ready=async()=> (await as(reader,PRIVATE_BEST_ROLE_READY_SQL)).rows[0].ready;
+ const best=async digest=>(await as(reader,'SELECT lityfied_ranked.personal_best($1) AS result',[digest])).rows[0].result;
+ assert.equal(await ready(),true);
+ await assert.rejects(as(reader,'SELECT lityfied_ranked.board($1)',[a]),/permission denied/i);
+ await db.exec('GRANT EXECUTE ON FUNCTION lityfied_ranked.board(text) TO '+reader);
+ assert.equal(await ready(),false);
+ await db.exec('REVOKE EXECUTE ON FUNCTION lityfied_ranked.board(text) FROM '+reader);
+ await db.exec('GRANT SELECT(score) ON lityfied_ranked.best TO '+reader);
+ assert.equal(await ready(),false);
+ await db.exec('REVOKE SELECT(score) ON lityfied_ranked.best FROM '+reader);
+ assert.equal(await ready(),true);
+ const second=randomBytes(32).toString('hex');
+ await q("INSERT INTO lityfied_adult.sessions(digest,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[second,ids.b.id]);
+ assert.deepEqual(await best(second),{status:'ok',best:{score:vb.score,elapsed_ms:vb.finishMs,xp:accepted.best_xp}});
+ assert.deepEqual(await best(a),{status:'ok',best:null});
+ assert.deepEqual(await best(o),{status:'consent_required'});
+ for(const digest of [x,r,z,'0'.repeat(64)])assert.deepEqual(await best(digest),{status:'not_found'});
+ await q('UPDATE lityfied_adult.sessions SET revoked_at=now() WHERE digest=$1',[second]);
+ assert.deepEqual(await best(second),{status:'not_found'});
  const board=(await invoke('board',[a])).entries;assert.equal(board.length,1);assert.deepEqual(Object.keys(board[0]).sort(),['elapsed_ms','pseudonym','score','xp']);assert.match(board[0].pseudonym,/^Player-[a-f0-9]{12}$/);assert.equal(board[0].score,vb.score);
  await db.exec('GRANT SELECT ON lityfied_ranked.best TO '+api);assert.equal((await as(api,'SELECT * FROM lityfied_ranked.best')).rows.length,0);await db.exec('REVOKE SELECT ON lityfied_ranked.best FROM '+api);
  await assert.rejects(as(api,'SELECT lityfied_ranked.submit_run($1,0,$2,$3,1000,99999)',[a,ca.challenge,'[]']),/does not exist/i);
@@ -76,6 +99,7 @@ test('ranked DB: exact authoritative replay, two-account isolation, consent, one
  const secondAccepted=await invoke('submit_run',[a,1,third.challenge,JSON.stringify(vc.events),vc.finishMs]);assert.equal(secondAccepted.score,vc.score);assert.equal((await invoke('board',[b])).entries.length,2);
  assert.equal((await invoke('set_consent',[b,0,false])).generation,1);assert.equal((await invoke('board',[a])).entries.length,1);
  await q("UPDATE lityfied_ranked.best SET achieved_at=clock_timestamp()-interval '91 days' WHERE account_id=$1",[ids.a.id]);
+ assert.deepEqual(await best(a),{status:'ok',best:null});
  assert.deepEqual((await invoke('board',[a])).entries,[]);
  await q("UPDATE lityfied_ranked.throttle SET next_issue_at=clock_timestamp()-interval '1 second' WHERE account_id=$1",[ids.a.id]);
  const fresh=await invoke('issue',[a,1]),vf=solve(fresh.seed,1400,true);
@@ -88,4 +112,10 @@ test('ranked DB: exact authoritative replay, two-account isolation, consent, one
  assert.equal((await invoke('submit_run',[a,1,expiredChallenge.challenge,'[]',1000])).status,'not_found');
  await q("DELETE FROM lityfied_adult.accounts WHERE id=$1",[ids.a.id]);assert.equal((await one('SELECT count(*)::int AS n FROM lityfied_ranked.challenges WHERE account_id=$1',[ids.a.id])).n,0);
  }finally{await db.close()}
+});
+
+test('sponsor rate card alternate draft uses only branded contact',async()=>{
+ const source=await fs.readFile(new URL('../src/components/SponsorRateCard.tsx',import.meta.url),'utf8');
+ assert.deepEqual(source.match(/mailto:[^?]+/gi),['mailto:contact@lityfied.com']);
+ assert.doesNotMatch(source,/@gmail\.com|[?&]b?cc=/i);
 });
