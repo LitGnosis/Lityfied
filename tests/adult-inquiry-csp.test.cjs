@@ -46,3 +46,9 @@ test('adult Guild retains first-party kit fetch and local draft without intake',
  assert.match(js,/fetch\(`\/kits\/creator\/\$\{lang\}\.txt`/);
  assert.match(js,/mailto:/);assert.doesNotMatch(js,/\/api\/inquiries|method:\s*['"]POST|localStorage|sessionStorage/);
 });
+
+test('adult affiliate application uses exact verified merchant offer and closed raw vault',()=>{
+ const {execFileSync}=require('node:child_process');
+ const output=execFileSync(process.execPath,['scripts/creator-affiliate-smoke.mjs'],{encoding:'utf8'});
+ assert.match(output,/exact adult product referral/);
+});

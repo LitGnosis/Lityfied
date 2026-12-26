@@ -26,7 +26,7 @@ const merchant = verifiedCreatorAffiliateOffer();
 if (merchant && clipperGuildEndpoints.AFFILIATE_SIGNUP_URL === merchant.signupUrl) {
   by('offerLink').href = merchant.signupUrl;
   by('offerLink').hidden = false;
-  by('offerStatus').textContent = 'Provider enrollment is available for ' + merchant.offerLabel + ' only. Provider approval, attribution and terms apply.';
+  by('offerStatus').textContent = `Adult creators can apply to earn ${merchant.commissionPercent}% commission on eligible attributed sales of ${merchant.offerLabel} only. Gumroad reviews applications and sets its terms. Applying does not guarantee approval, earnings or payment. This is a product referral, not video ad revenue or permission to clip footage.`;
 }
 form.hidden = false;
 function resetDraft() {

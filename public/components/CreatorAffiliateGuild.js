@@ -5,7 +5,7 @@ const platforms = ['TikTok','YouTube','Kick','Rumble','Telegram','Instagram','Ot
 const langs = Object.freeze({en:'English',es:'Español',pt:'Português (Brasil)',fr:'Français',hi:'हिन्दी',ja:'日本語',ar:'العربية',de:'Deutsch',ko:'한국어',id:'Bahasa Indonesia'});
 const offer = verifiedCreatorAffiliateOffer();
 if (offer && $('offer-status') && $('offer-active') && $('offer-apply')) {
-  $('offer-status').textContent = `${offer.commissionPercent}% commission applies only to eligible tracked sales of ${offer.offerLabel}, after acceptance under the verified provider’s terms. No sales or earnings are guaranteed.`;
+  $('offer-status').textContent = `Adult creators can apply for ${offer.commissionPercent}% commission on eligible attributed sales of ${offer.offerLabel} only. Gumroad reviews applications and sets its terms. Applying does not guarantee approval, earnings or payment. Product referrals are separate from clipping rights, Creator Co-Op compensation, reviews and video ad revenue.`;
   $('offer-apply').href = offer.signupUrl;
   $('offer-active').hidden = false;
 }
