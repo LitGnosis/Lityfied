@@ -156,7 +156,7 @@ BEGIN
 END $$;
 -- Private read for another signed-in device. No caller-supplied account or score.
 CREATE FUNCTION lityfied_ranked.personal_best(session_digest text) RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE actor uuid; result jsonb;
 BEGIN
  SELECT i.account_id INTO actor FROM lityfied_adult.identity(session_digest) i;
@@ -169,7 +169,7 @@ BEGIN
    AND b.achieved_at>=clock_timestamp()-interval '90 days'
  WHERE c.account_id=actor AND c.enabled_at IS NOT NULL;
  RETURN coalesce(result,jsonb_build_object('status','consent_required'));
-END $;
+END $$;
 CREATE FUNCTION lityfied_ranked.board(session_digest text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE actor uuid;

@@ -12,3 +12,8 @@ test('private Arcade reader fails closed on ambiguous, failed or missing role ch
   return [{ready:true}];
  }),true);
 });
+
+test('private best role allows only the session-derived SQL read',()=>{
+ assert.match(PRIVATE_BEST_ROLE_READY_SQL,/personal_best\(text\)/);
+ assert.doesNotMatch(PRIVATE_BEST_ROLE_READY_SQL,/board\(text\)/);
+});
