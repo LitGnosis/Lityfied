@@ -48,6 +48,10 @@ on:
       - 'public/universe/games/**'
       - 'public/family/lantern-valley-light-weaver/**'
       - 'tests/arcade-*'
+      - 'tests/leaderboard-*'
+      - 'lib/lityfied-leaderboard-*'
+      - 'db/lityfied-leaderboards.sql'
+      - 'public/adult/leaderboard/**'
       - 'tests/anime-*'
       - 'tests/creator-studio-*'
       - 'public/creator-lab/motion-bridge*'
@@ -128,6 +132,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/signal-runner-relay-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/crystal-ascension-runtime-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/arcade-submission-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/leaderboard-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-player-browser.py
       - name: Native Watch component browser tests
         run: |
