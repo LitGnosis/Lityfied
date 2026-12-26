@@ -20,7 +20,7 @@ function inquiry(tier: typeof tiers[number]) {
     '',
     'Please confirm suitable inventory and next steps. I understand this inquiry does not reserve a spot.',
   ].join('\n');
-  return 'mailto:LitGnosisLLC@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  return 'mailto:contact@lityfied.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 
 export function SponsorRateCard() {

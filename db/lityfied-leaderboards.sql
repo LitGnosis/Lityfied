@@ -1,4 +1,4 @@
--- Apply only in the explicitly authorized isolated leaderboard PostgreSQL database.
+-- Apply only in the explicitly authorized adult-account PostgreSQL database, after the adult schema.
 -- Run as migration owner. Grant EXECUTE of listed functions ONLY to dedicated nonowner login.
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS lityfied_leaderboards;
@@ -9,6 +9,13 @@ CREATE TABLE IF NOT EXISTS lityfied_leaderboards.players (
  last_issue timestamptz,
  last_seen timestamptz NOT NULL DEFAULT now()
 );
+-- The account FK provides actual erase-on-account-deletion, with no runtime privilege
+-- across schemas. If orphaned rows exist, validation fails; never silently delete them.
+DO $$ BEGIN
+ IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint WHERE conname='leaderboard_adult_account_fk' AND conrelid='lityfied_leaderboards.players'::regclass) THEN
+  ALTER TABLE lityfied_leaderboards.players ADD CONSTRAINT leaderboard_adult_account_fk FOREIGN KEY(account_id) REFERENCES lityfied_adult.accounts(id) ON DELETE CASCADE;
+ END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS lityfied_leaderboards.challenges (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  account_id uuid NOT NULL REFERENCES lityfied_leaderboards.players(account_id) ON DELETE CASCADE,
@@ -29,6 +36,9 @@ CREATE TABLE IF NOT EXISTS lityfied_leaderboards.best_scores (
  PRIMARY KEY(account_id,ruleset)
 );
 CREATE INDEX IF NOT EXISTS leaderboard_ranking_idx ON lityfied_leaderboards.best_scores(ruleset,score DESC,elapsed_ms,achieved_at);
+ALTER TABLE lityfied_leaderboards.players ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_leaderboards.challenges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lityfied_leaderboards.best_scores ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON ALL TABLES IN SCHEMA lityfied_leaderboards FROM PUBLIC;
 CREATE OR REPLACE FUNCTION lityfied_leaderboards.issue(p_account uuid,p_seed integer)
 RETURNS TABLE(challenge uuid,seed integer) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
@@ -55,7 +65,7 @@ BEGIN
  IF claimed IS NULL THEN RETURN false; END IF;
  INSERT INTO lityfied_leaderboards.best_scores(account_id,ruleset,score,elapsed_ms) VALUES(p_account,'boundary-blitz-v1',p_score,p_elapsed)
  ON CONFLICT(account_id,ruleset) DO UPDATE SET score=EXCLUDED.score,elapsed_ms=EXCLUDED.elapsed_ms,achieved_at=clock_timestamp()
- WHERE EXCLUDED.score>lityfied_leaderboards.best_scores.score OR (EXCLUDED.score=lityfied_leaderboards.best_scores.score AND EXCLUDED.elapsed_ms<lityfied_leaderboards.best_scores.elapsed_ms);
+ WHERE lityfied_leaderboards.best_scores.achieved_at<clock_timestamp()-interval '90 days' OR EXCLUDED.score>lityfied_leaderboards.best_scores.score OR (EXCLUDED.score=lityfied_leaderboards.best_scores.score AND EXCLUDED.elapsed_ms<lityfied_leaderboards.best_scores.elapsed_ms);
  RETURN true;
 END;$$;
 CREATE OR REPLACE FUNCTION lityfied_leaderboards.board()
@@ -63,6 +73,12 @@ RETURNS TABLE(pseudonym text,score integer,elapsed_ms integer) LANGUAGE sql SECU
  SELECT p.pseudonym,b.score,b.elapsed_ms FROM lityfied_leaderboards.best_scores b JOIN lityfied_leaderboards.players p USING(account_id)
  WHERE b.ruleset='boundary-blitz-v1' AND b.achieved_at>=clock_timestamp()-interval '90 days'
  ORDER BY b.score DESC,b.elapsed_ms,b.achieved_at,p.pseudonym LIMIT 50;
+$$;
+-- Personal best is independent of top-50 rank; no account ID, name or alias returned.
+CREATE OR REPLACE FUNCTION lityfied_leaderboards.mine(p_account uuid)
+RETURNS TABLE(score integer,elapsed_ms integer) LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT b.score,b.elapsed_ms FROM lityfied_leaderboards.best_scores b
+ WHERE b.account_id=p_account AND b.ruleset='boundary-blitz-v1' AND b.achieved_at>=clock_timestamp()-interval '90 days';
 $$;
 CREATE OR REPLACE FUNCTION lityfied_leaderboards.erase(p_account uuid)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
@@ -75,4 +91,4 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA lityfied_leaderboards FROM PUBLIC;
 COMMIT;
 -- With owner-approved preexisting scoped login role, grant USAGE on this schema and EXECUTE
 -- on each issue(uuid,integer), inspect(uuid,uuid), accept(uuid,uuid,integer,integer),
--- board(), erase(uuid) function. Never grant table access or prune() to the web app.
+-- board(), mine(uuid), erase(uuid) function. Never grant table access or prune() to the web app.

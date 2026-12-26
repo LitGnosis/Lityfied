@@ -57,6 +57,8 @@ test('rate card sends visitors to the local sponsor inquiry with an exact allowl
  assert.ok(rateCard.includes("'/watch/advertise?tier=' + tier.id + '#sponsor-inquiry'"));
  assert.match(rateCard,/Prepare Sponsorship Inquiry/);assert.doesNotMatch(rateCard,/Reserve Sponsor Slot/);
  assert.match(rateCard,/No payment or reservation/);assert.match(rateCard,/Email draft instead/);
+ assert.ok(rateCard.includes("return 'mailto:contact@lityfied.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)"));
+ assert.doesNotMatch(rateCard,/mailto:[^?'\s]*gmail\.com/i);
  assert.match(js,/new URLSearchParams\(location.search\).getAll\('tier'\)/);
  assert.match(js,/requested.length===1&&SPONSOR_TIERS.some\(tier=>tier.id===requested\[0\]\)/);
 });
