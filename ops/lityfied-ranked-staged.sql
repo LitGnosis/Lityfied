@@ -154,6 +154,22 @@ BEGIN
  SELECT xp INTO best_xp FROM lityfied_ranked.best b WHERE b.account_id=actor;
  RETURN jsonb_build_object('status','accepted','score',computed,'elapsed_ms',finish_ms,'best_xp',best_xp);
 END $$;
+-- Private read for another signed-in device. No caller-supplied account or score.
+CREATE FUNCTION lityfied_ranked.personal_best(session_digest text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE actor uuid; result jsonb;
+BEGIN
+ SELECT i.account_id INTO actor FROM lityfied_adult.identity(session_digest) i;
+ IF actor IS NULL THEN RETURN jsonb_build_object('status','not_found'); END IF;
+ SELECT jsonb_build_object('status','ok','best',
+   CASE WHEN b.account_id IS NULL THEN NULL ELSE
+    jsonb_build_object('score',b.score,'elapsed_ms',b.elapsed_ms,'xp',b.xp) END)
+ INTO result FROM lityfied_ranked.consent c
+ LEFT JOIN lityfied_ranked.best b ON b.account_id=c.account_id
+   AND b.achieved_at>=clock_timestamp()-interval '90 days'
+ WHERE c.account_id=actor AND c.enabled_at IS NOT NULL;
+ RETURN coalesce(result,jsonb_build_object('status','consent_required'));
+END $$;
 CREATE FUNCTION lityfied_ranked.board(session_digest text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE actor uuid;
