@@ -9,6 +9,21 @@ with sync_playwright() as p:
         expect(page.locator('#reader-status')).to_contain_text('+75 Architect Passport XP saved.')
         assert page.locator('#book-cards article').count()==4
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        # Customer-visible Kobo links are optional, exact, and never attach to Book III.
+        published=page.locator('#published-editions')
+        kobo=published.locator('a[href^="https://www.kobo.com/"]')
+        expect(kobo).to_have_count(2)
+        for index,url in enumerate(["https://www.kobo.com/us/en/ebook/lit-gnosis-where-illusions-end-and-illumination-begins","https://www.kobo.com/us/en/ebook/lit-gnosis-nice-gets-played-lit-gets-respected"]):
+            expect(kobo.nth(index)).to_have_attribute('href',url)
+            expect(kobo.nth(index)).to_be_visible()
+        expect(published.locator('article').nth(2).locator('a[href^="https://www.kobo.com/"]')).to_have_count(0)
+        for fmt in ('print','audio'):
+            page.locator('#published-format').select_option(fmt)
+            expect(kobo.nth(0)).not_to_be_visible()
+            expect(kobo.nth(1)).not_to_be_visible()
+        page.locator('#published-format').select_option('all')
+        expect(kobo.nth(0)).to_be_visible()
+        expect(kobo.nth(1)).to_be_visible()
         page.get_by_role('button',name='Read & listen everywhere').first.click()
         expect(page.locator('#edition-dialog')).to_be_visible()
         expect(page.get_by_role('tab',name='Direct digital offer')).to_have_attribute('aria-selected','true')
