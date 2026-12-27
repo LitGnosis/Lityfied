@@ -64,9 +64,14 @@ with sync_playwright() as p:
    assert card.locator('.wr-cover-title').evaluate("e=>getComputedStyle(e).opacity")=='0'
    assert page.locator('.wr-empty').count()==0
    assert page.locator('.wr-destination-image').count()==1
-   expect(page.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
-   assert page.locator('.wr-arcade-art img').count()==3
-   expect(page.get_by_role('link',name='Explore Universe Arcade')).to_have_attribute('href','/arcade')
+   expect(page.locator('.wr-production-promo')).to_be_visible()
+   expect(page.locator('.wr-production-sample')).to_have_count(2)
+   expect(page.get_by_role('link',name='Watch Stop Negotiating Your Worth on YouTube')).to_have_attribute('href','https://www.youtube.com/watch?v=S1CntiiNXZA')
+   expect(page.get_by_role('link',name='Watch Play Your Own Pieces on YouTube')).to_have_attribute('href','https://www.youtube.com/shorts/ETH9_mrpWGc')
+   expect(page.locator('.wr-production-contact')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com\\?'))
+   expect(page.locator('.wr-games-all[href="/arcade"]')).to_have_count(1)
+   expect(page.locator('.wr-game-card')).to_have_count(5)
+   assert page.locator('.wr-arcade-promo').count()==0
    expect(page.locator('.wr-game-card')).to_have_count(5)
    expect(page.locator('.wr-mindset-card')).to_have_count(3)
    expect(page.locator('.wr-physiology-card')).to_have_count(1)
@@ -78,7 +83,7 @@ with sync_playwright() as p:
    expect(page.get_by_role('link',name='Watch John List on changing the rules of economy · VPRO educational interview')).to_have_attribute('href','/watch/mindset#john-list')
    expect(page.get_by_role('link',name='Play Fog Drift: Sector 9')).to_have_attribute('href','/arcade/play/fog-drift')
    expect(page.get_by_role('link',name='Play Signal Runner')).to_have_attribute('href','/universe/signal-runner.html')
-   assert page.locator('.wr-arcade-promo').bounding_box()['y']<page.locator('#space-visuals').bounding_box()['y']
+   assert page.locator('.wr-production-promo').bounding_box()['y']<page.locator('#space-visuals').bounding_box()['y']
    assert page.locator('.wr-business').count()==0
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    if width>500:

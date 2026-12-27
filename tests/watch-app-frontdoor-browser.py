@@ -21,7 +21,14 @@ with sync_playwright() as p:
   assert q.locator('.wah-brand-slide a[data-watch-app-play]').count()==0
   card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
   expect(q.locator('.wr-destination-card')).to_have_count(1)
-  expect(q.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
+  expect(q.locator('.wr-production-promo')).to_be_visible()
+  expect(q.locator('.wr-production-sample')).to_have_count(2)
+  expect(q.get_by_role('link',name='Watch Stop Negotiating Your Worth on YouTube')).to_have_attribute('href','https://www.youtube.com/watch?v=S1CntiiNXZA')
+  expect(q.get_by_role('link',name='Watch Play Your Own Pieces on YouTube')).to_have_attribute('href','https://www.youtube.com/shorts/ETH9_mrpWGc')
+  expect(q.locator('.wr-production-contact')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com\\?'))
+  expect(q.locator('.wr-games-all[href="/arcade"]')).to_have_count(1)
+  expect(q.locator('.wr-game-card')).to_have_count(5)
+  assert q.locator('.wr-arcade-promo').count()==0
   expect(q.locator('#space-visuals .wr-row-title')).to_have_text('Space Visuals')
   expect(q.locator('#space-visuals .wr-row-subtitle')).to_contain_text('NASA · 1080p')
   assert q.locator('.wah-brand-slide').count()==1
@@ -29,7 +36,7 @@ with sync_playwright() as p:
   assert q.locator('#space-visuals').bounding_box()['y'] < q.locator('.wr-destinations').bounding_box()['y']
   expect(q.locator('#watch-app-rail a[href="/commercial-studio.html"]')).to_have_attribute('href','/commercial-studio.html')
   expect(q.locator('#watch-app-rail a[href="/partners"]')).to_have_attribute('href','/partners')
-  expect(q.locator('.wr-arcade-promo')).to_be_visible();assert q.locator('.wr-frontdoor-promo,.wr-business').count()==0
+  assert q.locator('.wr-frontdoor-promo,.wr-business').count()==0
   expect(q.locator('#watch-app-rails .wr-poster-link').first).to_be_visible()
   assert q.locator('link[rel="canonical"]').get_attribute('href')=='https://lityfied.com/'
   assert q.locator('script#studio-identity').count()==1
