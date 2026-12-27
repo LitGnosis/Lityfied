@@ -65,10 +65,14 @@ with sync_playwright() as p:
    assert page.locator('.wr-empty').count()==0
    assert page.locator('.wr-destination-image').count()==1
    expect(page.locator('.wr-production-promo')).to_be_visible()
-   expect(page.locator('.wr-production-ad')).to_have_count(1)
-   expect(page.locator('.wr-production-ad')).to_have_attribute('src','/universe/assets/faceless/promo.mp4')
+   if route=='/':
+    expect(page.locator('.wr-production-ad')).to_have_count(1)
+    expect(page.locator('.wr-production-ad')).to_have_attribute('src','/universe/assets/faceless/promo.mp4')
+    expect(page.get_by_role('button',name='Turn commercial sound on')).to_be_visible()
+   else:
+    expect(page.locator('.wr-production-ad')).to_have_count(0)
+    expect(page.locator('.wr-production-poster')).to_have_attribute('href','/commercial-studio.html#faceless-ad')
    expect(page.locator('.wr-production-details')).to_have_attribute('href','/commercial-studio.html#faceless-examples')
-   expect(page.get_by_role('button',name='Turn commercial sound on')).to_be_visible()
    assert page.locator('.wr-production-sample').count()==0
    expect(page.locator('.wr-production-contact')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com\\?'))
    expect(page.locator('.wr-games-all[href="/arcade"]')).to_have_count(1)

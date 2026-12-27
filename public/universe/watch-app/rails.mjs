@@ -73,31 +73,40 @@ export function mountWatchRails(root){
   const productionCopy=el(doc,'div','wr-production-copy');
   const productionTitle=el(doc,'h3','','Faceless videos. Made for you.');productionTitle.id='faceless-video-title';
   productionCopy.append(el(doc,'small','wr-production-kicker','LITYFIED STUDIO · WORLDWIDE CREATIVE SERVICES'),productionTitle,el(doc,'p','','YouTube, classes & social media. Original scripts, narration, illustration and light motion. Quotes & partnerships.'),link(doc,"mailto:contact@lityfied.com?subject=Lityfied%20quote%20or%20partnership%20inquiry&body=Hello%20Lityfied%20Studio%2C%0A%0AInquiry%20type%20(quote%20or%20partnership)%3A%0AMy%20idea%20or%20project%3A%0AChannel%20or%20platform%3A%0ATarget%20audience%3A%0ADesired%20length%20and%20deadline%3A%0ABudget%20or%20partnership%20proposal%3A%0A",'contact@lityfied.com','wr-production-contact'),link(doc,'/commercial-studio.html#faceless-examples','See other videos','wr-production-details'));
-  const media=el(doc,'div','wr-production-player');
-  const ad=el(doc,'video','wr-production-ad');ad.id='faceless-home-ad';ad.setAttribute('aria-label','Lityfied 51-second narrated faceless video production commercial');
-  ad.controls=true;ad.playsInline=true;ad.defaultMuted=true;ad.muted=true;ad.preload='none';
-  ad.poster='/universe/assets/faceless/promo-poster.webp';ad.src='/universe/assets/faceless/promo.mp4';
-  const captions=el(doc,'track');captions.kind='captions';captions.srclang='en';captions.label='English';captions.src='/universe/assets/faceless/promo-en.vtt';ad.append(captions);
-  const sound=el(doc,'button','wr-production-sound','Sound on');sound.type='button';sound.setAttribute('aria-label','Turn commercial sound on');sound.setAttribute('aria-pressed','false');
-  function syncSound(){sound.textContent=ad.muted?'Sound on':'Mute';sound.setAttribute('aria-label',ad.muted?'Turn commercial sound on':'Mute commercial sound');sound.setAttribute('aria-pressed',String(!ad.muted));}
-  sound.addEventListener('click',()=>{ad.muted=!ad.muted;syncSound();if(!ad.muted&&ad.paused){ad.play().catch(()=>{});}});
-  ad.addEventListener('volumechange',syncSound);media.append(ad,sound);production.append(productionCopy,media);
-  // Autoplay is deliberately limited to this first-party ad, muted and only
-  // while visible. No autoplay for reduced-motion/data-saver users; native
-  // controls work for everyone. After leaving view or manually pausing, do
-  // not restart it unexpectedly. Audio is available by explicit gesture.
-  const w=doc.defaultView;let began=false,inView=false;
-  const stopAd=()=>{if(!ad.paused)ad.pause();};
-  if(doc.body.classList.contains('streaming-frontdoor')&&w&&typeof w.IntersectionObserver==='function'){
-   const observer=new w.IntersectionObserver(entries=>{for(const entry of entries){
-    inView=entry.isIntersecting&&entry.intersectionRatio>=.35;
-    if(!inView){stopAd();continue;}
-    if(began||doc.visibilityState!=='visible'||w.matchMedia('(prefers-reduced-motion: reduce)').matches||w.navigator.connection?.saveData)continue;
-    began=true;ad.muted=true;ad.play().then(()=>{if(!inView||doc.hidden)stopAd();}).catch(()=>{});
-   }},{threshold:[0,.35]});
-   observer.observe(ad);
-   ad.addEventListener('play',()=>{began=true;});
-   doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stopAd();});
+  if(doc.body.classList.contains('streaming-frontdoor')){
+   const media=el(doc,'div','wr-production-player');
+   const ad=el(doc,'video','wr-production-ad');ad.id='faceless-home-ad';ad.setAttribute('aria-label','Lityfied 51-second narrated faceless video production commercial');
+   ad.controls=true;ad.playsInline=true;ad.defaultMuted=true;ad.muted=true;ad.preload='none';
+   ad.poster='/universe/assets/faceless/promo-poster.webp';ad.src='/universe/assets/faceless/promo.mp4';
+   const captions=el(doc,'track');captions.kind='captions';captions.srclang='en';captions.label='English';captions.src='/universe/assets/faceless/promo-en.vtt';ad.append(captions);
+   const sound=el(doc,'button','wr-production-sound','Sound on');sound.type='button';sound.setAttribute('aria-label','Turn commercial sound on');sound.setAttribute('aria-pressed','false');
+   function syncSound(){sound.textContent=ad.muted?'Sound on':'Mute';sound.setAttribute('aria-label',ad.muted?'Turn commercial sound on':'Mute commercial sound');sound.setAttribute('aria-pressed',String(!ad.muted));}
+   sound.addEventListener('click',()=>{ad.muted=!ad.muted;syncSound();if(!ad.muted&&ad.paused){ad.play().catch(()=>{});}});
+   ad.addEventListener('volumechange',syncSound);media.append(ad,sound);production.append(productionCopy,media);
+   // Autoplay is deliberately limited to this first-party ad, muted and only
+   // while visible. No autoplay for reduced-motion/data-saver users; native
+   // controls work for everyone. After leaving view or manually pausing, do
+   // not restart it unexpectedly. Audio is available by explicit gesture.
+   const w=doc.defaultView;let began=false,inView=false;
+   const stopAd=()=>{if(!ad.paused)ad.pause();};
+   if(w&&typeof w.IntersectionObserver==='function'){
+    const observer=new w.IntersectionObserver(entries=>{for(const entry of entries){
+     inView=entry.isIntersecting&&entry.intersectionRatio>=.35;
+     if(!inView){stopAd();continue;}
+     if(began||doc.visibilityState!=='visible'||w.matchMedia('(prefers-reduced-motion: reduce)').matches||w.navigator.connection?.saveData)continue;
+     began=true;ad.muted=true;ad.play().then(()=>{if(!inView||doc.hidden)stopAd();}).catch(()=>{});
+    }},{threshold:[0,.35]});
+    observer.observe(ad);
+    ad.addEventListener('play',()=>{began=true;});
+    doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stopAd();});
+   }
+  }else{
+   // Internal Watch route preserves its explicit-play-only media policy.
+   // The homepage alone is the owner's autoplay placement.
+   const preview=link(doc,'/commercial-studio.html#faceless-ad','','wr-production-player wr-production-poster');
+   preview.setAttribute('aria-label','Watch the Lityfied studio ad (51 seconds)');
+   const poster=el(doc,'img','wr-production-poster-art');poster.src='/universe/assets/faceless/promo-poster.webp';poster.alt='Watch Lityfied’s 51-second commercial';poster.width=1280;poster.height=720;poster.loading='lazy';poster.decoding='async';
+   preview.append(poster,el(doc,'span','wr-production-poster-play','Watch ad · 51s'));production.append(productionCopy,preview);
   }
   const games=el(doc,'section','wr-games');games.setAttribute('aria-labelledby','watch-games-title');
   const gamesHead=el(doc,'div','wr-games-heading'),gamesTitle=el(doc,'h3','wr-row-title','Play Games');gamesTitle.id='watch-games-title';gamesHead.append(gamesTitle,link(doc,'/arcade','Browse all ›','wr-games-all'));
