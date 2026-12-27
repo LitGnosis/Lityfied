@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 test('faceless production banner links to the new local video ad and both original samples',()=>{
  const rails=readFileSync('public/universe/watch-app/rails.mjs','utf8');
- assert.ok(rails.includes("'/commercial-studio.html#faceless-ad','Watch ad (54s)'"));
+ assert.ok(rails.includes("'/commercial-studio.html#faceless-ad','Watch ad (51s)'"));
  assert.ok(rails.includes('https://www.youtube.com/watch?v=S1CntiiNXZA'));
  assert.ok(rails.includes('https://www.youtube.com/shorts/ETH9_mrpWGc'));
- assert.ok(rails.includes('mailto:contact@lityfied.com'));
+ assert.ok(rails.includes('mailto:contact@lityfied.com?subject=Lityfied%20quote%20or%20partnership%20inquiry'));
  assert.ok(rails.includes("const games=el(doc,'section','wr-games')"));
  const html=readFileSync('public/commercial-studio.html','utf8');
  const player=html.match(/<video[^>]*aria-label="Lityfied faceless YouTube and social media production service commercial"[\s\S]*?<\/video>/)?.[0];
@@ -15,7 +15,7 @@ test('faceless production banner links to the new local video ad and both origin
  assert.match(player,/\/universe\/assets\/faceless\/promo-en\.vtt/);
  assert.match(player,/\/universe\/assets\/faceless\/promo-poster\.webp/);
  const asset='public/universe/assets/faceless/';
- const mp4=readFileSync(asset+'promo.mp4');assert.equal(mp4.length,2929037);assert.equal(mp4.subarray(4,8).toString(),'ftyp');
+ const mp4=readFileSync(asset+'promo.mp4');assert.equal(mp4.length,2833811);assert.equal(mp4.subarray(4,8).toString(),'ftyp');
  assert.equal(readFileSync(asset+'promo-poster.webp').subarray(8,12).toString(),'WEBP');
  assert.match(readFileSync(asset+'promo-en.vtt','utf8'),/^WEBVTT/);
 });
