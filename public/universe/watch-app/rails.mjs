@@ -68,17 +68,19 @@ export function mountWatchRails(root){
   promo.querySelector('h3').textContent='Watch. Play. Create.';
   promo.querySelector('p').textContent='Explore real browser games, podcasts and our local creator tools.';
   promo.append(link(doc,'/arcade','Play games','wr-promo-action'),link(doc,'/creator-lab','Create in the lab','wr-promo-action'));
-  // Build real destination tiles; no additional titles or channels are implied.
-  const arcade=el(doc,'section','wr-arcade-promo');arcade.setAttribute('aria-label','Universe Arcade');
-  const gameCopy=el(doc,'div','wr-arcade-copy');
-  gameCopy.append(el(doc,'h3','', 'Introducing Lityfied Arcade'),el(doc,'p','','Instant-play racers, arenas and brain games.'),link(doc,'/arcade','Explore Games','wr-arcade-play'));
-  const collage=link(doc,'/arcade','','wr-arcade-art');collage.setAttribute('aria-label','Explore Universe Arcade');
-  for(const [name,src] of [
-    ['Tower of Illusions','tower-of-illusions-capture.webp'],
-    ['Fog Drift','fog-drift-capture.webp'],
-    ['Sovereign Aura','sovereign-aura-capture.webp']
-  ]){const art=el(doc,'img','wr-arcade-tile');art.src='/universe/assets/arcade-key-art/'+src;art.alt='';art.loading='lazy';art.decoding='async';art.setAttribute('title',name);collage.append(art);}
-  arcade.append(gameCopy,collage);
+  // Owner-approved first-party portfolio: replacements for the old Arcade promotional banner. Games remain in the dedicated rail.
+  const production=el(doc,'section','wr-production-promo');production.id='faceless-video';production.setAttribute('aria-labelledby','faceless-video-title');
+  const productionCopy=el(doc,'div','wr-production-copy');
+  const productionTitle=el(doc,'h3','','Faceless videos. Made for you.');productionTitle.id='faceless-video-title';
+  productionCopy.append(el(doc,'small','wr-production-kicker','LITYFIED STUDIO · WORLDWIDE CREATIVE SERVICES'),productionTitle,el(doc,'p','','YouTube & social media: your idea, our original script, natural narration, custom illustration, light motion and captions.'),link(doc,"mailto:contact@lityfied.com?subject=Lityfied%20faceless%20video%20project&body=Hello%20Lityfied%20Studio%2C%0A%0AMy%20video%20idea%3A%0AChannel%20or%20social%20platform%3A%0ATarget%20audience%3A%0AIdeal%20length%20and%20deadline%3A%0ABudget%3A%0A",'contact@lityfied.com','wr-production-contact'),link(doc,'/commercial-studio.html#faceless-production','Studio details','wr-production-details'));
+  const sampleGrid=el(doc,'div','wr-production-samples');sampleGrid.setAttribute('aria-label','Watch our original Lit Gnosis production examples');
+  for(const sample of [{"title":"Stop Negotiating Your Worth","kind":"15:07 · YouTube visual essay","href":"https://www.youtube.com/watch?v=S1CntiiNXZA","asset":"worth.webp","alt":"Illustrated Lit Gnosis essay thumbnail, Stop Negotiating Your Worth"},{"title":"Play Your Own Pieces","kind":"1:31 · Vertical social video","href":"https://www.youtube.com/shorts/ETH9_mrpWGc","asset":"pieces.webp","alt":"Illustrated creator at a chessboard in Play Your Own Pieces"}]){
+   const card=link(doc,sample.href,'','wr-production-sample');card.setAttribute('aria-label','Watch '+sample.title+' on YouTube');
+   const art=el(doc,'img','wr-production-art');art.src='/universe/assets/faceless/'+sample.asset;art.alt=sample.alt;art.loading='lazy';art.decoding='async';art.width=640;art.height=360;
+   const body=el(doc,'div','wr-production-caption');body.append(el(doc,'strong','',sample.title),el(doc,'small','',sample.kind));
+   card.append(art,body);sampleGrid.append(card);
+  }
+  production.append(productionCopy,sampleGrid);
   const games=el(doc,'section','wr-games');games.setAttribute('aria-labelledby','watch-games-title');
   const gamesHead=el(doc,'div','wr-games-heading'),gamesTitle=el(doc,'h3','wr-row-title','Play Games');gamesTitle.id='watch-games-title';gamesHead.append(gamesTitle,link(doc,'/arcade','Browse all ›','wr-games-all'));
   const gameRail=el(doc,'ul','wr-games-rail');gameRail.setAttribute('aria-label','Instant-play games');
@@ -124,7 +126,7 @@ export function mountWatchRails(root){
    const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
    for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
   }
-  root.append(arcade,selected.section,live,mindset,bodySection,science,games,discover,explore,family,footer);
+  root.append(production,selected.section,live,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

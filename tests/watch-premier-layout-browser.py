@@ -69,7 +69,15 @@ with sync_playwright() as p:
    assert page.locator('#space-visuals').bounding_box()['y']<page.locator('.wr-destinations').bounding_box()['y']
    expect(page.locator('#watch-app-rail a[href="/commercial-studio.html"]')).to_have_attribute('href','/commercial-studio.html')
    expect(page.locator('#watch-app-rail a[href="/partners"]')).to_have_attribute('href','/partners')
-   expect(page.locator('.wr-destination-card')).to_have_count(1);expect(page.get_by_role('link',name='Explore Games')).to_have_attribute('href','/arcade')
+   expect(page.locator('.wr-destination-card')).to_have_count(1)
+   expect(page.locator('.wr-production-promo')).to_be_visible()
+   expect(page.locator('.wr-production-sample')).to_have_count(2)
+   expect(page.get_by_role('link',name='Watch Stop Negotiating Your Worth on YouTube')).to_have_attribute('href','https://www.youtube.com/watch?v=S1CntiiNXZA')
+   expect(page.get_by_role('link',name='Watch Play Your Own Pieces on YouTube')).to_have_attribute('href','https://www.youtube.com/shorts/ETH9_mrpWGc')
+   expect(page.locator('.wr-production-contact')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com\\?'))
+   expect(page.locator('.wr-games-all[href="/arcade"]')).to_have_count(1)
+   expect(page.locator('.wr-game-card')).to_have_count(5)
+   assert page.locator('.wr-arcade-promo').count()==0
    page.locator('#watch-app-live').scroll_into_view_if_needed();expect(page.locator('#watch-app-live .watch-live-card')).to_have_count(6,timeout=15000)
    assert page.locator(".watch-live-channel").all_inner_texts()==["Lityfied Space Visuals","Mind & Body Interviews","Science & Intelligence","Culture & Innovation","Cosmos & Physical World","Life & Materials"]
    assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews","/watch/live?channel=intelligence","/watch/live?channel=culture","/watch/live?channel=cosmos","/watch/live?channel=life"]
