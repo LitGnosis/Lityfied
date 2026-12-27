@@ -2,7 +2,7 @@
 import json
 import os
 from urllib.parse import urlsplit, parse_qs
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 base=os.environ.get("LITYFIED_SMOKE_URL","http://127.0.0.1:4901")
 with sync_playwright() as p:
@@ -56,7 +56,7 @@ with sync_playwright() as p:
   assert downloaded['schema']=='lityfied-commercial-brief/v1' and downloaded['fields']['service']=='Faceless video production — request a quote'
   page.locator('#project-packet summary').click()
   page.locator('#packet-file').set_input_files({'name':'lityfied-project-brief.json','mimeType':'application/json','buffer':event.value.path().read_bytes()})
-  page.wait_for_function("document.getElementById('packet-project').value==='Fictional test organization'")
+  expect(page.locator('#packet-project')).to_have_value('Fictional test organization')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
   assert not [r for r in requests if r[0] not in ('GET','HEAD')],requests
   assert not [r for r in requests if '/universe/commercial-samples/' in r[1] and '.mp4' in r[1]],requests
