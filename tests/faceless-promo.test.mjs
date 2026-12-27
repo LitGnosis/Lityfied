@@ -1,14 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-test('faceless production banner links to the new local video ad and both original samples',()=>{
+test('faceless production banner contains a single local ad and links to the separate portfolio',()=>{
  const rails=readFileSync('public/universe/watch-app/rails.mjs','utf8');
- assert.ok(rails.includes("'/commercial-studio.html#faceless-ad','Watch ad (51s)'"));
- assert.ok(rails.includes('https://www.youtube.com/watch?v=S1CntiiNXZA'));
- assert.ok(rails.includes('https://www.youtube.com/shorts/ETH9_mrpWGc'));
+ assert.ok(rails.includes("'/commercial-studio.html#faceless-examples','See other videos'"));
+ assert.ok(rails.includes("el(doc,'video','wr-production-ad')"));
+ assert.ok(rails.includes("ad.controls=true;ad.playsInline=true;ad.defaultMuted=true;ad.muted=true"));
+ assert.ok(rails.includes("w.matchMedia('(prefers-reduced-motion: reduce)')"));
+ assert.ok(rails.includes("IntersectionObserver"));
+ assert.ok(rails.includes("ad.play()"));
+ assert.ok(!rails.includes('wr-production-sample'));
  assert.ok(rails.includes('mailto:contact@lityfied.com?subject=Lityfied%20quote%20or%20partnership%20inquiry'));
  assert.ok(rails.includes("const games=el(doc,'section','wr-games')"));
  const html=readFileSync('public/commercial-studio.html','utf8');
+ assert.match(html,/id="faceless-examples"/);
+ assert.ok(html.includes('https://www.youtube.com/watch?v=S1CntiiNXZA'));
+ assert.ok(html.includes('https://www.youtube.com/shorts/ETH9_mrpWGc'));
  const player=html.match(/<video[^>]*aria-label="Lityfied faceless YouTube and social media production service commercial"[\s\S]*?<\/video>/)?.[0];
  assert.ok(player);assert.match(player,/controls playsinline preload="none"/);
  assert.doesNotMatch(player,/\bautoplay\b/);assert.match(player,/\/universe\/assets\/faceless\/promo\.mp4/);
