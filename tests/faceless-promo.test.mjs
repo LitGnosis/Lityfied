@@ -15,7 +15,7 @@ test('faceless production banner links to the new local video ad and both origin
  assert.match(player,/\/universe\/assets\/faceless\/promo-en\.vtt/);
  assert.match(player,/\/universe\/assets\/faceless\/promo-poster\.webp/);
  const asset='public/universe/assets/faceless/';
- const mp4=readFileSync(asset+'promo.mp4');assert.equal(mp4.length,2833811);assert.equal(mp4.subarray(4,8).toString(),'ftyp');
+ const mp4=readFileSync(asset+'promo.mp4');assert.equal(mp4.length,2852674);assert.equal(mp4.subarray(4,8).toString(),'ftyp');
  assert.equal(readFileSync(asset+'promo-poster.webp').subarray(8,12).toString(),'WEBP');
  assert.match(readFileSync(asset+'promo-en.vtt','utf8'),/^WEBVTT/);
 });
