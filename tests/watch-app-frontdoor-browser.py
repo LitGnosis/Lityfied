@@ -22,9 +22,11 @@ with sync_playwright() as p:
   card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
   expect(q.locator('.wr-destination-card')).to_have_count(1)
   expect(q.locator('.wr-production-promo')).to_be_visible()
-  expect(q.locator('.wr-production-sample')).to_have_count(2)
-  expect(q.get_by_role('link',name='Watch Stop Negotiating Your Worth on YouTube')).to_have_attribute('href','https://www.youtube.com/watch?v=S1CntiiNXZA')
-  expect(q.get_by_role('link',name='Watch Play Your Own Pieces on YouTube')).to_have_attribute('href','https://www.youtube.com/shorts/ETH9_mrpWGc')
+  expect(q.locator('.wr-production-ad')).to_have_count(1)
+  expect(q.locator('.wr-production-ad')).to_have_attribute('src','/universe/assets/faceless/promo.mp4')
+  expect(q.locator('.wr-production-details')).to_have_attribute('href','/commercial-studio.html#faceless-examples')
+  expect(q.get_by_role('button',name='Turn commercial sound on')).to_be_visible()
+  assert q.locator('.wr-production-sample').count()==0
   expect(q.locator('.wr-production-contact')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com\\?'))
   expect(q.locator('.wr-games-all[href="/arcade"]')).to_have_count(1)
   expect(q.locator('.wr-game-card')).to_have_count(5)
@@ -84,6 +86,24 @@ with sync_playwright() as p:
   assert not errors,errors
   assert not q.evaluate('window.qaViolations'),q.evaluate('window.qaViolations')
   print('PASS actual apex native app',width,'featured cards, menu, studio link, watchlist, search, metadata, no passive external calls')
+  c.close()
+ # The single owner-requested home ad autoplays muted, only in viewport.
+ # Reduced-motion contexts above intentionally keep every video paused.
+ for width,height in [(390,844),(1440,900)]:
+  c=b.new_context(viewport={'width':width,'height':height},is_mobile=width<500,has_touch=width<500,reduced_motion='no-preference')
+  q=c.new_page();outside=[]
+  q.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') or r.request.url.startswith('blob:') else (outside.append(r.request.url),r.abort()))
+  q.goto(base+'/',wait_until='domcontentloaded')
+  ad=q.locator('#faceless-home-ad');expect(ad).to_be_visible();ad.scroll_into_view_if_needed()
+  q.wait_for_function("()=>{const v=document.querySelector('#faceless-home-ad');return v.currentTime>0.3 && v.readyState>=2 && v.videoWidth===1280 && v.muted && !v.paused}",timeout=20000)
+  assert ad.evaluate("v=>Math.abs(v.duration-50.958333)<0.1")
+  q.get_by_role('button',name='Turn commercial sound on').click()
+  q.wait_for_function("()=>!document.querySelector('#faceless-home-ad').muted")
+  expect(q.get_by_role('button',name='Mute commercial sound')).to_be_visible()
+  q.locator('.wr-home-footer').scroll_into_view_if_needed()
+  q.wait_for_function("()=>document.querySelector('#faceless-home-ad').paused")
+  assert not outside,outside
+  print('PASS single native homepage ad: muted in-view playback, sound gesture, offscreen pause',width,flush=True)
   c.close()
  c=b.new_context();q=c.new_page()
  for path in ['/studio-home','/es','/pt','/fr','/hi','/ar','/ja','/de','/ko','/id']:
