@@ -10,7 +10,7 @@ test('dated inventory counts match the reviewed public catalog, not finance or a
  assert.match(page,/3<\/strong><span>Reviewed HD open-catalog screenings/);
  assert.match(invest,/3<\/strong><span>Reviewed HD open-catalog screenings/);
  assert.match(read('public/corporate/gaming.html'),/Five playable titles/);
- assert.match(read('public/commercial-studio.html'),/Watch six original commercial concepts/);
+ assert.match(read('public/commercial-studio.html'),/Explore six original commercial storyboards/);
  assert.match(page,/Portfolio inventory · not audience or sales/);
  assert.match(page,/Standalone Lityfied metrics not asserted/);
  assert.match(invest,/not published verified standalone revenue/);

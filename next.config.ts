@@ -494,6 +494,7 @@ const nextConfig: NextConfig = {
     { source: '/arcade/submit', destination: '/universe/arcade-submit/index.html', permanent: false },
     ...['fog-drift','tower-of-illusions','boundary-blitz','sovereign-aura'].map(slug=>({source:'/arcade/play/'+slug,destination:'/universe/games/'+slug+'/index.html',permanent:false})),
     { source: '/codex', destination: '/universe/continuum.html', permanent: false },
+    { source: '/faceless', destination: '/commercial-studio.html#faceless-production', permanent: false },
     { source: '/studios', destination: '/universe/studio.html', permanent: false },
     { source: '/products/:path*', destination: '/', permanent: false },
     { source: '/cart', destination: '/', permanent: false },
