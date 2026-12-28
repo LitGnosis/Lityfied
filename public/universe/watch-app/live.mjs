@@ -49,13 +49,14 @@ function el(tag,className,text){
  const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;
 }
 const utc=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const localTime=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 export function mountLiveRow(root){
  if(!root||!['/','/watch','/universe/tv.html'].includes(window.location.pathname)||root.dataset.watchLiveMounted==='true')return null;
  root.dataset.watchLiveMounted='true';root.classList.add('watch-live-row');
  const frontdoor=document.body.classList.contains('streaming-frontdoor');
- const head=el('div','watch-live-head'),heading=el('h2','','On now · UTC'),link=el('a','watch-live-guide-link',document.body.classList.contains('streaming-home')?'Guide →':'Full TV guide →');
+ const head=el('div','watch-live-head'),heading=el('h2','','On now'),link=el('a','watch-live-guide-link',document.body.classList.contains('streaming-home')?'Guide →':'Full TV guide →');
  link.href='/watch/live';head.append(heading,link);
- const explanation=el('p','watch-live-description','Space Visuals and five distinct factual interview channels · scheduled playback, not live broadcast.');
+ const explanation=el('p','watch-live-description','Six scheduled channels · On demand.');
  const status=el('p','watch-live-status','Loading the current program guide…');status.setAttribute('role','status');
  const rail=el('div','watch-live-rail');rail.hidden=true;
  // Known released channel destinations remain useful even if a slow or
@@ -91,7 +92,7 @@ export function mountLiveRow(root){
    if(v.poster.getAttribute('src')!==p.current.poster)v.poster.src=p.current.poster;
    if(v.title.textContent!==p.current.title)v.title.textContent=p.current.title;
    v.bar.value=p.progress;
-   const nextText='Next: '+p.next.title+' · '+utc.format(p.next.start)+' UTC';
+   const nextText='Next: '+p.next.title+' · '+localTime.format(p.next.start);v.next.title=p.next.title+' · '+utc.format(p.next.start)+' UTC';v.title.title=p.current.title;
    if(v.next.textContent!==nextText)v.next.textContent=nextText;
   }
   rail.hidden=false;nav.hidden=true;

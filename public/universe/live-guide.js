@@ -27,6 +27,7 @@ const buttons=channels.map(c=>$('channel-'+c.id));
 let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'space';
 let active=false,index=-1,token=0,loading=false,ended=false,caption=selected!=='space'?'en':'off',lastSecond=-1,lastCorrection=-Infinity,lastProgressAt=0,lastPlaybackTime=0,buffering=false,hasAdvanced=false,metadataReady=false,sourceAttempt=0,activeSource=null;
 const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const localFormatter=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 const current=()=>channels.find(c=>c.id===selected);
 const media=()=>current().type==='audio'?audio:video;
 const tell=s=>{status.textContent=s;};
@@ -85,13 +86,13 @@ function render(){
  const reading=synchronizedClock.read(),ms=reading.epochMs,at=schedule(selected,ms);
  clock.textContent=formatter.format(ms)+' UTC';$('clock-source').textContent=reading.source==='server'?'Server UTC synchronized':'Device-clock fallback · server synchronization pending or unavailable';
  for(const c of channels){
-  const p=schedule(c.id,ms);$('now-'+c.id).textContent=p.program.title;$('next-'+c.id).textContent='Next: '+p.next.title+' · '+formatter.format(p.nextAt)+' UTC';
+  const p=schedule(c.id,ms),art=$('art-'+c.id),title=$('now-'+c.id),next=$('next-'+c.id);title.textContent=p.program.title;title.title=p.program.title;next.textContent='Next: '+p.next.title+' · '+localFormatter.format(p.nextAt);next.title=p.next.title+' · '+formatter.format(p.nextAt)+' UTC';if(art&&p.program.poster&&art.getAttribute('src')!==p.program.poster)art.src=p.program.poster;
  }
  $('screen-title').textContent=at.program.title;$('screen-kind').textContent=at.program.silent?'Space Visuals · optional classical music':at.program.kind;
- $('screen-next').textContent='Next: '+at.next.title+' · '+formatter.format(at.nextAt)+' UTC';
+ $('screen-next').textContent='Next: '+at.next.title+' · '+localFormatter.format(at.nextAt);$('screen-next').title=formatter.format(at.nextAt)+' UTC';
  const seconds=Math.floor(at.elapsed/1000),remaining=Math.ceil(at.remaining/1000);
  $('screen-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' into this program · '+remaining+'s until next';
- direct.href=at.program.page||at.program.src;direct.textContent=at.program.external?'Open original source & credits':at.program.page?'Open original title':'Open original MP3';
+ direct.href=at.program.page||at.program.src;direct.textContent=at.program.external?'Source & credits':at.program.page?'Original title':'Original audio';
  const credit=$('space-credit');credit.hidden=at.program.silent!==true;$('interview-credit').hidden=at.program.silent!==false;
  if(at.program.external)direct.rel='noopener noreferrer';else direct.removeAttribute('rel');
  for(const b of buttons)b.setAttribute('aria-pressed',String(b.id==='channel-'+selected));
@@ -135,7 +136,7 @@ function selectChannel(id,playNow=false){
  if(selected!==id){stop('Channel selected. Press Join to start.');selected=id;caption=id!=='space'?'en':'off';render();}
  if(playNow&&!active)join.click();
 }
-for(const [i,b] of buttons.entries())b.addEventListener('click',()=>selectChannel(channels[i].id));
+for(const [i,b] of buttons.entries())b.addEventListener('click',()=>{selectChannel(channels[i].id,true);if(matchMedia('(max-width:820px)').matches){videoStage.scrollIntoView({block:'start',behavior:'auto'});join.focus({preventScroll:true});}});
 overlay.addEventListener('click',()=>{if(!active)join.click();});
 join.addEventListener('click',()=>{if(active){stop();return;}active=true;if(current().silent!==true)video.muted=false;join.textContent='Leave channel';join.setAttribute('aria-pressed','true');tune(schedule(selected,now()));});
 for(const m of [video,audio]){

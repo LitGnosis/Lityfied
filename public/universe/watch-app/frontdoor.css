@@ -86,3 +86,8 @@
  .streaming-frontdoor #watch-app-hero .wah-brand-slide .wah-description{margin:.22rem 0 .35rem}
 }
 .streaming-frontdoor .wr-cover::after{background:linear-gradient(180deg,#07090f 0%,#07090ff5 9%,#07090f70 19%,transparent 32%,transparent 43%,#090711b8 73%,#07090f 100%)}
+
+.streaming-frontdoor.watch-app-shell-ready .watch-live-rail,
+.streaming-frontdoor.watch-app-shell-ready .watch-live-fallback-rail{grid-auto-columns:minmax(170px,20%);gap:12px}
+.streaming-frontdoor.watch-app-shell-ready .watch-live-art{aspect-ratio:1}
+@media(max-width:700px){.streaming-frontdoor.watch-app-shell-ready .watch-live-rail,.streaming-frontdoor.watch-app-shell-ready .watch-live-fallback-rail{grid-auto-columns:calc((100% - 20px)/3);gap:8px}}
