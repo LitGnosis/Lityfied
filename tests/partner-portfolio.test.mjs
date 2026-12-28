@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const commercial=read('public/commercial-studio.html'),lab=read('public/creator-lab/landing.html'),motion=read('public/universe/anime-studio.html');
+test('partner showcase links actual reviewed portfolio media, retains approved ad and honest integration scope',()=>{
+  const showcase=commercial.slice(commercial.indexOf('<div id="partner-showcase"'),commercial.indexOf('<section id="inquiry-paths"'));
+  const manifest=JSON.parse(read('public/studio-licensing/creative-reel/manifest.json'));
+  assert.ok(showcase.includes('External integrations and production access would be evaluated'));
+  assert.ok(showcase.includes('Not commissioned client campaigns'));
+  for(const item of manifest.items){
+    assert.ok(item.rights.reviewed&&item.rights.originalStudio&&!item.rights.clientCommission);
+    assert.ok(showcase.includes('/studio-licensing/creative-reel#'+item.id));
+    assert.ok(showcase.includes('/studio-licensing/creative-reel/'+item.id+'.jpg'));
+    assert.ok(read('public/studio-licensing/creative-reel.html').includes('id="'+item.id+'"'));
+  }
+  assert.match(commercial,/id="faceless-ad"[\s\S]*?promo\.mp4/);assert.match(showcase,/mailto:contact@lityfied.com/);
+  assert.doesNotMatch(showcase,/<(?:form|script|iframe|video)\b|autoplay|api[_-]?key\s*=/i);
+  assert.match(lab,/href="\/commercial-studio\.html#partner-showcase"/);
+  assert.match(lab,/href="\/ai-studio\?tool=animation"/);
+  assert.match(motion,/hosted generative video is not connected/);
+  assert.match(motion,/href="\/commercial-studio\.html#partner-showcase"/);
+});
