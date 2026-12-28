@@ -8,6 +8,7 @@ test('partner showcase links actual reviewed portfolio media, retains approved a
   const manifest=JSON.parse(read('public/studio-licensing/creative-reel/manifest.json'));
   assert.ok(showcase.includes('External integrations and production access would be evaluated'));
   assert.ok(showcase.includes('Not commissioned client campaigns'));
+  assert.match(showcase,/sponsored production credits and strategic backing/);assert.match(showcase,/Your technology\. Our creativity\./);
   for(const item of manifest.items){
     assert.ok(item.rights.reviewed&&item.rights.originalStudio&&!item.rights.clientCommission);
     assert.ok(showcase.includes('/studio-licensing/creative-reel#'+item.id));
@@ -16,7 +17,8 @@ test('partner showcase links actual reviewed portfolio media, retains approved a
   }
   assert.match(commercial,/id="faceless-ad"[\s\S]*?promo\.mp4/);assert.match(showcase,/mailto:contact@lityfied.com/);
   assert.doesNotMatch(showcase,/<(?:form|script|iframe)\b|autoplay|api[_-]?key\s*=/i);
-  assert.equal((showcase.match(/<video controls playsinline preload="none"/g)||[]).length,2);
+  assert.equal((showcase.match(/<video controls playsinline preload="none"/g)||[]).length,3);
+  assert.match(showcase,/id="cinematic-dialogue"/);assert.match(showcase,/cinematic-dialogue-en\.vtt/);assert.match(showcase,/not a commissioned campaign or a promise of exact lip-sync/);
   for(const [id,video] of [["midnight","midnight.mp4"],["drink","drink.mp4"]]){assert.ok(showcase.includes("/studio-licensing/creator-shorts/"+video));assert.ok(showcase.includes("/studio-licensing/creator-shorts/"+id+".jpg"));}
   assert.ok(showcase.includes("https://www.youtube.com/watch?v=l-ynLaYi0G0"));assert.ok(showcase.includes("https://www.youtube.com/watch?v=UV26YrEGHKI"));
   for(const url of ["https://www.instagram.com/joeygotmelit/","https://www.instagram.com/litgnosisllc/","https://www.tiktok.com/@joeygotmelit","https://www.tiktok.com/@litgnosisllc","https://www.youtube.com/@LitGnosisLLC"])assert.ok(showcase.includes(url));
