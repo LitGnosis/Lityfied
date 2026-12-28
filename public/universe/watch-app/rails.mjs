@@ -11,7 +11,7 @@ export const MOODS=Object.freeze({
 });
 const byId=new Map(NASA.map(t=>[t.id,t]));
 export const moodTitles=mood=>(MOODS[mood]?.ids||MOODS.science.ids).map(id=>byId.get(id));
-const rows=[['Space Visuals collection','NASA visualizations, not films or narrated shows. 10+ minutes · 1080p · Optional classical soundtrack.',NASA]];
+const rows=[['Space Visuals collection','NASA visualizations, not films or narrated shows. 10+ minutes · 1080p · Classical piano soundtrack.',NASA]];
 const el=(doc,tag,className,text)=>{const n=doc.createElement(tag);if(className)n.className=className;if(text)n.textContent=text;return n;};
 function link(doc,href,label,cls){const a=el(doc,'a',cls,label);a.href=href;if(href.startsWith('https://')){a.referrerPolicy='no-referrer';}return a;}
 function cover(doc,t){
@@ -30,7 +30,7 @@ function card(doc,t){
  if(t.play&&doc.getElementById('watch-app-shell'))a.dataset.watchAppPlay=t.play;
  a.append(cover(doc,t));li.append(a,el(doc,'h4','wr-title',t.title),el(doc,'p','wr-meta',t.category+(t.detail?' · '+t.detail:'')));
  if(t.play){
-  const p=el(doc,'button','wr-native','View visuals');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','View visuals with optional music: '+t.title);li.append(p);
+  const p=el(doc,'button','wr-native','View visuals');p.type='button';p.dataset.watchAppPlay=t.play;p.setAttribute('aria-label','View visuals with music: '+t.title);li.append(p);
  }else{
   const external=t.href.startsWith('https://');
   li.append(link(doc,t.href,t.source?'Open NASA catalog':external?'Original listing ↗':'Open documentary','wr-native'));
@@ -55,7 +55,7 @@ function shelf(doc,title,subtitle,titles){
 export function mountWatchRails(root){
  if(!root||!['/','/watch','/universe/tv.html'].includes(root.ownerDocument.location?.pathname)||root.dataset.railsMounted==='true')return;
  const doc=root.ownerDocument;root.dataset.railsMounted='true';root.classList.add('wr-app');
- const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Explore the cosmos.'),el(doc,'p','wr-note','Explore reviewed scientific visualizations, separately from films and narrated shows. NASA source files are originally silent; separate, credited public-domain piano music is optional. Topic selections do not use viewing history.'));
+ const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Explore the cosmos.'),el(doc,'p','wr-note','Explore reviewed scientific visualizations, separately from films and narrated shows. NASA source files are originally silent; separate, credited public-domain piano music plays by default. Topic selections do not use viewing history.'));
  const mood=el(doc,'div','wr-moods');mood.setAttribute('role','group');mood.setAttribute('aria-label','Choose a viewing mood');
  const selected=shelf(doc,'Space Visuals','NASA scientific visualizations · Classical piano soundtrack.',moodTitles('science'));selected.section.id='space-visuals';
  Object.entries(MOODS).forEach(([id,m])=>{const b=el(doc,'button','wr-chip',m.label);b.type='button';b.setAttribute('aria-pressed',String(id==='science'));b.addEventListener('click',()=>{for(const control of mood.children)control.setAttribute('aria-pressed',String(control===b));selected.populate(moodTitles(id));});mood.append(b);});
@@ -146,7 +146,7 @@ export function mountWatchRails(root){
   }
   discover.append(tiles);
   selected.section.querySelector('.wr-row-title').textContent='Space Visuals';
-  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Optional music';
+  selected.section.querySelector('.wr-row-subtitle').textContent='NASA · 1080p · Classical piano soundtrack';
   const explore=el(doc,'details','wr-discovery-details');explore.append(el(doc,'summary',null,'Browse topics'),intro,mood,link(doc,'/watch/open-catalog','Explore official source listings','wr-promo-action'));
   const footer=el(doc,'footer','wr-home-footer');
   for(const [title,items] of [['Company',[['Studio','/studio-home'],['Partners','/partners'],['Support','/support']]],['Legal',[['Privacy','/policies#privacy'],['Terms','/policies#terms']]]]){
@@ -160,7 +160,12 @@ export function mountWatchRails(root){
    const li=el(doc,'li','wr-pd-card'),a=link(doc,'/watch/public-domain#'+id,'','wr-mindset-link'),art=el(doc,'img','wr-mindset-art');a.setAttribute('aria-label','Watch '+title);art.src='/universe/public-domain/assets/'+id+'.jpg';art.alt='';art.loading='lazy';art.decoding='async';a.append(art);li.append(a,el(doc,'span','wr-pd-title',title));pdRail.append(li);
   }
   pd.append(pdHead,pdRail);
-  root.append(production,selected.section,live,pd,mindset,bodySection,science,games,discover,explore,family,footer);
+  const wisdom=el(doc,'section','wr-mindset wr-wisdom');wisdom.id='wisdom-cinema';wisdom.setAttribute('aria-labelledby','watch-wisdom-title');
+  const wHead=el(doc,'div','wr-games-heading'),wTitle=el(doc,'h3','wr-row-title','Wisdom Cinema');wTitle.id='watch-wisdom-title';wHead.append(wTitle,link(doc,'/watch/wisdom','Browse ›','wr-games-all'));
+  const wRail=el(doc,'ul','wr-mindset-rail');wRail.setAttribute('aria-label','Narrated spiritual philosophy screenings');
+  const wCard=el(doc,'li','wr-wisdom-card'),wLink=link(doc,'/watch/wisdom#james-allen','','wr-mindset-link'),wArt=el(doc,'img','wr-wisdom-art');wLink.setAttribute('aria-label','Watch James Allen: As a Man Thinketh');wArt.src='/universe/wisdom/assets/james-allen-square.jpg';wArt.alt='';wArt.loading='lazy';wArt.decoding='async';wArt.width=840;wArt.height=840;wLink.append(wArt);wCard.append(wLink,el(doc,'span','wr-pd-title','James Allen: As a Man Thinketh'),el(doc,'span','wr-wisdom-meta','10:37 · Narrated study'));wRail.append(wCard);wisdom.append(wHead,wRail);
+
+  root.append(production,selected.section,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));
