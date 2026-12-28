@@ -10,6 +10,8 @@ on:
       - 'public/universe/live-guide*'
       - 'public/universe/public-domain*'
       - 'public/universe/public-domain/**'
+      - 'public/universe/wisdom*'
+      - 'public/universe/wisdom/**'
       - 'public/universe/tv-mode.html'
       - 'tests/live-ios-*'
       - 'tests/live-interviews-browser.py'
@@ -147,6 +149,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-premier-layout-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-live-artwork-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-public-domain-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/watch-wisdom-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-christmas-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-visual-first-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/live-ios-playback-browser.py

@@ -377,3 +377,5 @@ body.streaming-home.watch-app-shell-ready .watch-live-program{min-height:0}
 .wr-pd-title{display:block;color:#f7f1ec;font-size:.82rem;font-weight:700;margin:.35rem 0;line-height:1.2}
 
 .wr-pd-card{min-width:0;scroll-snap-align:start}
+
+body.streaming-home.watch-app-shell-ready .wr-wisdom .wr-mindset-rail{grid-auto-columns:clamp(135px,24vw,235px)}.wr-wisdom-card{min-width:0;scroll-snap-align:start;width:100%;max-width:100%}.wr-wisdom-art{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:11px}.wr-wisdom-meta{display:block;font-size:.72rem;color:var(--muted,#aaa)}

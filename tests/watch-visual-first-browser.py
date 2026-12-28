@@ -80,6 +80,9 @@ with sync_playwright() as p:
    assert page.locator('.wr-arcade-promo').count()==0
    expect(page.locator('.wr-game-card')).to_have_count(5)
    expect(page.locator('.wr-mindset-card')).to_have_count(3)
+   expect(page.locator('.wr-wisdom-card')).to_have_count(1)
+   expect(page.get_by_role('link',name='Watch James Allen: As a Man Thinketh')).to_have_attribute('href','/watch/wisdom#james-allen')
+   im=page.locator('.wr-wisdom-art');bounds=im.bounding_box();assert bounds and abs(bounds['width']-bounds['height'])<2
    expect(page.locator('.wr-physiology-card')).to_have_count(1)
    expect(page.locator('.wr-science-card')).to_have_count(2)
    expect(page.get_by_role('link',name=re.compile('Watch Neuroscientist Miguel Nicolelis'))).to_have_attribute('href','/watch/mindset#miguel-nicolelis')
