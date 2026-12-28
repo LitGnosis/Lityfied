@@ -153,7 +153,14 @@ export function mountWatchRails(root){
    const group=el(doc,'div','wr-footer-group');group.append(el(doc,'h3','',title));
    for(const [name,path] of items)group.append(link(doc,path,name,'wr-footer-link'));footer.append(group);
   }
-  root.append(production,selected.section,live,mindset,bodySection,science,games,discover,explore,family,footer);
+  const pd=el(doc,'section','wr-mindset');pd.id='open-science-cinema';pd.setAttribute('aria-labelledby','watch-pd-title');
+  const pdHead=el(doc,'div','wr-games-heading'),pdTitle=el(doc,'h3','wr-row-title','Open Science Cinema');pdTitle.id='watch-pd-title';pdHead.append(pdTitle,link(doc,'/watch/public-domain','Browse ›','wr-games-all'));
+  const pdRail=el(doc,'ul','wr-mindset-rail');pdRail.setAttribute('aria-label','Public-domain educational screenings');
+  for(const [title,id] of [['Venus: Forgotten Sister Planet or Our Next Frontier?','venus'],['Heliophysics Overview','heliophysics']]){
+   const li=el(doc,'li','wr-pd-card'),a=link(doc,'/watch/public-domain#'+id,'','wr-mindset-link'),art=el(doc,'img','wr-mindset-art');a.setAttribute('aria-label','Watch '+title);art.src='/universe/public-domain/assets/'+id+'.jpg';art.alt='';art.loading='lazy';art.decoding='async';a.append(art);li.append(a,el(doc,'span','wr-pd-title',title));pdRail.append(li);
+  }
+  pd.append(pdHead,pdRail);
+  root.append(production,selected.section,live,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

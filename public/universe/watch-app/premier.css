@@ -373,3 +373,7 @@ body.streaming-home.watch-app-shell-ready .watch-live-fallback-mode{margin:.1rem
 body.streaming-home.watch-app-shell-ready .watch-live-mode,
 body.streaming-home.watch-app-shell-ready .watch-live-next{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.streaming-home.watch-app-shell-ready .watch-live-program{min-height:0}
+
+.wr-pd-title{display:block;color:#f7f1ec;font-size:.82rem;font-weight:700;margin:.35rem 0;line-height:1.2}
+
+.wr-pd-card{min-width:0;scroll-snap-align:start}
