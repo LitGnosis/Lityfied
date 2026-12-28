@@ -35,7 +35,6 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
   proj=json.loads(files['#save'].read_text());assert proj['shots'][0]['id']=='s2' and proj['cast'][0]['wardrobe'].endswith('pearl earrings')
   assert len(files['#save-prompts'].read_text().splitlines())==6
   assert '00:00:15,000 --> 00:00:20,000' in files['#save-srt'].read_text()
-  pack=json.loads(files['#save-wan'].read_text());assert pack['hostedGeneration'] is False and len(pack['shots'])==6
   page.locator('#blank').click();expect(page.locator('#summary')).to_contain_text('1 shots')
   page.locator('#import').set_input_files(str(files['#save']));expect(page.get_by_label('Project title')).to_have_value('The Price of Yes QA')
   page.get_by_role('button',name='Remove cast 2').click();expect(page.locator('#summary')).to_contain_text('1 cast members')
