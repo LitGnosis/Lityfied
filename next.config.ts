@@ -107,8 +107,8 @@ const nextConfig: NextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
     ...['/watch/wisdom','/universe/wisdom.html'].map(source => ({ source, headers: [
-      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src https://www.youtube-nocookie.com/embed/Pdei0UQVUvs; media-src 'none'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
-      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src https://drive.google.com/file/d/1qLSbNEhxn4KCdgQbM-uSU0EJv6bKmy8V/preview https://drive.google.com/file/d/1MUHD6PRmAaTVLZc9I3AbPYzUuyyND7R1/preview; media-src 'none'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
     ...['/watch/mindset','/universe/mindset.html'].map(source => ({ source, headers: [
