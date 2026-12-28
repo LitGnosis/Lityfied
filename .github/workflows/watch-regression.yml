@@ -143,6 +143,7 @@ jobs:
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-theater-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-full-length-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/visual-soundtrack-browser.py
+          CHROMIUM="$CHROMIUM_BIN" python tests/open-catalog-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-premier-layout-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-live-artwork-browser.py
           CHROMIUM="$CHROMIUM_BIN" python tests/watch-public-domain-browser.py

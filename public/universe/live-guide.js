@@ -88,7 +88,7 @@ function render(){
  for(const c of channels){
   const p=schedule(c.id,ms),art=$('art-'+c.id),title=$('now-'+c.id),next=$('next-'+c.id);title.textContent=p.program.title;title.title=p.program.title;next.textContent='Next: '+p.next.title+' · '+localFormatter.format(p.nextAt);next.title=p.next.title+' · '+formatter.format(p.nextAt)+' UTC';if(art&&p.program.poster&&art.getAttribute('src')!==p.program.poster)art.src=p.program.poster;
  }
- $('screen-title').textContent=at.program.title;$('screen-kind').textContent=at.program.silent?'Space Visuals · optional classical music':at.program.kind;
+ $('screen-title').textContent=at.program.title;$('screen-kind').textContent=at.program.silent?'Space Visuals · classical piano soundtrack':at.program.kind;
  $('screen-next').textContent='Next: '+at.next.title+' · '+localFormatter.format(at.nextAt);$('screen-next').title=formatter.format(at.nextAt)+' UTC';
  const seconds=Math.floor(at.elapsed/1000),remaining=Math.ceil(at.remaining/1000);
  $('screen-time').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' into this program · '+remaining+'s until next';
@@ -126,7 +126,7 @@ function tick(){
  const mono=performance.now();
  if(metadataReady&&!m.paused&&!m.seeking&&m.readyState>=2&&m.currentTime>lastPlaybackTime+.05){
   lastPlaybackTime=m.currentTime;lastProgressAt=mono;
-  if(metadataReady&&!hasAdvanced){hasAdvanced=true;tell(current().silent?'Playing scheduled Space Visuals · optional public-domain piano soundtrack.':'Playing scheduled '+(m===audio?'audio':'video')+'.');}
+  if(metadataReady&&!hasAdvanced){hasAdvanced=true;tell(current().silent?'Playing scheduled Space Visuals · public-domain piano soundtrack.':'Playing scheduled '+(m===audio?'audio':'video')+'.');}
  }
  if(!ended&&mono-lastProgressAt>(metadataReady?45000:25000)){tryAlternate('Video did not advance in time.');return;}
  if(hasAdvanced&&!loading&&!ended&&!buffering)catchCurrentMoment(m,at);

@@ -34,6 +34,17 @@ with TemporaryDirectory() as tmp:
     box.get_by_role('button',name='Turn off music').click();assert box.locator('audio').evaluate('a=>a.paused')
     box.get_by_role('button',name='Play music',exact=True).click();q.wait_for_function("()=>!document.querySelector('#music audio').paused")
    q.locator('#close').click();expect(box).to_be_hidden();assert box.locator('audio').get_attribute('src') is None
+   q.route('**/space-visuals/sun.mp3',lambda r:r.abort())
+   q.locator('#sun').click()
+   expect(box).to_contain_text('Playback paused because the soundtrack could not start.')
+   assert q.locator('#v').evaluate('v=>v.paused')
+   q.locator('#v').evaluate('v=>v.play().catch(()=>{})')
+   q.wait_for_function("()=>document.querySelector('#v').paused")
+   q.unroute('**/space-visuals/sun.mp3')
+   box.get_by_role('button',name='Retry sound').click()
+   q.wait_for_function("()=>{const a=document.querySelector('#music audio'),v=document.querySelector('#v');return a.readyState>=2&&!a.paused&&!v.paused}",timeout=15000)
+   q.locator('#close').click();expect(box).to_be_hidden()
+
    assert not errs and all(u.startswith(base) for u in req),(errs,req)
    print('PASS',mobile,'three real music tracks, no passive media, seek synchronization, music toggle, release')
    c.close()
