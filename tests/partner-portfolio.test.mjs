@@ -15,7 +15,13 @@ test('partner showcase links actual reviewed portfolio media, retains approved a
     assert.ok(read('public/studio-licensing/creative-reel.html').includes('id="'+item.id+'"'));
   }
   assert.match(commercial,/id="faceless-ad"[\s\S]*?promo\.mp4/);assert.match(showcase,/mailto:contact@lityfied.com/);
-  assert.doesNotMatch(showcase,/<(?:form|script|iframe|video)\b|autoplay|api[_-]?key\s*=/i);
+  assert.doesNotMatch(showcase,/<(?:form|script|iframe)\b|autoplay|api[_-]?key\s*=/i);
+  assert.equal((showcase.match(/<video controls playsinline preload="none"/g)||[]).length,3);
+  assert.match(showcase,/id="dialogue-study"/);assert.match(showcase,/the-first-frame-en\.vtt/);assert.match(showcase,/limited-motion character animation/);
+  for(const [id,video] of [["midnight","midnight.mp4"],["drink","drink.mp4"]]){assert.ok(showcase.includes("/studio-licensing/creator-shorts/"+video));assert.ok(showcase.includes("/studio-licensing/creator-shorts/"+id+".jpg"));}
+  assert.ok(showcase.includes("https://www.youtube.com/watch?v=l-ynLaYi0G0"));assert.ok(showcase.includes("https://www.youtube.com/watch?v=UV26YrEGHKI"));
+  for(const url of ["https://www.instagram.com/joeygotmelit/","https://www.instagram.com/litgnosisllc/","https://www.tiktok.com/@joeygotmelit","https://www.tiktok.com/@litgnosisllc","https://www.youtube.com/@LitGnosisLLC"])assert.ok(showcase.includes(url));
+  assert.match(showcase,/Separate account totals, not unique audience reach/);
   assert.match(lab,/href="\/commercial-studio\.html#partner-showcase"/);
   assert.match(lab,/href="\/ai-studio\?tool=animation"/);
   assert.match(motion,/hosted generative video is not connected/);
