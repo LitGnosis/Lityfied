@@ -100,7 +100,9 @@ with sync_playwright() as p:
    assert page.locator(".watch-live-card-link").evaluate_all("(links)=>links.map(a=>a.getAttribute('href'))")==["/watch/live?channel=space","/watch/live?channel=interviews","/watch/live?channel=intelligence","/watch/live?channel=culture","/watch/live?channel=cosmos","/watch/live?channel=life"]
    assert all(p.startswith("/universe/") for p in page.locator(".watch-live-art img").evaluate_all("(imgs)=>imgs.map(i=>i.getAttribute('src'))"))
    for art in page.locator('.watch-live-card .watch-live-art').all():
-    live=art.bounding_box();assert abs(live['width']/live['height']-16/9)<.03
+    live=art.bounding_box();assert abs(live['width']/live['height']-1)<.03
+   for title in page.locator('.watch-live-card .watch-live-program').all():
+    expect(title).to_be_visible();assert title.inner_text().strip()
    assert not outside,outside
    if os.getenv('VISUAL_FIRST_SHOTS'):page.screenshot(path=f"{os.getenv('VISUAL_FIRST_SHOTS')}/visual-{route.replace('/','_')}-{width}.png")
    # The artwork itself opens the actual theater; title, source and fallback
@@ -114,7 +116,7 @@ with sync_playwright() as p:
    expect(page.locator('#lityfied-tv-direct')).to_have_attribute('href','https://science.nasa.gov/svs/cosmic-cycles-1-the-sun/')
    page.keyboard.press('Escape');expect(page.locator('#watch-app-theater')).to_be_hidden()
    assert not errors,errors
-   print('PASS',route,width,'artwork-only 2:3 cover, 16:9 live card, title on keyboard focus, tap opens actual source details, no passive external request',flush=True)
+   print('PASS',route,width,'artwork-only 2:3 cover, square live card with visible title, title on keyboard focus, tap opens actual source details, no passive external request',flush=True)
    c.close()
  b.close()
 http.shutdown()
