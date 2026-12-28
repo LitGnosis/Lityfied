@@ -163,7 +163,9 @@ export function mountWatchRails(root){
   const wisdom=el(doc,'section','wr-mindset wr-wisdom');wisdom.id='wisdom-cinema';wisdom.setAttribute('aria-labelledby','watch-wisdom-title');
   const wHead=el(doc,'div','wr-games-heading'),wTitle=el(doc,'h3','wr-row-title','Wisdom Cinema');wTitle.id='watch-wisdom-title';wHead.append(wTitle,link(doc,'/watch/wisdom','Browse ›','wr-games-all'));
   const wRail=el(doc,'ul','wr-mindset-rail');wRail.setAttribute('aria-label','Narrated spiritual philosophy screenings');
-  const wCard=el(doc,'li','wr-wisdom-card'),wLink=link(doc,'/watch/wisdom#james-allen','','wr-mindset-link'),wArt=el(doc,'img','wr-wisdom-art');wLink.setAttribute('aria-label','Watch James Allen: As a Man Thinketh');wArt.src='/universe/wisdom/assets/james-allen-square.jpg';wArt.alt='';wArt.loading='lazy';wArt.decoding='async';wArt.width=840;wArt.height=840;wLink.append(wArt);wCard.append(wLink,el(doc,'span','wr-pd-title','James Allen: As a Man Thinketh'),el(doc,'span','wr-wisdom-meta','10:37 · Narrated study'));wRail.append(wCard);wisdom.append(wHead,wRail);
+  for(const [id,title,duration] of [['james-allen','James Allen: As a Man Thinketh','10:37'],['helena-blavatsky','Helena P. Blavatsky: The Key to Theosophy','10:28']]){
+   const wCard=el(doc,'li','wr-wisdom-card'),wLink=link(doc,'/watch/wisdom#'+id,'','wr-mindset-link'),wArt=el(doc,'img','wr-wisdom-art');wLink.setAttribute('aria-label','Watch '+title);wArt.src='/universe/wisdom/assets/'+id+'-square.jpg';wArt.alt='';wArt.loading='lazy';wArt.decoding='async';wArt.width=840;wArt.height=840;wLink.append(wArt);wCard.append(wLink,el(doc,'span','wr-pd-title',title),el(doc,'span','wr-wisdom-meta',duration+' · Narrated study'));wRail.append(wCard);
+  }wisdom.append(wHead,wRail);
 
   root.append(production,selected.section,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
