@@ -1,4 +1,4 @@
-import {SCHEMA,MAX_CAST,MAX_SHOTS,MAX_BYTES,validateProject,parseProject,shotPrompt,prompts,captions,motionPack,sampleProject} from './story-director-core.mjs';
+import {SCHEMA,MAX_CAST,MAX_SHOTS,MAX_BYTES,validateProject,parseProject,shotPrompt,prompts,captions,sampleProject} from './story-director-core.mjs';
 const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 const uid=()=>crypto.randomUUID().replaceAll('-','').slice(0,20);
@@ -26,5 +26,4 @@ $('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.s
 $('save').onclick=()=>current(p=>{download('lityfied-story.json',JSON.stringify(p,null,2)+'\n','application/json');status('Editable project downloaded.');});
 $('save-prompts').onclick=()=>current(p=>{download('lityfied-motion-prompts.txt',prompts(p).join('\n')+'\n');status('Ordered continuity prompts downloaded.');});
 $('save-srt').onclick=()=>current(p=>{const s=captions(p);if(!s)throw Error('No dialogue has been authored.');download('lityfied-planned-captions.srt',s);status('Planned captions downloaded. Align them to the final edit.');});
-$('save-wan').onclick=()=>current(p=>{const pack=motionPack(p,$('rights').checked);download('manifest.json',JSON.stringify(pack,null,2)+'\n','application/json');status('Local Wan manifest downloaded. Rendering is separate.');});
 render();

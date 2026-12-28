@@ -208,6 +208,12 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] },
+    { source: '/studio-licensing/media-credits.html', headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
     { source: '/.well-known/security.txt', headers: [
       { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
       { key: 'Cache-Control', value: 'public, max-age=3600' },

@@ -27,10 +27,9 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
   page.get_by_label('Project title').fill('The Price of Yes QA');page.get_by_label('Wardrobe lock').first.fill('Charcoal blazer, pearl earrings')
   page.get_by_role('button',name='Move shot 2 up').click();page.get_by_role('button',name='Copy shot 2 prompt').click();expect(page.locator('#status')).to_contain_text('copied')
   assert 'pearl earrings' in page.evaluate('navigator.clipboard.readText()')
-  page.locator('#save-wan').click();expect(page.locator('#status')).to_contain_text('Confirm')
   page.locator('#rights').check()
   files={}
-  for selector in ['#save','#save-prompts','#save-srt','#save-wan']:
+  for selector in ['#save','#save-prompts','#save-srt']:
    with page.expect_download() as event:page.locator(selector).click()
    path=Path(folder)/(('mobile-' if mobile else 'desktop-')+event.value.suggested_filename);event.value.save_as(path);files[selector]=path
   proj=json.loads(files['#save'].read_text());assert proj['shots'][0]['id']=='s2' and proj['cast'][0]['wardrobe'].endswith('pearl earrings')
@@ -43,9 +42,8 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
   page.get_by_role('button',name='Remove shot 6').click();page.locator('#add-shot').click();expect(page.locator('#summary')).to_contain_text('6 shots')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1');assert not errors,errors;assert not outside,outside
   page.screenshot(path=f'/tmp/story-director-{mobile}.png',full_page=True)
-  page.get_by_role('link',name='Open free shared Wan demo ↗').click();expect(page.locator('h1')).to_have_text('Make an image move.');page.go_back()
   page.get_by_role('link',name='Import rendered clips into Cut ↗').click();expect(page.locator('h1')).to_have_text('Lityfied Cut')
-  print('PASS',mobile,'entry, editing, continuity, reordered shots, 4 exports, restored project, cast deletion, Wan and Cut links')
+  print('PASS',mobile,'entry, editing, continuity, reordered shots, 3 exports, restored project, cast deletion, Cut link')
   c.close()
  b.close()
 server.shutdown()

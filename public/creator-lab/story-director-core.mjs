@@ -1,4 +1,3 @@
-import {makeMotionManifest} from './motion-bridge-core.mjs';
 export const SCHEMA='lityfied-story-director/v1',MAX_CAST=6,MAX_SHOTS=6,MAX_BYTES=65536;
 const clean=(s,max,optional=false)=>{if(typeof s!=='string'||s.length>max||/[\x00-\x1f\x7f]/.test(s)||(!optional&&!s.trim()))throw Error('Invalid or missing project text.');return s.trim();};
 const id=s=>{if(typeof s!=='string'||!/^[-a-z0-9]{1,24}$/.test(s))throw Error('Invalid identifier.');return s;};
@@ -21,7 +20,6 @@ export function shotPrompt(project,shot){
 export function prompts(project){const p=validateProject(project);return p.shots.map(s=>shotPrompt(p,s));}
 function clock(s){return new Date(s*1000).toISOString().slice(11,23).replace('.',',');}
 export function captions(project){const p=validateProject(project);let at=0,n=0;return p.shots.map(s=>{const start=at;at+=s.duration;if(!s.dialogue)return '';const speaker=p.cast.find(c=>c.id===s.speaker);return (++n)+'\n'+clock(start)+' --> '+clock(at)+'\n'+(speaker?speaker.name+': ':'')+s.dialogue+'\n';}).filter(Boolean).join('\n');}
-export function motionPack(project,rightsConfirmed){const p=validateProject(project);return makeMotionManifest({title:p.title,aspect:p.aspect,prompts:prompts(p).join('\n'),rightsConfirmed});}
 export function sampleProject(){return {schema:SCHEMA,title:'The Price of Yes',aspect:'9:16',style:'Photorealistic neo-noir micro-drama, restrained cinema lighting, warm amber and cool blue contrast',world:'A fictional modern city, one rainy evening, realistic restrained performances',cast:[{id:'naya',name:'Naya',appearance:'Adult woman, deep brown skin, natural short coils, dark brown eyes, composed expression',wardrobe:'Charcoal blazer, simple gold stud earrings',voice:'Calm, deliberate, natural pauses'},{id:'marcus',name:'Marcus',appearance:'Adult man, olive skin, dark slicked-back hair, trimmed beard',wardrobe:'Navy suit, open white collar',voice:'Polished, quietly insistent'}],shots:[
  {id:'s1',name:'The offer',cast:['naya','marcus'],speaker:'marcus',duration:5,location:'Rain-streaked glass office, late evening',camera:'Medium two-shot, slow dolly in',action:'Marcus slides a folder across the desk. Naya looks at it without touching it.',dialogue:'You owe me this one.'},
  {id:'s2',name:'The pressure',cast:['marcus'],speaker:'marcus',duration:5,location:'Same office, amber desk lamp',camera:'Tight portrait, shallow depth of field',action:'Marcus leans forward with a rehearsed smile; rain flickers behind him.',dialogue:'After everything I did for you.'},
