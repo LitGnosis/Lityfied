@@ -1,7 +1,7 @@
 // Reviewed first-party references only. Navigation does not preload films or external media.
 // Existing Watch library and reviewed open-catalog manifest are source-of-truth references.
 import {VIDEO,durationLabel} from './longform-catalog.mjs';
-export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA Space Visuals',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Optional classical music',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
+export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA Space Visuals',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Classical piano soundtrack',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
 export const TITLES=NASA;
 export const MOODS=Object.freeze({
  science:{label:'Explore the cosmos',ids:NASA.map(t=>t.id)},
@@ -57,7 +57,7 @@ export function mountWatchRails(root){
  const doc=root.ownerDocument;root.dataset.railsMounted='true';root.classList.add('wr-app');
  const intro=el(doc,'header','wr-intro');intro.append(el(doc,'p','wr-eyebrow','DISCOVER · ON DEMAND'),el(doc,'h2','wr-heading-title','Explore the cosmos.'),el(doc,'p','wr-note','Explore reviewed scientific visualizations, separately from films and narrated shows. NASA source files are originally silent; separate, credited public-domain piano music is optional. Topic selections do not use viewing history.'));
  const mood=el(doc,'div','wr-moods');mood.setAttribute('role','group');mood.setAttribute('aria-label','Choose a viewing mood');
- const selected=shelf(doc,'Space Visuals','NASA scientific visualizations · Optional classical music.',moodTitles('science'));selected.section.id='space-visuals';
+ const selected=shelf(doc,'Space Visuals','NASA scientific visualizations · Classical piano soundtrack.',moodTitles('science'));selected.section.id='space-visuals';
  Object.entries(MOODS).forEach(([id,m])=>{const b=el(doc,'button','wr-chip',m.label);b.type='button';b.setAttribute('aria-pressed',String(id==='science'));b.addEventListener('click',()=>{for(const control of mood.children)control.setAttribute('aria-pressed',String(control===b));selected.populate(moodTitles(id));});mood.append(b);});
  const promo=el(doc,'aside','wr-promo');promo.append(el(doc,'div','wr-promo-kicker','MORE WAYS TO WATCH'),el(doc,'h3',null,'Explore more from the studio.'),el(doc,'p',null,'Curate a watchlist or see separately labeled studio and podcast resources.'),link(doc,'/listen','Listen to podcasts','wr-promo-action'),link(doc,'#watchlist-app','Open watchlist','wr-promo-action'));
  const family=el(doc,'section','wr-family');family.append(el(doc,'p','wr-eyebrow','SEPARATE FAMILY WORLD'),el(doc,'h3',null,'Lil Lit · Glowville'),el(doc,'p',null,'Open the separately protected family stories and games. This is a gateway, not a mixed-age streaming shelf.'),link(doc,'/watch/kids','Open family experience','wr-promo-action'));
