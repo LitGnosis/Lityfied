@@ -12,8 +12,8 @@ test('campaign, carousel and recorder are exposed in adult Creator Lab only',()=
  assert.equal((cfg.match(/microphone=\(self\)/g)||[]).length,1);
  assert.doesNotMatch(read('public/ai-studio/studio.js'),/import\('\.\/jingle\.js'\)/);assert.ok(!fs.existsSync(path.join(__dirname,'../public/ai-studio/jingle.js')));
 });
-test('new local shot renderer link resolves and remains local-only',()=>{
- assert.ok(read('public/creator-lab/screenplay.html').includes('/creator-lab/longform-tools/render-still-shot.py'));
+test('local shot renderer remains private',()=>{
+ assert.ok(!read('public/creator-lab/screenplay.html').includes('/creator-lab/longform-tools/render-still-shot.py'));
  const script=read('public/creator-lab/longform-tools/render-still-shot.py');
  assert.ok(script.includes('private'));assert.ok(script.includes('Decoded dialogue exceeds the planned shot'));
  assert.ok(!script.includes('edge_tts'));assert.ok(!script.includes('DiffusionPipeline'));

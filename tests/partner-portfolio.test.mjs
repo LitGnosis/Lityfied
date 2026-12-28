@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const commercial=read('public/commercial-studio.html'),lab=read('public/creator-lab/landing.html'),motion=read('public/universe/anime-studio.html');
 test('partner showcase links actual reviewed portfolio media, retains approved ad and honest integration scope',()=>{
-  const showcase=commercial.slice(commercial.indexOf('<div id="partner-showcase"'),commercial.indexOf('<section id="inquiry-paths"'));
+  const showcase=commercial.slice(commercial.indexOf('<div id="partner-showcase"'),commercial.indexOf('<section id="faceless-production"'));
   const manifest=JSON.parse(read('public/studio-licensing/creative-reel/manifest.json'));
   assert.ok(showcase.includes('External integrations and production access would be evaluated'));
   assert.ok(showcase.includes('Not commissioned client campaigns'));
@@ -18,11 +18,13 @@ test('partner showcase links actual reviewed portfolio media, retains approved a
   assert.match(commercial,/id="faceless-ad"[\s\S]*?promo\.mp4/);assert.match(showcase,/mailto:contact@lityfied.com/);
   assert.doesNotMatch(showcase,/<(?:form|script|iframe)\b|autoplay|api[_-]?key\s*=/i);
   assert.equal((showcase.match(/<video controls playsinline preload="none"/g)||[]).length,3);
-  assert.match(showcase,/id="cinematic-dialogue"/);assert.match(showcase,/cinematic-dialogue-en\.vtt/);assert.match(showcase,/not a commissioned campaign or a promise of exact lip-sync/);
+  assert.match(showcase,/id="cinematic-dialogue"/);assert.match(showcase,/cinematic-dialogue-en\.vtt/);assert.match(showcase,/not a commissioned campaign or a guarantee of exact lip-sync/);
   for(const [id,video] of [["midnight","midnight.mp4"],["drink","drink.mp4"]]){assert.ok(showcase.includes("/studio-licensing/creator-shorts/"+video));assert.ok(showcase.includes("/studio-licensing/creator-shorts/"+id+".jpg"));}
   assert.ok(showcase.includes("https://www.youtube.com/watch?v=l-ynLaYi0G0"));assert.ok(showcase.includes("https://www.youtube.com/watch?v=UV26YrEGHKI"));
-  for(const url of ["https://www.instagram.com/joeygotmelit/","https://www.instagram.com/litgnosisllc/","https://www.tiktok.com/@joeygotmelit","https://www.tiktok.com/@litgnosisllc","https://www.youtube.com/@LitGnosisLLC"])assert.ok(showcase.includes(url));
-  assert.match(showcase,/Separate account totals, not unique audience reach/);
+  assert.ok(showcase.indexOf('id="cinematic-dialogue"')<showcase.indexOf('class="ps-grid"'));
+  assert.doesNotMatch(showcase,/partner-audience|27\.7K|612\.2K|vidIQ|Wan2\.2|Lightx2v|Pocket TTS|huggingface|joeygotmelit/i);
+  assert.match(showcase,/href="\/studio-licensing\/media-credits.html"/);
+  assert.match(read('public/studio-licensing/media-credits.html'),/creativecommons\.org\/licenses\/by\/4\.0/);
   assert.match(lab,/href="\/commercial-studio\.html#partner-showcase"/);
   assert.match(lab,/href="\/ai-studio\?tool=animation"/);
   assert.match(motion,/hosted generative video is not connected/);

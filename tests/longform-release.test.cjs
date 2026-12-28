@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('long-form planner and pack are discoverable only via adult Creator Lab',()=>{
+test('long-form planner remains discoverable while internal pack is not public',()=>{
  const entry='/creator-lab/screenplay.html';
  assert.ok(read('public/creator-lab/landing.html').includes(entry));
  assert.ok(read('public/commercial-studio.html').includes(entry));
@@ -9,7 +9,7 @@ test('long-form planner and pack are discoverable only via adult Creator Lab',()
  }
  const planner=read('public/creator-lab/screenplay.html');
  for(const file of ['production-pack.py','storyboard-blender.py','stitch-feature.py','README.txt','fixture.json']){
-  assert.ok(planner.includes('/creator-lab/longform-tools/'+file));
+  assert.ok(!planner.includes('/creator-lab/longform-tools/'+file));
   assert.ok(read('public/creator-lab/longform-tools/'+file).length>20);
  }
  assert.match(planner,/does not generate footage or render a feature film/i);

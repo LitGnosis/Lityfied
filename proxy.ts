@@ -162,6 +162,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.json({error:"Not found"},{status:404,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
   }
 
+  // Internal experimental provider bridge and source files are not customer-facing.
+  // Deny direct URLs as well as removing discoverability; no credentials or public render proxy.
+  if (/^\/creator-lab\/(?:wan-demo|motion-bridge)(?:[-./]|$)/i.test(localPath) ||
+      /^\/creator-lab\/longform-tools(?:\/|$)/i.test(localPath)) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "Referrer-Policy": "no-referrer" } });
+  }
   // Local workshop assets are off by default, even if this branch is deployed.
   if (localPath === "/studio-editor" || localPath === "/studio-editor.html" ||
       localPath === "/studio-editor/" || localPath.startsWith("/studio-editor/")) {

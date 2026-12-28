@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
  for mobile in [False,True]:
   c=b.new_context(viewport={'width':390 if mobile else 1440,'height':844 if mobile else 900},is_mobile=mobile,has_touch=mobile,accept_downloads=True,permissions=['clipboard-read','clipboard-write'])
   page=c.new_page();errors=[];outside=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:outside.append(r.url) if not r.url.startswith((origin,'blob:'+origin)) else None)
-  page.goto(origin+'/creator-lab');link=page.get_by_role('link',name='Motion shot prep · Wan local bridge',exact=False);expect(link).to_be_visible();link.click()
+  page.goto(origin+'/creator-lab');expect(page.get_by_role('link',name='Motion shot prep · Wan local bridge',exact=False)).to_have_count(0);page.goto(origin+'/creator-lab/motion-bridge.html')
   expect(page.get_by_role('heading',name='Turn a story into cinematic shots.')).to_be_visible()
   expect(page.locator('#reference')).to_be_enabled();page.locator('#example').click();page.locator('#rights').check();page.locator('#reference').set_input_files(str(image));expect(page.locator('#reference-info')).to_contain_text('180 × 320')
   page.locator('#prepare').click();expect(page.locator('#summary')).to_contain_text('3 planned shots')
@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
    subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out),'-map','0:v:0','-f','null','-'],check=True)
    print('ACTUAL owner clip visual-only Cut export',mobile,probe,flush=True)
   assert not errors,errors;assert not outside,outside
-  print('PASS',mobile,'landing entry, private reference preview/hash, actual JSON downloads, copied prompt, offline dry-run, explicit demo link, local Cut entry',flush=True)
+  print('PASS',mobile,'hidden from public landing, private loopback fixture, private reference preview/hash, actual JSON downloads, copied prompt, offline dry-run, explicit demo link, local Cut entry',flush=True)
   c.close()
  b.close()
 server.shutdown()
