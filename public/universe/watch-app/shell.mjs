@@ -1,6 +1,7 @@
 /* Local, adult-only Watch navigation. No account, tracking, cookies or calls. */
 import {WATCH_DISCOVERY, DISCOVERY_FORMATS, WATCH_LANGUAGE_FILTERS, WATCH_INTERESTS, searchWatchDiscovery, discoveryMeta, recommendWatch} from './discovery-catalog.mjs';
 import {PICK_LANGUAGES, PICK_COPY} from './discovery-locales.mjs';
+import {ORIGINALS,originalHref} from './originals-catalog.mjs';
 const PAGE_PATHS=new Set(['/','/watch','/universe/tv.html']);
 const iconPaths={
  home:'M3 10 12 3l9 7v10h-6v-6H9v6H3z',browse:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',list:'M6 4h12v17l-6-4-6 4z',me:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2z',search:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M16 16l5 5',menu:'M4 6h16M4 12h16M4 18h16',close:'M5 5l14 14M19 5 5 19',tv:'M3 6h18v13H3z M8 3l4 3 4-3 M8 22h8',play:'M8 5l12 7-12 7z',studio:'M4 7h16v14H4z M4 7l2-4h14l-2 4 M8 3l3 4 M14 3l3 4',party:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-2a6 6 0 0 1 12 0v2z M16 6a3 3 0 1 1 0 6 M16 14a5 5 0 0 1 6 5v1',game:'M5 9h14l3 8-3 3-4-4H9l-4 4-3-3z M6 12v5 M4 14h5 M17 12h.01 M19 15h.01',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',back:'M20 12H4 M10 6l-6 6 6 6'};
@@ -54,13 +55,19 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
   const langLabel=el('label','','Audio & captions'),language=el('select');langLabel.htmlFor='watch-app-language';language.id='watch-app-language';
   for(const [value,name] of Object.entries({all:'All formats',...DISCOVERY_FORMATS})){const option=el('option','',name);option.value=value;format.append(option);}
   for(const [value,name] of Object.entries(WATCH_LANGUAGE_FILTERS)){const option=el('option','',name);option.value=value;language.append(option);}
+  const originalsHeading=el('h3','','Lit Gnosis Originals'),originalMatches=el('ul','watch-app-original-matches'),originalBrowse=el('a','','Browse all Lit Gnosis Originals');originalBrowse.href='/watch/originals';originalMatches.setAttribute('aria-label','Matching Lit Gnosis Original titles');
   function suggest(){
    const results=searchWatchDiscovery(query.value,{format:format.value,language:language.value});matches.replaceChildren();
    for(const row of results){const li=el('li'),a=el('a','',row.title);a.href=row.href;li.append(a,el('small','watch-app-result-meta',discoveryMeta(row)));matches.append(li);}
    announced.textContent=results.length?results.length+' of '+WATCH_DISCOVERY.length+' matching reviewed title links.':'No reviewed screenings match. Try another title, speaker or filter.';
+   const term=query.value.normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().trim(),words=term.split(/\s+/).filter(Boolean);
+   originalMatches.replaceChildren();
+   if(term&&format.value==='all'&&language.value==='all'){
+    for(const o of ORIGINALS.filter(v=>words.every(w=>v.title.normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().includes(w)))){const li=el('li'),a=el('a','',o.title);a.href=originalHref(o);li.append(a,el('small','watch-app-result-meta',(o.format==='short'?'Short':'Video')+' · '+o.duration));originalMatches.append(li);}
+   }
    return results;
   }
-  form.append(label,query,formatLabel,format,langLabel,language,submit);content.append(form,announced,matches);query.addEventListener('input',suggest);format.addEventListener('change',suggest);language.addEventListener('change',suggest);suggest();
+  form.append(label,query,formatLabel,format,langLabel,language,submit);content.append(form,announced,matches,originalsHeading,originalBrowse,originalMatches);query.addEventListener('input',suggest);format.addEventListener('change',suggest);language.addEventListener('change',suggest);suggest();
   form.addEventListener('submit',event=>{
    event.preventDefault();const results=suggest(),term=query.value.trim();
    const byTitle=term.toLowerCase().split(/\s+/).filter(Boolean);
@@ -69,7 +76,7 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
     const library=document.getElementById('watch-app-library-details');if(library?.tagName==='DETAILS')library.open=true;
     let parent=input.parentElement;while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
     input.value=term;input.dispatchEvent(new Event('input',{bubbles:true}));closeDrawer(()=>{input.scrollIntoView({block:'start'});input.focus({preventScroll:true});});
-   }else if(results.length)matches.querySelector('a')?.focus();
+   }else if(results.length)matches.querySelector('a')?.focus();else originalMatches.querySelector('a')?.focus();
   });
  }
  function openMe(){
