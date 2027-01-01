@@ -175,8 +175,8 @@ export function mountWatchRails(root){
   }
   const originalShelf=el(doc,'section','wr-mindset');originalShelf.id='shelf-originals';originalShelf.setAttribute('aria-labelledby','lit-gnosis-originals-title');
   const oh=el(doc,'div','wr-games-heading'),ot=el(doc,'h3','wr-row-title','Lit Gnosis Originals');ot.id='lit-gnosis-originals-title';oh.append(ot,link(doc,'/watch/originals','Browse all '+ORIGINALS.length+' ›','wr-games-all'));
-  const orail=el(doc,'ul','wr-destination-rail');orail.setAttribute('aria-label','Newest Lit Gnosis Originals');
-  for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-destination-card'),a=link(doc,originalHref(v),'','wr-destination-link');a.classList.add('wr-original-tile');a.append(el(doc,'span','wr-destination-sub',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-destination-title',v.title),el(doc,'span','wr-destination-sub',v.duration));li.append(a);orail.append(li);}
+  const orail=el(doc,'ul','wr-original-rail');orail.setAttribute('aria-label','Newest Lit Gnosis Originals');
+  for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-original-card'),a=link(doc,originalHref(v),'','wr-original-tile');a.append(el(doc,'span','wr-original-meta',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-original-title',v.title),el(doc,'span','wr-original-meta',v.duration));li.append(a);orail.append(li);}
   originalShelf.append(oh,orail);
   root.append(production,originalShelf,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
