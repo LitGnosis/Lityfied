@@ -167,7 +167,8 @@ export function mountWatchRails(root){
    const wCard=el(doc,'li','wr-wisdom-card'),wLink=link(doc,'/watch/wisdom#'+id,'','wr-mindset-link'),wArt=el(doc,'img','wr-wisdom-art');wLink.setAttribute('aria-label','Watch '+title);wArt.src='/universe/wisdom/assets/'+id+'-square.jpg';wArt.alt='';wArt.loading='lazy';wArt.decoding='async';wArt.width=840;wArt.height=840;wLink.append(wArt);wCard.append(wLink,el(doc,'span','wr-pd-title',title),el(doc,'span','wr-wisdom-meta',duration+' · Narrated study'));wRail.append(wCard);
   }wisdom.append(wHead,wRail);
 
-  root.append(production,selected.section,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
+  // Media-first: show the reviewed title shelf before the optional commercial preview.
+  root.append(selected.section,production,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

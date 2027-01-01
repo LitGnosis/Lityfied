@@ -67,6 +67,7 @@ with sync_playwright() as p:
   expect(page.locator('#hud')).to_contain_text('Glass Market')
   expect(canvas).to_be_focused()
   assert not guide.evaluate('x=>x.open')
+  expect(page.locator('#start')).to_be_visible()  # Story restart must remain reachable.
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
   # With the setup closed the active game and the first action controls
   # should appear within the viewport; no claim about arbitrary device sizes.

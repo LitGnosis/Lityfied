@@ -40,6 +40,7 @@ with sync_playwright() as p:
   assert q.locator('.wah-brand-slide').count()==1
   expect(q.locator('.wah-slide').nth(1).locator('.wah-kind')).to_have_text('SPACE VISUALS · NASA SVS')
   assert q.locator('#space-visuals').bounding_box()['y'] < q.locator('.wr-destinations').bounding_box()['y']
+  assert q.locator('#space-visuals').bounding_box()['y'] < q.locator('.wr-production-promo').bounding_box()['y']
   expect(q.locator('#watch-app-rail a[href="/commercial-studio.html"]')).to_have_attribute('href','/commercial-studio.html')
   expect(q.locator('#watch-app-rail a[href="/partners"]')).to_have_attribute('href','/partners')
   assert q.locator('.wr-frontdoor-promo,.wr-business').count()==0
