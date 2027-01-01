@@ -1,4 +1,5 @@
 /* Local, adult-only Watch navigation. No account, tracking, cookies or calls. */
+import {WATCH_DISCOVERY, DISCOVERY_FORMATS, searchWatchDiscovery} from './discovery-catalog.mjs';
 const PAGE_PATHS=new Set(['/','/watch','/universe/tv.html']);
 const iconPaths={
  home:'M3 10 12 3l9 7v10h-6v-6H9v6H3z',browse:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',list:'M6 4h12v17l-6-4-6 4z',me:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2z',search:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M16 16l5 5',menu:'M4 6h16M4 12h16M4 18h16',close:'M5 5l14 14M19 5 5 19',tv:'M3 6h18v13H3z M8 3l4 3 4-3 M8 22h8',play:'M8 5l12 7-12 7z',studio:'M4 7h16v14H4z M4 7l2-4h14l-2 4 M8 3l3 4 M14 3l3 4',party:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-2a6 6 0 0 1 12 0v2z M16 6a3 3 0 1 1 0 6 M16 14a5 5 0 0 1 6 5v1',game:'M5 9h14l3 8-3 3-4-4H9l-4 4-3-3z M6 12v5 M4 14h5 M17 12h.01 M19 15h.01',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',back:'M20 12H4 M10 6l-6 6 6 6'};
@@ -45,12 +46,27 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
  drawerClose.addEventListener('click',closeDrawer);drawer.addEventListener('close',finishClose);drawer.addEventListener('click',event=>{if(event.target===drawer)closeDrawer();});
  function drawerLink(title,key,ico){return sectionLink(title,key,ico,()=>{closeDrawer(()=>{focusTarget(key);activeTab(key==='watchlist'?'watchlist':key==='playback'?'me':'browse');});return false;});}
  function openSearch(){
-  drawerTitle.textContent='Search Watch';content.append(el('p','','Search released titles in the current screening library. No search is stored or sent to a server.'));
-  const form=el('form','watch-app-search-form');const label=el('label','','Search titles');label.htmlFor='watch-app-query';const query=el('input');query.id='watch-app-query';query.type='search';query.maxLength=120;query.autocomplete='off';query.placeholder='Title, story, or topic';const submit=el('button','watch-app-action','Search library');submit.type='submit';const matches=el('ul','watch-app-matches');matches.setAttribute('aria-label','Matching local titles');const announced=el('p','watch-app-status');announced.setAttribute('role','status');
-  const known=[...document.querySelectorAll('#screening-cards article[data-screening-id] h3 a')].map(a=>({name:a.textContent.trim(),href:a.getAttribute('href')})).filter(row=>row.name&&/^\/watch\/open-catalog#catalog-[a-z0-9-]+$/.test(row.href||''));
-  function suggest(){const term=query.value.trim().toLocaleLowerCase();matches.replaceChildren();for(const row of known.filter(row=>!term||row.name.toLocaleLowerCase().includes(term)).slice(0,6)){const li=el('li'),a=el('a','',row.name);a.href=row.href;li.append(a);matches.append(li);}announced.textContent=matches.children.length?matches.children.length+' matching title links.':'No matching local title links. Use Search library for all released titles.';}
+  drawerTitle.textContent='Search Watch';content.append(el('p','','Search reviewed on-demand screenings, including Space Visuals, Wisdom Cinema, Open Science Cinema and educational interviews. No search is stored or sent to a server.'));
+  const form=el('form','watch-app-search-form');const label=el('label','','Search titles');label.htmlFor='watch-app-query';const query=el('input');query.id='watch-app-query';query.type='search';query.maxLength=120;query.autocomplete='off';query.placeholder='Title, speaker, or topic';const submit=el('button','watch-app-action','Search library');submit.type='submit';const matches=el('ul','watch-app-matches');matches.setAttribute('aria-label','Matching reviewed screening titles');const announced=el('p','watch-app-status');announced.setAttribute('role','status');
+  function suggest(){
+   const results=searchWatchDiscovery(query.value);matches.replaceChildren();
+   for(const row of results){const li=el('li'),a=el('a','',row.title);a.href=row.href;li.append(a,el('small','',' · '+DISCOVERY_FORMATS[row.category]));matches.append(li);}
+   announced.textContent=results.length?results.length+' of '+WATCH_DISCOVERY.length+' matching reviewed title links.':'No reviewed screenings match. Try another title, speaker, or topic.';
+   return results;
+  }
   form.append(label,query,submit);content.append(form,announced,matches);query.addEventListener('input',suggest);suggest();
-  form.addEventListener('submit',event=>{event.preventDefault();const input=document.getElementById('library-search');if(input){const library=document.getElementById('watch-app-library-details');if(library?.tagName==='DETAILS')library.open=true;let parent=input.parentElement;while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}input.value=query.value.trim();input.dispatchEvent(new Event('input',{bubbles:true}));closeDrawer(()=>{input.scrollIntoView({block:'start'});input.focus({preventScroll:true});});}else{announced.textContent='Library search is unavailable on this page. Browse titles instead.';}});
+  form.addEventListener('submit',event=>{
+   event.preventDefault();const results=suggest(),term=query.value.trim();
+   // Preserve the native NASA-only title filter when it can actually match
+   // every result by title. Broader searches stay in the unified results.
+   const byTitle=term.toLowerCase().split(/\s+/).filter(Boolean);
+   const input=document.getElementById('library-search');
+   if(input&&results.length&&results.every(row=>row.category==='visualization'&&byTitle.every(word=>row.title.toLowerCase().includes(word)))&&term){
+    const library=document.getElementById('watch-app-library-details');if(library?.tagName==='DETAILS')library.open=true;
+    let parent=input.parentElement;while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
+    input.value=term;input.dispatchEvent(new Event('input',{bubbles:true}));closeDrawer(()=>{input.scrollIntoView({block:'start'});input.focus({preventScroll:true});});
+   }else if(results.length)matches.querySelector('a')?.focus();
+  });
  }
  function openMe(){
   drawerTitle.textContent='Me · This device';content.append(el('p','','Watch without an account. Watchlist saving is local and optional; no account or cloud history, avatar, or paid membership is available here.'),drawerLink('Open watchlist','watchlist','list'),drawerLink('Watchlist & privacy settings','playback','play'),link('Studio information','/studio-home','studio'),link('Commercial Studio','/commercial-studio.html','studio'),link('Books & publishing','/books','list'),link('Shop','/shop','browse'),link('Partners & licensing','/partners','studio'));
