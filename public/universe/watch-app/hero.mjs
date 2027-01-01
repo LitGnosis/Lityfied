@@ -45,13 +45,6 @@ export function mountHero(root) {
   const status = el("span",{class:"wah-position",role:"status","aria-live":"polite"});
   const controls = el("div",{class:"wah-controls"});
   const scrub=el("div",{class:"wah-scrub"});scrub.append(previous,strip,next);controls.append(status,rotation);root.append(heading,track,scrub,controls);
-  if(frontdoor){
-    const experiences=el("nav",{class:"wah-experiences","aria-label":"Choose your experience"});
-    for(const [kind,detail,href] of [["Watch","Streaming library","#watch-app-rails"],["Play","Browser games","/play"],["Create","Creator Lab","/creator-lab/landing.html"],["Learn","Wisdom cinema","/watch/wisdom"]]){
-      const link=el("a",{href,class:"wah-experience"});link.append(el("strong",{},kind),el("span",{},detail));experiences.append(link);
-    }
-    root.append(experiences);
-  }
   root.dataset.heroReady = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let active=0, timer=null, auto=false, scrollTimer=null;
