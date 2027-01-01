@@ -1,6 +1,7 @@
 // Reviewed first-party references only. Navigation does not preload films or external media.
 // Existing Watch library and reviewed open-catalog manifest are source-of-truth references.
 import {VIDEO,durationLabel} from './longform-catalog.mjs';
+import {ORIGINALS,originalHref} from './originals-catalog.mjs';
 export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA Space Visuals',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Classical piano soundtrack',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
 export const TITLES=NASA;
 export const MOODS=Object.freeze({
@@ -172,7 +173,12 @@ export function mountWatchRails(root){
   for(const [kind,detail,href] of [['Watch','Streaming library','#watch-app-rails'],['Play','Browser games','/play'],['Create','Creator Lab','/creator-lab/landing.html'],['Learn','Wisdom cinema','/watch/wisdom']]){
    const a=link(doc,href,'','wah-experience');a.append(el(doc,'strong','',kind),el(doc,'span','',detail));experiences.append(a);
   }
-  root.append(production,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
+  const originalShelf=el(doc,'section','wr-mindset');originalShelf.id='shelf-originals';originalShelf.setAttribute('aria-labelledby','lit-gnosis-originals-title');
+  const oh=el(doc,'div','wr-games-heading'),ot=el(doc,'h3','wr-row-title','Lit Gnosis Originals');ot.id='lit-gnosis-originals-title';oh.append(ot,link(doc,'/watch/originals','Browse all '+ORIGINALS.length+' ›','wr-games-all'));
+  const orail=el(doc,'ul','wr-destination-rail');orail.setAttribute('aria-label','Newest Lit Gnosis Originals');
+  for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-destination-card'),a=link(doc,originalHref(v),'','wr-destination-link');a.classList.add('wr-original-tile');a.append(el(doc,'span','wr-destination-sub',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-destination-title',v.title),el(doc,'span','wr-destination-sub',v.duration));li.append(a);orail.append(li);}
+  originalShelf.append(oh,orail);
+  root.append(production,originalShelf,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));
