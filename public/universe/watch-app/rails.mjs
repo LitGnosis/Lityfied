@@ -167,7 +167,12 @@ export function mountWatchRails(root){
    const wCard=el(doc,'li','wr-wisdom-card'),wLink=link(doc,'/watch/wisdom#'+id,'','wr-mindset-link'),wArt=el(doc,'img','wr-wisdom-art');wLink.setAttribute('aria-label','Watch '+title);wArt.src='/universe/wisdom/assets/'+id+'-square.jpg';wArt.alt='';wArt.loading='lazy';wArt.decoding='async';wArt.width=840;wArt.height=840;wLink.append(wArt);wCard.append(wLink,el(doc,'span','wr-pd-title',title),el(doc,'span','wr-wisdom-meta',duration+' · Narrated study'));wRail.append(wCard);
   }wisdom.append(wHead,wRail);
 
-  root.append(production,selected.section,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
+  // Preserve the existing commercial-preview and first-screen ordering.
+  const experiences=el(doc,'nav','wah-experiences');experiences.setAttribute('aria-label','Choose your experience');
+  for(const [kind,detail,href] of [['Watch','Streaming library','#watch-app-rails'],['Play','Browser games','/play'],['Create','Creator Lab','/creator-lab/landing.html'],['Learn','Wisdom cinema','/watch/wisdom']]){
+   const a=link(doc,href,'','wah-experience');a.append(el(doc,'strong','',kind),el(doc,'span','',detail));experiences.append(a);
+  }
+  root.append(production,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));

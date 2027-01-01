@@ -65,3 +65,5 @@
  .evaluation-page .proof-stat{padding:.55rem}
  .evaluation-page .review-steps li,.evaluation-page .evaluation-list li{break-inside:avoid;padding:.55rem}
 }
+
+.evaluation-page .invest-stage{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.7rem 0;font-size:.86rem}.evaluation-page #thesis .tile,.evaluation-page #milestones .review-steps li{border-top:2px solid var(--gold)}.evaluation-page #thesis h2,.evaluation-page #milestones h2{max-width:28ch}.evaluation-page #thesis .tile a{margin-top:auto;min-height:44px;display:inline-flex;align-items:center}

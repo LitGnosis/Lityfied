@@ -27,6 +27,13 @@ with sync_playwright() as p:
   assert filters.evaluate("(x)=>x.scrollWidth>x.clientWidth")
   assert page.locator('.arcade-safe-filter').get_attribute('href')=='#family'
   assert page.locator('#family').is_visible()
+  nav=page.get_by_role('navigation',name='Lityfied navigation')
+  for label,href in [('Watch','/watch'),('Play','/play'),('Create','/creator-lab/landing.html'),('Learn','/watch/wisdom')]:
+   expect(nav.get_by_role('link',name=label,exact=True)).to_have_attribute('href',href)
+  assert page.evaluate("Boolean(document.querySelector('#family').compareDocumentPosition(document.querySelector('#continuum')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+  assert page.evaluate("document.querySelector('#arcade-discovery-toolbar').nextElementSibling.id==='arcade-empty' && document.querySelector('#arcade-empty').nextElementSibling.id==='continuum-games'")
+  page.get_by_role('link',name='Search or browse adult games').click()
+  assert page.locator('#arcade-search').bounding_box()['y']<height
   if not mobile:
    assert page.locator('#arcade-fog-drift').evaluate("(x)=>getComputedStyle(x).gridColumnEnd")=='span 8' or page.locator('#arcade-fog-drift').evaluate("(x)=>getComputedStyle(x).gridColumnStart")=='span 8'
   page.locator('button[data-filter=webgl]').click()
@@ -48,6 +55,31 @@ with sync_playwright() as p:
   expect(page.locator('#arcade-count')).to_have_text('1 game shown')
   page.locator('#arcade-clear-search').click()
   expect(page.locator('#arcade-count')).to_have_text('32 games shown')
+  # Enter the existing standalone title from the real catalog card.
+  page.get_by_role('link',name='Play Illusion Breaker: Ascension',exact=True).click()
+  expect(page).to_have_url(origin+'/lityfied-gaming-arcade/illusion-breaker-ascension.html')
+  nav=page.get_by_role('navigation',name='Lityfied navigation')
+  for label,href in [('Watch','/watch'),('Play · Back to arcade','/play'),('Create','/creator-lab/landing.html'),('Learn','/watch/wisdom')]:
+   expect(nav.get_by_role('link',name=label,exact=True)).to_have_attribute('href',href)
+  guide=page.locator('#play-options');canvas=page.locator('#game');dock=page.locator('#control-dock')
+  assert guide.evaluate('x=>x.open')
+  page.locator('#start').click()
+  expect(page.locator('#hud')).to_contain_text('Glass Market')
+  expect(canvas).to_be_focused()
+  assert not guide.evaluate('x=>x.open')
+  expect(page.locator('#start')).to_be_visible()  # Story restart must remain reachable.
+  assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+  # With the setup closed the active game and the first action controls
+  # should appear within the viewport; no claim about arbitrary device sizes.
+  surface=canvas.bounding_box();first=dock.locator('button').first.bounding_box()
+  assert 0<=surface['y']<height and surface['y']+surface['height']<=height+1, surface
+  assert 0<=first['y'] and first['y']+first['height']<=height+1, first
+  page.keyboard.press('Q')
+  expect(page.locator('#note')).to_contain_text('hidden platform')
+  guide.locator('summary').click()
+  assert guide.evaluate('x=>x.open')
+  guide.locator('summary').click()
+  assert not guide.evaluate('x=>x.open')
   assert not errors,errors
   assert all(u.startswith(origin+'/') or u.startswith('blob:') for u in requests),requests
   print('PASS',width,height,'sticky horizontally scrollable categories, accessible separate family gateway, responsive mosaic, real off-screen preview cleanup, search, no external requests')

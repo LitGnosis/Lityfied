@@ -17,7 +17,7 @@ export function mountHero(root) {
   if (!root || root.dataset.heroReady || !["/", "/watch", "/universe/tv.html"].includes(location.pathname)) return;
   const frontdoor=document.body.classList.contains('streaming-frontdoor');
   // Owned promotional artwork is clearly labeled as an invitation, never as a film.
-  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Watch, play and create.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
+  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create • Learn',description:'Explore streaming stories and science, original browser games, creative tools and educational resources.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
   const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Explore studio destinations and Space Visuals; use left and right arrows to browse"});
   const title = el("h1", {class:"wah-title"}, frontdoor?"Discover Lityfied TV":"Explore Space Visuals");
   const label = el("p", {class:"wah-kicker"}, "LITYFIED ENTERTAINMENT & VISUALS");
