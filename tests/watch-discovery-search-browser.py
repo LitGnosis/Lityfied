@@ -82,7 +82,7 @@ with sync_playwright() as playwright:
         page.locator("#watchlist-clear").click()
         expect(page.locator("#watchlist-saved a")).to_have_count(0)
         picks_key = "lityfied.watch-picks.v1"
-        page.get_by_role("button", name="Ask Lit: explore by mood").click()
+        page.get_by_role("button", name="For you", exact=True).click()
         expect(dialog).to_be_visible()
         expect(page.locator("#watch-picks-topic")).to_have_value("featured")
         assert page.evaluate("(key) => localStorage.getItem(key)", picks_key) is None
@@ -97,7 +97,7 @@ with sync_playwright() as playwright:
         page.locator("#watch-picks-remember").check()
         assert page.evaluate("(key) => JSON.parse(localStorage.getItem(key))", picks_key) == {"locale":"es","interest":"technology","remember":True}
         page.reload(wait_until="domcontentloaded")
-        page.get_by_role("button", name="Ask Lit: explore by mood").click()
+        page.get_by_role("button", name="For you", exact=True).click()
         expect(page.locator("#watch-picks-language")).to_have_value("es")
         expect(page.locator("#watch-picks-topic")).to_have_value("technology")
         expect(page.locator("#watch-picks-remember")).to_be_checked()

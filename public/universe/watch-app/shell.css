@@ -78,3 +78,5 @@
 #watch-app-shell .watch-picks-remember input{width:20px;height:20px;accent-color:var(--wa-gold);flex:none}
 #watch-app-shell .watch-app-result-meta{display:block;color:var(--wa-muted);font-size:.74rem;line-height:1.45;padding-inline:.8rem;padding-block:.2rem .55rem;overflow-wrap:anywhere}
 #watch-app-shell .watch-app-matches li{min-width:0;background:#22202b;border-radius:.5rem;overflow-wrap:anywhere}
+
+#watch-app-shell .watch-app-picks-entry{border-color:#b78aeb;color:#f0d7ff;background:#30233f}
