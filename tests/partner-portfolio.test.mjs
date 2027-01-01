@@ -27,6 +27,15 @@ test('partner showcase links actual reviewed portfolio media, retains approved a
   assert.match(read('public/studio-licensing/media-credits.html'),/creativecommons\.org\/licenses\/by\/4\.0/);
   assert.match(lab,/href="\/commercial-studio\.html#partner-showcase"/);
   assert.match(lab,/href="\/ai-studio\?tool=animation"/);
-  assert.match(motion,/hosted generative video is not connected/);
+  assert.match(motion,/Cloud video generation is not included/);assert.match(motion,/Projects stay on this device unless you share an exported file/);
   assert.match(motion,/href="\/commercial-studio\.html#partner-showcase"/);
+});
+
+test('Public page titles and local creator copy use clear Lityfied branding',()=>{
+ const watch=read('public/universe/tv.html'),arcade=read('public/universe/arcade.html'),lab=read('public/creator-lab/landing.html'),motion=read('public/universe/anime-studio.html'),rails=read('public/universe/watch-app/rails.mjs');
+ assert.match(watch,/<title>Watch \| Lityfied TV<\/title>/);assert.match(watch,/Playback and credits/);assert.match(watch,/NASA does not endorse Lityfied Studio/);
+ assert.match(arcade,/<title>Universe Arcade \| Lityfied<\/title>/);assert.match(lab,/<title>Creator Lab \| Lityfied<\/title>/);
+ assert.match(arcade,/Owned by Joey Sosa/);assert.match(lab,/Owned by Joey Sosa/);
+ assert.match(motion,/Cloud video generation is not included/);assert.doesNotMatch(motion,/hosted generative video is not connected/);
+ assert.match(rails,/family stories and games in the separate Lil Lit experience/);
 });
