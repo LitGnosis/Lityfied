@@ -69,3 +69,12 @@
  .watch-app-bottom{isolation:isolate}
  #watch-app-shell .watch-app-bottom .watch-app-nav-item{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
 }
+
+/* Explicit, local discovery choices. Logical layout supports RTL labels. */
+#watch-app-shell .watch-app-search-form select,#watch-app-shell .watch-app-picks select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #6d637b;border-radius:.5rem;background:var(--wa-bg);color:var(--wa-text);padding:.55rem;font:inherit}
+#watch-app-shell .watch-app-picks{display:grid;gap:.55rem;padding:1rem 0;border-bottom:1px solid var(--wa-line);min-width:0}
+#watch-app-shell .watch-app-picks label{font-size:.85rem;font-weight:700;color:var(--wa-text)}
+#watch-app-shell .watch-picks-remember{display:flex;gap:.6rem;align-items:center;min-height:44px}
+#watch-app-shell .watch-picks-remember input{width:20px;height:20px;accent-color:var(--wa-gold);flex:none}
+#watch-app-shell .watch-app-result-meta{display:block;color:var(--wa-muted);font-size:.74rem;line-height:1.45;padding-inline:.8rem;padding-block:.2rem .55rem;overflow-wrap:anywhere}
+#watch-app-shell .watch-app-matches li{min-width:0;background:#22202b;border-radius:.5rem;overflow-wrap:anywhere}

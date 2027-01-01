@@ -67,6 +67,7 @@ with sync_playwright() as p:
   q.goto(base+'/invest');expect(q.get_by_role('link',name='Play & review gaming portfolio')).to_be_visible()
   expect(q.locator('#thesis')).to_be_visible();expect(q.locator('#milestones')).to_be_visible()
   expect(q.get_by_role('link',name='Request a strategic conversation')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com'))
+  expect(q.get_by_role('link',name='Request a paid pilot')).to_have_attribute('href','mailto:contact@lityfied.com?subject=Lityfied%20%7C%202027%20paid%20pilot')
   assert c.request.get(base+'/commercial-studio.html').ok
   assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   q.goto(base+'/corporate/partner-evaluation.html');expect(q.get_by_role('link',name='Six recent Lit Gnosis parent-brand releases')).to_be_visible()
