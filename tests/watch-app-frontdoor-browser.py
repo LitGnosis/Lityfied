@@ -19,6 +19,10 @@ with sync_playwright() as p:
   expect(q.locator('#watch-app-hero .wah-slide a[data-watch-app-play]')).to_have_count(3)
   expect(q.locator('.wah-brand-slide a.wah-play')).to_have_attribute('href','#watch-app-rails')
   assert q.locator('.wah-brand-slide a[data-watch-app-play]').count()==0
+  gateways=q.get_by_role('navigation',name='Choose your experience');expect(gateways).to_be_visible()
+  assert gateways.locator('a').evaluate_all('(links)=>links.map(a=>a.getAttribute("href"))')==['#watch-app-rails','/play','/creator-lab/landing.html','/watch/wisdom']
+  for href in ['/play','/creator-lab/landing.html','/watch/wisdom','/invest']:
+   assert c.request.get(base+href).ok,href
   card=q.locator('.wah-brand-slide').bounding_box();button=q.locator('.wah-brand-slide a.wah-play').bounding_box();assert button["y"]+button["height"]<=card["y"]+card["height"]+1,(card,button)
   expect(q.locator('.wr-destination-card')).to_have_count(1)
   expect(q.locator('.wr-production-promo')).to_be_visible()

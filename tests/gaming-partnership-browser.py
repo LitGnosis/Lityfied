@@ -65,6 +65,12 @@ with sync_playwright() as p:
   assert q.evaluate('localStorage.length===0 && sessionStorage.length===0 && document.cookie===""')
   press_kit=c.request.get(base+'/universe/assets/gameplay/arcade-press-kit.txt');assert press_kit.ok and all('/developers?title='+slug+'#brief' in press_kit.text() for slug in routes)
   q.goto(base+'/invest');expect(q.get_by_role('link',name='Play & review gaming portfolio')).to_be_visible()
+  expect(q.locator('#thesis')).to_be_visible();expect(q.locator('#milestones')).to_be_visible()
+  expect(q.get_by_role('link',name='Request a strategic conversation')).to_have_attribute('href',re.compile('^mailto:contact@lityfied.com'))
+  assert c.request.get(base+'/commercial-studio.html').ok
+  assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  q.goto(base+'/corporate/partner-evaluation.html');expect(q.get_by_role('link',name='Six recent Lit Gnosis parent-brand releases')).to_be_visible()
+  assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1');q.goto(base+'/invest')
   assert 'Earlier motion-comic samples are withheld' in q.locator('body').inner_text()
   assert 'The Programming is a released short' not in q.locator('body').inner_text()
   q.get_by_role('link',name='Play & review gaming portfolio').click()

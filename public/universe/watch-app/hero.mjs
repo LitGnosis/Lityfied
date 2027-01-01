@@ -17,7 +17,7 @@ export function mountHero(root) {
   if (!root || root.dataset.heroReady || !["/", "/watch", "/universe/tv.html"].includes(location.pathname)) return;
   const frontdoor=document.body.classList.contains('streaming-frontdoor');
   // Owned promotional artwork is clearly labeled as an invitation, never as a film.
-  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create',description:'Watch, play and create.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
+  const entries=frontdoor?[{title:'Your universe. Stay LIT.',sub:'Lityfied TV',kind:'WELCOME TO LITYFIED',detail:'Watch • Play • Create • Learn',description:'Explore streaming stories and science, original browser games, creative tools and educational resources.',art:'/universe/studio-front/stream-programming.webp',artLabel:'Lityfied studio concept art',href:'#watch-app-rails',brand:true},...featured]:featured;
   const track = el("div", {class:"wah-track", tabindex:"0", role:"group", "aria-label":"Explore studio destinations and Space Visuals; use left and right arrows to browse"});
   const title = el("h1", {class:"wah-title"}, frontdoor?"Discover Lityfied TV":"Explore Space Visuals");
   const label = el("p", {class:"wah-kicker"}, "LITYFIED ENTERTAINMENT & VISUALS");
@@ -45,6 +45,13 @@ export function mountHero(root) {
   const status = el("span",{class:"wah-position",role:"status","aria-live":"polite"});
   const controls = el("div",{class:"wah-controls"});
   const scrub=el("div",{class:"wah-scrub"});scrub.append(previous,strip,next);controls.append(status,rotation);root.append(heading,track,scrub,controls);
+  if(frontdoor){
+    const experiences=el("nav",{class:"wah-experiences","aria-label":"Choose your experience"});
+    for(const [kind,detail,href] of [["Watch","Streaming library","#watch-app-rails"],["Play","Browser games","/play"],["Create","Creator Lab","/creator-lab/landing.html"],["Learn","Wisdom cinema","/watch/wisdom"]]){
+      const link=el("a",{href,class:"wah-experience"});link.append(el("strong",{},kind),el("span",{},detail));experiences.append(link);
+    }
+    root.append(experiences);
+  }
   root.dataset.heroReady = "true";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let active=0, timer=null, auto=false, scrollTimer=null;
