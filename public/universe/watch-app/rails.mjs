@@ -178,7 +178,7 @@ export function mountWatchRails(root){
   const orail=el(doc,'ul','wr-original-rail');orail.setAttribute('aria-label','Newest Lit Gnosis Originals');
   for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-original-card'),a=link(doc,originalHref(v),'','wr-original-tile');a.append(el(doc,'span','wr-original-meta',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-original-title',v.title),el(doc,'span','wr-original-meta',v.duration));li.append(a);orail.append(li);}
   originalShelf.append(oh,orail);
-  root.append(production,originalShelf,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
+  root.append(production,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),originalShelf,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));
