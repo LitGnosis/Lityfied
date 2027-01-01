@@ -95,6 +95,11 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'X-Robots-Tag', value: 'noindex, follow' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
     ] })),
+    ...['/watch/originals','/universe/lit-gnosis-originals.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'none'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] })),
     ...['/watch/open-catalog','/universe/open-catalog.html'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' https://assets.science.nasa.gov; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
@@ -374,6 +379,7 @@ const nextConfig: NextConfig = {
   rewrites: async () => [
     { source: '/watch/advertise/demo', destination: '/universe/house-delivery/demo.html' },
     { source: '/watch/advertise', destination: '/universe/watch-advertise.html' },
+    { source: '/watch/originals', destination: '/universe/lit-gnosis-originals.html' },
     { source: '/watch/open-catalog', destination: '/universe/open-catalog.html' },
     { source: '/watch/mindset', destination: '/universe/mindset.html' },
     { source: '/watch/public-domain', destination: '/universe/public-domain.html' },

@@ -31,3 +31,5 @@
 .streaming-frontdoor #watch-app-rails{margin-top:.4rem}
 .streaming-frontdoor #watch-app-rails .wr-shelf:first-child .wr-heading{margin-bottom:.3rem}
 .streaming-frontdoor #watch-app-rails .wr-shelf:first-child .wr-row-subtitle{font-size:.73rem}
+
+.wr-original-rail{display:flex;list-style:none;margin:0;padding:.3rem .15rem .7rem;gap:.7rem;overflow-x:auto;scroll-snap-type:x proximity}.wr-original-card{flex:0 0 clamp(175px,25vw,270px);min-width:0;scroll-snap-align:start}.wr-original-tile{display:flex;flex-direction:column;justify-content:space-between;gap:.6rem;min-height:145px;padding:1rem;border:1px solid #765d80;border-radius:.8rem;color:#fff;text-decoration:none;background:radial-gradient(ellipse at top right,#825741,#39264c 42%,#21172b)}.wr-original-tile:focus-visible{outline:3px solid #fbd585;outline-offset:2px}.wr-original-meta{font-size:.75rem;color:#f1d8a8;font-weight:700;letter-spacing:.04em}.wr-original-title{font-weight:750;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}.watch-app-original-matches{list-style:none;padding:0;margin:.8rem 0}.watch-app-original-matches li{display:flex;flex-direction:column;gap:.2rem;margin:.6rem 0}
