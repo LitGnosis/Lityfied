@@ -34,7 +34,7 @@ test('partner showcase links actual reviewed portfolio media, retains approved a
 test('Public page titles and local creator copy use clear Lityfied branding',()=>{
  const watch=read('public/universe/tv.html'),arcade=read('public/universe/arcade.html'),lab=read('public/creator-lab/landing.html'),motion=read('public/universe/anime-studio.html'),rails=read('public/universe/watch-app/rails.mjs');
  assert.match(watch,/<title>Watch \| Lityfied TV<\/title>/);assert.match(watch,/Playback and credits/);assert.match(watch,/NASA does not endorse Lityfied Studio/);
- assert.match(arcade,/<title>Universe Arcade \| Lityfied<\/title>/);assert.match(lab,/<title>Creator Lab \| Lityfied<\/title>/);
+ assert.match(arcade,/<title>Universe Arcade \| Lityfied<\/title>/);assert.match(lab,/<title>Lityfied Creator Lab \| Creative Tools<\/title>/);
  assert.match(arcade,/Owned by Joey Sosa/);assert.match(lab,/Owned by Joey Sosa/);
  assert.match(motion,/Cloud video generation is not included/);assert.doesNotMatch(motion,/hosted generative video is not connected/);
  assert.match(rails,/family stories and games in the separate Lil Lit experience/);
