@@ -84,6 +84,12 @@ const nextConfig: NextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
       { key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
     ] },
+    // Public creator introduction: browser-local drafts only, no uploads or provider calls.
+    ...['/watch/independent','/universe/independent-creators.html'].map(source => ({ source, headers: [
+      { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] })),
     ...['/watch/advertise','/universe/watch-advertise.html'].map(source => ({ source, headers: [
       { key: 'Content-Security-Policy', value: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; media-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
       { key: 'Referrer-Policy', value: 'no-referrer' },
@@ -380,6 +386,7 @@ const nextConfig: NextConfig = {
     { source: '/watch/advertise/demo', destination: '/universe/house-delivery/demo.html' },
     { source: '/watch/advertise', destination: '/universe/watch-advertise.html' },
     { source: '/watch/originals', destination: '/universe/lit-gnosis-originals.html' },
+    { source: '/watch/independent', destination: '/universe/independent-creators.html' },
     { source: '/watch/open-catalog', destination: '/universe/open-catalog.html' },
     { source: '/watch/mindset', destination: '/universe/mindset.html' },
     { source: '/watch/public-domain', destination: '/universe/public-domain.html' },

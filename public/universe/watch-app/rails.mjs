@@ -178,7 +178,9 @@ export function mountWatchRails(root){
   const orail=el(doc,'ul','wr-original-rail');orail.setAttribute('aria-label','Newest Lit Gnosis Originals');
   for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-original-card'),a=link(doc,originalHref(v),'','wr-original-tile');a.append(el(doc,'span','wr-original-meta',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-original-title',v.title),el(doc,'span','wr-original-meta',v.duration));li.append(a);orail.append(li);}
   originalShelf.append(oh,orail);
-  root.append(production,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),originalShelf,live,wisdom,pd,mindset,bodySection,science,games,discover,explore,family,footer);
+  const community=el(doc,'section','wr-promo');community.setAttribute('aria-label','Lityfied creator and business pathways');
+  community.append(el(doc,'div','wr-promo-kicker','INDEPENDENT CREATOR EXCHANGE'),el(doc,'h3',null,'Bring your story to Lityfied.'),el(doc,'p',null,'Original creators, sponsors and production partners: explore a rights-cleared collaboration. Each project is reviewed individually.'),link(doc,'/watch/independent','Introduce a project','wr-promo-action'),link(doc,'/watch/advertise','Sponsor a proposal','wr-promo-action'),link(doc,'/invest','Corporate development','wr-promo-action'));
+  root.append(production,selected.section,...(doc.body.classList.contains('streaming-frontdoor')?[experiences]:[]),originalShelf,live,wisdom,pd,mindset,bodySection,science,games,discover,community,explore,family,footer);
  }else root.append(intro,mood,selected.section,live,...rows.map(r=>shelf(doc,...r).section),promo,family);
 }
 if(typeof document!=='undefined')mountWatchRails(document.getElementById('watch-app-rails'));
