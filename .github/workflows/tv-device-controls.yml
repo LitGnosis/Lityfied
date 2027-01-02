@@ -1,0 +1,32 @@
+name: TV browser remote controls
+on:
+  pull_request:
+    branches: [migration/railway-full-lityfied-readonly-20261121]
+    paths:
+      - 'public/universe/tv-mode.html'
+      - 'public/universe/tv-device-controls.js'
+      - 'public/universe/live-guide.js'
+      - 'tests/watch-tv-controls*'
+      - '.github/workflows/tv-device-controls.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/watch-tv-controls.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Existing FFmpeg or standard runner package
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+      - run: python tests/watch-tv-controls-browser.py
