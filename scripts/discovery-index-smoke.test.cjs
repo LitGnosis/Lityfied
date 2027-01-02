@@ -42,6 +42,8 @@ const allowed=new Set([
   "https://lityfied.com/watch/open-catalog",
   "https://lityfied.com/watch/mindset",
   "https://lityfied.com/watch/advertise",
+  "https://lityfied.com/watch/independent",
+  "https://lityfied.com/watch/originals",
   "https://lityfied.com/wholesale"
 ]);
 test('LLM resource indexes are limited to the public canonical allowlist',()=>{
