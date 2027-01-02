@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="PrivateTV" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/PrivateTV.brs" />
+  <children>
+    <Rectangle width="1920" height="1080" color="0x100C19FF" />
+    <Label translation="[96,84]" width="1728" height="80" font="font:LargeBoldSystemFont" text="LITYFIED TV" />
+    <Label translation="[96,180]" width="1728" height="100" font="font:MediumSystemFont" text="Private device test. Not a public channel or store release." wrap="true" />
+    <Label id="program" translation="[96,320]" width="1728" height="130" font="font:LargeBoldSystemFont" wrap="true" />
+    <Button id="play" translation="[96,500]" text="Play approved test title" visible="false" />
+    <Label id="status" translation="[96,630]" width="1728" height="180" wrap="true" />
+    <Video id="video" visible="false" width="1920" height="1080" enableUI="true" />
+  </children>
+</component>
