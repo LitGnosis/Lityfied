@@ -24,6 +24,7 @@ async function syncClock(urgent=false,retry=false){
 const $=id=>document.getElementById(id),video=$('channel-video'),audio=$('channel-audio'),join=$('join-channel'),status=$('channel-status'),cc=$('channel-captions'),direct=$('channel-direct'),clock=$('utc-clock'),overlay=$('channel-play'),videoStage=$('channel-video-stage');
 if(![video,audio,join,status,cc,direct,clock,overlay,videoStage].every(Boolean))return;
 const buttons=channels.map(c=>$('channel-'+c.id));
+const tvControls=document.body.classList.contains('tv-mode')?window.LityfiedTVControls:null;
 let selected=channels.some(c=>c.id===new URLSearchParams(location.search).get('channel'))?new URLSearchParams(location.search).get('channel'):'space';
 let active=false,index=-1,token=0,loading=false,ended=false,caption=selected!=='space'?'en':'off',lastSecond=-1,lastCorrection=-Infinity,lastProgressAt=0,lastPlaybackTime=0,buffering=false,hasAdvanced=false,metadataReady=false,sourceAttempt=0,activeSource=null;
 const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -164,12 +165,21 @@ function regainVisibility(){
  if(active){lastProgressAt=performance.now();lastPlaybackTime=media().currentTime;lastCorrection=-Infinity;}
  tick();syncClock(true);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearClockRetry();else regainVisibility();});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  clearClockRetry();
+  if(tvControls?.suspend({active,hidden:true,pictureInPicture:document.pictureInPictureElement===video,wireless:video.webkitCurrentPlaybackTargetIsWireless===true}))stop('TV playback stopped while the page was hidden. Press Play to catch the current moment.');
+ }else regainVisibility();
+});
 window.addEventListener('online',regainVisibility);
 window.addEventListener('pagehide',()=>{clearClockRetry();active=false;loading=false;visualMusic?.clear();release(video);release(audio);});
 window.addEventListener('pageshow',ev=>{if(ev.persisted){stop('Guide restored. Join again to catch the current moment.');regainVisibility();}});
 // D-pad / keyboard navigation only among visible explicit controls; preserve native media and form keys.
 document.addEventListener('keydown',ev=>{
+ if(tvControls){
+  const action=tvControls.action(ev,{active,hidden:document.hidden,dialogOpen:Boolean(document.querySelector('dialog[open]')),editing:Boolean(ev.target?.closest?.('input,select,textarea,[contenteditable],[role="textbox"],[role="combobox"]'))});
+  if(action){ev.preventDefault();if(action==='stop')stop('Paused by the remote. Press Play to catch the current moment.');else if(action==='join')join.click();return;}
+ }
  const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
  if(!keys.includes(ev.key)||!ev.target.matches('[data-remote]'))return;
  const scope=document.querySelector('dialog[open]')||document;
