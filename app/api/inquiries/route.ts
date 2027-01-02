@@ -1,14 +1,15 @@
-import { neon } from '@neondatabase/serverless';
+import {createScopedPgQuery,parseScopedPgUrl} from '../../../lib/lityfied-pg';
+import {inquiryRoleReady} from '../../../lib/lityfied-inquiry-db-policy.mjs';
 import { ORIGIN, MAX_BYTES, acknowledgmentChoice, normalize, fingerprint, readLimited } from './policy';
 export const runtime='nodejs';
 function result(status:number,code:string){return Response.json({status:code},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 function config(){
  const url=process.env.LITYFIED_INQUIRY_DATABASE_URL,key=process.env.LITYFIED_INQUIRY_DEDUP_SECRET;
- if(process.env.ENABLE_LITYFIED_INQUIRIES!=='true'||!url||!key||key.length<32)return null;
- return {url,key};
+ if(process.env.ENABLE_LITYFIED_INQUIRIES!=='true'||!url||!key||Buffer.byteLength(key)<32)return null;
+ try{parseScopedPgUrl(url);return {url,key};}catch{return null;}
 }
 const acknowledgmentEnabled=()=>process.env.ENABLE_LITYFIED_INQUIRY_ACK==='true';
-export function GET(){const active=!!config();return Response.json({enabled:active,...(active&&acknowledgmentEnabled()?{acknowledgmentAvailable:true}:{})},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
+export async function GET(){const cfg=config();let active=false;if(cfg)try{active=await inquiryRoleReady(createScopedPgQuery(cfg.url),acknowledgmentEnabled());}catch{}return Response.json({enabled:active,...(active&&acknowledgmentEnabled()?{acknowledgmentAvailable:true}:{})},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export async function POST(req:Request){
  const cfg=config();
  if(!cfg)return result(503,'inquiry_unavailable');
@@ -20,11 +21,12 @@ export async function POST(req:Request){
  const ack=acknowledgmentChoice(raw,item.email);if(!ack)return result(400,'invalid_inquiry');
  if(ack.requested&&!acknowledgmentEnabled())return result(409,'acknowledgment_unavailable');
  try{
-  const sql=neon(url);
-  const digest=fingerprint(key,item);
+  const query=createScopedPgQuery(url);
+  if(!await inquiryRoleReady(query,acknowledgmentEnabled()))return result(503,'inquiry_unavailable');
+  const digest=fingerprint(key,item),params=[digest,item.kind,item.email,item.organization,item.country,item.details];
   const rows=ack.requested
-   ?await sql`SELECT lityfied_intake.submit_with_ack(${digest},${item.kind},${item.email},${item.organization},${item.country},${item.details},${true},${ack.locale}) AS acceptance`
-   :await sql`SELECT lityfied_intake.submit(${digest},${item.kind},${item.email},${item.organization},${item.country},${item.details}) AS acceptance`;
+   ?await query('SELECT lityfied_intake.submit_with_ack($1,$2,$3,$4,$5,$6,$7,$8) AS acceptance',[...params,true,ack.locale])
+   :await query('SELECT lityfied_intake.submit($1,$2,$3,$4,$5,$6) AS acceptance',params);
   if(rows[0]?.acceptance==='full')return result(429,'try_later');
   if(rows[0]?.acceptance!=='received'&&rows[0]?.acceptance!=='duplicate')return result(503,'inquiry_unavailable');
   return result(202,'received_for_review');
