@@ -29,5 +29,5 @@ test('helper is loaded only on the TV-mode page; no scheduled lineup or source c
  assert.match(guide,/document\.body\.classList\.contains\('tv-mode'\)\?window\.LityfiedTVControls:null/);
  assert.match(guide,/tvControls\?\.suspend[\s\S]*?stop\('TV playback stopped while the page was hidden/);
  assert.match(guide,/if\(action\)\{ev\.preventDefault\(\);if\(action==='stop'\)stop[\s\S]*?else if\(action==='join'\)join\.click\(\)/);
- assert.match(tv,/returning does not autoplay/);
+ assert.match(tv,/returning never starts playback automatically/);
 });
