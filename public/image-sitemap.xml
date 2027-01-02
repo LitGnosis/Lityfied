@@ -2,9 +2,40 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://lityfied.com/founder</loc>
-    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-joeygotmelit-founder-lit-gnosis-official-portrait.jpg</image:loc></image:image>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
     <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-joeygotmelit-author-entrepreneur-white-suit.jpg</image:loc></image:image>
     <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-joeygotmelit-lityfied-studio-black-suit.jpg</image:loc></image:image>
     <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-lit-gnosis-books-author-joeygotmelit.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lityfied.com/joey-sosa</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lityfied.com/es/joey-sosa</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lityfied.com/pt/joey-sosa</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lityfied.com/fr/joey-sosa</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lityfied.com/hi/joey-sosa</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://lityfied.com/ja/joey-sosa</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://lityfied.com/images/press/joey-sosa-author-portrait-20270102.jpg</image:loc></image:image>
   </url>
 </urlset>
