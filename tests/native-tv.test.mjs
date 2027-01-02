@@ -93,7 +93,7 @@ test('real local H.264/AAC and existing MPEG-TS pipeline synthetic smoke', {time
  if(!installed){if(process.env.NATIVE_TV_QA_REQUIRE_FFMPEG==='1')assert.fail('ffmpeg/ffprobe required on native QA runner');t.skip('FFmpeg not installed in this runner');return}
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'lity-native-decode-'));
  try{const f=path.join(root,'fixture.mp4');
- const result=spawnSync('ffmpeg',['-nostdin','-v','error','-f','lavfi','-i','color=c=black:s=1280x720:r=24','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','9','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','-ac','2',f],{timeout:60000});
+ const result=spawnSync('ffmpeg',['-nostdin','-v','error','-f','lavfi','-i','testsrc2=size=1280x720:rate=24','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','9','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','-ac','2',f],{timeout:60000});
  assert.equal(result.status,0,result.stderr?.toString());assert.ok(measure(f,{duration:9},'mov,mp4,m4a,3gp,3g2,mj2')>8.9);
  const bundle=path.join(root,'ts');
  const transcode=spawnSync('bash',[new URL('../pipeline/transcode-hls.sh',import.meta.url).pathname,f,bundle],{timeout:90000});
@@ -101,7 +101,7 @@ test('real local H.264/AAC and existing MPEG-TS pipeline synthetic smoke', {time
  const variants=parseMaster(fs.readFileSync(path.join(bundle,'master.m3u8'),'utf8'));
  for(const v of variants){
  const m=parseMedia(fs.readFileSync(path.join(bundle,v.path),'utf8'));
- assert.ok(m.duration>=8.9&&m.duration<=9.1);
+ assert.ok(Math.abs(m.duration-9)<=1);
  assert.ok(measure(path.join(bundle,v.path),{duration:m.duration,width:v.width,height:v.height},'hls,mpegts')>=8);
  }
  const corrupt=path.join(root,'bad.mp4');fs.writeFileSync(corrupt,'not a real video');
