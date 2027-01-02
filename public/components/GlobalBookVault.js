@@ -8,7 +8,7 @@ const root=document.getElementById('book-cards');
 const openEdition=setupEditionModal();
 setupBookSample();
 for(const book of books){
-  const card=el('article');card.append(el('p',book.tag,'eyebrow'),el('h3',book.title),el('p',book.description),el('p','Planned formats: '+book.formats.join(' · '),'formats'));
+  const card=el('article');const art=el('img',null,'lf-content-cover');art.src=({core:'/universe/catalog-art/first-signal.svg',reflection:'/universe/catalog-art/codex.svg',workbook:'/universe/catalog-art/architect.svg',continuum:'/universe/catalog-art/vespera.svg'})[book.id]||'/universe/catalog-art/codex.svg';art.alt='';art.loading='lazy';art.decoding='async';card.append(art);card.append(el('p',book.tag,'eyebrow'),el('h3',book.title),el('p',book.description),el('p','Planned formats: '+book.formats.join(' · '),'formats'));
   const channels=el('div',null,'channels');
   const editions=el('button','Read & listen everywhere','button');editions.type='button';editions.setAttribute('aria-haspopup','dialog');editions.addEventListener('click',()=>openEdition(book,editions));channels.append(editions);
   for(const kind of book.channels){
