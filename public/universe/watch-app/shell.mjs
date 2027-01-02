@@ -1,7 +1,7 @@
 /* Adult-only Watch navigation. No account data, tracking or cookies on this page. */
-import {WATCH_DISCOVERY, DISCOVERY_FORMATS, WATCH_LANGUAGE_FILTERS, WATCH_INTERESTS, searchWatchDiscovery, discoveryMeta, recommendWatch} from './discovery-catalog.mjs';
+import {WATCH_DISCOVERY, DISCOVERY_FORMATS, WATCH_LANGUAGE_FILTERS, WATCH_INTERESTS, searchWatchDiscovery, discoveryMeta, recommendWatch, discoveryCover} from './discovery-catalog.mjs';
 import {PICK_LANGUAGES, PICK_COPY} from './discovery-locales.mjs';
-import {ORIGINALS,originalHref} from './originals-catalog.mjs';
+import {ORIGINALS,originalHref,originalCover} from './originals-catalog.mjs';
 import {invitedAccountAvailable} from './account-access.mjs';
 const PAGE_PATHS=new Set(['/','/watch','/universe/tv.html']);
 const iconPaths={
@@ -12,6 +12,7 @@ function icon(name){const s=document.createElementNS(ns,'svg');s.setAttribute('v
 function link(title,href,ico){const a=el('a','watch-app-nav-item');a.href=href;a.append(icon(ico),el('span','watch-app-label',title));a.setAttribute('aria-label',title);return a;}
 function btn(title,ico){const b=el('button','watch-app-nav-item');b.type='button';b.append(icon(ico),el('span','watch-app-label',title));b.setAttribute('aria-label',title);return b;}
 const first=(ids)=>ids.find(id=>document.getElementById(id));
+function resultArtwork(path){const img=el('img','watch-app-result-art');img.src=path;img.alt='';img.width=160;img.height=90;img.loading='lazy';img.decoding='async';return img;}
 const anchors={home:['watch-app-hero','screening-title','main'],browse:['watch-app-rails','screening-library-title'],watchlist:['watchlist-app'],originals:['shelf-originals','watch-app-rails','screening-library-title'],documentaries:['shelf-documentaries','watch-app-rails','screening-library-title'],visuals:['space-visuals','shelf-documentaries','watch-app-rails'],essays:['shelf-essays','watch-app-rails','screening-library-title'],playback:['watchlist-app']};
 function hrefFor(key){const target=first(anchors[key]||[]);return target?'#'+target:'/watch';}
 function focusTarget(key){
@@ -59,12 +60,12 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
   const originalsHeading=el('h3','','Lit Gnosis Originals'),originalMatches=el('ul','watch-app-original-matches'),originalBrowse=el('a','','Browse all Lit Gnosis Originals');originalBrowse.href='/watch/originals';originalMatches.setAttribute('aria-label','Matching Lit Gnosis Original titles');
   function suggest(){
    const results=searchWatchDiscovery(query.value,{format:format.value,language:language.value});matches.replaceChildren();
-   for(const row of results){const li=el('li'),a=el('a','',row.title);a.href=row.href;li.append(a,el('small','watch-app-result-meta',discoveryMeta(row)));matches.append(li);}
+   for(const row of results){const li=el('li'),a=el('a','',row.title);a.href=row.href;if(discoveryCover(row))a.prepend(resultArtwork(discoveryCover(row)));li.append(a,el('small','watch-app-result-meta',discoveryMeta(row)));matches.append(li);}
    announced.textContent=results.length?results.length+' of '+WATCH_DISCOVERY.length+' matching reviewed title links.':'No reviewed screenings match. Try another title, speaker or filter.';
    const term=query.value.normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().trim(),words=term.split(/\s+/).filter(Boolean);
    originalMatches.replaceChildren();
    if(term&&format.value==='all'&&language.value==='all'){
-    for(const o of ORIGINALS.filter(v=>words.every(w=>v.title.normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().includes(w)))){const li=el('li'),a=el('a','',o.title);a.href=originalHref(o);li.append(a,el('small','watch-app-result-meta',(o.format==='short'?'Short':'Video')+' · '+o.duration));originalMatches.append(li);}
+    for(const o of ORIGINALS.filter(v=>words.every(w=>v.title.normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().includes(w)))){const li=el('li'),a=el('a','',o.title);a.href=originalHref(o);a.prepend(resultArtwork(originalCover(o)));li.append(a,el('small','watch-app-result-meta',(o.format==='short'?'Short':'Video')+' · '+o.duration));originalMatches.append(li);}
    }
    return results;
   }
@@ -125,7 +126,7 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
    const copy=PICK_COPY[picksSession.locale];panel.lang=picksSession.locale;panel.dir=picksSession.locale==='ar'?'rtl':'ltr';
    intro.textContent=copy.intro;localeLabel.textContent=copy.language;topicLabel.textContent=copy.topic;rememberText.textContent=copy.remember;reset.textContent=copy.reset;
    topic.replaceChildren(...Object.entries(WATCH_INTERESTS).map(([id])=>{const o=el('option','',copy.topics[id]);o.value=id;return o;}));topic.value=picksSession.interest;
-   results.replaceChildren(...recommendWatch(picksSession.interest).map(row=>{const li=el('li'),a=el('a','',row.title);a.href=row.href;a.dir='auto';li.append(a,el('small','watch-app-result-meta',discoveryMeta(row)));return li;}));
+   results.replaceChildren(...recommendWatch(picksSession.interest).map(row=>{const li=el('li'),a=el('a','',row.title);a.href=row.href;a.dir='auto';if(discoveryCover(row))a.prepend(resultArtwork(discoveryCover(row)));li.append(a,el('small','watch-app-result-meta',discoveryMeta(row)));return li;}));
    status.textContent=copy.results+' '+results.children.length;note.textContent=copy.note;
   }
   locale.addEventListener('change',()=>{if(!Object.hasOwn(PICK_COPY,locale.value))return;picksSession.locale=locale.value;draw();persist();});

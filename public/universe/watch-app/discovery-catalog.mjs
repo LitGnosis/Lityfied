@@ -63,3 +63,6 @@ export function recommendWatch(interest='featured'){
  const ids=Object.hasOwn(WATCH_INTERESTS,interest)?WATCH_INTERESTS[interest]:WATCH_INTERESTS.featured;
  return ids.map(id=>byId.get(id)).filter(Boolean);
 }
+
+// Local reviewed source art for searchable titles; never load external images.
+export function discoveryCover(t){if(t.category==='visualization')return VIDEO.find(v=>v.id===t.id)?.poster;if(t.category==='wisdom')return '/universe/wisdom/assets/'+t.id+'-square.jpg';if(t.category==='open-science')return '/universe/public-domain/assets/'+t.id+'.jpg';if(t.category==='interview')return '/universe/mindset/assets/'+t.id+'.svg';return null;}

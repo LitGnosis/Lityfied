@@ -1,7 +1,7 @@
 // Reviewed first-party references only. Navigation does not preload films or external media.
 // Existing Watch library and reviewed open-catalog manifest are source-of-truth references.
 import {VIDEO,durationLabel} from './longform-catalog.mjs';
-import {ORIGINALS,originalHref} from './originals-catalog.mjs';
+import {ORIGINALS,originalHref,originalCover} from './originals-catalog.mjs';
 export const NASA=Object.freeze(VIDEO.map((t,i)=>Object.freeze({id:t.id,title:t.title,category:'NASA Space Visuals',href:t.href,art:t.poster,detail:durationLabel(t.duration)+' · 1080p · Classical piano soundtrack',play:t.id,theme:['gold','violet','rust'][i],source:'NASA · Open catalog'})));
 export const TITLES=NASA;
 export const MOODS=Object.freeze({
@@ -170,13 +170,13 @@ export function mountWatchRails(root){
 
   // Preserve the existing commercial-preview and first-screen ordering.
   const experiences=el(doc,'nav','wah-experiences');experiences.setAttribute('aria-label','Choose your experience');
-  for(const [kind,detail,href] of [['Watch','Streaming library','#watch-app-rails'],['Play','Browser games','/play'],['Create','Creator Lab','/creator-lab/landing.html'],['Learn','Wisdom cinema','/watch/wisdom']]){
-   const a=link(doc,href,'','wah-experience');a.append(el(doc,'strong','',kind),el(doc,'span','',detail));experiences.append(a);
+  for(const [kind,detail,href,art] of [['Watch','Streaming library','#watch-app-rails','/universe/originals/covers/PiAIbvUwSxo.webp'],['Play','Browser games','/play','/universe/assets/arcade-key-art/fog-drift-capture.webp'],['Create','Creator Lab','/creator-lab/landing.html','/universe/assets/faceless/promo-poster.webp'],['Learn','Wisdom cinema','/watch/wisdom','/universe/wisdom/assets/james-allen-square.jpg']]){
+   const a=link(doc,href,'','wah-experience'),image=el(doc,'img','wah-experience-art'),info=el(doc,'span','wah-experience-copy');image.src=art;image.alt='';image.width=160;image.height=90;image.loading='lazy';image.decoding='async';info.append(el(doc,'strong','',kind),el(doc,'span','',detail));a.append(image,info);experiences.append(a);
   }
   const originalShelf=el(doc,'section','wr-mindset');originalShelf.id='shelf-originals';originalShelf.setAttribute('aria-labelledby','lit-gnosis-originals-title');
   const oh=el(doc,'div','wr-games-heading'),ot=el(doc,'h3','wr-row-title','Lit Gnosis Originals');ot.id='lit-gnosis-originals-title';oh.append(ot,link(doc,'/watch/originals','Browse all '+ORIGINALS.length+' ›','wr-games-all'));
   const orail=el(doc,'ul','wr-original-rail');orail.setAttribute('aria-label','Newest Lit Gnosis Originals');
-  for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-original-card'),a=link(doc,originalHref(v),'','wr-original-tile');a.append(el(doc,'span','wr-original-meta',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-original-title',v.title),el(doc,'span','wr-original-meta',v.duration));li.append(a);orail.append(li);}
+  for(const v of [ORIGINALS.find(o=>o.format==='video'),...ORIGINALS.filter(o=>o.format==='short').slice(0,3)]){const li=el(doc,'li','wr-original-card'),a=link(doc,originalHref(v),'','wr-original-tile');a.setAttribute('aria-label','Watch '+v.title);const art=el(doc,'img','wr-original-art');art.src=originalCover(v);art.alt='';art.width=480;art.height=270;art.loading='lazy';art.decoding='async';const figure=el(doc,'div','wr-original-figure');figure.append(art,el(doc,'span','wr-original-time',v.duration));const info=el(doc,'div','wr-original-info');info.append(el(doc,'span','wr-original-meta',v.format==='short'?'LIT GNOSIS · SHORT':'LIT GNOSIS · ORIGINAL'),el(doc,'span','wr-original-title',v.title));a.append(figure,info);li.append(a);orail.append(li);}
   originalShelf.append(oh,orail);
   const community=el(doc,'section','wr-promo');community.setAttribute('aria-label','Lityfied creator and business pathways');
   community.append(el(doc,'div','wr-promo-kicker','INDEPENDENT CREATOR EXCHANGE'),el(doc,'h3',null,'Bring your story to Lityfied.'),el(doc,'p',null,'Original creators, sponsors and production partners: explore a rights-cleared collaboration. Each project is reviewed individually.'),link(doc,'/watch/independent','Introduce a project','wr-promo-action'),link(doc,'/watch/advertise','Sponsor a proposal','wr-promo-action'),link(doc,'/invest','Corporate development','wr-promo-action'));
