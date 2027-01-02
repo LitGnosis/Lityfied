@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),vm=require('node:vm');
 const next=require('../next.config.ts').default;
-const canonicalRoutes=['/watch/live','/watch/tv','/watch/open-catalog','/watch/advertise','/watch/mindset'];
+const canonicalRoutes=['/watch/live','/watch/tv','/watch/open-catalog','/watch/advertise','/watch/mindset','/watch/independent','/watch/originals'];
 const privateRoutes=['/watch/studio','/watch/creators','/corporate/sponsor-campaign.html','/universe/creator-review.html'];
 const read=path=>fs.readFileSync(path,'utf8');
 const hash=source=>"'sha256-"+crypto.createHash('sha256').update(source).digest('base64')+"'";
@@ -9,20 +9,23 @@ const proxy=vm.runInNewContext(read('proxy.ts').replace(/^import .*\r?\n/,'').re
  NextResponse:{next:()=>({status:200,headers:new Headers()}),json:(_body,{status,headers})=>({status,headers:new Headers(headers)})},
  process:{env:{RAILWAY_MIGRATION_READONLY:'true'}}
 });
-function gate(path,host='lityfied.com',search=''){return proxy({method:'GET',headers:new Headers({host}),nextUrl:{pathname:path,search}});}
+function gate(path,host='lityfied.com',search='',method='GET'){return proxy({method,headers:new Headers({host}),nextUrl:{pathname:path,search}});}
 const exact=async route=>{const all=await next.headers();const item=all.find(h=>h.source===route);assert.ok(item,route);return Object.fromEntries(item.headers.map(x=>[x.key.toLowerCase(),x.value]));};
 test('public watch canonical pages are indexed and discovered; aliases and private planning are not',()=>{
  const xml=read('public/sitemap.xml'),llms=[read('public/llms.txt'),read('public/llms-full.txt')];
- for(const [route,file] of canonicalRoutes.map((r,i)=>[r,['live-guide','tv-mode','open-catalog','watch-advertise','mindset'][i]])){
+ for(const [route,file] of canonicalRoutes.map((r,i)=>[r,['live-guide','tv-mode','open-catalog','watch-advertise','mindset','independent-creators','lit-gnosis-originals'][i]])){
   assert.ok(xml.includes('<loc>https://lityfied.com'+route+'</loc>'));
   assert.match(read('public/universe/'+file+'.html'),new RegExp('rel="canonical" href="https://lityfied.com'+route+'"'));
   for(const doc of llms)assert.ok(doc.includes('](https://lityfied.com'+route+')'));
   assert.equal(gate(route).headers.get('x-robots-tag'),null);
+  assert.equal(gate(route,'lityfied.com','','HEAD').headers.get('x-robots-tag'),null);
   assert.equal(gate(route,'lityfied.com','?preview=1').headers.get('x-robots-tag'),'noindex, nofollow');
   assert.equal(gate(route,'lityfied-web-render.onrender.com').headers.get('x-robots-tag'),'noindex, nofollow');
   assert.equal(gate('/universe/'+file+'.html').headers.get('x-robots-tag'),'noindex, nofollow');
  }
  assert.ok(!xml.includes('<loc>https://lityfied.com/watch/shorts</loc>'));assert.equal(gate('/watch/shorts').headers.get('x-robots-tag'),'noindex, nofollow');assert.ok(!xml.includes('<loc>https://lityfied.com/watch/party</loc>'));assert.equal(gate('/watch/party').headers.get('x-robots-tag'),'noindex, nofollow');
+ assert.equal(gate('/watch/kids').headers.get('x-robots-tag'),'noindex, nofollow');
+ assert.equal(gate('/api/inquiries').headers.get('x-robots-tag'),'noindex, nofollow');
  for(const route of privateRoutes){
   assert.ok(!xml.includes('<loc>https://lityfied.com'+route+'</loc>'),route);
   assert.equal(gate(route).headers.get('x-robots-tag'),'noindex, nofollow');
@@ -59,4 +62,12 @@ test('adult local planners and family TV retain separate deny-by-default network
   if(route!=='/watch/kids')assert.match(h['x-robots-tag'],/noindex/);
   if(route==='/universe/creator-review.html'||route.startsWith('/watch/')&&route!=='/watch/kids')assert.ok(csp.includes("media-src 'none'"));
  }
+});
+
+test('investor public portfolio links to reviewed Originals and creator exchange without claiming paid reach',()=>{
+ const html=read('public/universe/invest.html');
+ for(const route of ['/watch/originals','/watch/live','/watch/independent']) assert.ok(html.includes('href="'+route+'"'),route);
+ assert.match(html,/55 verified public Lit Gnosis parent-brand releases as of January 1, 2027/);
+ assert.match(html,/no claim of native streaming rights, standalone subscribers or paid reach/i);
+ assert.match(html,/no securities offering/i);
 });
