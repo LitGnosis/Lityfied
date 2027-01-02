@@ -18,6 +18,8 @@ export function parsePodcast(textBody,Parser=DOMParser){
  if(!items.length)throw Error('No valid episodes');
  return items;
 }
+const episodeCovers={"Lantern Signal: The Night the Beacons Went Dark":"/universe/assets/arcade-key-art/lantern-signal.webp","One Sentence You Can Stand Behind":"/universe/originals/covers/4MWStuaebcI.webp","Shadow Work for Beginners: What Did I Add to the Story?":"/universe/originals/covers/urGofRZrNFI.webp","The Permanent Favor | After Dark Mini":"/universe/originals/covers/ZUYwy_iMfik.webp","The Ten-Minute Friction Map":"/universe/originals/covers/HNzvUIp5aWE.webp","Stop Letting Yesterday Own Tomorrow — Lit Gnosis Trailer":"/universe/originals/covers/WvK-PpkDZEY.webp","Emotional Hostages vs. Inner Anchors":"/universe/originals/covers/jyD_4NxBcCw.webp","A Boundary You Can Keep":"/universe/originals/covers/FTvebgFl1DQ.webp","Why Familiarity Feels Like Safety (Even When It Hurts)":"/universe/originals/covers/BjB2DN0iU8Y.webp","Keep a Question Open":"/universe/originals/covers/-r1g18Do5KQ.webp","The Rule You Didn’t Choose":"/universe/originals/covers/3VIXH2_BUBs.webp","The Hidden Price of Resentment: When Your Past Controls Your Future":"/universe/originals/covers/2Tj8NvVvNfw.webp"};
+export function episodeArtwork(title){return Object.hasOwn(episodeCovers,title)?episodeCovers[title]:'/universe/studio-front/podcast-cover.webp';}
 function boot(){
  const list=$('episodes'),search=$('episode-search'),status=$('feed-status'),result=$('episode-results'),panel=$('audio-player'),audio=$('episode-audio'),title=$('now-title'),link=$('audio-direct'),audioStatus=$('audio-status');
  if(![list,search,status,result,panel,audio,title,link,audioStatus].every(Boolean))return;
@@ -37,7 +39,7 @@ function boot(){
    const cards=data.map(x=>{
     const card=newEl('article','episode');card.dataset.episode='';card.dataset.source=x.source;const info=newEl('div'),duration=x.duration?' · '+Math.floor(x.duration/60)+':'+String(x.duration%60).padStart(2,'0'):'';
     info.append(newEl('p','episode-meta',x.date+duration),newEl('h3','',x.title),newEl('p','',x.description));
-    const a=newEl('a','episode-play','Play episode');a.href=x.source;card.append(info,a);return card;
+    const a=newEl('a','episode-play','Play episode');a.href=x.source;const art=newEl("img","episode-cover");art.src=episodeArtwork(x.title);art.alt="";art.loading="lazy";art.decoding="async";card.append(art,info,a);return card;
    });
    list.replaceChildren(...cards);status.textContent=(r.headers.get('X-Lityfied-Feed')==='cached'?'Cached official feed':'Official feed refreshed')+' · '+data.length+(data.length===1?' episode':' episodes');matches();
   }catch{status.textContent='Published feed snapshot · '+list.querySelectorAll('[data-episode]').length+' episodes · live refresh temporarily unavailable.';}

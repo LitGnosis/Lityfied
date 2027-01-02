@@ -80,3 +80,5 @@
 #watch-app-shell .watch-app-matches li{min-width:0;background:#22202b;border-radius:.5rem;overflow-wrap:anywhere}
 
 #watch-app-shell .watch-app-picks-entry{border-color:#b78aeb;color:#f0d7ff;background:#30233f}
+
+.watch-app-result-art{display:block;width:96px;max-width:38%;height:auto;aspect-ratio:16/9;object-fit:contain;flex:none;border-radius:.35rem;background:#171424;margin-bottom:.4rem}.watch-app-original-matches li a{display:flex;align-items:center;gap:.65rem}.watch-app-original-matches li a .watch-app-result-art{margin:0}

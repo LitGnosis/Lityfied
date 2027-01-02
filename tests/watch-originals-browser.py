@@ -16,6 +16,8 @@ with sync_playwright() as p:
   assert 'frame-src https://www.youtube-nocookie.com' in res.headers.get('content-security-policy','')
   expect(page.locator('.original-card')).to_have_count(55)
   expect(page.locator('.original-card').first).to_have_attribute('id','video-PiAIbvUwSxo')
+  expect(page.locator('.original-image')).to_have_count(55)
+  assert page.locator('.original-image').first.evaluate("(img)=>img.decode().then(()=>img.naturalWidth===480&&img.naturalHeight===270)")
   assert page.locator('iframe').count()==0 and not outside
   expect(page.locator('#original-format')).to_be_visible()
   page.locator('#original-format').select_option('short')
@@ -31,6 +33,8 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   outside.clear();page.goto(base+'/watch',wait_until='domcontentloaded')
   expect(page.locator('#shelf-originals')).to_be_visible()
+  expect(page.locator('#shelf-originals .wr-original-art')).to_have_count(4)
+  assert page.locator('#shelf-originals .wr-original-art').first.evaluate("(img)=>img.decode().then(()=>img.naturalWidth===480)")
   expect(page.locator('#shelf-originals').get_by_role('link',name='Browse all 55 ›')).to_have_attribute('href','/watch/originals')
   page.locator('#watch-app-shell .watch-app-search').click()
   page.locator('#watch-app-query').fill('Amnesia')

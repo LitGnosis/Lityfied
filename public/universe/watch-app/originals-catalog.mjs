@@ -389,3 +389,6 @@ export const ORIGINALS=Object.freeze([
 ].map(Object.freeze));
 export const officialWatchUrl=(item)=>item.format==='short'?'https://www.youtube.com/shorts/'+item.id:'https://www.youtube.com/watch?v='+item.id;
 export const originalHref=(item)=>'/universe/lit-gnosis-originals.html#video-'+item.id;
+
+// Approved original covers are served locally: no external image tracking or video loading.
+export const originalCover=(item)=>'/universe/originals/covers/'+item.id+'.webp';
