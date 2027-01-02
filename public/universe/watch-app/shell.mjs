@@ -1,7 +1,8 @@
-/* Local, adult-only Watch navigation. No account, tracking, cookies or calls. */
+/* Adult-only Watch navigation. No account data, tracking or cookies on this page. */
 import {WATCH_DISCOVERY, DISCOVERY_FORMATS, WATCH_LANGUAGE_FILTERS, WATCH_INTERESTS, searchWatchDiscovery, discoveryMeta, recommendWatch} from './discovery-catalog.mjs';
 import {PICK_LANGUAGES, PICK_COPY} from './discovery-locales.mjs';
 import {ORIGINALS,originalHref} from './originals-catalog.mjs';
+import {invitedAccountAvailable} from './account-access.mjs';
 const PAGE_PATHS=new Set(['/','/watch','/universe/tv.html']);
 const iconPaths={
  home:'M3 10 12 3l9 7v10h-6v-6H9v6H3z',browse:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',list:'M6 4h12v17l-6-4-6 4z',me:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2z',search:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M16 16l5 5',menu:'M4 6h16M4 12h16M4 18h16',close:'M5 5l14 14M19 5 5 19',tv:'M3 6h18v13H3z M8 3l4 3 4-3 M8 22h8',play:'M8 5l12 7-12 7z',studio:'M4 7h16v14H4z M4 7l2-4h14l-2 4 M8 3l3 4 M14 3l3 4',party:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-2a6 6 0 0 1 12 0v2z M16 6a3 3 0 1 1 0 6 M16 14a5 5 0 0 1 6 5v1',game:'M5 9h14l3 8-3 3-4-4H9l-4 4-3-3z M6 12v5 M4 14h5 M17 12h.01 M19 15h.01',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',back:'M20 12H4 M10 6l-6 6 6 6'};
@@ -80,7 +81,20 @@ export function mountWatchAppShell(host=document.getElementById('watch-app-shell
   });
  }
  function openMe(){
-  drawerTitle.textContent='Me · This device';content.append(el('p','','Watch without an account. Watchlist saving is local and optional; no account or cloud history, avatar, or paid membership is available here.'),drawerLink('Open watchlist','watchlist','list'),drawerLink('Watchlist & privacy settings','playback','play'),link('Studio information','/studio-home','studio'),link('Commercial Studio','/commercial-studio.html','studio'),link('Books & publishing','/books','list'),link('Shop','/shop','browse'),link('Partners & licensing','/partners','studio'));
+  drawerTitle.textContent='Me · This device';content.append(el('p','','Watch without an account. Watchlist saving is local and optional; no account or cloud history is stored on this page. A separate invited-adult workspace offers opt-in sync for selected reviewed screenings.'),drawerLink('Open watchlist','watchlist','list'),drawerLink('Watchlist & privacy settings','playback','play'),link('Studio information','/studio-home','studio'),link('Commercial Studio','/commercial-studio.html','studio'),link('Books & publishing','/books','list'),link('Shop','/shop','browse'),link('Partners & licensing','/partners','studio'));
+  const privateAccess=el('section','watch-app-boundary');privateAccess.setAttribute('aria-label','Private adult account access');
+  const check=el('button','watch-app-action','Check invited-account access');check.type='button';check.id='watch-account-check';
+  const status=el('p','watch-app-status','Private accounts are invitation-only. The local watchlist and Originals favorites do not automatically sync.');status.setAttribute('role','status');
+  const entry=link('Open private adult account','/adult/account/index.html','me');
+  privateAccess.append(el('h3','','Private adult account'),status,check);content.append(privateAccess);
+  check.addEventListener('click',async()=>{
+   check.disabled=true;entry.remove();status.textContent='Checking private account availability…';
+   const ready=await invitedAccountAvailable();
+   if(!privateAccess.isConnected)return;
+   check.disabled=false;
+   if(ready){privateAccess.append(entry);status.textContent='Invited adults can sign in, activate a private invitation, and choose whether to sync supported metadata. No public signup. Nothing here is copied to an account.';}
+   else status.textContent='Private account access is currently unavailable. You can still use Watch and your local favorites.';
+  });
   const languages=el('div','watch-app-boundary');languages.append(el('p','','Studio information in your language'));for(const [name,path] of [['English','/studio-home'],['Español','/es'],['Português','/pt'],['Français','/fr'],['हिन्दी','/hi'],['العربية','/ar'],['日本語','/ja'],['Deutsch','/de'],['한국어','/ko'],['Bahasa Indonesia','/id']])languages.append(link(name,path,'browse'));content.append(languages);
   const boundary=el('div','watch-app-boundary');boundary.append(el('p','','Looking for family viewing? Open the separate family experience. Its settings are not shared with this adult Watch page.'),link('Open family gateway','/watch/kids','back'));content.append(boundary);
  }

@@ -29,9 +29,10 @@ test('native Watch app mounts and assets are present together only in adult tv.h
  for(const id of ids)assert.equal((adult.match(new RegExp(`id=["']${id}["']`,'g'))||[]).length,1,id);
  const files=all(watchApp);const scripts=files.filter(f=>/\.(mjs|js)$/.test(f));assert.ok(scripts.length>=4,'Native Watch app requires actual modules.');
  for(const f of scripts){const s=read(f);assert.doesNotMatch(s,/\b(?:sk_live_|sk_test_|whsec_|AIza[0-9A-Za-z_-]{30}|hf_[0-9A-Za-z]{24}|gsk_[0-9A-Za-z]{24})|(?:api[_-]?key|secret[_-]?key|access[_-]?token)\s*[:=]\s*["'][^"']{12,}["']/i,`${f}: possible credential literal`);assert.doesNotMatch(s,/\b(?:eval|Function)\s*\(|\.innerHTML\s*=|\.outerHTML\s*=|\.insertAdjacentHTML\s*\(|document\.write\s*\(|document\.cookie|\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|serviceWorker|indexedDB)\b|credentials\s*:\s*["']include["']|method\s*:\s*["'](?:POST|PUT|PATCH|DELETE)["']/i,`${f}: unsafe active surface`);
-  const fetchCalls=[...s.matchAll(/\bfetch\s*\(\s*([^,\n)]+)/g)].map(m=>m[1].trim());for(const arg of fetchCalls)assert.match(arg,/^["']\/api\/watch\/live\/guide["']$/,`${f}: unexpected fetch URL`);
+  const fetchCalls=[...s.matchAll(/\bfetch\s*\(\s*([^,\n)]+)/g)].map(m=>m[1].trim());for(const arg of fetchCalls)assert.match(arg,f.endsWith('/account-access.mjs')?/^["']\/adult\/api\/account\/status["']$/:/^["']\/api\/watch\/live\/guide["']$/,`${f}: unexpected fetch URL`);
   if(fetchCalls.length){assert.match(s,/method:\s*['"]GET['"]/);assert.match(s,/credentials:\s*['"]omit['"]/);assert.match(s,/redirect:\s*['"]error['"]/);}
-  assert.doesNotMatch(s,/\/adult\/(?:account|api|leaderboard)|\/api\/(?:checkout|webhooks|fulfillment|watch-party)|["']https?:\/\/[^"']*stripe\.com/i,`${f}: hosted account/payment endpoint`);
+  const withoutApproved=s.replace(f.endsWith('/account-access.mjs')?'/adult/api/account/status':f.endsWith('/shell.mjs')?'/adult/account/index.html':'__no_exceptions__','');
+  assert.doesNotMatch(withoutApproved,/\/adult\/(?:account|api|leaderboard)|\/api\/(?:checkout|webhooks|fulfillment|watch-party)|["']https?:\/\/[^"']*stripe\.com/i,`${f}: hosted account/payment endpoint`);
  }
  for(const f of files.filter(f=>f.endsWith('.css')))assert.doesNotMatch(read(f),/@import\s+(?:url\()?['"]?(?:https?:)?\/\/|url\(\s*['"]?(?:https?:)?\/\//i,f);
 });
